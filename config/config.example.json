@@ -8,7 +8,7 @@
   "axis": {
     "engine": "auto",
     "iterations": 100,
-    "duration": 0,
+    "duration": 120,
     "startEnergy": -1,
     "ignoreBurstEnergy": false,
     "dualCaliber": true
