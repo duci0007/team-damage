@@ -18,7 +18,6 @@
  *   #队伍伤害 胡桃,钟离,夜兰,莫娜                  整队整轴总伤（旧 #队伍轴，手法预设/自动拼轴）
  *   #队伍伤害 胡桃,钟离,夜兰,莫娜 116155779        指定 UID（9 位数字，位置随意）
  *   #队伍伤害 胡桃换6命换若水换魔女4,钟离,夜兰      换命座 / 换武器 / 换精炼 / 换套装
- *   #队伍伤害文本 胡桃,钟离,夜兰,莫娜              纯文字输出（不出图）
  *   #队伍单击 胡桃,钟离,夜兰,莫娜                  单次代表技能口径（旧 #队伍伤害）
  *   #角色评价 胡桃                                AI 面板养成评价（原 miao-ai-rate，已并入本插件）
  *
@@ -209,8 +208,8 @@ const ELEM_ZH = { pyro: '火', hydro: '水', cryo: '冰', electro: '雷', anemo:
 const ELEM_CLS = { 火: 'pyro', 水: 'hydro', 冰: 'cryo', 雷: 'electro', 风: 'anemo', 岩: 'geo', 草: 'dendro' }
 /** 元素色（用于占比条 / 角色卡顶部色条） */
 const ELEM_COLOR = {
-  火: '#ff7a4d', 水: '#4fc3f7', 冰: '#9fd8ff', 雷: '#b48aff',
-  风: '#6ee7c8', 岩: '#f2c96b', 草: '#a5e34f',
+  火: '#ff7a4d', 水: '#ffb36b', 冰: '#ffcf9a', 雷: '#ff9a8a',
+  风: '#ffc37a', 岩: '#f2c96b', 草: '#ffd479',
 }
 
 /**
@@ -1576,7 +1575,7 @@ function buildAxisView (result) {
       side: safeAsset(m.char?.imgs?.side || ''),
       elemZh: m.elemZh,
       elemCls: ELEM_CLS[m.elemZh] || 'hydro',
-      accentColor: ELEM_COLOR[m.elemZh] || '#9fd8ff',
+      accentColor: ELEM_COLOR[m.elemZh] || '#ffcf9a',
       cons: m.cons,
       consText: `C${m.cons}`,
       level: m.level,
@@ -2192,11 +2191,11 @@ export class teamDamageLocal extends plugin {
         { reg: /^\s*#?队伍校准\s*[\s\S]*$/, fnc: 'calibrate' },
         { reg: /^\s*#?队伍参考手法\s*[\s\S]*$/, fnc: 'refRotations' },
         { reg: /^\s*#?队伍时序(帮助|说明|教程|用法)\s*$/, fnc: 'timelineHelp' },
-        { reg: /^\s*#?队伍时序(文本|纯文字)?\s*[\s\S]+$/, fnc: 'timeline' },
+        { reg: /^\s*#?队伍时序\s*[\s\S]+$/, fnc: 'timeline' },
         // 整轴指令：#队伍伤害（新名）/ #队伍轴（旧名，保留别名）/ #队伍手法 / #队伍轴伤
-        { reg: /^\s*#?队伍(伤害|整?轴|手法|轴伤)(文本|纯文字)?[\s\S]*$/, fnc: 'axis' },
+        { reg: /^\s*#?队伍(伤害|整?轴|手法|轴伤)[\s\S]*$/, fnc: 'axis' },
         // 单次代表技能口径（旧 #队伍伤害）：#队伍单击 / #队伍单次
-        { reg: /^\s*#?队伍(单击|单次)(文本|纯文字)?[\s\S]*$/, fnc: 'query' },
+        { reg: /^\s*#?队伍(单击|单次)[\s\S]*$/, fnc: 'query' },
         // AI 面板养成评价（原 miao-ai-rate 插件，已并入本插件）
         { reg: /^\s*#?(评价帮助|角色评价帮助)\s*$/, fnc: 'rateHelp' },
         { reg: /^\s*#?角色评价\s*[\s\S]+$/, fnc: 'rate' },
@@ -2204,88 +2203,155 @@ export class teamDamageLocal extends plugin {
     })
   }
 
+  /**
+   * 通用暖色信息卡：把「标题 + 若干段（行文字 / 键值对 / 表格）」渲染成图片。
+   * 所有原本 e.reply(text) 的指令都走这里，不再有纯文字版。
+   * @param {{title, subtitle?, badge?, footer?, sections:Array}} data
+   * @returns {Promise<boolean>} true=出图成功
+   */
+  async replyInfoCard (data) {
+    let img = null
+    try {
+      img = await renderCard(this.e, 'warm-info', data)
+    } catch (err) {
+      logger.error(`[队伍伤害] 信息卡渲染失败: ${err.stack || err.message}`)
+    }
+    if (img) { await this.e.reply(img); return true }
+    // 渲染失败兜底：拼成纯文字发出去（不静默丢内容）
+    const lines = [data.title]
+    for (const s of data.sections || []) {
+      lines.push('', `【${s.title}】`)
+      for (const r of s.rows || []) lines.push(`${r.k}：${r.v}`)
+      for (const l of s.lines || []) lines.push(String(l).replace(/<[^>]+>/g, ''))
+      if (s.table?.length) for (const row of s.table) lines.push(row.map(c => (typeof c === 'object' ? c.v : c)).join('  '))
+    }
+    if (data.footer) lines.push('', data.footer)
+    await this.e.reply(lines.join('\n'))
+    return true
+  }
+
   async help () {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     // 引擎状态（exe 优先 / wasm 兜底 / 都缺失）
-    let engineLine = '· 引擎状态：检测中…'
+    let engineLine = '检测中…'
     try {
       const runner = await import('./model/gcsim-runner.js')
       const st = await runner.engineInfo()
-      if (st.active === 'exe') engineLine = `· 引擎：gcsim exe（${(st.exe.size / 1048576).toFixed(0)}MB，支持全部新角色）`
-      else if (st.active === 'wasm') engineLine = '· 引擎：gcsim WASM（旧版，部分新角色不支持；可自动升级为 exe）'
-      else engineLine = '· 引擎：未就绪（整轴将回退 miao 机制库近似值；重启可自动下载）'
-    } catch { engineLine = '· 引擎：状态读取失败' }
-    await this.e.reply([
-      '【队伍伤害·本地计算】',
-      '用 gcsim 真状态机 + 你的真实面板本地计算，不经过任何小程序接口。',
-      '',
-      '#队伍伤害 胡桃,钟离,夜兰,莫娜        整队整轴总伤（手法预设/自动拼轴）',
-      '#队伍伤害 胡桃,钟离,夜兰,莫娜 116155779   指定 UID（位置随意）',
-      '#队伍伤害 胡桃换6命换若水换魔女4,钟离   换命座/武器/精炼/套装',
-      '#队伍伤害文本 …                     纯文字版',
-      '',
-      '#队伍轴 …                            旧指令名，等同 #队伍伤害（保留别名）',
-      '',
-      '#队伍单击 胡桃,钟离,夜兰,莫娜        单次代表技能口径（旧 #队伍伤害）',
-      '#队伍单击文本 …                     纯文字版',
-      '',
-      '#队伍反应 胡桃E,A1,重击,重击,重击      元素附着/反应/ICD 时序推演',
-      '#队伍循环 胡桃,夜兰,莫娜,钟离           出「产球 + 充能」估算',
-      '#队伍时序 胡桃,夜兰,E Q 重击5          本地离散事件模拟（逐击可审计，不依赖 gcsim）',
-      '#队伍校准 胡桃,钟离,夜兰,莫娜           面板对齐 gcsim（整轴计算自动复用）',
-      '#队伍参考手法 [关键词]                  KQM/提瓦特工作台 他人手法列表',
-      '#队伍伤害 玛薇卡,希诺宁,茜特菈莉,班尼特 参考=cdz8FgbKf7wk   用参考手法跑你的面板',
-      '',
-      '说明：',
-      '· 需先 #更新面板；缺谁提示谁',
-      '· 队伍增益（共鸣/支援技能/武器/套装）按支援角色真实面板现算',
-      '· #队伍伤害 = 整队整轴总伤；#队伍单击 = 单次代表技能期望',
-      '· 元素附着/反应用本地附着引擎（元素量表 + ICD 序列），与服务端逐击一致',
-      engineLine,
-      '',
-      '#角色评价 胡桃                       AI 面板养成评价（单人面板点评，出图）',
-      '#角色评价帮助                        评价功能说明与已收录角色',
-    ].join('\n'))
-    return true
+      if (st.active === 'exe') engineLine = `gcsim exe（${(st.exe.size / 1048576).toFixed(0)}MB，支持全部新角色）`
+      else if (st.active === 'wasm') engineLine = 'gcsim WASM（旧版，部分新角色不支持；可自动升级为 exe）'
+      else engineLine = '未就绪（整轴将回退 miao 机制库近似值；重启可自动下载）'
+    } catch { engineLine = '状态读取失败' }
+    const cmd = t => `<span class="cmd">${t}</span>`
+    const dim = t => `<span class="dim">${t}</span>`
+    return this.replyInfoCard({
+      title: '队伍伤害·本地计算',
+      subtitle: 'gcsim 真状态机 + 真实面板',
+      badge: '不经过小程序接口',
+      footer: 'team-damage · 本地计算',
+      sections: [
+        {
+          title: '整队整轴',
+          sub: '手法预设 / 自动拼轴 / KQM 套用',
+          lines: [
+            cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜') + dim('　整队整轴总伤'),
+            cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜 116155779') + dim('　指定 UID'),
+            cmd('#队伍伤害 胡桃换6命换若水换魔女4,钟离') + dim('　换命座/武器/精炼/套装'),
+            cmd('#队伍伤害 … 优化手法') + dim('　KQM 套用 + 变异搜索找最高 DPS'),
+            cmd('#队伍伤害 … 生成手法') + dim('　KQM 优先，无则 AI 搜索+校验'),
+            cmd('#队伍伤害 … 参考=cdz8FgbKf7wk') + dim('　用参考手法跑你的面板'),
+            dim('#队伍轴 … 旧指令名，等同 #队伍伤害'),
+          ],
+        },
+        {
+          title: '单次代表技能',
+          lines: [
+            cmd('#队伍单击 胡桃,钟离,夜兰,莫娜') + dim('　单次代表技能期望'),
+          ],
+        },
+        {
+          title: '附着 / 充能 / 时序 / 校准',
+          lines: [
+            cmd('#队伍反应 胡桃E,A1,重击,重击') + dim('　附着/反应/ICD 逐击推演'),
+            cmd('#队伍循环 胡桃,夜兰,莫娜,钟离') + dim('　产球 + 充能估算'),
+            cmd('#队伍时序 胡桃,夜兰,E Q 重击5') + dim('　本地离散事件模拟'),
+            cmd('#队伍校准 胡桃,钟离,夜兰,莫娜') + dim('　面板对齐 gcsim'),
+            cmd('#队伍参考手法 [关键词]') + dim('　他人手法列表'),
+          ],
+        },
+        {
+          title: '说明',
+          lines: [
+            dim('· 需先') + ' #更新面板' + dim('；缺谁提示谁'),
+            dim('· 队伍增益按支援角色真实面板现算'),
+            dim('· #队伍伤害 = 整队整轴总伤；#队伍单击 = 单次代表技能期望'),
+            dim('· 引擎：') + engineLine,
+            cmd('#角色评价 胡桃') + dim('　AI 面板养成评价（出图）'),
+            cmd('#角色评价帮助') + dim('　评价功能说明'),
+          ],
+        },
+      ],
+    })
   }
 
   async reactionHelp () {
-    await this.e.reply([
-      '【队伍反应 · 元素附着推演】',
-      '按元素量与附着冷却逐击推演，能看出哪一下能吃到反应、场上有多少残留。',
-      '',
-      '#队伍反应 胡桃E,A1,重击,重击,重击',
-      '#队伍反应 胡桃E,A1,重击 | 夜兰Q,水箭     用 | 分段不同角色',
-      '',
-      '· 支持写法：角色名+招式（胡桃E / 胡桃重击 / 夜兰Q）',
-      '· 不写间隔时按该角色动作标准间隔自动排轴（约 0.9s/次）',
-      '· 输出：每击的元素量、是否过 ICD、触发反应、事后附着量',
-      '· 附着引擎与官方服务端逐击结果一致（已用抓包 8/8 复现）',
-    ].join('\n'))
-    return true
+    const cmd = t => `<span class="cmd">${t}</span>`
+    const dim = t => `<span class="dim">${t}</span>`
+    return this.replyInfoCard({
+      title: '队伍反应·附着推演',
+      subtitle: '元素量 + ICD 逐击',
+      badge: '与官方服务端一致',
+      footer: 'team-damage · 本地附着引擎',
+      sections: [
+        {
+          title: '用法',
+          lines: [
+            cmd('#队伍反应 胡桃E,A1,重击,重击,重击'),
+            cmd('#队伍反应 胡桃E,A1,重击 | 夜兰Q,水箭') + dim('　用 | 分段不同角色'),
+          ],
+        },
+        {
+          title: '说明',
+          lines: [
+            dim('· 支持写法：角色名+招式（胡桃E / 胡桃重击 / 夜兰Q）'),
+            dim('· 不写间隔时按该角色动作标准间隔自动排轴（约 0.9s/次）'),
+            dim('· 输出：每击的元素量、是否过 ICD、触发反应、事后附着量'),
+            dim('· 附着引擎与官方服务端逐击结果一致（抓包 8/8 复现）'),
+          ],
+        },
+      ],
+    })
   }
 
   async timelineHelp () {
-    await this.e.reply([
-      '【队伍时序 · 本地离散事件模拟】',
-      '不依赖 gcsim：本地按事件队列逐击推演（附着→反应→伤害→增益到期），',
-      '每一下都能审计「当时吃了什么 buff、敌人身上有什么元素」。',
-      '',
-      '#队伍时序 胡桃,夜兰,E Q 重击5        自动按动作顺序排轴',
-      '#队伍时序 胡桃,夜兰 20秒              指定轴长',
-      '#队伍时序文本 胡桃,夜兰,E Q 重击5     纯文字（默认）',
-      '',
-      '· 动作关键字：E / Q / 普攻 / 重击 / 下落，可带次数（重击5 = 5 次）',
-      '· 增益到期会自动失效（如狼末 12 秒、幻灭4 持续），逐击判定',
-      '· 双冰共鸣按**敌人是否处于冰附着/冻结**实时判定（不是无条件 +15%）',
-      '· 输出：总伤/DPS、逐击明细、反应分布、各角色充能需求反推',
-      '',
-      '与 #队伍伤害 的区别：',
-      '· #队伍伤害 = gcsim 真状态机（最准，但角色支持受上游限制）',
-      '· #队伍时序 = 本地模拟（可解释每一步，用于核对与补缺）',
-    ].join('\n'))
-    return true
+    const cmd = t => `<span class="cmd">${t}</span>`
+    const dim = t => `<span class="dim">${t}</span>`
+    return this.replyInfoCard({
+      title: '队伍时序·本地模拟',
+      subtitle: '离散事件逐击推演',
+      badge: '不依赖 gcsim',
+      footer: 'team-damage · 本地模拟',
+      sections: [
+        {
+          title: '用法',
+          lines: [
+            cmd('#队伍时序 胡桃,夜兰,E Q 重击5') + dim('　自动排轴'),
+            cmd('#队伍时序 胡桃,夜兰 20秒') + dim('　指定轴长'),
+          ],
+        },
+        {
+          title: '说明',
+          lines: [
+            dim('· 每一下都能审计「吃了什么 buff、敌人身上有什么元素」'),
+            dim('· 动作关键字：E / Q / 普攻 / 重击 / 下落，可带次数（重击5）'),
+            dim('· 增益到期自动失效（狼末 12s、幻灭4 等），逐击判定'),
+            dim('· 双冰共鸣按敌人是否冰附着/冻结实时判定'),
+            dim('· 输出：总伤/DPS、逐击明细、反应分布、充能需求反推'),
+            dim('· #队伍伤害 = gcsim 真状态机（最准）；#队伍时序 = 本地模拟（可解释每一步）'),
+          ],
+        },
+      ],
+    })
   }
 
   /** 元素附着/反应时序推演： #队伍反应 胡桃E,A1,重击,重击 | 夜兰Q,水箭 */
@@ -2306,8 +2372,42 @@ export class teamDamageLocal extends plugin {
       return true
     }
     const analysis = analyzeRotation(parsed.steps)
-    await e.reply(buildReactionText(analysis, parsed))
-    return true
+    // 暖色信息卡：逐击表格 + 反应统计
+    const RN = { vaporize: '蒸发', melt: '融化', overload: '超载', superconduct: '超导', electroCharged: '感电', freeze: '冻结', swirl: '扩散', crystallize: '结晶', bloom: '绽放', quicken: '原激化' }
+    const chars = [...new Set(analysis.steps.map(s => s.char))]
+    const table = analysis.steps.map(s => {
+      const aura = Object.entries(s.auraAfter).map(([k, v]) => `${EL_ZH[k]}${v.toFixed(2)}`).join(' ') || '—'
+      const rn = s.reaction ? (RN[s.reaction] || s.reaction) : '—'
+      return [
+        { v: `${s.t.toFixed(1)}s`, cls: 'num' },
+        s.char,
+        s.move,
+        { v: s.elem ? `${s.u}U${s.elemZh || ''}` : '—', cls: 'num' },
+        { v: s.icdPass ? '过' : '冷却' },
+        { v: rn, cls: s.reaction ? 'rx' : '' },
+        { v: aura, cls: 'num' },
+      ]
+    })
+    const statLines = []
+    for (const [c, v] of Object.entries(analysis.byChar)) {
+      statLines.push(`${c}：${v.reacted}/${v.total} 击触发反应${Object.keys(v.reactions).length ? '（' + Object.entries(v.reactions).map(([k, n]) => `${RN[k] || k}×${n}`).join(' ') + '）' : ''}`)
+    }
+    if (analysis.unmatched) statLines.push(`注：${analysis.unmatched} 个动作未匹配到带元素招式，按 1U 估算`)
+    return this.replyInfoCard({
+      title: '元素附着·反应推演',
+      subtitle: `${chars.join('、')}`,
+      badge: `${analysis.steps.length} 击 · ${analysis.duration.toFixed(1)}s`,
+      footer: 'team-damage · 本地附着引擎（与官方服务端逐击一致）',
+      sections: [
+        {
+          title: '逐击明细',
+          sub: '时刻 / 角色 / 动作 / 元素量 / ICD / 反应 / 场上附着',
+          tableHead: ['时刻', '角色', '动作', '元素量', 'ICD', '反应', '附着'],
+          table,
+        },
+        { title: '反应统计', sub: analysis.summary, lines: statLines },
+      ],
+    })
   }
 
   /** 元素微粒 / 充能估算： #队伍循环 胡桃,夜兰,莫娜,钟离 */
@@ -2325,35 +2425,38 @@ export class teamDamageLocal extends plugin {
     let uid = await resolveUid(e)
     const player = uid && hasMiao ? Player.create(String(uid)) : null
     const teamElems = []
+    const memberRows = []
     for (const sp of specs) {
       const c = Character.get(sp.name, 'gs')
       if (c) teamElems.push(c.elem)
     }
     for (const sp of specs) {
       const c = Character.get(sp.name, 'gs')
-      if (!c) { lines.push(`  ${sp.name}：未识别`); continue }
+      if (!c) { memberRows.push({ k: sp.name, v: '未识别' }); continue }
       const mv = loadMoveData()[c.name]
-      if (!mv) { lines.push(`  ${c.name}：无附着/微粒数据`); continue }
+      if (!mv) { memberRows.push({ k: sp.name, v: '无附着/微粒数据' }); continue }
       const eP = calcParticles(c.name, 'Skill', teamElems)
       const qP = calcParticles(c.name, 'Burst', teamElems)
       let av = player?.getProfile?.(c.id)
       const rechargePct = av?.attr?.recharge || 100
       const burstCost = BURST_COST[c.name] || 0
       const est = burstCost ? estimateRecharge({ charName: c.name, particles: qP, rechargePct, burstCost, onField: true }) : null
-      lines.push(`◆ ${c.name}（充能 ${Math.round(rechargePct)}%）`)
-      lines.push(`   E 产球：${eP.total || 0} 个（同色 ${eP.same} / 异色 ${eP.diff} / 无色 ${eP.none || 0}）`)
-      // 微粒表按角色记录、不区分招式来源：Q 与 E 取到的是同一组球
-      if (qP.total) lines.push(`   Q 产球：${qP.total} 个（与 E 同组）`)
+      memberRows.push({ k: `${c.name} · 充能 ${Math.round(rechargePct)}%`, v: `E 产球 ${eP.total || 0} 个（同色 ${eP.same}/异色 ${eP.diff}/无色 ${eP.none || 0}）`, hi: true })
+      if (qP.total) memberRows.push({ k: `${c.name} · Q 产球`, v: `${qP.total} 个（与 E 同组）` })
       if (est) {
         const back = estimateRecharge({ charName: c.name, particles: qP, rechargePct, burstCost, onField: false })
-        lines.push(`   ${burstCost} 能量需求 → ${est.note}；后台吃球 ${back.note}`)
-      } else lines.push('   （无爆发能量数据，仅列产球）')
+        memberRows.push({ k: `${c.name} · ${burstCost} 能量`, v: `${est.note}；后台吃球 ${back.note}`, wrap: true })
+      } else memberRows.push({ k: `${c.name}`, v: '（无爆发能量数据，仅列产球）' })
     }
-    lines.push('')
-    lines.push('注：同色 3 / 异色 1 / 无色 2 能量每球的简化模型，后台角色按 60% 计入；')
-    lines.push('    微粒数据按角色记录、未区分 E/Q 招式来源，Q 回能估算偏乐观。')
-    await e.reply(lines.join('\n'))
-    return true
+    return this.replyInfoCard({
+      title: '元素微粒·充能估算',
+      subtitle: specs.map(s => s.name).join(' / '),
+      badge: uid ? `UID${uid}` : '',
+      footer: '同色 3 / 异色 1 / 无色 2 能量每球（简化模型）；后台按 60% 计入；Q 回能估算偏乐观',
+      sections: [
+        { title: '产球与回能', rows: memberRows },
+      ],
+    })
   }
 
   /**
@@ -2368,7 +2471,7 @@ export class teamDamageLocal extends plugin {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    let rest = String(e.msg || '').replace(/^\s*#?队伍时序(文本|纯文字)?/, '').trim()
+    let rest = String(e.msg || '').replace(/^\s*#?队伍时序/, '').trim()
     if (!rest) return this.timelineHelp()
 
     // 轴长（可选）：20秒 / 20s
@@ -2532,44 +2635,44 @@ export class teamDamageLocal extends plugin {
         })(),
       })
 
-      // ── 文本输出 ──
-      const L = []
-      L.push(`【队伍时序 · 本地模拟】${members.map(m => m.name).join(' / ')}`)
-      L.push(`轴长 ${r.duration}s｜总伤 ${fmtInt(r.total)}｜DPS ${fmtInt(r.dps)}｜${r.hits.length} 击`)
-      L.push('')
-      L.push('◆ 伤害分摊')
-      for (const [n, v] of Object.entries(r.byOwnerDetail)) {
-        L.push(`  ${n.padEnd(8)} ${fmtInt(v.total).padStart(10)}  ${(v.share * 100).toFixed(1)}%（${v.count} 击）`)
-      }
+      // ── 暖色信息卡输出 ──
+      const shareRows = Object.entries(r.byOwnerDetail).map(([n, v]) => ({
+        k: n, v: `${fmtInt(v.total)}（${(v.share * 100).toFixed(1)}%，${v.count} 击）`, hi: true,
+      }))
       const rxn = Object.entries(r.byReaction).filter(([k]) => k !== 'none').sort((a, b) => b[1] - a[1])
-      if (rxn.length) {
-        L.push('')
-        L.push('◆ 反应分布')
-        for (const [k, v] of rxn) {
-          L.push(`  ${(REACTION_ZH[k] || k).padEnd(8)} ${fmtInt(v).padStart(10)}  ${(v / r.total * 100).toFixed(1)}%`)
-        }
-      }
-      if (Object.keys(r.energy).length) {
-        L.push('')
-        L.push('◆ 充能需求（反推）')
-        for (const [n, en] of Object.entries(r.energy)) {
-          if (!en.burstCost) continue
-          L.push(`  ${n}：${en.ok ? '✓ 充足' : '✗ 不足'} ${en.detail}`)
-        }
-      }
-      L.push('')
-      L.push('◆ 前 8 击明细')
-      for (const h of r.hits.slice(0, 8)) {
-        L.push(`  ${h.t.toFixed(2)}s ${h.owner} ${h.label} ${fmtInt(h.avg)}${h.reaction ? ` [${REACTION_ZH[h.reaction] || h.reaction}]` : ''}${h.aura ? ` 敌:${h.aura}` : ''}`)
-      }
-      if (r.warnings?.length) {
-        L.push('')
-        L.push('注：' + r.warnings.slice(0, 3).join('；'))
-      }
-      L.push('')
-      L.push('#队伍伤害 用 gcsim 真状态机；本指令为本地模拟，可逐击审计')
-      await e.reply(L.join('\n'))
-      return true
+      const rxnRows = rxn.map(([k, v]) => ({ k: REACTION_ZH[k] || k, v: `${fmtInt(v)}（${(v / r.total * 100).toFixed(1)}%）` }))
+      const energyRows = Object.entries(r.energy).filter(([, en]) => en.burstCost)
+        .map(([n, en]) => ({ k: n, v: `${en.ok ? '✓ 充足' : '✗ 不足'} ${en.detail}`, wrap: true }))
+      const hitTable = r.hits.slice(0, 8).map(h => [
+        { v: `${h.t.toFixed(2)}s`, cls: 'num' },
+        h.owner,
+        h.label,
+        { v: fmtInt(h.avg), cls: 'num' },
+        { v: h.reaction ? (REACTION_ZH[h.reaction] || h.reaction) : '—', cls: h.reaction ? 'rx' : '' },
+        { v: h.aura || '—', cls: 'num' },
+      ])
+      return this.replyInfoCard({
+        title: '队伍时序·本地模拟',
+        subtitle: members.map(m => m.name).join(' / '),
+        badge: `轴长 ${r.duration}s · ${r.hits.length} 击`,
+        footer: '#队伍伤害 用 gcsim 真状态机；本指令为本地模拟，可逐击审计',
+        sections: [
+          {
+            title: '总览',
+            rows: [
+              { k: '总伤', v: fmtInt(r.total), hi: true },
+              { k: 'DPS', v: fmtInt(r.dps), hi: true },
+              { k: '轴长', v: `${r.duration}s` },
+              { k: '击数', v: `${r.hits.length}` },
+            ],
+          },
+          { title: '伤害分摊', rows: shareRows },
+          ...(rxnRows.length ? [{ title: '反应分布', rows: rxnRows }] : []),
+          ...(energyRows.length ? [{ title: '充能需求（反推）', rows: energyRows }] : []),
+          { title: '前 8 击明细', tableHead: ['时刻', '角色', '动作', '伤害', '反应', '附着'], table: hitTable },
+          ...(r.warnings?.length ? [{ title: '注', lines: [r.warnings.slice(0, 3).join('；')] }] : []),
+        ],
+      })
     } catch (err) {
       logger.error(`[队伍时序] ${err.stack || err.message}`)
       await e.reply(`时序模拟失败：${String(err.message || err).slice(0, 200)}`)
@@ -2586,8 +2689,27 @@ export class teamDamageLocal extends plugin {
     const e = this.e
     const kw = String(e.msg || '').replace(/^\s*#?队伍参考手法/, '').trim()
     const mod = await import('./model/ref-rotations.js')
-    await e.reply(mod.formatRefList(kw))
-    return true
+    const list = mod.listRefRotations(kw)
+    if (!list.length) {
+      return this.replyInfoCard({
+        title: '参考手法库',
+        subtitle: kw ? `搜索「${kw}」` : '全部',
+        badge: '0 条',
+        sections: [{ title: '结果', lines: [kw ? `没有匹配「${kw}」的参考手法` : '参考手法库为空'] }],
+      })
+    }
+    const rows = list.map(r => ({
+      k: `${r.id}｜${r.team}`,
+      v: `${String(r.desc || '').slice(0, 60)}｜${r.kind === 'gcsim' ? (r.lastTotal ? `已测 ${Math.round(r.lastTotal).toLocaleString()}` : 'gcsim') : '人工时间轴'}`,
+      wrap: true,
+    }))
+    return this.replyInfoCard({
+      title: '参考手法库',
+      subtitle: kw ? `搜索「${kw}」` : '全部',
+      badge: `${list.length} 条`,
+      footer: '用 #队伍伤害 <队伍> 参考=<id> 以你的面板跑一遍',
+      sections: [{ title: `收录手法（${list.length}）`, rows }],
+    })
   }
 
   /**
@@ -2670,19 +2792,22 @@ export class teamDamageLocal extends plugin {
       return true
     }
 
-    const lines = [`【队伍校准完成】UID ${uid}`, '']
-    for (const [name, r] of Object.entries(summary.entries || {})) {
-      const hit = r.cached ? '缓存命中' : '本次计算'
-      lines.push(`◆ ${name}（${r.gcsimName}）${r.cached ? '' : r.converged ? ' · 已收敛' : ' · 未完全收敛'} · ${hit}`)
-      if (r.stats?.length) lines.push(`   ${r.stats.join(' ')}`)
-    }
-    if (summary.warnings?.length) {
-      lines.push('', '注意：')
-      for (const w of summary.warnings.slice(0, 8)) lines.push(`· ${w}`)
-    }
-    lines.push('', `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（下次整轴计算自动复用）`)
-    await e.reply(lines.join('\n'))
-    return true
+    const calRows = Object.entries(summary.entries || {}).map(([name, r]) => ({
+      k: `${name}（${r.gcsimName}）`,
+      v: `${r.cached ? '缓存命中' : r.converged ? '已收敛 · 本次计算' : '未完全收敛 · 本次计算'}${r.stats?.length ? '　' + r.stats.join(' ') : ''}`,
+      hi: !r.cached && r.converged,
+      wrap: true,
+    }))
+    return this.replyInfoCard({
+      title: '队伍校准完成',
+      subtitle: `UID ${uid}`,
+      badge: `${calRows.length} 人`,
+      footer: `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（下次整轴计算自动复用）`,
+      sections: [
+        { title: '校准结果', rows: calRows },
+        ...(summary.warnings?.length ? [{ title: '注意', lines: summary.warnings.slice(0, 8).map(w => `<span class="dim">${w}</span>`) }] : []),
+      ],
+    })
   }
 
   /** 没装 miao-plugin 时的提示（面板与伤害引擎都来自它） */
@@ -2695,10 +2820,9 @@ export class teamDamageLocal extends plugin {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return false // 没装 miao-plugin：不接管指令，让原插件（若有）处理
     const e = this.e
-    const match = String(e.msg || '').match(/^\s*#?队伍(单击|单次)(文本|纯文字)?([\s\S]*)$/)
+    const match = String(e.msg || '').match(/^\s*#?队伍(单击|单次)([\s\S]*)$/)
     if (!match) return false
-    const isText = !!match[2]
-    let rest = String(match[3] || '')
+    let rest = String(match[2] || '')
 
     // UID 可写在任意位置（#队伍伤害189746685 胡桃,钟离 与 #队伍伤害 胡桃,钟离 189746685 都认）
     let uid = ''
@@ -2746,11 +2870,6 @@ export class teamDamageLocal extends plugin {
     if (result.unknown?.length) warns.push(`未识别：${result.unknown.join('、')}`)
     if (warns.length) await e.reply(warns.join('\n'), true)
 
-    if (isText) {
-      await e.reply(buildTeamText(result))
-      return true
-    }
-
     const cardData = buildCardView(result)
     let img = null
     try {
@@ -2766,16 +2885,14 @@ export class teamDamageLocal extends plugin {
   /**
    * 整轴伤害： #队伍伤害 木偶,奥黛塔,阿罗夏,尼可 [UID]
    *           #队伍伤害 木偶:重击x2+E+Q, 奥黛塔:E+Q+EE, 阿罗夏:E+Q, 尼可:E+Q
-   *           #队伍伤害文本 …
    */
   async axis () {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return false
     const e = this.e
-    const match = String(e.msg || '').match(/^\s*#?队伍(伤害|整?轴|手法|轴伤)(文本|纯文字)?([\s\S]*)$/)
+    const match = String(e.msg || '').match(/^\s*#?队伍(伤害|整?轴|手法|轴伤)([\s\S]*)$/)
     if (!match) return false
-    const isText = !!match[2]
-    let rest = String(match[3] || '')
+    let rest = String(match[2] || '')
 
     // UID（任意位置）
     let uid = ''
@@ -2793,7 +2910,6 @@ export class teamDamageLocal extends plugin {
         '#队伍伤害 雷电将军,行秋,香菱,班尼特 生成手法   AI 搜索+校验后给手法',
         '#队伍伤害 雷电将军,行秋,香菱,班尼特 优化手法   KQM套用+变异搜索找最高DPS',
         '#队伍伤害 队伍=火神,希诺宁,奶奶,班尼特 脚本=火神队   完整 gcsim 脚本',
-        '#队伍伤害文本 …                           纯文字版',
         '#队伍单击 胡桃,钟离,夜兰,莫娜              单次代表技能口径（旧 #队伍伤害）',
         '',
         '可选参数（写在末尾）：',
@@ -3122,7 +3238,7 @@ export class teamDamageLocal extends plugin {
           await e.reply([`UID${uid} 没有可计算的角色`, result.missing?.length ? `缺少面板：${result.missing.join('、')}` : ''].filter(Boolean).join('\n'))
           return true
         }
-        if (isText) { await e.reply(buildAxisText(result)); return true }
+
         const cardData = buildAxisView(result)
         const kqmImg = await renderCard(e, 'team-damage-axis', cardData)
         await e.reply([kqmImg, `手法来源：KQM 手法库 ${kqmHit.cand.id}`].filter(Boolean).join('\n'))
@@ -3273,11 +3389,6 @@ export class teamDamageLocal extends plugin {
     const actionWarns = (result.notes || []).filter(n => /未识别角色|无「/.test(n))
     if (actionWarns.length) await e.reply(actionWarns.join('\n'), true)
 
-    if (isText) {
-      await e.reply(buildAxisText(result))
-      return true
-    }
-
     const cardData = buildAxisView(result)
     let img = null
     try {
@@ -3396,12 +3507,18 @@ export class teamDamageLocal extends plugin {
   }
 }
 
-/* 供离线测试直接调用 */
+/* 供离线测试直接调用
+ * ⚠ 不能把带 .prototype 的类（TeamProfileDmg）放进这里：Yunzai/TRSS 加载器会遍历
+ * 模块所有导出并 new 一遍当插件类，TeamProfileDmg 不继承 plugin 基类、没有 task
+ * 字段，collectTask 读 undefined.cron 直接抛「插件加载错误 team-damage」。
+ * 需要它时用 export const TeamProfileDmg 单独导出？同样会被遍历 —— 挂到函数属性上。 */
 export const __internals = {
   CONFIG, parseTeamInput, parseMemberMods, loadTeamMembers, buildCtx,
   buffsForTarget, runTeamCalc, buildCardView, buildTeamText, fillTitle,
   ROLE_TEAM_BUFFS, WEAPON_TEAM_BUFFS, ARTIS_TEAM_BUFFS, RESONANCE,
-  TeamProfileDmg,
   runAxisCalc, runAxisAuto, buildAxisView, buildAxisText, parseAxisOptions, stripAxisOptions,
   EXTRA_DETAILS, AXIS_ACTIONS, filterBuffsByState, matchPreset, parseRotationSpec,
+  /** 函数属性不会被加载器 new（无 .prototype 判断走 loadPlugin 的 p?.prototype 检查前的 forEach，
+   *  但 forEach 是对所有导出值做 loadPlugin —— loadPlugin 有 p?.prototype 守卫，类不能放这里） */
+  get TeamProfileDmg () { return TeamProfileDmg },
 }

@@ -13,21 +13,21 @@
     html, body { width: 660px; }
     body {
       font-family: 'YS', 'Microsoft YaHei', 'PingFang SC', sans-serif;
-      font-size: 16px; color: #e9ebf3; background: #14161f;
+      font-size: 16px; color: #f3e8dd; background: #1c1410;
       transform: scale(1.4); transform-origin: 0 0;
     }
     #container {
       width: 660px; padding: 0 0 12px; position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #1b1e2b 0%, #14161f 100%);
+      background: linear-gradient(180deg, #241a13 0%, #1c1410 100%);
     }
 
     .m { --accent: #ff7a4d; --accent-soft: rgba(255,122,77,.14); }
-    .m.elem-hydro   { --accent: #4fc3f7; --accent-soft: rgba(79,195,247,.14); }
-    .m.elem-cryo    { --accent: #9fd8ff; --accent-soft: rgba(159,216,255,.14); }
-    .m.elem-electro { --accent: #b48aff; --accent-soft: rgba(180,138,255,.14); }
-    .m.elem-anemo   { --accent: #6ee7c8; --accent-soft: rgba(110,231,200,.14); }
+    .m.elem-hydro   { --accent: #ffb36b; --accent-soft: rgba(255,179,107,.14); }
+    .m.elem-cryo    { --accent: #ffcf9a; --accent-soft: rgba(255,190,130,.14); }
+    .m.elem-electro { --accent: #ff9a8a; --accent-soft: rgba(255,154,138,.14); }
+    .m.elem-anemo   { --accent: #ffc37a; --accent-soft: rgba(255,195,122,.14); }
     .m.elem-geo     { --accent: #f2c96b; --accent-soft: rgba(242,201,107,.14); }
-    .m.elem-dendro  { --accent: #a5e34f; --accent-soft: rgba(165,227,79,.14); }
+    .m.elem-dendro  { --accent: #ffd479; --accent-soft: rgba(255,212,121,.14); }
 
     /* ── 顶栏：标题 + 队伍总伤（lolomi 大数字风格）── */
     .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 16px 18px 8px; }
@@ -41,7 +41,7 @@
     /* ── 概览条：总伤 / DPS / 时长 ── */
     .overview {
       display: flex; gap: 10px; margin: 0 18px 12px; padding: 10px 12px;
-      border-radius: 12px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 12px; background: rgba(255,190,130,.055); border: 1px solid rgba(255,180,110,.14);
     }
     .overview .cell { flex: 1; min-width: 0; }
     .overview .cell.wide { flex: 1.6; }
@@ -54,17 +54,17 @@
     /* ── 手法 / 星超导条 ── */
     .rotation {
       margin: 0 18px 12px; padding: 9px 12px; border-radius: 12px;
-      background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07);
-      font-size: 14px; line-height: 1.5; color: #cfd6ea;
+      background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14);
+      font-size: 14px; line-height: 1.5; color: #e8d5c0;
     }
     .rotation b { color: #ffd479; font-weight: 700; margin-right: 6px; }
     .stellar {
       display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
       margin: 0 18px 12px; padding: 8px 12px; border-radius: 12px;
-      background: rgba(159,216,255,.07); border: 1px solid rgba(159,216,255,.2);
+      background: rgba(255,190,130,.07); border: 1px solid rgba(255,190,130,.2);
       font-size: 13px;
     }
-    .stellar b { color: #9fd8ff; font-size: 13.5px; }
+    .stellar b { color: #ffcf9a; font-size: 13.5px; }
     .stellar .sv { font-family: 'Number'; font-size: 13px; }
     .stellar .sv.gold { color: #ffd479; }
     .stellar .sn { flex: 1 1 100%; font-size: 11px; opacity: .5; margin-top: 2px; }
@@ -74,19 +74,19 @@
     .stack > div {
       display: flex; align-items: center; justify-content: center;
       font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden;
-      text-shadow: 0 1px 3px rgba(0,0,0,.35);
+      text-shadow: 0 1px 3px rgba(20,12,6,.4);
     }
 
     /* ═══ lolomi 风格角色卡：立绘横幅 + 面板五维 ═══ */
     .member {
       position: relative; margin: 0 18px 14px; border-radius: 14px; overflow: hidden;
       background: linear-gradient(180deg, var(--accent-soft), rgba(255,255,255,.02) 70%);
-      border: 1px solid rgba(255,255,255,.08);
+      border: 1px solid rgba(255,180,110,.14);
     }
     .member .hero {
       position: relative; height: 118px; overflow: hidden;
       background: linear-gradient(115deg, rgba(10,12,18,.92) 0%, rgba(10,12,18,.55) 55%, rgba(10,12,18,.15) 100%);
-      border-bottom: 1px solid rgba(255,255,255,.08);
+      border-bottom: 1px solid rgba(255,180,110,.14);
     }
     .member .hero .art {
       position: absolute; right: -12px; top: -34px; width: 300px; height: 210px;
@@ -98,7 +98,7 @@
     .member .hero .face {
       position: absolute; left: 14px; top: 16px; width: 86px; height: 86px;
       border-radius: 12px; background: #0e1118 center/cover no-repeat;
-      border: 1px solid rgba(255,255,255,.18); box-shadow: 0 4px 14px rgba(0,0,0,.45);
+      border: 1px solid rgba(255,190,130,.22); box-shadow: 0 4px 14px rgba(0,0,0,.45);
     }
     .member .hero .who { position: absolute; left: 114px; top: 18px; }
     .member .hero .nm { font-size: 23px; font-weight: 700; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
@@ -112,7 +112,7 @@
       position: absolute; left: 114px; bottom: 12px; display: flex; align-items: center; gap: 7px;
       font-size: 13.5px; text-shadow: 0 1px 4px rgba(0,0,0,.6);
     }
-    .member .hero .weap img { width: 30px; height: 30px; border-radius: 7px; background: rgba(14,17,24,.8); border: 1px solid rgba(255,255,255,.14); }
+    .member .hero .weap img { width: 30px; height: 30px; border-radius: 7px; background: rgba(14,17,24,.8); border: 1px solid rgba(255,190,130,.18); }
     .member .hero .weap i { font-style: normal; opacity: .65; font-size: 12px; }
     .member .hero .dmg {
       position: absolute; right: 16px; bottom: 10px; text-align: right;
@@ -127,7 +127,7 @@
 
     /* 面板五维（lolomi 表格风：图标+名称+数值+突破绿字） */
     .pnl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 10px 16px 8px; }
-    .pnl .row { display: flex; align-items: center; gap: 8px; padding: 4.5px 0; border-bottom: 1px dashed rgba(255,255,255,.07); font-size: 14px; }
+    .pnl .row { display: flex; align-items: center; gap: 8px; padding: 4.5px 0; border-bottom: 1px dashed rgba(255,180,110,.14); font-size: 14px; }
     .pnl .row:nth-last-child(-n+2) { border-bottom: none; }
     .pnl .row .ic { flex: none; width: 18px; height: 18px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
       font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
@@ -140,7 +140,7 @@
     .meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
     .meta .set {
       font-size: 12.5px; padding: 3px 10px; border-radius: 8px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #d5dbea;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #e0cdb8;
     }
     .meta .set b { font-family: 'Number'; color: #ffd479; margin-left: 4px; }
     .meta .tal {
@@ -155,9 +155,9 @@
     .rows .r {
       display: flex; align-items: baseline; gap: 8px; font-size: 14px;
       padding: 6px 10px; border-radius: 8px; margin-bottom: 3px;
-      background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06);
+      background: rgba(255,190,130,.055); border: 1px solid rgba(255,255,255,.06);
     }
-    .rows .r.head { background: rgba(0,0,0,.32); font-size: 12.5px; opacity: .85; border: none; padding: 4px 10px; }
+    .rows .r.head { background: rgba(20,12,6,.4); font-size: 12.5px; opacity: .85; border: none; padding: 4px 10px; }
     .rows .r.off { opacity: .45; }
     .rows .act { flex: 1.5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rows .st { flex: none; width: 74px; font-size: 12px; opacity: .62; }
@@ -167,7 +167,7 @@
     .rows .r.head .vv2 { color: inherit; }
 
     /* ── 逐击伤害 ── */
-    .hits { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .hits { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
     .hits .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
     .hits .h .t { font-size: 14px; font-weight: 700; }
     .hits .h .s { font-size: 11.5px; opacity: .55; font-family: 'Number'; }
@@ -180,34 +180,34 @@
     .hits .hr .dv { flex: none; width: 76px; text-align: right; font-family: 'Number'; color: #fff; }
     .hits .hr .sh { flex: none; width: 44px; text-align: right; font-family: 'Number'; font-size: 11.5px; opacity: .45; }
     .hits .hz { display: flex; gap: 5px; flex-wrap: wrap; margin: 1px 0 0 53px; }
-    .hits .hz .zk { font-size: 10.5px; font-family: 'Number'; color: #9ab; opacity: .78; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.05); }
+    .hits .hz .zk { font-size: 10.5px; font-family: 'Number'; color: #c9a985; opacity: .78; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.05); }
     .hits .hz .zk.hi { color: #ffd479; background: rgba(255,212,121,.12); }
     .hits .hbuffs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0 53px; }
     .hits .hbuffs .bf {
       font-size: 10.5px; padding: 1px 6px; border-radius: 7px; line-height: 1.45;
-      background: rgba(110,231,200,.09); border: 1px solid rgba(110,231,200,.22); color: #a8e6d4;
+      background: rgba(255,195,122,.09); border: 1px solid rgba(255,195,122,.22); color: #a8e6d4;
     }
     .hits .hbuffs .bf i { font-style: normal; font-family: 'Number'; color: #ffd479; margin-left: 3px; }
 
     /* ── 图表 ── */
-    .chart { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .chart { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
     .chart .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
     .chart .h .t { font-size: 14px; font-weight: 700; }
     .chart .h .s { font-size: 11.5px; opacity: .55; font-family: 'Number'; }
-    .tl { display: flex; align-items: flex-end; gap: 2px; height: 78px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .tl { display: flex; align-items: flex-end; gap: 2px; height: 78px; border-bottom: 1px solid rgba(255,190,130,.18); }
     .tl .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
-    .tl .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(159,216,255,.85), rgba(159,216,255,.22)); }
+    .tl .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(255,190,130,.85), rgba(255,190,130,.22)); }
     .tl .col.peak > i { background: linear-gradient(180deg, rgba(255,212,121,.95), rgba(255,212,121,.35)); }
     .tl .col > em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-style: normal; font-family: 'Number'; font-size: 10px; opacity: .75; white-space: nowrap; }
     .tlx { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .45; margin-top: 3px; font-family: 'Number'; }
-    .hg { display: flex; align-items: flex-end; gap: 3px; height: 78px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .hg { display: flex; align-items: flex-end; gap: 3px; height: 78px; border-bottom: 1px solid rgba(255,190,130,.18); }
     .hg .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
-    .hg .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(159,216,255,.85), rgba(159,216,255,.25)); }
+    .hg .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(255,190,130,.85), rgba(255,190,130,.25)); }
     .hg .col > em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-style: normal; font-family: 'Number'; font-size: 10px; opacity: .7; white-space: nowrap; }
     .hgx { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .45; margin-top: 3px; font-family: 'Number'; }
 
     /* 伤害来源 */
-    .sec-src { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .sec-src { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
     .sec-src .t { font-size: 14px; font-weight: 700; margin-bottom: 7px; }
     .sec-src .sr { display: flex; justify-content: space-between; font-size: 13px; padding: 2.5px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
     .sec-src .sr:last-child { border-bottom: none; }

@@ -11,25 +11,25 @@
     html, body { width: 660px; }
     body {
       font-family: 'YS', 'Microsoft YaHei', 'PingFang SC', sans-serif;
-      font-size: 16px; color: #e9ebf3; background: #14161f;
+      font-size: 16px; color: #f3e8dd; background: #1c1410;
       transform: scale(1.4); transform-origin: 0 0;
     }
     #container {
       width: 660px; padding: 18px 18px 14px; position: relative; overflow: hidden;
       background:
         radial-gradient(circle at 90% -8%, rgba(255,122,77,.18), transparent 55%),
-        radial-gradient(circle at 4% 4%, rgba(79,195,247,.14), transparent 50%),
-        linear-gradient(180deg, #1b1e2b 0%, #14161f 100%);
+        radial-gradient(circle at 4% 4%, rgba(255,179,107,.14), transparent 50%),
+        linear-gradient(180deg, #241a13 0%, #1c1410 100%);
     }
 
     /* 元素主题色 */
     .m { --accent: #ff7a4d; --accent-soft: rgba(255,122,77,.14); }
-    .m.elem-hydro   { --accent: #4fc3f7; --accent-soft: rgba(79,195,247,.14); }
-    .m.elem-cryo    { --accent: #9fd8ff; --accent-soft: rgba(159,216,255,.14); }
-    .m.elem-electro { --accent: #b48aff; --accent-soft: rgba(180,138,255,.14); }
-    .m.elem-anemo   { --accent: #6ee7c8; --accent-soft: rgba(110,231,200,.14); }
+    .m.elem-hydro   { --accent: #ffb36b; --accent-soft: rgba(255,179,107,.14); }
+    .m.elem-cryo    { --accent: #ffcf9a; --accent-soft: rgba(255,190,130,.14); }
+    .m.elem-electro { --accent: #ff9a8a; --accent-soft: rgba(255,154,138,.14); }
+    .m.elem-anemo   { --accent: #ffc37a; --accent-soft: rgba(255,195,122,.14); }
     .m.elem-geo     { --accent: #f2c96b; --accent-soft: rgba(242,201,107,.14); }
-    .m.elem-dendro  { --accent: #a5e34f; --accent-soft: rgba(165,227,79,.14); }
+    .m.elem-dendro  { --accent: #ffd479; --accent-soft: rgba(255,212,121,.14); }
 
     /* ── 顶栏 ── */
     .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
@@ -44,27 +44,27 @@
       position: relative; display: flex; gap: 14px; padding: 14px;
       margin-bottom: 12px; border-radius: 14px;
       background: linear-gradient(120deg, var(--accent-soft), rgba(255,255,255,.03) 62%);
-      border: 1px solid rgba(255,255,255,.07);
+      border: 1px solid rgba(255,180,110,.14);
       border-left: 4px solid var(--accent);
     }
     .member.is-main { border-color: rgba(255,212,121,.55); border-left-color: #ffd479; box-shadow: 0 0 0 1px rgba(255,212,121,.22); }
     .face {
       width: 92px; height: 92px; border-radius: 12px; flex: none;
       background: #222633 center/cover no-repeat;
-      border: 1px solid rgba(255,255,255,.12);
+      border: 1px solid rgba(255,190,130,.18);
     }
     .info { flex: 1; min-width: 0; }
     .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .name { font-size: 22px; font-weight: 700; }
     .tag {
       font-size: 12px; padding: 2px 8px; border-radius: 20px;
-      background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); opacity: .92;
+      background: rgba(255,255,255,.09); border: 1px solid rgba(255,190,130,.18); opacity: .92;
     }
     .tag.elem { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
     .tag.main { color: #14161f; background: #ffd479; border-color: #ffd479; font-weight: 700; }
     .tag.mod { color: #8be0a4; border-color: rgba(139,224,164,.5); background: rgba(139,224,164,.12); }
     .weapon { margin-top: 7px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-    .weapon img { width: 34px; height: 34px; border-radius: 7px; background: #222633; border: 1px solid rgba(255,255,255,.12); }
+    .weapon img { width: 34px; height: 34px; border-radius: 7px; background: #222633; border: 1px solid rgba(255,190,130,.18); }
     .weapon span.w { opacity: .95; }
     .weapon span.a { opacity: .6; font-size: 12px; }
 
@@ -84,13 +84,13 @@
     .items { margin-top: 9px; display: flex; gap: 8px; flex-wrap: wrap; }
     .item {
       font-size: 13px; padding: 4px 9px; border-radius: 8px;
-      background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.07);
+      background: rgba(0,0,0,.28); border: 1px solid rgba(255,180,110,.14);
     }
     .item.cur { border-color: var(--accent); color: var(--accent); }
     .item em { font-style: normal; font-family: 'Number'; color: #fff; margin-left: 5px; }
     .item.cur em { color: var(--accent); }
 
-    .buff-list { margin-top: 9px; border-top: 1px dashed rgba(255,255,255,.12); padding-top: 8px; }
+    .buff-list { margin-top: 9px; border-top: 1px dashed rgba(255,190,130,.18); padding-top: 8px; }
     .buff-list .t { font-size: 12px; opacity: .55; margin-bottom: 5px; }
     .buff-list .b { font-size: 12.5px; opacity: .82; line-height: 1.55; }
     .buff-list .b::before { content: '· '; opacity: .6; }
@@ -98,7 +98,7 @@
     .empty { padding: 26px; text-align: center; opacity: .6; font-size: 15px; }
 
     /* ── 底栏 ── */
-    .foot { margin-top: 6px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 9px; }
+    .foot { margin-top: 6px; border-top: 1px solid rgba(255,180,110,.14); padding-top: 9px; }
     .foot .n { font-size: 11.5px; opacity: .48; line-height: 1.6; }
     .foot .n::before { content: '· '; }
     .foot .time { text-align: right; font-size: 11px; opacity: .35; margin-top: 5px; }
