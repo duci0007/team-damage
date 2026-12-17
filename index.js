@@ -180,7 +180,10 @@ if (CONFIG.enabled !== false) {
  * 只替换 CONFIG 对象内容、保持引用不变；priority/rule 在插件构造时已固化，
  * 改 priority 仍需重载 Yunzai 才生效。
  */
-export function reloadConfig () {
+// 必须是箭头函数：普通函数带 .prototype，会被 Yunzai/TRSS 加载器当成插件类去 new，
+// 而此处 new 出来的对象是 CONFIG（无 task 字段），导致 collectTask 读 undefined.cron 抛错。
+// 箭头函数无 .prototype，加载器会跳过；Guoba 面板通过 mod.reloadConfig?.() 调用不受影响。
+export const reloadConfig = () => {
   const fresh = loadConfig()
   for (const k of Object.keys(CONFIG)) {
     if (!(k in fresh)) delete CONFIG[k]
