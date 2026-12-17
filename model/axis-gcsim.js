@@ -1,0 +1,641 @@
+/**
+ * gcsim 整轴计算（默认路径）
+ *
+ * 与 model/axis.js 的手工路径的区别：
+ *   手工路径：逐动作填「伤害项 × 段数」，跳数/层数/快照全靠人工估 → 易错
+ *   gcsim 路径：动作交给状态机，逐帧结算 → 跳数/快照/层数/反应全涌现
+ *
+ * 流程：
+ *   ① 覆盖判定：4 人都在 WASM 支持列表 → 走 gcsim；否则返回 { unsupported }
+ *   ② 面板翻译：model/config.js 的 charSection（final 模式）
+ *   ③ 手法：用户显式 / 队伍预设 / 自动拼轴（model/rotations.js）
+ *   ④ 跑模拟：model/gcsim-runner.js（支持 duration / iterations）
+ *   ⑤ 解析：总伤 / DPS / 角色分布 / 最强一击 / 来源明细
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
+import { runSim, runIterations, runDualCaliber, isSupported, getGcsim, rewriteOptions } from './gcsim-runner.js'
+import { buildAutoRotation, actionDuration } from './rotations.js'
+import { matchPreset } from './axis.js'
+import { abilityZh } from './ability-zh.js'
+import { buffZh, formatMod } from './buff-zh.js'
+import { simulatePolestarStacks, stacksToMult } from './stellar-condcut.js'
+
+const _dir = path.dirname(fileURLToPath(import.meta.url))
+/** 插件根目录：不依赖 process.cwd()，从任何目录启动都能找到资源 */
+const PLUGIN_ROOT = path.join(_dir, '..')
+/** miao-plugin 根目录（与本插件同级） */
+const MIAO_ROOT = path.join(PLUGIN_ROOT, '..', 'miao-plugin')
+
+/** 注入 miao 模型（供面板 delta 计算扣除武器副词条） */
+let _miaoInjected = false
+export async function ensureMiao () {
+  if (_miaoInjected) return true
+  try {
+    const m = await import(pathToFileURL(path.join(MIAO_ROOT, 'models/index.js')).href)
+    injectMiao({ Weapon: m.Weapon, Character: m.Character, Player: m.Player })
+    _miaoInjected = true
+    return true
+  } catch (_) { return false }
+}
+
+/**
+ * 把「角色 + 动作」序列翻译成 gcsim 脚本行。
+ * 连续同一角色的动作合并成一行（gcsim 语法：`char action, action;`）。
+ * 切人时自动插入 `active <char>;`（gcsim 要求先声明场上角色）。
+ *
+ * 无法映射的角色/动作**不允许静默丢弃**：写入 opts.warnings 上报。
+ * 预设里的「倒影」这类 gcsim 无法表达的后台效果必须让上层知道结果被降级了。
+ *
+ * @param {Array<[string,string]>} segs [角色名, 动作]
+ * @param {{ warnings?: string[]|null }} [opts]
+ * @returns {string} gcsim 脚本片段
+ */
+export function segsToGcsimScript (segs, { warnings = null } = {}) {
+  const lines = []
+  let cur = null
+  let acts = []
+  const warn = (msg) => {
+    if (Array.isArray(warnings) && !warnings.includes(msg)) warnings.push(msg)
+  }
+  // 剑/长枪角色 gcsim 要求 charge 前必须有一次 attack（NormalCounter>0），
+  // 否则直接报 `xxx: need to use attack right before charge` 整条 gcsim 路径失败。
+  // 自动拼轴里 loop='重击' 的胡桃/刻晴/绫华/菲林斯等都会踩这个坑 → 这里在
+  // 需要时自动补一个 attack（不改变其他角色的动作序列）。
+  const CHARGE_NEEDS_ATTACK = new Set(['sword', 'polearm'])
+  // 允许无前置普攻直接重击的特例（gcsim 源码里覆盖了 NextQueueItemIsValid）
+  const CHARGE_FREE = new Set(['skirk', 'arlecchino', 'furina'])
+  let lastAct = ''   // 当前行上一个动作关键字（用于判断 charge 前是否有 attack）
+  const flush = () => {
+    if (cur && acts.length) lines.push(`${cur} ${acts.join(', ')};`)
+    cur = null
+    acts = []
+    lastAct = ''
+  }
+  for (const [charName, action] of segs) {
+    const gName = toGcsimChar(charName)
+    if (!gName) { warn(`角色「${charName}」没有 gcsim 映射，已跳过`); continue }
+    const gAction = actionToGcsim(action)
+    if (!gAction) { warn(`动作「${action}」没有 gcsim 映射，已跳过`); continue }
+    if (cur !== gName) {
+      flush()
+      cur = gName
+      // 首次与切人都要声明场上角色（gcsim 要求）
+      lines.push(`active ${gName};`)
+    }
+    // 多动作别名（EE → "skill, skill"）在这里展开成多个动作
+    const expanded = String(gAction).split(',').map(x => x.trim()).filter(Boolean)
+    for (const act of expanded) {
+      if (act === 'charge' && lastAct !== 'attack' && !CHARGE_FREE.has(gName)) {
+        const wt = weaponTypeOf(charName)
+        if (wt && CHARGE_NEEDS_ATTACK.has(wt)) {
+          acts.push('attack')
+          lastAct = 'attack'
+        }
+      }
+      acts.push(act)
+      lastAct = act
+    }
+  }
+  flush()
+  return lines.join('\n')
+}
+
+/**
+ * 从用户粘贴的 gcsim 脚本里剥掉「全局行」。
+ *
+ * options / target 由本模块统一生成：
+ *   · options 里的 iteration/workers 必须由我们控制（否则多迭代失效）
+ *   · target 的 pos/radius 必须统一（否则玛薇卡这类冲撞技会打空）
+ * energy 行默认保留：用户自定义的能量掉落是手法的一部分；只有调用方显式
+ * 用 start_energy 覆盖时才丢弃（runGcsimAxis 会补一条标准掉落）。
+ * active 是用户脚本的一部分（决定开场角色与首条指令），必须保留；
+ * 如果用户没写，后面会补一条。
+ * 其余行（含 fn 定义、for/while 循环、注释）原样保留。
+ *
+ * @param {string} script
+ * @param {{ keepEnergy?: boolean }} [opts] keepEnergy=false 时连 energy 行一起丢弃
+ */
+export function stripGlobalLines (script, { keepEnergy = true } = {}) {
+  const out = []
+  for (const line of String(script || '').split(/\r?\n/)) {
+    const t = line.trim()
+    if (!t) { out.push(''); continue }
+    if (/^(options|target)\b/i.test(t)) continue
+    if (/^energy\b/i.test(t) && !keepEnergy) continue
+    out.push(line)
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+/**
+ * 中文/简称动作名 → gcsim 动作关键字。
+ * 允许返回多动作串（如 EE → 'skill, skill'，由 segsToGcsimScript 展开）。
+ * 返回 null 表示无法映射 —— 调用方必须收集成 warning，不能静默丢。
+ */
+export function actionToGcsim (action) {
+  const a = String(action || '').trim()
+  if (!a) return null
+  if (/^(E|战技)$/i.test(a)) return 'skill'
+  if (/^(Q|爆发)$/i.test(a)) return 'burst'
+  if (/^(EE|战技×2|战技x2|E×2)$/i.test(a)) return 'skill, skill'
+  if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
+  if (/重击|charge/i.test(a)) return 'charge'
+  if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
+  if (/下落|plunge/i.test(a)) return 'plunge'
+  if (/跳|jump/i.test(a)) return 'jump'
+  if (/冲刺|dash/i.test(a)) return 'dash'
+  if (/瞄准|aim|射击/i.test(a)) return 'aim'
+  return null
+}
+
+/**
+ * 读 miao 面板 + 翻译成 gcsim char 段。
+ * @returns {{ lines: string[], unsupported: string[], charMap: Object }}
+ */
+export async function buildCharSections (calcable) {
+  await ensureMiao()
+  // 面板校准（model/calibrate.js）是可选的：它给出的 stats 行直接对齐 miao 面板，
+  // 比 delta 反推更准。导出缺失（并行开发中）或校准失败时静默退回 delta，不阻断主路径。
+  let calibratedStats = null
+  try {
+    const mod = await import('./calibrate.js')
+    if (typeof mod.loadCalibratedStats === 'function') {
+      calibratedStats = await mod.loadCalibratedStats(calcable)
+    }
+  } catch (_) { calibratedStats = null }
+  const lines = []
+  const unsupported = []
+  const charMap = {}
+  for (const m of calcable) {
+    const gName = toGcsimChar(m.name)
+    if (!gName) { unsupported.push(m.name); continue }
+    // 覆盖判定必须按「当前实际后端」来：
+    //   exe（v2.50.0）支持 sandrone/skirk 等新角色，
+    //   而 data/gcsim-supported.json 是旧 WASM 的 113 角色清单，不含它们。
+    // 这里用 gcsim-engine.canRun 统一判断（exe 优先、wasm 兜底），
+    // 否则木偶队会被误判「WASM 未实装」而静默回退 miao。
+    const { canRun } = await import('./gcsim-engine.js')
+    if (!await canRun(gName)) { unsupported.push(m.name); continue }
+    // charSection 需要 { av, char, sets, name }；有校准结果时直接用它
+    const sec = charSection(
+      { char: m.char, av: m.av, sets: m.sets, name: m.name },
+      { calibratedStats: calibratedStats?.[m.name] || null },
+    )
+    if (!sec.length) { unsupported.push(m.name); continue }
+    lines.push(...sec, '')
+    charMap[m.name] = gName
+  }
+  return { lines, unsupported, charMap }
+}
+
+/**
+ * 用 gcsim 算整轴。
+ *
+ * @param {Object} o
+ * @param {Array}  o.calcable   成员（含 char/av/sets/name/cons）
+ * @param {Object} [o.rotation] 显式手法（parseRotationSpec 结果）
+ * @param {number} [o.enemyLv]
+ * @param {number} [o.duration] 轴长（秒）；null = 用预设/自动拼轴的时长
+ * @param {number} [o.iterations] 迭代次数（>1 走 aggregator，默认 1）
+ * @param {number} [o.startEnergy] 开局能量（null = gcsim 默认满能量）
+ * @param {boolean} [o.ignoreBurstEnergy] 忽略爆发能量限制
+ * @param {boolean} [o.dualCaliber] 是否同时算「期望 + 全暴击」两口径
+ * @param {Object} [o.preset] 指定队伍预设
+ * @returns {Object} { ok, unsupported?, ... }
+ */
+export async function runGcsimAxis ({
+  calcable, rotation = null, enemyLv = 100, duration = null,
+  iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
+  dualCaliber = false, preset = null, onProgress = null,
+}) {
+  const { lines: charLines, unsupported, charMap } = await buildCharSections(calcable)
+  if (unsupported.length) {
+    return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
+  }
+  const names = calcable.map(m => m.name)
+  /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
+  const warnings = []
+
+  // ── 手法 ──
+  let scriptBody = ''
+  let rotationText = ''
+  let autoDur = null
+  /** 预设指定了脚本文件（脚本自带循环，外层不能再包） */
+  let presetScriptFile = null
+  if (rotation?.rawScript) {
+    // 用户直接粘 gcsim 脚本（可含 fn / for / while / pick_up_crystallize 等高级语法）。
+    // 只抽走 options / target 这类全局行由本函数统一重写，其余原样保留，
+    // 否则用户脚本里的 target 位置会和我们的冲突。
+    // energy 行：start_energy 显式覆盖时丢弃（下面补标准掉落），否则保留用户设定。
+    const cleaned = stripGlobalLines(rotation.rawScript, { keepEnergy: startEnergy == null })
+    // 用户没写 active 时补一条（gcsim 要求先声明场上角色）
+    const hasActive = /^\s*active\s+\w+/m.test(cleaned)
+    const firstG = charMap[names[0]] || toGcsimChar(names[0])
+    scriptBody = hasActive ? cleaned : `active ${firstG};\n\n${cleaned}`
+    rotationText = rotation.summary || '自定义 gcsim 脚本'
+    autoDur = rotation.durationSec ?? null
+  } else if (rotation?.list?.length) {
+    // 显式手法：角色:动作xN
+    const segs = []
+    for (const item of rotation.list) {
+      for (const { action, n } of item.actions) {
+        for (let i = 0; i < n; i++) segs.push([item.name, action])
+      }
+    }
+    scriptBody = segsToGcsimScript(segs, { warnings })
+    rotationText = rotation.list.map(x => `${x.name} ${x.actions.map(a => a.action + (a.n > 1 ? `×${a.n}` : '')).join('+')}`).join(' ｜ ')
+    // 单轮时长：显式手法没给 durationSec 时，用帧数据估（否则 useDur=120 但
+    // oneLoop=null → 循环包装不生效，120s 只跑一遍手法，总伤会低一个数量级）
+    if (rotation.durationSec) {
+      autoDur = rotation.durationSec
+    } else {
+      try {
+        const frames = await loadFrames()
+        let acc = 0
+        for (const [cn, act] of segs) acc += actionDuration(frames, cn, act) || 1
+        autoDur = acc > 0 ? acc : null
+      } catch { autoDur = null }
+    }
+  } else {
+    // 队伍预设（如有）或角色默认手法自动拼轴
+    const presetHit = preset || matchPreset(names)
+    if (presetHit?.scriptFile) {
+      // 预设指定脚本文件：从 config/scripts/ 读（玛薇卡这类依赖夜魂值/
+      // 冲刺取消机制的角色，只能靠脚本表达，动作序列会掉 3 倍伤害）
+      const sp = path.join(PLUGIN_ROOT, 'config', 'scripts', presetHit.scriptFile)
+      try {
+        const raw = fs.readFileSync(sp, 'utf8')
+        // 去掉注释行，保留 fn/while/if 等全部逻辑
+        scriptBody = raw.split('\n').filter(l => !/^\s*#/.test(l)).join('\n').trim()
+        const hasActive = /^\s*active\s+\w+/m.test(scriptBody)
+        if (!hasActive) {
+          const firstG = charMap[names[0]] || toGcsimChar(names[0])
+          scriptBody = `active ${firstG};\n\n${scriptBody}`
+        }
+        rotationText = presetHit.rotationText || `脚本：${presetHit.scriptFile}`
+        autoDur = presetHit.durationSec || null
+        presetScriptFile = presetHit.scriptFile
+        warnings.push(`使用预设脚本 ${presetHit.scriptFile}`)
+      } catch (err) {
+        warnings.push(`预设脚本 ${presetHit.scriptFile} 读取失败（回退自动拼轴）：${err.message}`)
+        const frames = await loadFrames()
+        const auto = buildAutoRotation(names, frames)
+        if (!auto.segs.length) return { ok: false, reason: '无法拼出手法' }
+        scriptBody = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings })
+        rotationText = auto.timeline.map(s => `${s.char}${s.action}`).join(' → ')
+        autoDur = auto.totalSec
+      }
+    } else if (presetHit?.segs?.length) {
+      scriptBody = segsToGcsimScript(presetHit.segs, { warnings })
+      rotationText = presetHit.rotationText || ''
+      autoDur = presetHit.durationSec || null
+    } else {
+      // 自动拼轴：按角色默认手法
+      const frames = await loadFrames()
+      const auto = buildAutoRotation(names, frames)
+      if (!auto.segs.length) return { ok: false, reason: '无法拼出手法' }
+      scriptBody = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings })
+      rotationText = auto.timeline.map(s => `${s.char}${s.action}`).join(' → ')
+      autoDur = auto.totalSec
+    }
+  }
+
+  // ── 完整脚本 ──
+  // target 必须带 pos + radius：玛薇卡的「燔天之火」重击是冲刺冲撞，
+  // 只打自己周围一小圈；不指定目标位置时它落在默认点之外，会直接报
+  // "no valid targets within flamestrider area" 让整条 gcsim 路径失败。
+  // 这里统一放在角色前方 2.4 格（gcsim 官方模板的站位），单体木桩半径 2。
+  //
+  // energy 行只在「显式要求开局低能量」时才加：默认（startEnergy=null）走
+  // gcsim 的满能量开局，否则 20s 轴内香菱/行秋这类 80 能量的角色根本放不出 Q，
+  // 整队直接少一半伤害（实测 12 万 vs 322 万）。
+  //
+  // ⚠️ 产球密度不能太低：实测木偶队 120s / 0 能量开局，
+  //   interval=480,720（8-12 秒 1 球）→ 桑多涅与阿罗夏 DPS 直接为 0（大招放不出）
+  //   interval=180,240（3-4 秒 1 球）  → 228 万
+  //   interval=120,180（2-3 秒 1 球）  → 526 万（接近实战：4 人轮流产球）
+  // 实战 4 人队各角色 E 轮流产球，平均 2~3 秒 1 颗，取 120,180。
+  const energyLine = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
+  // ── 轴长 > 单轮时长时，把手法包进 for 循环反复执行 ──
+  // 否则 duration=120 但手法只有 21.84s，后 98 秒全是空转，
+  // 总伤会低到离谱（实测 8.2 万 vs 循环后数百倍）。
+  // ⚠️ gcsim 的循环是 **JS 风格**，不是 Go 风格：
+  //   正确：for let i=0; i<5; i=i+1 { ... }
+  //   错误：for i := 0; i < 5; i += 1 { ... }  → expecting { after for
+  //
+  // ⚠️ 三种情况**不能**自动包循环：
+  //   ① 用户 rawScript（自己可能已有循环）
+  //   ② 预设 scriptFile（脚本自带 for + fn 定义，外层再包会把 fn 定义
+  //      也一起套进循环体，且轮数翻倍 —— 实测火神队 934 万被拉成 1423 万）
+  //   ③ 脚本体内已经出现 `for let i` / `while`
+  const bodyHasLoop = /^\s*(for|while)\b/m.test(scriptBody)
+  const skipWrap = !!rotation?.rawScript || !!presetScriptFile || bodyHasLoop
+  const useDur = duration ?? autoDur
+  if (useDur && useDur > 0 && scriptBody && !skipWrap) {
+    const oneLoop = autoDur || null
+    if (oneLoop && oneLoop > 0 && useDur > oneLoop * 1.5) {
+      // 循环次数留余量：gcsim 里动作会因 CD/能量不足被跳过或排队，
+      // 实际耗时可能超过理论单轮时长。取 floor(轴长/单轮) 会顶满，
+      // 多轮叠加后动作数爆炸，gcsim 在 duration 截止时报校验错
+      // （实测 9 轮 × 12 动作 → ln3 expecting ; ）。
+      // 这里按 1.15 倍保守折算，宁可少跑一轮也不报错。
+      const loops = Math.max(1, Math.floor(useDur / (oneLoop * 1.15)))
+      // ⚠️ `active` 不能出现在 for 循环体内（gcsim: no prefix parse function for active）。
+      // 必须把整轮手法里的 active 行提到循环外，只把动作行留在循环里。
+      // 做法：给每行补上「此前最后一条 active」作为隐式前提，循环体只保留动作。
+      const srcLines = scriptBody.split('\n')
+      let lastActive = ''
+      const bodyLines = []
+      // 循环外必须先有一个 active（gcsim: config does not contain active char）
+      let firstActive = ''
+      for (const ln of srcLines) {
+        const am = /^\s*active\s+(\w+)\s*;\s*$/.exec(ln)
+        if (am) { lastActive = am[1]; if (!firstActive) firstActive = am[1]; continue }
+        if (!ln.trim()) continue
+        const act = /^\s*(\w+)\s+(.+)$/.exec(ln)
+        if (act && lastActive && act[1] !== lastActive) {
+          bodyLines.push(`active ${act[1]};`)
+          lastActive = act[1]
+        }
+        bodyLines.push(ln)
+      }
+      scriptBody = `${firstActive ? `active ${firstActive};\n` : ''}for let i=0; i<${loops}; i=i+1 {\n${bodyLines.join('\n')}\n}`
+      warnings.push(`轴长 ${useDur}s ÷ 单轮 ${oneLoop}s → 循环 ${loops} 次`)
+    }
+  }
+
+  const script = [
+    'options iteration=1 workers=1 swap_delay=12;', '',
+    ...charLines,
+    `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`,
+    energyLine, '',
+    scriptBody,
+  ].filter(s => s !== null && s !== undefined).join('\n')
+  const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress }
+
+  // ── 跑模拟 ──
+  let primary = null    // 主口径（iterations>1 时为聚合统计）
+  let crit = null       // 全暴击口径（dualCaliber 时）
+  let elapsedMs = 0
+  let simFailed = 0
+
+  if (iterations > 1) {
+    if (dualCaliber) {
+      const dual = await runDualCaliber({ script, iterations, ...opts })
+      if (dual.error) return { ok: false, reason: dual.error, script, warnings }
+      primary = { stats: dual.expect.stats, result: dual.expect.result }
+      crit = { stats: dual.fullCrit.stats, result: dual.fullCrit.result }
+      elapsedMs = dual.elapsedMs
+      simFailed = (dual.expect.failedIterations || 0) + (dual.fullCrit.failedIterations || 0)
+      if (dual.warnings?.length) warnings.push(...dual.warnings)
+    } else {
+      const r = await runIterations({ script, iterations, ...opts })
+      if (r.error) return { ok: false, reason: r.error, script, warnings }
+      primary = { stats: r.stats, result: r.result }
+      elapsedMs = r.elapsedMs
+      simFailed = r.failedIterations || 0
+      if (r.warnings?.length) warnings.push(...r.warnings)
+    }
+  } else {
+    const r = await runSim({ script, ...opts })
+    if (r.error) return { ok: false, reason: r.error, script, warnings }
+    primary = { single: r }
+  }
+
+  // ── 归一化输出 ──
+  const st = primary.stats || null
+  const single = primary.single || null
+  const td = st?.total_damage || null
+  const dpsS = st?.dps || null
+
+  const totalMean = td?.mean ?? single?.totalDamage ?? 0
+  const dpsMean = dpsS?.mean ?? single?.dps ?? 0
+  const durationSec = st?.duration?.mean ?? single?.durationSec ?? useDur ?? 0
+
+  // 角色分布（聚合给 character_dps；单次给 byCharacter）
+  const members = names.map((n, i) => {
+    let v = 0
+    if (st?.character_dps) v = (st.character_dps[i]?.mean ?? 0) * durationSec
+    else if (single?.byCharacter) v = single.byCharacter[i] || 0
+    return { name: n, gcsimName: charMap[n], total: v, share: 0 }
+  })
+  const mTotal = members.reduce((s, m) => s + m.total, 0)
+  for (const m of members) m.share = mTotal > 0 ? m.total / mTotal : 0
+
+  // 招式来源（聚合给 source_dps；单次给 byAbility）
+  let topSources = []
+  if (st?.source_dps) {
+    const agg = {}
+    for (const ch of st.source_dps) {
+      for (const [k, v] of Object.entries(ch.sources || {})) {
+        agg[k] = (agg[k] || 0) + ((typeof v === 'object' ? v.mean : v) || 0) * durationSec
+      }
+    }
+    topSources = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10)
+  } else if (single?.byAbility) {
+    topSources = Object.entries(single.byAbility).sort((a, b) => b[1] - a[1]).slice(0, 10)
+  }
+
+  // 每角色招式明细（期望口径）：
+  //   source_dps × 轴长 = 该招式的期望总伤；source_damage_instances = 该招式命中次数
+  //   两者相除即「每次命中多少伤害」，这是卡片上逐动作明细里的单次值
+  const abilityRows = []
+  if (st?.source_dps) {
+    names.forEach((n, i) => {
+      const src = st.source_dps[i]?.sources || {}
+      const ins = st.source_damage_instances?.[i]?.sources || {}
+      const rows = []
+      for (const [k, v] of Object.entries(src)) {
+        const dps = typeof v === 'object' ? (v.mean ?? 0) : (v || 0)
+        const tot = dps * durationSec
+        const cntRaw = ins[k]
+        const cnt = typeof cntRaw === 'object' ? (cntRaw.mean ?? 0) : (cntRaw || 0)
+        if (!(tot > 0)) continue
+        rows.push({
+          abil: k,
+          title: abilityZh(k),
+          total: tot,
+          count: cnt,
+          perHit: cnt > 0 ? tot / cnt : tot,
+          share: totalMean > 0 ? tot / totalMean : 0,
+        })
+      }
+      rows.sort((a, b) => b.total - a.total)
+      if (rows.length) abilityRows.push({ name: n, rows })
+    })
+  }
+
+  // 逐击日志（单次取样）：每一击的伤害 + 时刻 + 这一击吃到的增益/乘区
+  let hitLog = null
+  let stellar = null
+  try {
+    const sim = await getGcsim()
+    if (sim?.sample) {
+      const sampleScript = rewriteOptions(script, { iterations: 1, workers: 1, duration: useDur })
+      const raw = sim.sample(sampleScript, 1)
+      if (!raw?.error && raw.logs) {
+        // 极星辉域层数：gcsim 把层数记在 Flags.Custom，不进日志，
+        // 这里按源码规则（4s 结算 / 0.1s ICD / 上限12）从冰雷附着时间重放
+        const st = simulatePolestarStacks(raw.logs)
+        if (st.samples > 0) {
+          stellar = {
+            max: st.max,
+            avg: Number(st.avg.toFixed(2)),
+            samples: st.samples,
+            mult: stacksToMult(st.max),
+            multAvg: stacksToMult(st.avg),
+          }
+        }
+      }
+      const dl = sim.damageLogs(sampleScript, 1, names, { withBuffs: true })
+      if (dl?.hits?.length) {
+        const sum = dl.hits.reduce((s, h) => s + h.damage, 0)
+        hitLog = {
+          total: sum,
+          hits: dl.hits.map((h, idx) => ({
+            no: idx + 1,
+            t: h.frame != null ? Number((h.frame / 60).toFixed(2)) : null,
+            char: h.char,
+            ability: h.ability,
+            title: abilityZh(h.ability),
+            damage: h.damage,
+            crit: !!h.crit,
+            element: h.element || '',
+            share: sum > 0 ? h.damage / sum : 0,
+            zones: h.zones || null,
+            buffs: (h.buffs || []).map(b => ({
+              key: b.key,
+              name: buffZh(b.key),
+              permanent: b.permanent,
+              mods: b.mods.map(m => formatMod(m)),
+            })),
+          })),
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 最强一击：走 sample() 拿逐击日志（gcsim 单次取样）
+  let maxHit = null
+  try {
+    const sim = await getGcsim()
+    if (sim?.maxHitOf) {
+      const sampleScript = rewriteOptions(script, { iterations: 1, workers: 1, duration: useDur })
+      const mh = sim.maxHitOf(sampleScript, 1, names)
+      if (mh && !mh.error) {
+        maxHit = {
+          char: mh.char,
+          title: mh.ability,
+          value: mh.value,
+          frame: mh.frame,
+          wasCrit: !!mh.crit,      // 布尔：该击是否暴击（勿与「暴击伤害值」混淆）
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 时间轴数据：cumu_damage 是「逐 0.5s 累计伤害」，转成每段增量。
+  // TargetBucket 只有 min/max/q1/q2/q3 五个数组（temp/gcsim-repo/pkg/model/result.pb.go:1265），
+  // 没有 mean —— 取 q2（中位数）作为典型一次迭代的曲线，避免静默退化成 min。
+  let timeline = null
+  if (st?.cumu_damage?.targets) {
+    const t1 = st.cumu_damage.targets['1'] || Object.values(st.cumu_damage.targets)[0]
+    const bucket = t1?.overall || t1?.target || null
+    const arr = bucket?.q2 || bucket?.min || null
+    if (Array.isArray(arr) && arr.length > 1) {
+      const bucketSec = (st.cumu_damage.bucket_size || 30) / 60
+      const segs = []
+      for (let i = 1; i < arr.length; i++) {
+        const delta = Math.max(0, arr[i] - arr[i - 1])
+        if (delta > 0) segs.push({ t: Number(((i - 1) * bucketSec).toFixed(1)), v: delta })
+      }
+      timeline = { bucketSec, segs, total: arr[arr.length - 1] }
+    }
+  }
+
+  // 迭代分布（直方图）：dps.histogram + min/max
+  let histogram = null
+  if (st?.dps?.histogram && Array.isArray(st.dps.histogram) && st.dps.histogram.length > 0) {
+    const h = st.dps.histogram
+    const lo = st.dps.min || 0
+    const hi = st.dps.max || 0
+    const step = (hi - lo) / h.length
+    histogram = {
+      bins: h.map((count, i) => ({
+        lo: lo + i * step,
+        hi: lo + (i + 1) * step,
+        count,
+      })),
+      min: lo, max: hi, mean: st.dps.mean, sd: st.dps.sd,
+      iterations: st.iterations || 0,
+    }
+  }
+
+  const out = {
+    ok: true,
+    engine: 'gcsim',
+    total: totalMean,
+    dps: dpsMean,
+    durationSec,
+    members: members.filter(m => m.total > 0),
+    abilityRows,
+    hitLog,
+    stellar,
+    topSources,
+    maxHit,
+    timeline,
+    histogram,
+    rotationText,
+    script,
+    iterations,
+    elapsedMs,
+    failedIterations: simFailed, // 未计入统计的迭代数（aggregate 失败）
+    warnings,                    // 降级/失败信息（动作映射缺失、聚合失败等）
+    actionCounts: single?.actionCounts || null,
+    stats: st || null,
+    // 分布（iterations > 1 时）
+    // total_damage 是 DescriptiveStats，只有 min/max/mean/sd（result.pb.go:813-821），
+    // 没有 q1/q2/q3（四分位只在 OverviewStats 里），不要输出恒 undefined 的键。
+    distribution: td ? { min: td.min, max: td.max, mean: td.mean, sd: td.sd } : null,
+    startEnergy,
+    ignoreBurstEnergy,
+  }
+
+  // 全暴击口径
+  if (crit) {
+    const cst = crit.stats || {}
+    const cDur = cst.duration?.mean ?? durationSec
+    const cMembers = names.map((n, i) => {
+      const v = (cst.character_dps?.[i]?.mean ?? 0) * cDur
+      return { name: n, gcsimName: charMap[n], total: v, share: 0 }
+    })
+    const cTotal = cMembers.reduce((s, m) => s + m.total, 0)
+    for (const m of cMembers) m.share = cTotal > 0 ? m.total / cTotal : 0
+    out.fullCrit = {
+      total: cst.total_damage?.mean ?? 0,
+      dps: cst.dps?.mean ?? 0,
+      members: cMembers.filter(m => m.total > 0),
+      distribution: cst.total_damage ? {
+        min: cst.total_damage.min, max: cst.total_damage.max,
+        mean: cst.total_damage.mean, sd: cst.total_damage.sd,
+      } : null,
+    }
+  }
+
+  return out
+}
+
+/** 懒加载帧数据 */
+let _frames = null
+async function loadFrames () {
+  if (_frames) return _frames
+  try {
+    _frames = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data/gcsim-frames.json'), 'utf8'))
+  } catch (_) { _frames = {} }
+  return _frames
+}
+
+export default { runGcsimAxis, segsToGcsimScript, actionToGcsim, buildCharSections }

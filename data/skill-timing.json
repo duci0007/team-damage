@@ -1,0 +1,2602 @@
+{
+ "神里绫华": {
+  "id": 10000002,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 5,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall_Base",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "DropBall_Base",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "琴": {
+  "id": 10000003,
+  "elem": "Anemo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": null,
+  "skillCd": 6,
+  "skillDuration": 5,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball_Extra",
+    "n": 1,
+    "chance": 0.67,
+    "cd": "1s"
+   }
+  ]
+ },
+ "丽莎": {
+  "id": 10000006,
+  "elem": "Electro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 1,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "1s"
+   },
+   {
+    "src": "ThunderFall_GenerateEelmentBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ThunderFall_ElementBall_1",
+    "n": 5,
+    "chance": 1,
+    "cd": "1s"
+   }
+  ]
+ },
+ "芭芭拉": {
+  "id": 10000014,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": null,
+  "skillCd": 32,
+  "skillDuration": 15,
+  "energy": []
+ },
+ "凯亚": {
+  "id": 10000015,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "FrozenStar_ElementBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "IceShield_Impact_ElemBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "IceShield_Impact_ElemBall",
+    "n": 1,
+    "chance": 0.67,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "迪卢克": {
+  "id": 10000016,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": 8,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball_Extra",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "雷泽": {
+  "id": 10000020,
+  "elem": "Electro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 6,
+  "skillDuration": 18,
+  "energy": [
+   {
+    "src": "ClawMark_Click_DropBall_Base",
+    "n": 3,
+    "chance": 1,
+    "cd": "1s"
+   },
+   {
+    "src": "ClawMark_Burst_DropBall_Base",
+    "n": 4,
+    "chance": 1,
+    "cd": "1s"
+   }
+  ]
+ },
+ "安柏": {
+  "id": 10000021,
+  "elem": "Pyro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": 2,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DummyElementBall_Base",
+    "n": 4,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "温迪": {
+  "id": 10000022,
+  "elem": "Anemo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "WindBladeElementBall_Base",
+    "n": 4,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "WindBladeLand_ElementBall_Base",
+    "n": 3,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "香菱": {
+  "id": 10000023,
+  "elem": "Pyro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 10,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "1s"
+   }
+  ]
+ },
+ "北斗": {
+  "id": 10000024,
+  "elem": "Electro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 7.5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   }
+  ]
+ },
+ "行秋": {
+  "id": 10000025,
+  "elem": "Hydro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 21,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "Spoondrift_ElementBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "1s"
+   }
+  ]
+ },
+ "魈": {
+  "id": 10000026,
+  "elem": "Anemo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 15,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DevilDash_DropBall_Base",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "凝光": {
+  "id": 10000027,
+  "elem": "Geo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "1s"
+   },
+   {
+    "src": "ServantStone_ElemEnergy_Handler",
+    "n": 3,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "ServantStone_ElemEnergy_Handler",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "可莉": {
+  "id": 10000029,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 10,
+  "skillCd": 20,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "Jumping_Drug_ElementBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "Jumping_Drug_ElementBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "Jumping_Drug_ElementBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "钟离": {
+  "id": 10000030,
+  "elem": "Geo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 4,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "UNIQUE_ElementBall_Extra",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "菲谢尔": {
+  "id": 10000031,
+  "elem": "Electro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 25,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "AttackElementBall",
+    "n": 1,
+    "chance": 0.67,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "班尼特": {
+  "id": 10000032,
+  "elem": "Pyro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball1",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball1",
+    "n": 1,
+    "chance": 0.25,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball2",
+    "n": 3,
+    "chance": 1,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "达达利亚": {
+  "id": 10000033,
+  "elem": "Hydro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 20,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 6,
+  "skillDuration": 30,
+  "energy": [
+   {
+    "src": "WaterMagicArrow_AquaFlower_Melee",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   },
+   {
+    "src": "WaterMagicArrow_AquaFlower_Melee_Talent",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   },
+   {
+    "src": "WaterMagicArrow_AquaFlower_Range",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s (Tick)"
+   },
+   {
+    "src": "WaterMagicArrow_AquaFlower_Range_Talent",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s (Tick)"
+   }
+  ]
+ },
+ "诺艾尔": {
+  "id": 10000034,
+  "elem": "Geo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 15,
+  "skillCd": 24,
+  "skillDuration": 12,
+  "energy": []
+ },
+ "七七": {
+  "id": 10000035,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 15,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "UNIQUE_ElementalArt_StarStrengthen_AOE_ElemBall_CD",
+    "n": 2,
+    "chance": 1,
+    "cd": "6s"
+   }
+  ]
+ },
+ "重云": {
+  "id": 10000036,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 15,
+  "skillDuration": 2,
+  "energy": [
+   {
+    "src": "Ball_Base",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "甘雨": {
+  "id": 10000037,
+  "elem": "Cryo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 15,
+  "skillCd": 10,
+  "skillDuration": 6,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "阿贝多": {
+  "id": 10000038,
+  "elem": "Geo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": null,
+  "skillDuration": 30,
+  "energy": [
+   {
+    "src": "AlchemyTrap_BloomElemBall",
+    "n": 1,
+    "chance": 0.67,
+    "cd": "1s"
+   }
+  ]
+ },
+ "迪奥娜": {
+  "id": 10000039,
+  "elem": "Cryo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 12,
+  "skillCd": 6,
+  "skillDuration": 1.8,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.8,
+    "cd": "1s"
+   }
+  ]
+ },
+ "莫娜": {
+  "id": 10000041,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "1s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "1s"
+   }
+  ]
+ },
+ "刻晴": {
+  "id": 10000042,
+  "elem": "Electro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 7.5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.6000000238418579s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.6000000238418579s"
+   },
+   {
+    "src": "DropBall_Talent",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "砂糖": {
+  "id": 10000043,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 6,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "UNIQUE_WindBlackHole_Gadget_ReviveEnergy_Detect_Hanlder",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   }
+  ]
+ },
+ "辛焱": {
+  "id": 10000044,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 2,
+  "skillCd": 18,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "Ball_Base",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "罗莎莉亚": {
+  "id": 10000045,
+  "elem": "Cryo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.6000000238418579s"
+   }
+  ]
+ },
+ "胡桃": {
+  "id": 10000046,
+  "elem": "Pyro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 8,
+  "energy": [
+   {
+    "src": "DropBall_Handler",
+    "n": 2,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "DropBall_Handler",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "枫原万叶": {
+  "id": 10000047,
+  "elem": "Anemo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "烟绯": {
+  "id": 10000048,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 15,
+  "skillCd": 9,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "宵宫": {
+  "id": 10000049,
+  "elem": "Pyro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 10,
+  "skillCd": 18,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "托马": {
+  "id": 10000050,
+  "elem": "Pyro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 8,
+  "skillCd": 15,
+  "skillDuration": 8,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball_Extra",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "优菈": {
+  "id": 10000051,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": null,
+  "skillCd": 4,
+  "skillDuration": 18,
+  "energy": [
+   {
+    "src": "ElementalArt_Click_DropBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "ElementalArt_Click_DropBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "ElementalArt_Burst_DropBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.5s"
+   },
+   {
+    "src": "ElementalArt_Burst_DropBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "雷电将军": {
+  "id": 10000052,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 90,
+  "burstCd": 18,
+  "burstDuration": 7,
+  "skillCd": 10,
+  "skillDuration": 25,
+  "energy": [
+   {
+    "src": "UNIQUE_Elf_ElementalBall_Handler",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "早柚": {
+  "id": 10000053,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 12,
+  "skillCd": 6,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "UNIQUE_Roll_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "3s"
+   },
+   {
+    "src": "UNIQUE_Strike_DropBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "珊瑚宫心海": {
+  "id": 10000054,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 10,
+  "skillCd": 20,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElemBall",
+    "n": 1,
+    "chance": 0.67,
+    "cd": "1s"
+   }
+  ]
+ },
+ "五郎": {
+  "id": 10000055,
+  "elem": "Geo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 9,
+  "skillCd": 10,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "ElementalArt_BloomElemBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "九条裟罗": {
+  "id": 10000056,
+  "elem": "Electro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": null,
+  "skillCd": 10,
+  "skillDuration": 6,
+  "energy": [
+   {
+    "src": "ElementalArt_GenerateElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.10000000149011612s"
+   }
+  ]
+ },
+ "荒泷一斗": {
+  "id": 10000057,
+  "elem": "Geo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 11,
+  "skillCd": 10,
+  "skillDuration": 6,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 4,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "八重神子": {
+  "id": 10000058,
+  "elem": "Electro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 90,
+  "burstCd": 22,
+  "burstDuration": null,
+  "skillCd": 4,
+  "skillDuration": 14,
+  "energy": [
+   {
+    "src": "UNIQUE_ElementBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "2.5s (Tick)"
+   }
+  ]
+ },
+ "鹿野院平藏": {
+  "id": 10000059,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 10,
+  "skillDuration": 60,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "夜兰": {
+  "id": 10000060,
+  "elem": "Hydro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 15,
+  "skillCd": 10,
+  "skillDuration": 3,
+  "energy": [
+   {
+    "src": "UNIQUE_Strike_DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "绮良良": {
+  "id": 10000061,
+  "elem": "Dendro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 8,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "UNIQUE_CatBox_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "4s"
+   },
+   {
+    "src": "UNIQUE_Strike_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "埃洛伊": {
+  "id": 10000062,
+  "elem": "Cryo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 20,
+  "skillDuration": 6,
+  "energy": []
+ },
+ "申鹤": {
+  "id": 10000063,
+  "elem": "Cryo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 12,
+  "skillCd": 10,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "ElementalArt_Bullet_ElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "ElementalArt_ElemBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "云堇": {
+  "id": 10000064,
+  "elem": "Geo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 9,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "久岐忍": {
+  "id": 10000065,
+  "elem": "Electro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 2,
+  "skillCd": 15,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "ElementalArt_ElemBall",
+    "n": 1,
+    "chance": 0.44,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "神里绫人": {
+  "id": 10000066,
+  "elem": "Hydro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 18,
+  "skillCd": 12,
+  "skillDuration": 6,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.899999976158142s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "1.899999976158142s"
+   }
+  ]
+ },
+ "柯莱": {
+  "id": 10000067,
+  "elem": "Dendro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 6,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Bullet_ElemBall_Drop",
+    "n": 3,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "多莉": {
+  "id": 10000068,
+  "elem": "Electro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 1.6,
+  "burstCd": 20,
+  "burstDuration": 12,
+  "skillCd": 9,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   },
+   {
+    "src": "UNIQUE_SubBullet_Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "提纳里": {
+  "id": 10000069,
+  "elem": "Dendro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": null,
+  "skillCd": 12,
+  "skillDuration": 8,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "妮露": {
+  "id": 10000070,
+  "elem": "Hydro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "Water_ElemBall_1",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.10000000149011612s"
+   },
+   {
+    "src": "Water_ElemBall_1",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.10000000149011612s"
+   },
+   {
+    "src": "Water_ElemBall_2",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.10000000149011612s"
+   },
+   {
+    "src": "Bullet_Water_ElemBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "赛诺": {
+  "id": 10000071,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 10,
+  "skillCd": 7.5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.5s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "0.5s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "坎蒂丝": {
+  "id": 10000072,
+  "elem": "Hydro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 9,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_H_DropElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.5s"
+   },
+   {
+    "src": "ElementalArt_L_DropElemBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "纳西妲": {
+  "id": 10000073,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 50,
+  "burstCd": 13.5,
+  "burstDuration": 2,
+  "skillCd": 5,
+  "skillDuration": 25,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "7s"
+   }
+  ]
+ },
+ "莱依拉": {
+  "id": 10000074,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 40,
+  "burstCd": 12,
+  "burstDuration": 12,
+  "skillCd": 12,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "UNIQUE_Ball_1",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "UNIQUE_Ball_1",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "Instant"
+   },
+   {
+    "src": "UNIQUE_Ball_2",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "UNIQUE_Ball_2",
+    "n": 1,
+    "chance": 0.33,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "流浪者": {
+  "id": 10000075,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "珐露珊": {
+  "id": 10000076,
+  "elem": "Anemo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 4,
+  "skillCd": 6,
+  "skillDuration": 18,
+  "energy": [
+   {
+    "src": "WindZoneAttackLand_GenerateBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "1s"
+   }
+  ]
+ },
+ "瑶瑶": {
+  "id": 10000077,
+  "elem": "Dendro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 5,
+  "skillCd": 15,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "艾尔海森": {
+  "id": 10000078,
+  "elem": "Dendro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall_Base",
+    "n": 1,
+    "chance": 1,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "迪希雅": {
+  "id": 10000079,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 4,
+  "skillCd": 20,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "米卡": {
+  "id": 10000080,
+  "elem": "Cryo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 15,
+  "skillCd": 15,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "Ice_ElemBall_1",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.15000000596046448s"
+   }
+  ]
+ },
+ "卡维": {
+  "id": 10000081,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 12,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "白术": {
+  "id": 10000082,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 2.5,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 3,
+    "chance": 1,
+    "cd": "1s"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "1s"
+   }
+  ]
+ },
+ "琳妮特": {
+  "id": 10000083,
+  "elem": "Anemo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 12,
+  "skillCd": 12,
+  "skillDuration": 2.5,
+  "energy": [
+   {
+    "src": "UNIQUE_Strike_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.6000000238418579s"
+   }
+  ]
+ },
+ "林尼": {
+  "id": 10000084,
+  "elem": "Pyro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 3,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall_Base",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "菲米尼": {
+  "id": 10000085,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 10,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball1",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball1_Burst",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "Ball2",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "莱欧斯利": {
+  "id": 10000086,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "ElementalArt_GenerateEnergy",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "那维莱特": {
+  "id": 10000087,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": null,
+  "skillCd": 12,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "夏洛蒂": {
+  "id": 10000088,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": 4,
+  "skillCd": 12,
+  "skillDuration": 6,
+  "energy": [
+   {
+    "src": "UNIQUE_DropBall_Click",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "UNIQUE_DropBall_Hold",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   },
+   {
+    "src": "UNIQUE_DropBall_Hold",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "芙宁娜": {
+  "id": 10000089,
+  "elem": "Hydro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 18,
+  "skillCd": 20,
+  "skillDuration": 30,
+  "energy": [
+   {
+    "src": "UNIQUE_GenerateElemBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "2.5s"
+   }
+  ]
+ },
+ "夏沃蕾": {
+  "id": 10000090,
+  "elem": "Pyro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 15,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 4,
+    "chance": 1,
+    "cd": "10s"
+   }
+  ]
+ },
+ "娜维娅": {
+  "id": 10000091,
+  "elem": "Geo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 9,
+  "skillDuration": 300,
+  "energy": [
+   {
+    "src": "Rock_ElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "Rock_ElemBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "嘉明": {
+  "id": 10000092,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 6,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "3s"
+   }
+  ]
+ },
+ "闲云": {
+  "id": 10000093,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 16,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "千织": {
+  "id": 10000094,
+  "elem": "Geo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 50,
+  "burstCd": 13.5,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 0.8,
+    "cd": "3s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 2,
+    "chance": 0.19,
+    "cd": "3s"
+   }
+  ]
+ },
+ "希格雯": {
+  "id": 10000095,
+  "elem": "Hydro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 2.5,
+  "skillCd": 18,
+  "skillDuration": null,
+  "energy": []
+ },
+ "阿蕾奇诺": {
+  "id": 10000096,
+  "elem": "Pyro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 30,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "UNIQUE_DropBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "1.5s"
+   }
+  ]
+ },
+ "赛索斯": {
+  "id": 10000097,
+  "elem": "Electro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 8,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "克洛琳德": {
+  "id": 10000098,
+  "elem": "Electro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 7.5,
+  "energy": [
+   {
+    "src": "UNIQUE_Electric_Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "艾梅莉埃": {
+  "id": 10000099,
+  "elem": "Dendro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 50,
+  "burstCd": 13.5,
+  "burstDuration": 2.8,
+  "skillCd": 14,
+  "skillDuration": 22,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   },
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "卡齐娜": {
+  "id": 10000100,
+  "elem": "Geo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 12,
+  "skillCd": 20,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 0.66,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "基尼奇": {
+  "id": 10000101,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 15,
+  "skillCd": 18,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElemBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   }
+  ]
+ },
+ "玛拉妮": {
+  "id": 10000102,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 1.8,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 4,
+    "chance": 0.5,
+    "cd": "2s"
+   },
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 5,
+    "chance": 0.5,
+    "cd": "2s"
+   }
+  ]
+ },
+ "希诺宁": {
+  "id": 10000103,
+  "elem": "Geo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 7,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "恰斯卡": {
+  "id": 10000104,
+  "elem": "Anemo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 6.5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "欧洛伦": {
+  "id": 10000105,
+  "elem": "Electro",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 9,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "玛薇卡": {
+  "id": 10000106,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": null,
+  "burstCd": 18,
+  "burstDuration": 7,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ],
+  "burstEnergyGuess": true
+ },
+ "茜特菈莉": {
+  "id": 10000107,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 5,
+    "chance": 1,
+    "cd": "Instant"
+   }
+  ]
+ },
+ "蓝砚": {
+  "id": 10000108,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 12.5,
+  "energy": [
+   {
+    "src": "ElementalArt_ElementalBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "梦见月瑞希": {
+  "id": 10000109,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 15,
+  "skillDuration": 5,
+  "energy": [
+   {
+    "src": "ElemBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "伊安珊": {
+  "id": 10000110,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 12,
+  "skillCd": 16,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "UNIQUE_Strike_DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "3s"
+   }
+  ]
+ },
+ "瓦雷莎": {
+  "id": 10000111,
+  "elem": "Electro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": null,
+  "skillCd": 9,
+  "skillDuration": 5,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 2,
+    "chance": 1,
+    "cd": "0.10000000149011612s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 0.5,
+    "cd": "0.10000000149011612s"
+   }
+  ]
+ },
+ "爱可菲": {
+  "id": 10000112,
+  "elem": "Cryo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 15,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "GenerateBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "伊法": {
+  "id": 10000113,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 7.5,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall",
+    "n": 4,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "DropBall",
+    "n": 5,
+    "chance": 0.5,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "丝柯克": {
+  "id": 10000114,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": null,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 8,
+  "skillDuration": 12.5,
+  "energy": [
+   {
+    "src": "ElementalBall_GenerateEnergy",
+    "n": 4,
+    "chance": 1,
+    "cd": "15s"
+   }
+  ],
+  "burstEnergyGuess": true
+ },
+ "塔利雅": {
+  "id": 10000115,
+  "elem": "Hydro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 9,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "伊涅芙": {
+  "id": 10000116,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "DropElemBall",
+    "n": 1,
+    "chance": 0.66,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "奇偶·男性": {
+  "id": 10000117,
+  "elem": null,
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 8,
+  "skillCd": 10,
+  "skillDuration": 4,
+  "energy": []
+ },
+ "奇偶·女性": {
+  "id": 10000118,
+  "elem": null,
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": null,
+  "burstCd": null,
+  "burstDuration": null,
+  "skillCd": null,
+  "skillDuration": null,
+  "energy": [],
+  "burstEnergyGuess": true
+ },
+ "菈乌玛": {
+  "id": 10000119,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 15,
+  "skillCd": 12,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 0.66,
+    "cd": "3.299999952316284s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 2,
+    "chance": 0.33,
+    "cd": "3.299999952316284s"
+   }
+  ]
+ },
+ "菲林斯": {
+  "id": 10000120,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 80,
+  "burstCd": 20,
+  "burstDuration": null,
+  "skillCd": 6,
+  "skillDuration": 10,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "爱诺": {
+  "id": 10000121,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 50,
+  "burstCd": 13.5,
+  "burstDuration": 14,
+  "skillCd": 10,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "UNIQUE_ElementalArt_DropElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.4000000059604645s"
+   }
+  ]
+ },
+ "奈芙尔": {
+  "id": 10000122,
+  "elem": "Dendro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 9,
+  "skillDuration": 9,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 0.66,
+    "cd": "0.20000000298023224s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 2,
+    "chance": 0.33,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "杜林": {
+  "id": 10000123,
+  "elem": "Pyro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 20,
+  "skillCd": 12,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "DropBall",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "雅珂达": {
+  "id": 10000124,
+  "elem": "Anemo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 12,
+  "skillCd": 15,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "ElementalBall_GenerateEnergy",
+    "n": 4,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "哥伦比娅": {
+  "id": 10000125,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 20,
+  "skillCd": 17,
+  "skillDuration": 25,
+  "energy": [
+   {
+    "src": "DropBall",
+    "n": 1,
+    "chance": 0.66,
+    "cd": "3.5s (Tick)"
+   },
+   {
+    "src": "DropBall",
+    "n": 2,
+    "chance": 0.33,
+    "cd": "3.5s (Tick)"
+   }
+  ]
+ },
+ "兹白": {
+  "id": 10000126,
+  "elem": "Geo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "DropElemBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "叶洛亚": {
+  "id": 10000127,
+  "elem": "Geo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 20,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 4,
+    "chance": 0.5,
+    "cd": "0.5s"
+   },
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 5,
+    "chance": 0.5,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "法尔伽": {
+  "id": 10000128,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 12,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 6,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "洛恩": {
+  "id": 10000129,
+  "elem": "Cryo",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": 13,
+  "energy": [
+   {
+    "src": "ElementalBall_GenerateEnergy",
+    "n": 1,
+    "chance": 1,
+    "cd": "2s"
+   }
+  ]
+ },
+ "莉奈娅": {
+  "id": 10000130,
+  "elem": "Geo",
+  "weapon": "WEAPON_BOW",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 18,
+  "skillDuration": 25,
+  "energy": [
+   {
+    "src": "UNIQUE_GenerateElemBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "9s"
+   }
+  ]
+ },
+ "尼可": {
+  "id": 10000131,
+  "elem": "Pyro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 20,
+  "skillCd": 16,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "布伦妮": {
+  "id": 10000132,
+  "elem": "Anemo",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 12,
+  "skillCd": 15,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "桑多涅": {
+  "id": 10000133,
+  "elem": "Cryo",
+  "weapon": "WEAPON_CLAYMORE",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 4,
+  "skillDuration": null,
+  "energy": [
+   {
+    "src": "Elemball_Proc",
+    "n": 1,
+    "chance": 1,
+    "cd": "2.5s"
+   }
+  ]
+ },
+ "米提亚": {
+  "id": 10000136,
+  "elem": "Electro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": 25,
+  "energy": [
+   {
+    "src": "DropElemBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "瓦列里": {
+  "id": 10000137,
+  "elem": "Electro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 12,
+  "skillCd": 10,
+  "skillDuration": 18,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 3,
+    "chance": 1,
+    "cd": "0.30000001192092896s"
+   }
+  ]
+ },
+ "沃雅妮莎": {
+  "id": 10000140,
+  "elem": "Hydro",
+  "weapon": "WEAPON_CATALYST",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 16,
+  "skillDuration": 16,
+  "energy": [
+   {
+    "src": "ElementalArt_DropBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "0.20000000298023224s"
+   }
+  ]
+ },
+ "薇斯纳": {
+  "id": 10000143,
+  "elem": "Anemo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "DropElemBall",
+    "n": 1,
+    "chance": 1,
+    "cd": "2.5s"
+   }
+  ]
+ },
+ "阿罗夏": {
+  "id": 10000148,
+  "elem": "Electro",
+  "weapon": "WEAPON_POLE",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": 14,
+  "skillCd": 15,
+  "skillDuration": 15,
+  "energy": [
+   {
+    "src": "Ball",
+    "n": 5,
+    "chance": 1,
+    "cd": "0.5s"
+   }
+  ]
+ },
+ "奥黛塔": {
+  "id": 10000150,
+  "elem": "Cryo",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 60,
+  "burstCd": 15,
+  "burstDuration": 20,
+  "skillCd": 15,
+  "skillDuration": 20,
+  "energy": [
+   {
+    "src": "GenerateBall",
+    "n": 5,
+    "chance": 1,
+    "cd": "12s"
+   }
+  ]
+ },
+ "旅行者": {
+  "id": null,
+  "elem": "Pyro",
+  "weapon": "WEAPON_SWORD_ONE_HAND",
+  "burstEnergy": 70,
+  "burstCd": 18,
+  "burstDuration": null,
+  "skillCd": 18,
+  "skillDuration": null,
+  "energy": []
+ }
+}

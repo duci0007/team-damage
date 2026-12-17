@@ -1,0 +1,202 @@
+{
+ "version": 1,
+ "updated": "2026-12-16",
+ "rotations": [
+  {
+   "id": "wDJBT8LntD8m",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Mavuika hE > Bennett EQ > Xilonen E N2 > Citlali EQ N1 > Mavuika hE C1 Q (wait) 2[C3FD] C2D. 4pc Instructor on Xilonen is ~4.5k lower. Melt CA before Q. Mailed Flower R5 is only ~3k(~2.5%) worse than Serpent Spine R1",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill[hold=1];\n  bennett swap;                 // swap to Bennett\n  if UseXilonenDash == true {   // wait for Mavuika particles before using Q\n    delay(29);\n  } else {\n    delay(19);\n  }\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack;\n  if .mavuika.nightsoul.points {  // To prevent Error when Mavuika tries to Recast E when its already expired due to teammate stalling for Q energy\n    mavuika skill[recast=1];\n    mavuika charge;\n  }\n  mavuika burst;\n  delay(16); # to wait Cryo app\n  mavuika charge:3, charge[hold=6], charge[final=1], dash;\n  mavuika charge:3, charge[hold=6], charge[final=1], dash; # the last Final CA is buffed by Mavuika Q.\n  mavuika charge:2;\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    mavuika dash;\n  }\n}",
+   "lastTotal": 8344873,
+   "lastDps": 69541
+  },
+  {
+   "id": "77qMQWd9rBPn",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "⏭️🔄 Mavuika Citlali Xilonen Bennett. 18s rot. Q C3F 3[D*C1F]. 4pc Instructor on Xilonen is ~4k lower.",
+   "kind": "gcsim",
+   "script": "fn mav_dc_cancel(d_travel_f) { # d_travel_f should be 6-24. https://docs.gcsim.app/reference/characters/mavuika#params\n  if d_travel_f < 6 {\n    d_travel_f = 6;\n  }\n  let dash_ns = 10; # 10 consumption on dash use\n  let base_cons = 0.9; # 0.9 points\n  let base_tick_rate = 6;\n  while !.mavuika.dash.ready {\n    print(\"waiting on mavuika dash cd\");\n    wait(1);\n  }\n  let d_ticks = d_travel_f / base_tick_rate + 1; # +1 in case you get unlucky with tick timing\n  print(\"Max number of NS ticks during dash: \", d_ticks);\n  let ns_consumed = dash_ns + base_cons * d_ticks;\n  print(\"Expected NS consumption: \", ns_consumed);\n  if .mavuika.nightsoul.points > ns_consumed || .mavuika.status.mavuika-burst {\n    mavuika dash[charge_cancel=1, travel=d_travel_f], charge;\n  } else {\n    print(\"current NS points = \", .mavuika.nightsoul.points);\n    print(\"skipping mav d*c, not enough NS points \");\n    mavuika jump;\n  }\n}\nlet UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack:2;   // Citlali E -> Mav E tick -> Q(remove Pyro) N1(Cryo on the enemy). Pyro app shouldn't happen after Citlali Q\n  mavuika burst;                                                              // Q      // Q\n  mavuika charge:3, charge[hold=6], charge[final=1];                          // C3F    // CccF\n  mav_dc_cancel(6); mavuika charge[hold=6], charge[final=1];                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[hold=6], charge[final=1];                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[hold=40], charge[final=1];                 // D*C1F  // d*cF  // No Mavuika Q buff on F\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    delay(14);\n  }\n}",
+   "lastTotal": 8635716,
+   "lastDps": 71964
+  },
+  {
+   "id": "cdz8FgbKf7wk",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "⏭️🔄 Mavuika Citlali Xilonen Bennett. 18s rot. hE C1 Q C1 D*C3F 3[D*C1F] D. 4pc Instructor on Xilonen is ~5.5k lower.",
+   "kind": "gcsim",
+   "script": "fn mav_dc_cancel(d_travel_f) { # d_travel_f should be 6-24. https://docs.gcsim.app/reference/characters/mavuika#params\n  if d_travel_f < 6 {\n    d_travel_f = 6;\n  }\n  let dash_ns = 10; # 10 consumption on dash use\n  let base_cons = 0.9; # 0.9 points\n  let base_tick_rate = 6;\n  while !.mavuika.dash.ready {\n    print(\"waiting on mavuika dash cd\");\n    wait(1);\n  }\n  let d_ticks = d_travel_f / base_tick_rate + 1; # +1 in case you get unlucky with tick timing\n  print(\"Max number of NS ticks during dash: \", d_ticks);\n  let ns_consumed = dash_ns + base_cons * d_ticks;\n  print(\"Expected NS consumption: \", ns_consumed);\n  if .mavuika.nightsoul.points > ns_consumed || .mavuika.status.mavuika-burst {\n    mavuika dash[charge_cancel=1, travel=d_travel_f], charge;\n  } else {\n    print(\"current NS points = \", .mavuika.nightsoul.points);\n    print(\"skipping mav d*c, not enough NS points \");\n    mavuika jump;\n  }\n}\nlet UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill[hold=1];\n  bennett swap;\n  delay(29);  // wait about half a second for Mav E tick timing\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack;   // Citlali E -> Mav E tick -> Q(remove Pyro) N1(Cryo on the enemy). Pyro app shouldn't happen after Citlali Q\n  if .mavuika.nightsoul.points {  // To prevent Error when Mavuika tries to Recast E when its already expired due to teammate stalling for Q energy\n    mavuika skill[recast=1];\n    mavuika charge;                                                           // C1     // C\n  }\n  mavuika burst;                                                              // Q      // Q\n  mavuika charge;                                                             // C1     // c\n  mav_dc_cancel(6); mavuika charge:2, charge[hold=6], charge[final=1];        // D*C3F  // d*CccF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF  // No Mavuika Q buff on F\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    delay(7);\n  }\n}",
+   "lastTotal": 9194189,
+   "lastDps": 76618
+  },
+  {
+   "id": "kNgftcWMgtfT",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "⏭️🔄 Mavuika Citlali Xilonen Bennett. 18s rot. hE C1 Q C1F 4[D*C1F]. 4pc Instructor on Xilonen is ~6k lower",
+   "kind": "gcsim",
+   "script": "fn mav_dc_cancel(d_travel_f) { # d_travel_f should be 6-24. https://docs.gcsim.app/reference/characters/mavuika#params\n  if d_travel_f < 6 {\n    d_travel_f = 6;\n  }\n  let dash_ns = 10; # 10 consumption on dash use\n  let base_cons = 0.9; # 0.9 points\n  let base_tick_rate = 6;\n  while !.mavuika.dash.ready {\n    print(\"waiting on mavuika dash cd\");\n    wait(1);\n  }\n  let d_ticks = d_travel_f / base_tick_rate + 1; # +1 in case you get unlucky with tick timing\n  print(\"Max number of NS ticks during dash: \", d_ticks);\n  let ns_consumed = dash_ns + base_cons * d_ticks;\n  print(\"Expected NS consumption: \", ns_consumed);\n  if .mavuika.nightsoul.points > ns_consumed || .mavuika.status.mavuika-burst {\n    mavuika dash[charge_cancel=1, travel=d_travel_f], charge;\n  } else {\n    print(\"current NS points = \", .mavuika.nightsoul.points);\n    print(\"skipping mav d*c, not enough NS points \");\n    mavuika jump;\n  }\n}\nlet UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill[hold=1], dash;\n  if UseXilonenDash == false {\n    bennett attack;\n  }\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack;   // Citlali E -> Mav E tick -> Q(remove Pyro) N1(Cryo on the enemy). Pyro app shouldn't happen after Citlali Q\n  mavuika swap;\n  if .mavuika.nightsoul.points {  // To prevent Error when Mavuika tries to Recast E when its already expired due to teammate stalling for Q energy\n    mavuika skill[recast=1];\n    mavuika charge;                                                           // C1     // C\n  }\n  mavuika burst;                                                              // Q      // Q\n  mavuika charge, charge[final=1];                                            // C1F    // cF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[final=1];                                  // D*C1F  // d*cF\n  mav_dc_cancel(6); mavuika charge[hold=40], charge[final=1];                 // D*C1F  // d*cF  // No Mavuika Q buff on F\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n  } else {\n  }\n}",
+   "lastTotal": 7923096,
+   "lastDps": 66026
+  },
+  {
+   "id": "LpNnWCwWdnwL",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Xilonen Q for Tidal Shadow. Mavuika E > Bennett E > Xilonen E N2 Q > Bennett Q > Citlali EQ N1 > Mavuika Q (wait) 2[C3FD]. 4pc Instructor on Xilonen is ~5.5k lower. Xilonen can do E N1 Q N1 or EQ N2 to allow more generous RES Shred uptime on Mavuika.",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill;\n  bennett skill, attack;\n  xilonen skill, attack:2, burst;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  bennett burst;\n  citlali skill, burst, attack;\n  mavuika burst;\n  delay(18); # to wait Cryo app\n  mavuika charge:3, charge[hold=6], charge[final=1], dash;\n  mavuika charge:3, charge[hold=6], charge[final=1], dash; # the last Final CA is buffed by Mavuika Q.\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    mavuika charge;\n  } else {\n  }\n}",
+   "lastTotal": 4256907,
+   "lastDps": 35474
+  },
+  {
+   "id": "gphGTh8TdgNN",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Mavuika E > Bennett EQ > Xilonen E N2 > Citlali EQ N1 > Mavuika Q (wait) C8 C1FD C2. 2 Melts(1, 4) from the C8 part. 4pc Instructor on Xilonen is ~4k lower. Easy and straightforward, just spinning.",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack;\n  mavuika burst;\n  delay(17);\n  mavuika charge:8;\n  mavuika charge, charge[final=1], dash;\n  mavuika charge:2;\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    delay(18);\n  }\n}",
+   "lastTotal": 7576222,
+   "lastDps": 63135
+  },
+  {
+   "id": "dwR7JmKwmj7t",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Mavuika E > Bennett EQ > Xilonen E N2 > Citlali EQ N2 > Mavuika Q J C8 C1FD. 4 Melts(1, 4, 5, 8) from the C8 part. 4pc Instructor on Xilonen is ~5k lower.",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack:2;\n  mavuika burst;\n  mavuika jump; delay(4);\n  mavuika charge:8;          # Mavuika Q buff state ends after 8th CA\n  mavuika charge, charge[final=1], dash;\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    delay(16);\n  }\n}",
+   "lastTotal": 7894518,
+   "lastDps": 65788
+  },
+  {
+   "id": "NgPqpPKmtkpF",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Mavuika E > Bennett EQ > Xilonen E N2 > Citlali EQ N2 > Mavuika Q C4J (wait) C4D C2F. The wait after the Jump can be a 2nd Jump instead. 4pc Instructor on Xilonen is ~4k lower.",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack:2;\n  mavuika burst;\n  mavuika charge:4;\n  mavuika jump;\n  delay(26);    # you can instead do 2nd jump here, which is just \"jump twice\"\n  mavuika charge:4;\n  mavuika dash;\n  mavuika charge:2;\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    mavuika charge[final=1];\n  } else {\n    mavuika dash; delay(5);\n  }\n}",
+   "lastTotal": 7810261,
+   "lastDps": 65086
+  },
+  {
+   "id": "PDDjMrPMCmQz",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 17-19s rot. 2[C3FD] combo. Citlali Q every 2rots w/ zero ER. Xilonen can use 4pc Instructor, see the config. Talent Level 10,10,10",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilo skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"any\");\n  if is_even(i) {\n    citlali skill, attack;\n    mavuika burst;\n    mavuika charge:3, charge[hold=6], charge[final=1], dash;\n    mavuika charge:3, charge[hold=6], charge[final=1], dash; # the last Final CA is buffed by Mavuika Q.\n    mavuika charge:1, charge[hold=6], charge[final=1], dash;\n    mavuika charge:1, charge[hold=6], charge[final=1], dash;\n  } else {\n    citlali skill, burst, attack; delay(5);\n    mavuika burst;\n    mavuika charge:3, charge[hold=6], charge[final=1], dash;\n    mavuika charge:3, charge[hold=6], charge[final=1], dash; # the last Final CA is buffed by Mavuika Q.\n    mavuika charge:1, charge[hold=6], charge[final=1], dash;\n    mavuika charge:1, charge[hold=6], charge[final=1], dash;\n  }\n}",
+   "lastTotal": 6365647,
+   "lastDps": 53047
+  },
+  {
+   "id": "dB9HJwcjPM6Q",
+   "source": "KQM Sim Database",
+   "team": "火神融化队",
+   "desc": "Mavuika Citlali Xilonen Bennett. 18s rot. Mavuika E > Bennett EQ > Xilonen E N2 > Citlali EQ N1 > Mavuika Q (wait) 2[C3FD] C1F. Jump can be used after the Burst instead but its longer wait than frame perfect wait, so you wanna do 2nd C3 -> F earlier to make it buffed by Mavuika Q. 4pc Instructor on Xilonen is ~5.5k lower.",
+   "kind": "gcsim",
+   "script": "let UseXilonenDash = false;  # change this value between true and false to make Xilonen use dash or not\nactive mavuika;\nfor let i=0; i<4; i=i+1 {\n  mavuika skill, attack;\n  bennett skill, burst;\n  xilonen skill, attack:2;\n  if UseXilonenDash == true {\n    xilonen dash;   # dash to pick up the shard\n  }\n  pick_up_crystallize(\"pyro\");\n  citlali skill, burst, attack;\n  mavuika burst;\n  delay(18); # to wait Cryo app\n  mavuika charge:3, charge[hold=6], charge[final=1], dash;\n  mavuika charge:3, charge[hold=6], charge[final=1], dash; # the last Final CA is buffed by Mavuika Q.\n  mavuika charge, charge[hold=30], charge[final=1];\n  if UseXilonenDash == false {   # if you didn't use Xilonen's dash, you need to do extra action to make it 18s rot length\n    delay(16);\n  }\n}",
+   "lastTotal": 8150807,
+   "lastDps": 67923
+  },
+  {
+   "id": "kDHmWKmfgqtF",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "C0R0 Skirk/Furina/Citlali and C0 Homa Escoffier. Open up with burst nuke into N5D N5C N5D N5. Following Skirk combo after setup is 2N2D N2Q 2N2Q N5D N2D N2C 2N2D N5D. Start full energy and SS. Personal Stats.",
+   "kind": "gcsim",
+   "script": "active skirk;\nfurina attack, skill, dash, burst, attack;\ncitlali skill, attack;\nesco skill, burst, attack;\nskirk burst, skill;\nskirk attack:5, dash;\nskirk attack:5, charge;\nskirk attack:5, dash;\nskirk attack:5; \nfor let a=0; a<5; a=a+1 {\n  furina attack, skill, dash, burst;\n  citlali skill,attack;\n  esco skill, burst, attack:3;\n  skirk skill;\n  skirk attack:2, dash, attack:2, dash;\n  skirk attack:2, burst;\n  skirk attack:2, dash, attack:2, dash;\n  skirk attack:5, dash, attack:2, dash;\n  skirk attack:2, charge;\n  skirk attack:2, dash, attack:2, dash;\n  skirk attack:5, dash;\n}",
+   "lastTotal": 4778496,
+   "lastDps": 53094
+  },
+  {
+   "id": "Wnf8R68hmWDg",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[⚡️0%] [N5D] Skirk Furina Citlali Escoffier. Start with 0 Energy and 0 Serpent subtlety. ~17s of setup. Start with Esco E > Furina E > Citlali E > Skirk. Skirk 80% Team DPS. Freeze Immune Enemy.",
+   "kind": "gcsim",
+   "script": "active escoffier;\nescoffier skill, attack;\nfurina attack, skill, dash, attack;\ncitlali skill, attack;\nskirk skill,\n      attack:2, burst,\n      attack:5, dash,\n      attack:5, dash,\n      attack:2, charge, dash,\n      attack:5, dash,\n      attack:5;\nfurina swap;\nprint(\"Skirk E cd (60 FPS) is \", .skirk.skill.cd);\nprint(\"Skirk Q cd (60 FPS) is \", .skirk.burst.cd);\nfor let i=0; i<4; i=i+1 { \n  furina swap;  # while statement check when furina on-field\n  while .furina.energy != .furina.energymax {   # Hide Energy deficient warning\n    wait(1);\n  }\n  furina burst;\n  escoffier skill, burst, attack; # N1 to simulate better timing (Escoffier E Cryo app happens before Furina's triple attacks)\n  furina skill, dash, attack;\n  citlali swap;\n  let StartFrame = f();\n  while !.element.t0.hydro && f()-StartFrame < 55 {\n    wait(1);\n  }\n  citlali skill;\n  skirk skill,\n        attack:2, burst,\n        attack:5, dash,\n        attack:5, dash,\n        attack:5, dash,\n        attack:2, charge, dash,\n        attack:5, dash,\n        attack:2;\n  furina attack;\n}",
+   "lastTotal": 7699235,
+   "lastDps": 85547
+  },
+  {
+   "id": "jbPPNgPdzBWk",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[⚡️0%] [N5D] Skirk Furina Citlali Escoffier. Start with 0 Energy and 0 Serpent subtlety. ~17s of setup. Start with Furina E > Citlali E > Esco E > Furina > Skirk. Skirk 80% Team DPS. Freeze Immune Enemy.",
+   "kind": "gcsim",
+   "script": "active furina;\nfurina attack, skill, dash;\ncitlali skill, attack;\nescoffier skill, attack;\nfurina swap; wait(55);    # Battery Furina\nskirk skill,\n      attack:5, dash,\n      attack:5, burst,\n      attack:5, dash,\n      attack:2, charge, dash,\n      attack:5;\nfurina swap;\nprint(\"Skirk E cd (60 FPS) is \", .skirk.skill.cd);\nprint(\"Skirk Q cd (60 FPS) is \", .skirk.burst.cd);\nfor let i=0; i<4; i=i+1 { \n  furina burst;\n  escoffier skill, burst, attack; # N1 to simulate better timing (Escoffier E Cryo app happens before Furina's triple attacks)\n  furina skill, dash, attack;\n  citlali swap;\n  let StartFrame = f();\n  while !.element.t0.hydro && f()-StartFrame < 55 {\n    wait(1);\n  }\n  citlali skill;\n  skirk skill,\n        attack:2, burst,\n        attack:5, dash,\n        attack:5, dash,\n        attack:5, dash,\n        attack:2, charge, dash,\n        attack:5, dash,\n        attack:2;\n  furina attack:2;  // TTDS cd\n}",
+   "lastTotal": 7472263,
+   "lastDps": 83025
+  },
+  {
+   "id": "hKJQLQwdtWLG",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[N5D] Skirk Furina Citlali Escoffier (TTDS to Skirk). 21s rot. tE N2Q 3[N5D] N2CD N5D N2. First rot Nuke included, 5k loss otherwise. Citlali does not cast her Q. Furina E cast between Escoffier and Citlali. Note that this setup does NOT always guarantee Scroll proc either. Blame Furina shrug. Freeze Immunity loses 3k(2.5%) DPS. Full uptime Eshu R5 is ~7.5k more.",
+   "kind": "gcsim",
+   "script": "let First_Rot_Nuke = true;  # Change this value between true and false.\nactive furina;\nfurina attack:2;  # first rot doesn't have Furina E pet. N2 and Arkhe hits for Furina to eat Fav particles instead of feeding Escoffier.\nfor let i=0; i<4; i=i+1 { \n  furina burst;\n  escoffier skill, burst, attack; # N1 to simulate better timing (Escoffier E Cryo app happens before Furina's triple attacks)\n  furina skill, dash, attack;\n  citlali swap;\n  let StartFrame = f();\n  while !.element.t0.hydro && f()-StartFrame < 55 {\n    wait(1);\n  }\n  citlali skill;\n  if i == 0 && First_Rot_Nuke == true {\n    skirk burst;\n    skirk skill,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack;\n  } else {\n    skirk skill,\n          attack:2, burst,\n          attack:5, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:2;\n  }\n}",
+   "lastTotal": 4509516,
+   "lastDps": 50106
+  },
+  {
+   "id": "6JqcdtfQjGbz",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[N5D] Skirk Furina Citlali Escoffier. All C6R5. 21s rot. tE N2Q 3[N5D] N2CD N5D N2. First rot Nuke included, ~39k loss otherwise. Freeze Immunity loses 23k(~2.5%) DPS.",
+   "kind": "gcsim",
+   "script": "let First_Rot_Nuke = true;  # Change this value between true and false.\nactive furina;\nfor let i=0; i<4; i=i+1 {\n  furina skill, dash, attack:2, burst, attack;\n  citlali skill, attack;\n  escoffier skill, burst;\n  if i == 0 && First_Rot_Nuke == true {\n    skirk burst;\n    skirk skill,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack;\n  } else {\n    skirk skill,\n          attack:2, burst,\n          attack:5, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:2;\n  }\n}",
+   "lastTotal": 8046347,
+   "lastDps": 89404
+  },
+  {
+   "id": "rKdn7WWnmFnp",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[N5D] Skirk Furina Citlali Escoffier (TTDS to Skirk). 21s rot. tE N2Q 3[N5D] N2CD N5D N2. First rot Nuke included, 7.5k loss otherwise. Citlali does not cast her Q so Scroll proc is RNG when her field is created with enough NS points. Freeze Immunity loses 4k(~3%) DPS. Full uptime Eshu R5 is ~7k more.",
+   "kind": "gcsim",
+   "script": "let First_Rot_Nuke = true;  # Change this value between true and false.\nactive furina;\nfor let i=0; i<4; i=i+1 { \n  furina attack, skill, dash, attack, burst;\n  escoffier skill, burst, attack;\n  citlali skill, attack;\n  if i == 0 && First_Rot_Nuke == true {\n    skirk burst;\n    skirk skill,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack;\n  } else {\n    skirk skill,\n          attack:2, burst,\n          attack:5, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:2;\n  }\n}",
+   "lastTotal": 6854090,
+   "lastDps": 76157
+  },
+  {
+   "id": "8ddhdFMntfJg",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[2N2D N3W] Skirk Furina Citlali Escoffier. ~21s rot. Skirk : tE 2N2D N2Q 2(2N2D N3W) N2CD N2D N3W 2N2D N2 (first rotation does a slightly different combo). Relies on freezable enemy + Citlali's shield not breaking. The first rotation skips Furina’s and Escoffier’s Bursts, resulting in a 16s first rotation and a DPS increase. Furina’s Burst and Skill are split to get Scroll + TTDS on Skirk. With Burst nuke, MH is ~2K(~1.3%) less DPS. Without Burst nuke, MH is ahead by ~700 (~0.5%) more DPS. Freeze immunity (assuming 4pc MH) loses ~4.5K (~3%) DPS. Worst-case DPS (MH + unfreezable) is ~145K.",
+   "kind": "gcsim",
+   "script": "active furina;\nfurina skill;\nescoffier skill, attack;\ncitlali skill, attack; # Skill triggers Scroll (first rot)\nif .skirk.serpents_subtlety > 99 {  # First rotation combo, assuming 100 starting Serpent's Subtlety\n  skirk burst, \n        skill,\n        attack:2, dash, attack:2, charge, dash, attack:3, walk,\n        attack:2, dash, attack:2, dash, attack:3, walk,\n        attack:2, dash, attack:2, charge, dash, attack:3, walk, \n        attack:2, dash, attack:2, dash, attack:2;\n} else {\n  skirk skill,                      # Alternative first rotation combo, assuming 0 starting Serpent's Subtlety\n        attack:2, dash, attack:2, dash, attack:2, burst,\n        attack:2, dash, attack:2, dash, attack:3, walk,\n        attack:2, dash, attack:2, dash, attack:3, walk,\n        attack:2, charge, dash, attack:2, dash, attack:3, walk,\n        attack:2, charge; # CA to fill time for TTDS CD and guarantees N2D N2 in the next rotation, plus extra dmg.\n}\nfor let r=0; r<3; r=r+1 {\n  furina attack, burst;\n  escoffier skill, attack, burst;\n  furina skill, dash, attack;\n  citlali skill, attack; # N1 triggers Scroll\n  skirk skill,                        # Normal combo for the second rotation and onward\n        attack:2, dash, attack:2, dash, attack:2, burst,\n        attack:2, dash, attack:2, dash, attack:3, walk,\n        attack:2, dash, attack:2, dash, attack:3, walk,\n        attack:2, charge, dash, attack:2, dash, attack:3, walk,\n        attack:2, dash;\n  if .skirk.serpents_subtlety > 7 {\n    skirk attack:2, dash, attack:2; # 3 Void Rifts absorbed from CA\n  } else {\n    skirk attack:3;                 # 2 Void Rifts absorbed from CA\n  }\n}",
+   "lastTotal": 8357756,
+   "lastDps": 92864
+  },
+  {
+   "id": "wmp868KFHBzD",
+   "source": "KQM Sim Database",
+   "team": "丝柯克冻结队",
+   "desc": "[N5D] Skirk Furina Citlali Escoffier (TTDS to Escoffier). 21s rot. tE N2Q 3[N5D] N2CD N5D N2. First rot Nuke included, 3k loss otherwise. Citlali does not cast her Q. Freeze Immunity loses 4k(~3%) DPS. Full uptime Eshu R5 is ~5k more.",
+   "kind": "gcsim",
+   "script": "let First_Rot_Nuke = true;  # Change this value between true and false.\nactive furina;\nfor let i=0; i<4; i=i+1 { \n  furina attack, skill, dash, attack, burst;\n  citlali skill, attack:2;\n  escoffier skill, burst, attack;\n  if i == 0 && First_Rot_Nuke == true {\n    skirk burst;\n    skirk skill,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack;\n  } else {\n    skirk skill,\n          attack:2, burst,\n          attack:5, dash,\n          attack:5, dash,\n          attack:5, dash,\n          attack:2, charge, dash,\n          attack:5, dash,\n          attack:2;\n  }\n}",
+   "lastTotal": 7896389,
+   "lastDps": 87738
+  },
+  {
+   "id": "gdc-sandrone",
+   "source": "提瓦特伤害工作台（WYH827）",
+   "team": "木偶/砂糖队",
+   "desc": "00偶 00奥 6阿 6砂 · 29 事件时间轴（人工排轴，非 gcsim）",
+   "kind": "timeline",
+   "timelineText": "0.69 阿罗夏:阿罗夏E\n1.00 阿罗夏:阿罗夏Q\n2.00 → 奥黛塔\n3.69 奥黛塔:奥黛塔9级E\n3.80 → 砂糖\n5.13 砂糖:砂糖E\n5.80 → 桑多涅\n7.87 桑多涅:木偶10级Z\n8.79 桑多涅:木偶10级Z\n9.69 桑多涅:木偶10级Z\n10.83 桑多涅:木偶E\n13.23 桑多涅:木偶10级Q\n13.62 桑多涅:木偶10级Z\n14.88 桑多涅:木偶10级Z\n15.84 桑多涅:木偶10级Z\n17.13 桑多涅:木偶E\n18.21 桑多涅:木偶10级Z\n19.29 桑多涅:木偶10级Z\n20.22 桑多涅:木偶10级Z\n21.45 桑多涅:木偶E"
+  },
+  {
+   "id": "gdc-skirk",
+   "source": "提瓦特伤害工作台（WYH827）",
+   "team": "丝柯克/沃雅妮莎队",
+   "desc": "21丝 20勇者芙 10宗室爱 00沃 · 38 事件时间轴（人工排轴，非 gcsim）",
+   "kind": "timeline",
+   "timelineText": "0.48 芙宁娜:芙宁娜E-乌瑟勋爵\n0.48 芙宁娜:芙宁娜E-海薇玛夫人\n0.48 芙宁娜:芙宁娜E-谢贝蕾妲小姐\n2.50 芙宁娜:芙宁娜Q\n2.67 → 爱可菲\n3.57 爱可菲:爱可菲E\n5.28 爱可菲:爱可菲Q\n6.00 → 沃雅妮莎\n6.42 沃雅妮莎:沃雅妮莎E\n6.96 → 丝柯克\n7.50 丝柯克:丝柯克短E\n7.74 丝柯克:丝柯克A1\n7.95 丝柯克:丝柯克A2\n8.00 丝柯克:丝柯克1命晶刃\n8.00 丝柯克:丝柯克1命晶刃\n8.40 丝柯克:丝柯克小Q（吸2裂隙）\n8.85 丝柯克:丝柯克A1\n9.06 丝柯克:丝柯克A2\n9.39 丝柯克:丝柯克A1\n9.60 丝柯克:丝柯克A2\n9.96 丝柯克:丝柯克A1\n10.17 丝柯克:丝柯克A2\n10.53 丝柯克:丝柯克A3\n10.80 丝柯克:丝柯克A3\n11.34 丝柯克:丝柯克A1\n11.55 丝柯克:丝柯克A2\n11.94 丝柯克:丝柯克A1\n12.15 丝柯克:丝柯克A2\n12.54 丝柯克:丝柯克A1\n12.75 丝柯克:丝柯克A2\n12.99 丝柯克:丝柯克Z重击\n13.08 丝柯克:丝柯克Z重击\n13.26 丝柯克:丝柯克Z重击\n13.44 丝柯克:丝柯克1命晶刃\n13.47 丝柯克:丝柯克1命晶刃"
+  }
+ ]
+}

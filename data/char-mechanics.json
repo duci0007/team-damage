@@ -1,0 +1,5057 @@
+{
+ "神里绫华": {
+  "skills": {
+   "skill": {
+    "name": "神里流·冰华",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "神里流·霜灭",
+    "dur": 5,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 5s"
+    ]
+   }
+  },
+  "tags": [
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000002"
+  }
+ },
+ "琴": {
+  "skills": {
+   "skill": {
+    "name": "风压剑",
+    "dur": 5,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 5s"
+    ]
+   },
+   "burst": {
+    "name": "蒲公英之风",
+    "dur": null,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000003"
+  }
+ },
+ "丽莎": {
+  "skills": {
+   "skill": {
+    "name": "苍雷",
+    "dur": null,
+    "cd": 1,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "蔷薇的雷光",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000006"
+  }
+ },
+ "芭芭拉": {
+  "skills": {
+   "skill": {
+    "name": "演唱，开始♪",
+    "dur": 15,
+    "cd": 32,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "闪耀奇迹♪",
+    "dur": null,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "特殊资源",
+   "治疗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000014"
+  }
+ },
+ "凯亚": {
+  "skills": {
+   "skill": {
+    "name": "霜袭",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "凛冽轮舞",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "护盾"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000015"
+  }
+ },
+ "迪卢克": {
+  "skills": {
+   "skill": {
+    "name": "逆焰之刃",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "黎明",
+    "dur": 8,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000016"
+  }
+ },
+ "雷泽": {
+  "skills": {
+   "skill": {
+    "name": "利爪与苍雷",
+    "dur": 18,
+    "cd": 6,
+    "energy": 5,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 18s"
+    ]
+   },
+   "burst": {
+    "name": "雷牙",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000020"
+  }
+ },
+ "安柏": {
+  "skills": {
+   "skill": {
+    "name": "爆弹玩偶",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "箭雨",
+    "dur": 2,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "锁面板候选"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000021"
+  }
+ },
+ "温迪": {
+  "skills": {
+   "skill": {
+    "name": "高天之歌",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "风神之诗",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "锁面板候选",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000022"
+  }
+ },
+ "香菱": {
+  "skills": {
+   "skill": {
+    "name": "锅巴出击",
+    "dur": null,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "旋火轮",
+    "dur": 10,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "减抗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000023"
+  }
+ },
+ "北斗": {
+  "skills": {
+   "skill": {
+    "name": "捉浪",
+    "dur": null,
+    "cd": 7.5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "受击时伤害提升",
+      "value": 288,
+      "from": "skill",
+      "ev": "buffRow「受击时伤害提升」= 288"
+     }
+    ],
+    "notes": []
+   },
+   "burst": {
+    "name": "斫雷",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "护盾",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000024"
+  }
+ },
+ "行秋": {
+  "skills": {
+   "skill": {
+    "name": "古华剑·画雨笼山",
+    "dur": 15,
+    "cd": 21,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "古华剑·裁雨留虹",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000025"
+  }
+ },
+ "魈": {
+  "skills": {
+   "skill": {
+    "name": "风轮两立",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "靖妖傩舞",
+    "dur": 15,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "普通攻击/重击/下落攻击伤害提升",
+      "value": 95.2,
+      "from": "burst",
+      "ev": "buffRow「普通攻击/重击/下落攻击伤害提升」= 95.2"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000026"
+  }
+ },
+ "凝光": {
+  "skills": {
+   "skill": {
+    "name": "璇玑屏",
+    "dur": null,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "天权崩玉",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000027"
+  }
+ },
+ "可莉": {
+  "skills": {
+   "skill": {
+    "name": "蹦蹦炸弹",
+    "dur": 15,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "轰轰火花",
+    "dur": 10,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000029"
+  }
+ },
+ "钟离": {
+  "skills": {
+   "skill": {
+    "name": "地心",
+    "dur": 20,
+    "cd": 4,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": 20,
+      "from": "skill",
+      "ev": "处于玉璋护盾庇护下的角色，会使附近小范围内敌人的所有元素抗性与物理抗性降低20%，该效果不可叠加"
+     }
+    ],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "天星",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "护盾",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000030"
+  }
+ },
+ "菲谢尔": {
+  "skills": {
+   "skill": {
+    "name": "夜巡影翼",
+    "dur": null,
+    "cd": 25,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "至夜幻现",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000031"
+  }
+ },
+ "班尼特": {
+  "skills": {
+   "skill": {
+    "name": "热情过载",
+    "dur": null,
+    "cd": 5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "美妙旅程",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "pctOfBaseAtk",
+      "valueKey": "攻击力加成比例",
+      "value": 100.8,
+      "from": "burst",
+      "ev": "buffRow「攻击力加成比例」= 100.8% of 白值"
+     }
+    ],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "锁面板候选"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000032"
+  }
+ },
+ "达达利亚": {
+  "skills": {
+   "skill": {
+    "name": "魔王武装·狂澜",
+    "dur": 30,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 30s"
+    ]
+   },
+   "burst": {
+    "name": "极恶技·尽灭闪",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000033"
+  }
+ },
+ "诺艾尔": {
+  "skills": {
+   "skill": {
+    "name": "护心铠",
+    "dur": 12,
+    "cd": 24,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "大扫除",
+    "dur": 15,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "flat",
+      "valueKey": "攻击力提高",
+      "value": 72,
+      "from": "burst",
+      "ev": "buffRow「攻击力提高」= 72"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "治疗",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000034"
+  }
+ },
+ "七七": {
+  "skills": {
+   "skill": {
+    "name": "仙法·寒病鬼差",
+    "dur": 15,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "仙法·救苦度厄",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000035"
+  }
+ },
+ "重云": {
+  "skills": {
+   "skill": {
+    "name": "灵刃·重华叠霜",
+    "dur": 2,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2s"
+    ],
+    "tags": []
+   },
+   "burst": {
+    "name": "灵刃·云开星落",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000036"
+  }
+ },
+ "甘雨": {
+  "skills": {
+   "skill": {
+    "name": "山泽麟迹",
+    "dur": 6,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "降众天华",
+    "dur": 15,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "特殊资源",
+   "减抗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000037"
+  }
+ },
+ "阿贝多": {
+  "skills": {
+   "skill": {
+    "name": "创生法·拟造阳华",
+    "dur": 30,
+    "cd": null,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 30s"
+    ],
+    "tags": []
+   },
+   "burst": {
+    "name": "诞生式·大地之潮",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000038"
+  }
+ },
+ "迪奥娜": {
+  "skills": {
+   "skill": {
+    "name": "猫爪冻冻",
+    "dur": 1.8,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 1.8s"
+    ]
+   },
+   "burst": {
+    "name": "最烈特调",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000039"
+  }
+ },
+ "莫娜": {
+  "skills": {
+   "skill": {
+    "name": "水中幻愿",
+    "dur": null,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "星命定轨",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "伤害加成",
+      "value": 60,
+      "from": "burst",
+      "ev": "buffRow「伤害加成」= 60"
+     }
+    ],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000041"
+  }
+ },
+ "刻晴": {
+  "skills": {
+   "skill": {
+    "name": "星斗归位",
+    "dur": null,
+    "cd": 7.5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "天街巡游",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000042"
+  }
+ },
+ "砂糖": {
+  "skills": {
+   "skill": {
+    "name": "风灵作成·陆叁零捌",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "禁·风灵作成·柒伍同构贰型",
+    "dur": 6,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000043"
+  }
+ },
+ "辛焱": {
+  "skills": {
+   "skill": {
+    "name": "热情拂扫",
+    "dur": 12,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "叛逆刮弦",
+    "dur": 2,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2s"
+    ]
+   }
+  },
+  "tags": [
+   "锁面板候选",
+   "护盾",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000044"
+  }
+ },
+ "罗莎莉亚": {
+  "skills": {
+   "skill": {
+    "name": "噬罪的告解",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "终命的圣礼",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "锁面板候选",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000045"
+  }
+ },
+ "胡桃": {
+  "skills": {
+   "skill": {
+    "name": "蝶引来生",
+    "dur": 9,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "flat",
+      "valueKey": "攻击力提高",
+      "value": 6.26,
+      "from": "skill",
+      "ev": "buffRow「攻击力提高」= 6.26"
+     }
+    ],
+    "notes": [
+     "持续 9s"
+    ]
+   },
+   "burst": {
+    "name": "安神秘法",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000046"
+  }
+ },
+ "枫原万叶": {
+  "skills": {
+   "skill": {
+    "name": "千早振",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "万叶之一刀",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000047"
+  }
+ },
+ "烟绯": {
+  "skills": {
+   "skill": {
+    "name": "丹书立约",
+    "dur": null,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "凭此结契",
+    "dur": 15,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "重击伤害提升",
+      "value": 54.4,
+      "from": "burst",
+      "ev": "buffRow「重击伤害提升」= 54.4"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "特殊资源",
+   "护盾"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000048"
+  }
+ },
+ "宵宫": {
+  "skills": {
+   "skill": {
+    "name": "焰硝庭火舞",
+    "dur": 10,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "琉金云间草",
+    "dur": 10,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "层数"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000049"
+  }
+ },
+ "托马": {
+  "skills": {
+   "skill": {
+    "name": "烈烧佑命之侍护",
+    "dur": 8,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   },
+   "burst": {
+    "name": "真红炽火之大铠",
+    "dur": 8,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000050"
+  }
+ },
+ "优菈": {
+  "skills": {
+   "skill": {
+    "name": "冰潮的涡旋",
+    "dur": 18,
+    "cd": 4,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "defPct"
+      ],
+      "unit": "flat",
+      "valueKey": "防御力提升",
+      "value": 30,
+      "from": "skill",
+      "ev": "buffRow「防御力提升」= 30"
+     },
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "物理抗性降低",
+      "value": 25,
+      "from": "skill",
+      "ev": "buffRow「物理抗性降低」= 25"
+     },
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "冰元素抗性降低",
+      "value": 25,
+      "from": "skill",
+      "ev": "buffRow「冰元素抗性降低」= 25"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": null,
+      "from": "skill",
+      "ev": "若消耗了冷酷之心效果，会使身边的敌人的物理抗性与冰元素抗性降低"
+     }
+    ],
+    "notes": [
+     "持续 18s"
+    ]
+   },
+   "burst": {
+    "name": "凝浪之光剑",
+    "dur": null,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000051"
+  }
+ },
+ "雷电将军": {
+  "skills": {
+   "skill": {
+    "name": "神变·恶曜开眼",
+    "dur": 25,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "元素爆发伤害提高",
+      "value": 0.3,
+      "from": "skill",
+      "ev": "buffRow「元素爆发伤害提高」= 0.3"
+     }
+    ],
+    "notes": [
+     "持续 25s"
+    ]
+   },
+   "burst": {
+    "name": "奥义·梦想真说",
+    "dur": 7,
+    "cd": 18,
+    "energy": 90,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 7s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000052"
+  }
+ },
+ "早柚": {
+  "skills": {
+   "skill": {
+    "name": "呜呼流·风隐急进",
+    "dur": 10,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "呜呼流·影貉缭乱",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000053"
+  }
+ },
+ "珊瑚宫心海": {
+  "skills": {
+   "skill": {
+    "name": "海月之誓",
+    "dur": null,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "海人化羽",
+    "dur": 10,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "普通攻击伤害提升",
+      "value": 8.71,
+      "from": "burst",
+      "ev": "buffRow「普通攻击伤害提升」= 8.71"
+     },
+     {
+      "target": "team",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "重击伤害提升",
+      "value": 12.2,
+      "from": "burst",
+      "ev": "buffRow「重击伤害提升」= 12.2"
+     },
+     {
+      "target": "team",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "化海月伤害提升",
+      "value": 12.77,
+      "from": "burst",
+      "ev": "buffRow「化海月伤害提升」= 12.77"
+     }
+    ],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "治疗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000054"
+  }
+ },
+ "五郎": {
+  "skills": {
+   "skill": {
+    "name": "犬坂吠吠方圆阵",
+    "dur": 10,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "defPct"
+      ],
+      "unit": "flat",
+      "valueKey": "防御力提升",
+      "value": 371,
+      "from": "skill",
+      "ev": "buffRow「防御力提升」= 371"
+     },
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "岩元素伤害加成",
+      "value": 15,
+      "from": "skill",
+      "ev": "buffRow「岩元素伤害加成」= 15"
+     }
+    ],
+    "notes": [
+     "持续 10s"
+    ],
+    "tags": []
+   },
+   "burst": {
+    "name": "兽牙逐突形胜战法",
+    "dur": 9,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 9s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000055"
+  }
+ },
+ "九条裟罗": {
+  "skills": {
+   "skill": {
+    "name": "鸦羽天狗霆雷召咒",
+    "dur": 6,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "pctOfBaseAtk",
+      "valueKey": "攻击力加成比例",
+      "value": 77.33,
+      "from": "skill",
+      "ev": "buffRow「攻击力加成比例」= 77.33% of 白值"
+     }
+    ],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "煌煌千道镇式",
+    "dur": null,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000056"
+  }
+ },
+ "荒泷一斗": {
+  "skills": {
+   "skill": {
+    "name": "魔杀绝技·赤牛发破！",
+    "dur": 6,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "最恶鬼王·一斗轰临！！",
+    "dur": 11,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "flat",
+      "valueKey": "攻击力提高",
+      "value": 103.68,
+      "from": "burst",
+      "ev": "buffRow「攻击力提高」= 103.68"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": 20,
+      "from": "burst",
+      "ev": "·荒泷一斗的所有元素抗性与物理抗性降低20%"
+     }
+    ],
+    "notes": [
+     "持续 11s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000057"
+  }
+ },
+ "八重神子": {
+  "skills": {
+   "skill": {
+    "name": "野干役咒·杀生樱",
+    "dur": 14,
+    "cd": 4,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 14s"
+    ]
+   },
+   "burst": {
+    "name": "大密法·天狐显真",
+    "dur": null,
+    "cd": 22,
+    "energy": 90,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000058"
+  }
+ },
+ "鹿野院平藏": {
+  "skills": {
+   "skill": {
+    "name": "勠心拳",
+    "dur": 60,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "变格伤害提升",
+      "value": 102.38,
+      "from": "skill",
+      "ev": "buffRow「变格伤害提升」= 102.38"
+     },
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "正论伤害提升",
+      "value": 204.77,
+      "from": "skill",
+      "ev": "buffRow「正论伤害提升」= 204.77"
+     }
+    ],
+    "notes": [
+     "持续 60s"
+    ]
+   },
+   "burst": {
+    "name": "聚风蹴",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000059"
+  }
+ },
+ "夜兰": {
+  "skills": {
+   "skill": {
+    "name": "萦络纵命索",
+    "dur": 3,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 3s"
+    ]
+   },
+   "burst": {
+    "name": "渊图玲珑骰",
+    "dur": 15,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000060"
+  }
+ },
+ "绮良良": {
+  "skills": {
+   "skill": {
+    "name": "呜喵町飞足",
+    "dur": 12,
+    "cd": 8,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "秘法·惊喜特派",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000061"
+  }
+ },
+ "埃洛伊": {
+  "skills": {
+   "skill": {
+    "name": "冰尘雪野",
+    "dur": 6,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "线圈普通攻击伤害提升",
+      "value": 9.52,
+      "from": "skill",
+      "ev": "buffRow「线圈普通攻击伤害提升」= 9.52"
+     },
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "冰驰普通攻击伤害提升",
+      "value": 47.6,
+      "from": "skill",
+      "ev": "buffRow「冰驰普通攻击伤害提升」= 47.6"
+     }
+    ],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "曙光预言",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000062"
+  }
+ },
+ "申鹤": {
+  "skills": {
+   "skill": {
+    "name": "仰灵威召将役咒",
+    "dur": 10,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "expire",
+      "keys": [
+       "aPlus"
+      ],
+      "unit": "pctOfBaseAtk",
+      "valueKey": "伤害值提升",
+      "value": 82.18,
+      "from": "skill",
+      "ev": "buffRow「伤害值提升」= 82.18% of 白值"
+     }
+    ],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "神女遣灵真诀",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "抗性降低",
+      "value": 15,
+      "from": "burst",
+      "ev": "buffRow「抗性降低」= 15"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "persistent",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": null,
+      "from": "burst",
+      "ev": "「箓灵」将结成领域，使其中敌人的冰元素抗性与物理抗性降低，并持续对其中的敌人造成冰元素伤害"
+     }
+    ],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000063"
+  }
+ },
+ "云堇": {
+  "skills": {
+   "skill": {
+    "name": "旋云开相",
+    "dur": null,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "破嶂见旌仪",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "expire",
+      "keys": [
+       "aPlus"
+      ],
+      "unit": "pctOfBaseAtk",
+      "valueKey": "伤害值提升",
+      "value": 57.89,
+      "from": "burst",
+      "ev": "buffRow「伤害值提升」= 57.89% of 白值"
+     }
+    ],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000064"
+  }
+ },
+ "久岐忍": {
+  "skills": {
+   "skill": {
+    "name": "越祓雷草之轮",
+    "dur": 12,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "御咏鸣神刈山祭",
+    "dur": 2,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "锁面板候选",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000065"
+  }
+ },
+ "神里绫人": {
+  "skills": {
+   "skill": {
+    "name": "神里流·镜花",
+    "dur": 6,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "神里流·水囿",
+    "dur": 18,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "普通攻击伤害提升",
+      "value": 20,
+      "from": "burst",
+      "ev": "buffRow「普通攻击伤害提升」= 20"
+     }
+    ],
+    "notes": [
+     "持续 18s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000066"
+  }
+ },
+ "柯莱": {
+  "skills": {
+   "skill": {
+    "name": "拂花偈叶",
+    "dur": null,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "猫猫秘宝",
+    "dur": 6,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000067"
+  }
+ },
+ "多莉": {
+  "skills": {
+   "skill": {
+    "name": "镇灵之灯·烦恼解决炮",
+    "dur": null,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "卡萨扎莱宫的无微不至",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "治疗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000068"
+  }
+ },
+ "提纳里": {
+  "skills": {
+   "skill": {
+    "name": "识果种雷",
+    "dur": 8,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ],
+    "tags": []
+   },
+   "burst": {
+    "name": "造生缠藤箭",
+    "dur": null,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000069"
+  }
+ },
+ "妮露": {
+  "skills": {
+   "skill": {
+    "name": "七域舞步",
+    "dur": 10,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "浮莲舞步·远梦聆泉",
+    "dur": null,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000070"
+  }
+ },
+ "赛诺": {
+  "skills": {
+   "skill": {
+    "name": "秘仪·律渊渡魂",
+    "dur": null,
+    "cd": 7.5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "圣仪·煟煌随狼行",
+    "dur": 10,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000071"
+  }
+ },
+ "坎蒂丝": {
+  "skills": {
+   "skill": {
+    "name": "圣仪·苍鹭庇卫",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "圣仪·灰鸰衒潮",
+    "dur": 9,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "伤害加成",
+      "value": 20,
+      "from": "burst",
+      "ev": "buffRow「伤害加成」= 20"
+     }
+    ],
+    "notes": [
+     "持续 9s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000072"
+  }
+ },
+ "纳西妲": {
+  "skills": {
+   "skill": {
+    "name": "所闻遍计",
+    "dur": 25,
+    "cd": 5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 25s"
+    ]
+   },
+   "burst": {
+    "name": "心景幻成",
+    "dur": 2,
+    "cd": 13.5,
+    "energy": 50,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "火：伤害提升",
+      "value": 40.18,
+      "from": "burst",
+      "ev": "buffRow「火：伤害提升」= 40.18"
+     }
+    ],
+    "notes": [
+     "持续 2s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000073"
+  }
+ },
+ "莱依拉": {
+  "skills": {
+   "skill": {
+    "name": "垂裳端凝之夜",
+    "dur": 12,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "星流摇床之梦",
+    "dur": 12,
+    "cd": 12,
+    "energy": 40,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000074"
+  }
+ },
+ "流浪者": {
+  "skills": {
+   "skill": {
+    "name": "羽画·风姿华歌",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "狂言·式乐五番",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000075"
+  }
+ },
+ "珐露珊": {
+  "skills": {
+   "skill": {
+    "name": "非想风天",
+    "dur": 18,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 18s"
+    ]
+   },
+   "burst": {
+    "name": "抟风秘道",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "风元素伤害加成",
+      "value": 32.4,
+      "from": "burst",
+      "ev": "buffRow「风元素伤害加成」= 32.4"
+     },
+     {
+      "target": "team",
+      "expireMode": "persistent",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "风元素抗性降低",
+      "value": 30,
+      "from": "burst",
+      "ev": "buffRow「风元素抗性降低」= 30"
+     }
+    ],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000076"
+  }
+ },
+ "瑶瑶": {
+  "skills": {
+   "skill": {
+    "name": "云台团团降芦菔",
+    "dur": 10,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "玉颗珊珊月中落",
+    "dur": 5,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 5s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "治疗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000077"
+  }
+ },
+ "艾尔海森": {
+  "skills": {
+   "skill": {
+    "name": "共相·理式摹写",
+    "dur": null,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "殊境·显象缚结",
+    "dur": null,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000078"
+  }
+ },
+ "迪希雅": {
+  "skills": {
+   "skill": {
+    "name": "熔铁流狱",
+    "dur": 12,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   },
+   "burst": {
+    "name": "炎啸狮子咬",
+    "dur": 4,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 4s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000079"
+  }
+ },
+ "米卡": {
+  "skills": {
+   "skill": {
+    "name": "星霜的流旋",
+    "dur": 12,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "苍翎的颂愿",
+    "dur": 15,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000080"
+  }
+ },
+ "卡维": {
+  "skills": {
+   "skill": {
+    "name": "画则巧施",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "繁绘隅穹",
+    "dur": 12,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "self",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "草原核迸发伤害加成",
+      "value": 49.48,
+      "from": "burst",
+      "ev": "buffRow「草原核迸发伤害加成」= 49.48"
+     }
+    ],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "特殊资源",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000081"
+  }
+ },
+ "白术": {
+  "skills": {
+   "skill": {
+    "name": "太素诊要",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "愈气全形论",
+    "dur": 2.5,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2.5s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "治疗",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000082"
+  }
+ },
+ "琳妮特": {
+  "skills": {
+   "skill": {
+    "name": "谜影障身法",
+    "dur": 2.5,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2.5s"
+    ]
+   },
+   "burst": {
+    "name": "魔术·运变惊奇",
+    "dur": 12,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000083"
+  }
+ },
+ "林尼": {
+  "skills": {
+   "skill": {
+    "name": "眩惑光戏法",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "技能伤害加成",
+      "value": 95.76,
+      "from": "skill",
+      "ev": "buffRow「技能伤害加成」= 95.76"
+     }
+    ],
+    "notes": []
+   },
+   "burst": {
+    "name": "大魔术·灵迹巡游",
+    "dur": 3,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 3s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000084"
+  }
+ },
+ "菲米尼": {
+  "skills": {
+   "skill": {
+    "name": "浮冰增压",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "猎影潜袭",
+    "dur": 10,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000085"
+  }
+ },
+ "莱欧斯利": {
+  "skills": {
+   "skill": {
+    "name": "冰牙突驰",
+    "dur": 10,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "黑金狼噬",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000086"
+  }
+ },
+ "那维莱特": {
+  "skills": {
+   "skill": {
+    "name": "泪水啊，我必偿还",
+    "dur": 15,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "潮水啊，我已归来",
+    "dur": null,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "锁面板候选",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000087"
+  }
+ },
+ "夏洛蒂": {
+  "skills": {
+   "skill": {
+    "name": "取景·冰点构图法",
+    "dur": 6,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 6s"
+    ]
+   },
+   "burst": {
+    "name": "定格·全方位确证",
+    "dur": 4,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 4s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000088"
+  }
+ },
+ "芙宁娜": {
+  "skills": {
+   "skill": {
+    "name": "孤心沙龙",
+    "dur": 30,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 30s"
+    ]
+   },
+   "burst": {
+    "name": "万众狂欢",
+    "dur": 18,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "persistent",
+      "keys": [
+       "healInc"
+      ],
+      "unit": "flat",
+      "valueKey": "气氛值转化受治疗加成比例",
+      "value": 0.1,
+      "from": "burst",
+      "ev": "buffRow「气氛值转化受治疗加成比例」= 0.1"
+     }
+    ],
+    "notes": [
+     "持续 18s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000089"
+  }
+ },
+ "夏沃蕾": {
+  "skills": {
+   "skill": {
+    "name": "近迫式急促拦射",
+    "dur": 12,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "圆阵掷弹爆轰术",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "治疗",
+   "减抗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000090"
+  }
+ },
+ "娜维娅": {
+  "skills": {
+   "skill": {
+    "name": "典仪式晶火",
+    "dur": 300,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 300s"
+    ]
+   },
+   "burst": {
+    "name": "如霰澄天的鸣礼",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000091"
+  }
+ },
+ "嘉明": {
+  "skills": {
+   "skill": {
+    "name": "瑞兽登高楼",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "璨焰金猊舞",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000092"
+  }
+ },
+ "闲云": {
+  "skills": {
+   "skill": {
+    "name": "朝起鹤云",
+    "dur": null,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "暮集竹星",
+    "dur": 16,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 16s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000093"
+  }
+ },
+ "千织": {
+  "skills": {
+   "skill": {
+    "name": "羽袖一触",
+    "dur": null,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "二刀之形·比翼",
+    "dur": null,
+    "cd": 13.5,
+    "energy": 50,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "状态机",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000094"
+  }
+ },
+ "希格雯": {
+  "skills": {
+   "skill": {
+    "name": "弹跳水疗法",
+    "dur": null,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "过饱和心意注射",
+    "dur": 2.5,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2.5s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "护盾",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000095"
+  }
+ },
+ "阿蕾奇诺": {
+  "skills": {
+   "skill": {
+    "name": "万相化灰",
+    "dur": null,
+    "cd": 30,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "厄月将升",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000096"
+  }
+ },
+ "赛索斯": {
+  "skills": {
+   "skill": {
+    "name": "古仪·鸣砂掣雷",
+    "dur": null,
+    "cd": 8,
+    "energy": 12,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "秘仪·瞑光贯影",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "瞑弦矢伤害提升",
+      "value": 353.09,
+      "from": "burst",
+      "ev": "buffRow「瞑弦矢伤害提升」= 353.09"
+     }
+    ],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000097"
+  }
+ },
+ "克洛琳德": {
+  "skills": {
+   "skill": {
+    "name": "狩夜之巡",
+    "dur": 7.5,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 7.5s"
+    ]
+   },
+   "burst": {
+    "name": "残光将终",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000098"
+  }
+ },
+ "艾梅莉埃": {
+  "skills": {
+   "skill": {
+    "name": "撷萃调香",
+    "dur": 22,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 22s"
+    ]
+   },
+   "burst": {
+    "name": "香氛演绎",
+    "dur": 2.8,
+    "cd": 13.5,
+    "energy": 50,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 2.8s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "锁面板候选",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000099"
+  }
+ },
+ "卡齐娜": {
+  "skills": {
+   "skill": {
+    "name": "出击，冲天转转！",
+    "dur": null,
+    "cd": 20,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "现在，认真时间！",
+    "dur": 12,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000100"
+  }
+ },
+ "基尼奇": {
+  "skills": {
+   "skill": {
+    "name": "悬猎·游骋高狩",
+    "dur": null,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "向伟大圣龙致意",
+    "dur": 15,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000101"
+  }
+ },
+ "玛拉妮": {
+  "skills": {
+   "skill": {
+    "name": "踏鲨破浪",
+    "dur": null,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "浪势充能伤害提升",
+      "value": 7.81,
+      "from": "skill",
+      "ev": "buffRow「浪势充能伤害提升」= 7.81"
+     }
+    ],
+    "notes": []
+   },
+   "burst": {
+    "name": "爆瀑飞弹",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000102"
+  }
+ },
+ "希诺宁": {
+  "skills": {
+   "skill": {
+    "name": "音火锻淬",
+    "dur": null,
+    "cd": 7,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "元素抗性降低",
+      "value": 36,
+      "from": "skill",
+      "ev": "buffRow「元素抗性降低」= 36"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": null,
+      "from": "skill",
+      "ev": "「源音采样」激活时，附近的敌人的对应元素抗性降低，同元素类型「源音采样」的效果不能叠加"
+     }
+    ],
+    "notes": []
+   },
+   "burst": {
+    "name": "豹烈律动！",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000103"
+  }
+ },
+ "恰斯卡": {
+  "skills": {
+   "skill": {
+    "name": "灵缰追影",
+    "dur": null,
+    "cd": 6.5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "索魂命袭",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000104"
+  }
+ },
+ "欧洛伦": {
+  "skills": {
+   "skill": {
+    "name": "暝色缒索",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "黯声回响",
+    "dur": 9,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 9s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000105"
+  }
+ },
+ "玛薇卡": {
+  "skills": {
+   "skill": {
+    "name": "称名之刻",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "燔天之时",
+    "dur": 7,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "坠日斩伤害提升",
+      "value": 2.88,
+      "from": "burst",
+      "ev": "buffRow「坠日斩伤害提升」= 2.88"
+     },
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "驰轮车普通攻击伤害提升",
+      "value": 0.51,
+      "from": "burst",
+      "ev": "buffRow「驰轮车普通攻击伤害提升」= 0.51"
+     },
+     {
+      "target": "active",
+      "expireMode": "onLeave",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "驰轮车重击伤害提升",
+      "value": 1.02,
+      "from": "burst",
+      "ev": "buffRow「驰轮车重击伤害提升」= 1.02"
+     }
+    ],
+    "notes": [
+     "持续 7s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000106"
+  }
+ },
+ "茜特菈莉": {
+  "skills": {
+   "skill": {
+    "name": "霜昼黑星",
+    "dur": 20,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "诸曜饬令",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000107"
+  }
+ },
+ "蓝砚": {
+  "skills": {
+   "skill": {
+    "name": "凤缕随翦舞",
+    "dur": 12.5,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12.5s"
+    ]
+   },
+   "burst": {
+    "name": "鹍弦踏月出",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "护盾"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000108"
+  }
+ },
+ "梦见月瑞希": {
+  "skills": {
+   "skill": {
+    "name": "秋沙歌枕巡礼",
+    "dur": 5,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 5s"
+    ]
+   },
+   "burst": {
+    "name": "安乐秘汤疗法",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "状态机",
+   "特殊资源",
+   "治疗",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000109"
+  }
+ },
+ "伊安珊": {
+  "skills": {
+   "skill": {
+    "name": "电掣雷驰",
+    "dur": null,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "力的三原理",
+    "dur": 12,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000110"
+  }
+ },
+ "瓦雷莎": {
+  "skills": {
+   "skill": {
+    "name": "夜虹逐跃",
+    "dur": 5,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 5s"
+    ]
+   },
+   "burst": {
+    "name": "闪烈降临！",
+    "dur": null,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000111"
+  }
+ },
+ "爱可菲": {
+  "skills": {
+   "skill": {
+    "name": "低温烹饪",
+    "dur": 20,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "花刀技法",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000112"
+  }
+ },
+ "伊法": {
+  "skills": {
+   "skill": {
+    "name": "空天疾护",
+    "dur": null,
+    "cd": 7.5,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "复合镇静域",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "状态机",
+   "特殊资源",
+   "治疗"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000113"
+  }
+ },
+ "丝柯克": {
+  "skills": {
+   "skill": {
+    "name": "极恶技·闪",
+    "dur": 12.5,
+    "cd": 8,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12.5s"
+    ]
+   },
+   "burst": {
+    "name": "极恶技·灭",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "汲取0/1/2/3枚虚境裂隙伤害提升",
+      "value": 8,
+      "from": "burst",
+      "ev": "buffRow「汲取0/1/2/3枚虚境裂隙伤害提升」= 8"
+     }
+    ],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000114"
+  }
+ },
+ "塔利雅": {
+  "skills": {
+   "skill": {
+    "name": "圣浸的礼典",
+    "dur": null,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "纯耀的祷咏",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "护盾"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000115"
+  }
+ },
+ "伊涅芙": {
+  "skills": {
+   "skill": {
+    "name": "涤净模式·稳态载频",
+    "dur": 20,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "至高律令·全域扫灭",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000116"
+  }
+ },
+ "奇偶·男性": {
+  "skills": {
+   "skill": {
+    "name": "戒惩轰击",
+    "dur": 4,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 4s"
+    ]
+   },
+   "burst": {
+    "name": "禁入限区",
+    "dur": 8,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 8s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "特殊资源"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000117"
+  }
+ },
+ "奇偶·女性": {
+  "skills": {},
+  "tags": [],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000118"
+  }
+ },
+ "菈乌玛": {
+  "skills": {
+   "skill": {
+    "name": "圣言述咏·终宵永眠",
+    "dur": 15,
+    "cd": 12,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "元素抗性降低",
+      "value": 25,
+      "from": "skill",
+      "ev": "buffRow「元素抗性降低」= 25"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": null,
+      "from": "skill",
+      "ev": "此外，菈乌玛的元素战技或霜林圣域的攻击命中敌人时，将使该敌人的草元素抗性与水元素抗性降低，持续10秒"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "圣言述咏·众心为月",
+    "dur": 15,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "绽放、超绽放、烈绽放反应伤害提升",
+      "value": 499.97,
+      "from": "burst",
+      "ev": "buffRow「绽放、超绽放、烈绽放反应伤害提升」= 499.97"
+     },
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "月绽放反应伤害提升",
+      "value": 400.03,
+      "from": "burst",
+      "ev": "buffRow「月绽放反应伤害提升」= 400.03"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000119"
+  }
+ },
+ "菲林斯": {
+  "skills": {
+   "skill": {
+    "name": "古律·孤灯遗秘",
+    "dur": 10,
+    "cd": 6,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 10s"
+    ]
+   },
+   "burst": {
+    "name": "旧仪·夜客致访",
+    "dur": null,
+    "cd": 20,
+    "energy": 80,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000120"
+  }
+ },
+ "爱诺": {
+  "skills": {
+   "skill": {
+    "name": "妙思捕手",
+    "dur": null,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "精密水冷仪",
+    "dur": 14,
+    "cd": 13.5,
+    "energy": 50,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 14s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000121"
+  }
+ },
+ "奈芙尔": {
+  "skills": {
+   "skill": {
+    "name": "弈术·千夜一舞",
+    "dur": 9,
+    "cd": 9,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 9s"
+    ]
+   },
+   "burst": {
+    "name": "圣约·真眸幻戏",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "伤害提升",
+      "value": 40,
+      "from": "burst",
+      "ev": "buffRow「伤害提升」= 40"
+     }
+    ],
+    "notes": []
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000122"
+  }
+ },
+ "杜林": {
+  "skills": {
+   "skill": {
+    "name": "二元式·聚分熔炼",
+    "dur": null,
+    "cd": 12,
+    "energy": 6,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "白化法·如光流变",
+    "dur": 20,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000123"
+  }
+ },
+ "雅珂达": {
+  "skills": {
+   "skill": {
+    "name": "奇策·财富分配方案",
+    "dur": 20,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "秘器·猎人的七道具",
+    "dur": 12,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "治疗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000124"
+  }
+ },
+ "哥伦比娅": {
+  "skills": {
+   "skill": {
+    "name": "万古潮汐",
+    "dur": 25,
+    "cd": 17,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 25s"
+    ]
+   },
+   "burst": {
+    "name": "她的乡愁",
+    "dur": 20,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "月曜反应伤害提升",
+      "value": 40,
+      "from": "burst",
+      "ev": "buffRow「月曜反应伤害提升」= 40"
+     }
+    ],
+    "notes": [
+     "持续 20s"
+    ],
+    "tags": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000125"
+  }
+ },
+ "兹白": {
+  "skills": {
+   "skill": {
+    "name": "天地忽然身",
+    "dur": 15,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "三垣威仪法",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000126"
+  }
+ },
+ "叶洛亚": {
+  "skills": {
+   "skill": {
+    "name": "衔莺破晓",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "鉴照无影",
+    "dur": 20,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000127"
+  }
+ },
+ "法尔伽": {
+  "skills": {
+   "skill": {
+    "name": "烈风终坠",
+    "dur": 12,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   },
+   "burst": {
+    "name": "我即朔风",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000128"
+  }
+ },
+ "洛恩": {
+  "skills": {
+   "skill": {
+    "name": "奇兵诡出",
+    "dur": 13,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 13s"
+    ]
+   },
+   "burst": {
+    "name": "裁罚遂成",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000129"
+  }
+ },
+ "莉奈娅": {
+  "skills": {
+   "skill": {
+    "name": "对策·露米呀吼吼！",
+    "dur": 25,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 25s"
+    ]
+   },
+   "burst": {
+    "name": "备忘·绝境生存指南",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000130"
+  }
+ },
+ "尼可": {
+  "skills": {
+   "skill": {
+    "name": "圣言默示·未现之光",
+    "dur": 20,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "team",
+      "expireMode": "expire",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "pctOfBaseAtk",
+      "valueKey": "虚己之赐攻击力加成比例",
+      "value": 15,
+      "from": "skill",
+      "ev": "buffRow「虚己之赐攻击力加成比例」= 15% of 白值"
+     }
+    ],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "圣言默示·天路历程",
+    "dur": 20,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "状态机",
+   "护盾",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000131"
+  }
+ },
+ "布伦妮": {
+  "skills": {
+   "skill": {
+    "name": "叮铃铃·猎魔之音",
+    "dur": null,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "铃鸣·狩魔之刻",
+    "dur": 12,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000132"
+  }
+ },
+ "桑多涅": {
+  "skills": {
+   "skill": {
+    "name": "事象数式·游衍解析",
+    "dur": null,
+    "cd": 4,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "事象数式·万理证毕",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000133"
+  }
+ },
+ "米提亚": {
+  "skills": {
+   "skill": {
+    "name": "律定·变量侦测",
+    "dur": 25,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 25s"
+    ]
+   },
+   "burst": {
+    "name": "解析·递变之理",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000136"
+  }
+ },
+ "瓦列里": {
+  "skills": {
+   "skill": {
+    "name": "攻势防御·堡垒骤进",
+    "dur": 18,
+    "cd": 10,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 18s"
+    ]
+   },
+   "burst": {
+    "name": "火力焦点·雷霰急袭",
+    "dur": 12,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 12s"
+    ]
+   }
+  },
+  "tags": [
+   "状态机",
+   "特殊资源",
+   "护盾",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000137"
+  }
+ },
+ "沃雅妮莎": {
+  "skills": {
+   "skill": {
+    "name": "宣叙·晨声纷流",
+    "dur": 16,
+    "cd": 16,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "persistent",
+      "keys": [
+       "kx"
+      ],
+      "unit": "flat",
+      "valueKey": "水元素/冰元素抗性降低",
+      "value": 30,
+      "from": "skill",
+      "ev": "buffRow「水元素/冰元素抗性降低」= 30"
+     },
+     {
+      "target": "enemy",
+      "expireMode": "expire",
+      "keys": [
+       "kx"
+      ],
+      "valueKey": null,
+      "value": null,
+      "from": "skill",
+      "ev": "上述两种攻击命中时将会使敌人的水元素抗性与冰元素抗性降低"
+     }
+    ],
+    "notes": [
+     "持续 16s"
+    ]
+   },
+   "burst": {
+    "name": "终奏·伴尔沉沦",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "遥久之歌伤害加成",
+      "value": 86.4,
+      "from": "burst",
+      "ev": "buffRow「遥久之歌伤害加成」= 86.4"
+     }
+    ],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "锁面板候选",
+   "治疗",
+   "减抗",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000140"
+  }
+ },
+ "薇斯纳": {
+  "skills": {
+   "skill": {
+    "name": "操典·制胜有道",
+    "dur": 15,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "致礼·献予女皇陛下",
+    "dur": null,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "领域",
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000143"
+  }
+ },
+ "阿罗夏": {
+  "skills": {
+   "skill": {
+    "name": "伏袭霆击",
+    "dur": 15,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "active",
+      "expireMode": "expire",
+      "keys": [
+       "atkPlus"
+      ],
+      "unit": "flat",
+      "valueKey": "猎者之准攻击力提升",
+      "value": 21.2,
+      "from": "skill",
+      "ev": "buffRow「猎者之准攻击力提升」= 21.2"
+     }
+    ],
+    "notes": [
+     "持续 15s"
+    ]
+   },
+   "burst": {
+    "name": "守猎进踞",
+    "dur": 14,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 14s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000148"
+  }
+ },
+ "奥黛塔": {
+  "skills": {
+   "skill": {
+    "name": "柔板·幻灵夜舞",
+    "dur": 20,
+    "cd": 15,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": [
+     "持续 20s"
+    ]
+   },
+   "burst": {
+    "name": "疾板·苍羽一梦",
+    "dur": 20,
+    "cd": 15,
+    "energy": 60,
+    "snapshot": null,
+    "buffs": [
+     {
+      "target": "self",
+      "expireMode": "expire",
+      "keys": [
+       "dmg"
+      ],
+      "unit": "flat",
+      "valueKey": "雪鹄之梦星烁反应伤害提升",
+      "value": 50,
+      "from": "burst",
+      "ev": "buffRow「雪鹄之梦星烁反应伤害提升」= 50"
+     }
+    ],
+    "notes": [
+     "持续 20s"
+    ]
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000150"
+  }
+ },
+ "旅行者": {
+  "skills": {
+   "skill": {
+    "name": "流火剑",
+    "dur": null,
+    "cd": 18,
+    "energy": null,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   },
+   "burst": {
+    "name": "灼火燎原",
+    "dur": null,
+    "cd": 18,
+    "energy": 70,
+    "snapshot": null,
+    "buffs": [],
+    "notes": []
+   }
+  },
+  "tags": [
+   "召唤物",
+   "层数",
+   "状态机",
+   "特殊资源",
+   "锁面板候选",
+   "增伤"
+  ],
+  "confidence": "auto",
+  "sources": {
+   "lunaris": "10000007_PYRO"
+  }
+ }
+}

@@ -1,0 +1,76 @@
+# 火神（玛薇卡）融化队 — 官方 gcsim 手法
+# 队伍：玛薇卡 / 班尼特 / 希诺宁 / 茜特菈莉
+# 用法：#队伍轴 队伍=火神,希诺宁,奶奶,班尼特 脚本=火神队
+#
+# 说明：本文件只写「动作」，char / weapon / set / stats 由插件按 miao 面板生成；
+#       options / target / energy 也会被插件统一重写（target 需要 pos 才能打到木桩）。
+#
+# 轴长：原脚本按 18s/轮 × 4 轮 = 72s 设计。按 gcsim 帧数据估算单轮约 25s，
+#       所以这里直接写死 100s（4 轮跑完）。想改轮数记得同步改这里。
+# duration: 100
+#
+# 大写 = 融化（Melt），小写 = 普通段数
+#
+# 【2026-12-15 v2.51.0 重扫】gcsim v2.51 修了 "Mav bike frame fixes"（重击帧），
+# d_travel_f 最优回调到 6（扫描：6→8.70M / 8→8.61M / 10→8.51M / 12→8.33M / 14→8.54M）
+# 全队 859 万（DPS 71.6k）；旧 v2.50 下 dt=10 的 913 万已因帧修正不复存在。
+#
+# 手法：Mavuika E N1 > Bennett EQ > Xilonen E N2 > Citlali EQ N2
+#       > Mavuika Q C3F 2[D*C1F] D C1F > repeat
+
+fn mav_dc_cancel(d_travel_f) { # d_travel_f should be 6-24
+  # 夜魂值不足以冲刺取消重击时改跳
+  if d_travel_f < 6 {
+    d_travel_f = 6;
+  }
+
+  let dash_ns = 10;        # 冲刺消耗 10 点
+  let base_cons = 0.9;     # 每次 tick 0.9 点
+  let base_tick_rate = 6;
+
+  while !.mavuika.dash.ready {
+    print("waiting on mavuika dash cd");
+    wait(1);
+  }
+
+  let d_ticks = d_travel_f / base_tick_rate + 1;
+  print("Max number of NS ticks during dash: ", d_ticks);
+  let ns_consumed = dash_ns + base_cons * d_ticks;
+  print("Expected NS consumption: ", ns_consumed);
+
+  if .mavuika.nightsoul.points > ns_consumed || .mavuika.status.mavuika-burst {
+    mavuika dash[charge_cancel=1, travel=d_travel_f], charge;
+  } else {
+    print("current NS points = ", .mavuika.nightsoul.points);
+    print("skipping mav d*c, not enough NS points ");
+    mavuika jump;
+  }
+}
+
+let UseXilonenDash = false;  # 希诺宁是否冲刺捡结晶
+# 轴长控制：原脚本用 delay(14) 把每轮补到 18s；但按 gcsim 帧数据
+# 本轮动作本身已 ≈25s，再补 14s 会把轴拉到 ~155s。
+# 这里默认不补（false），需要严格 18s 一轮时改 true 并配合 轴长=72。
+let PadTo18s = false;
+
+active mavuika;
+
+for let i=0; i<4; i=i+1 {
+  mavuika skill, attack;
+  bennett skill, burst;
+  xilonen skill, attack:2;
+  if UseXilonenDash == true {
+    xilonen dash;
+  }
+  pick_up_crystallize("pyro");
+  citlali skill, burst, attack:2;   // Citlali E -> Mav E tick -> Q(移除火) N1(冰附着)
+  mavuika burst;                                                              // Q
+  mavuika charge:3, charge[hold=6], charge[final=1];                          // C3F
+  mav_dc_cancel(6); mavuika charge[hold=6], charge[final=1];                 // D*C1F
+  mav_dc_cancel(6); mavuika charge[hold=6], charge[final=1];                 // D*C1F
+  mav_dc_cancel(6); mavuika charge[hold=40], charge[final=1];                // D*C1F（最后一刀不吃Q buff）
+
+  if UseXilonenDash == false && PadTo18s == true {   # 需要严格 18s 一轮时才补
+    delay(14);
+  }
+}

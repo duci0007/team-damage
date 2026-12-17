@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @font-face { font-family: 'Number'; src: url('{{_miao_path}}common/font/tttgbnumber.woff') format('woff'); }
+    @font-face { font-family: 'NZBZ'; src: url('{{_miao_path}}common/font/NZBZ.woff') format('woff'); }
+    @font-face { font-family: 'YS'; src: url('{{_miao_path}}common/font/HYWH-65W.woff') format('woff'); }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+    html, body { width: 600px; }
+    body {
+      font-family: 'YS', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      font-size: 16px; color: #e9ebf3;
+      transform: scale(1.4); transform-origin: 0 0;
+      background: #14161f;
+    }
+    /* 元素主题色 */
+    .card { --accent: #ff7a4d; --accent-soft: rgba(255,122,77,.16); }
+    .card.elem-hydro   { --accent: #4fc3f7; --accent-soft: rgba(79,195,247,.16); }
+    .card.elem-cryo    { --accent: #9fd8ff; --accent-soft: rgba(159,216,255,.16); }
+    .card.elem-electro { --accent: #b48aff; --accent-soft: rgba(180,138,255,.16); }
+    .card.elem-anemo   { --accent: #6ee7c8; --accent-soft: rgba(110,231,200,.16); }
+    .card.elem-geo     { --accent: #f2c96b; --accent-soft: rgba(242,201,107,.16); }
+    .card.elem-dendro  { --accent: #a5e34f; --accent-soft: rgba(165,227,79,.16); }
+
+    .card {
+      width: 600px; padding: 0 0 14px 0; position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 88% -6%, var(--accent-soft), transparent 46%),
+        radial-gradient(circle at 4% 22%, rgba(120,140,255,.08), transparent 40%),
+        linear-gradient(160deg, #191c28 0%, #1e2130 55%, #171a26 100%);
+    }
+
+    /* ======= 头部：立绘 + 名字 + 评分 ======= */
+    .hero { position: relative; height: 210px; overflow: hidden; }
+    .hero .splash {
+      position: absolute; right: -60px; top: -70px; width: 460px; height: 380px;
+      background-size: contain; background-repeat: no-repeat; background-position: center top;
+      opacity: .92; -webkit-mask-image: linear-gradient(105deg, transparent 4%, #000 34%);
+      mask-image: linear-gradient(105deg, transparent 4%, #000 34%);
+    }
+    .hero .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,22,31,0) 52%, #1b1e2b 96%); }
+    .hero .head { position: absolute; left: 24px; top: 26px; z-index: 3; }
+    .hero .name { font-family: 'NZBZ', 'YS', sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+    .hero .sub { margin-top: 8px; display: flex; align-items: center; gap: 8px; color: #aab0c4; font-size: 15px; }
+    .hero .sub .uid { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 2px 10px; }
+    .hero .cons {
+      display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 14px;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .hero .markline { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+    .hero .markline .total { font-family: 'Number', 'NZBZ', sans-serif; font-size: 34px; color: #ffd88a; text-shadow: 0 0 18px rgba(242,201,107,.35); }
+    .hero .markline .tag {
+      font-size: 13px; padding: 2px 9px; border-radius: 6px; letter-spacing: .5px;
+      color: #ffd88a; background: rgba(242,201,107,.14); border: 1px solid rgba(242,201,107,.4);
+    }
+    .hero .markline .cap { color: #8f95aa; font-size: 13px; }
+
+    /* AI 评分角标 */
+    .score-ball {
+      position: absolute; right: 22px; top: 20px; z-index: 5; width: 92px; height: 92px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #2c3046, #1c1f2d 70%);
+      border: 2px solid rgba(242,201,107,.55); box-shadow: 0 0 22px rgba(242,201,107,.22), inset 0 0 16px rgba(0,0,0,.6);
+    }
+    .score-ball .num { font-family: 'NZBZ', 'Number', sans-serif; font-size: 34px; color: #ffd88a; line-height: 1; }
+    .score-ball .den { font-size: 12px; color: #9aa0b4; margin-top: 3px; letter-spacing: 1px; }
+    .score-ball .ai { font-size: 11px; color: var(--accent); margin-top: 1px; letter-spacing: 1px; }
+
+    /* ======= 通用区块 ======= */
+    .sect { margin: 10px 18px 0; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 11px 13px; }
+    .sect .cap {
+      font-size: 13px; color: #8f95aa; letter-spacing: 1px; margin-bottom: 9px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .sect .cap::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: var(--accent); }
+
+    /* ======= 属性格 ======= */
+    .attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .attrs .cell { background: rgba(255,255,255,.04); border-radius: 9px; padding: 8px 6px 7px; text-align: center; position: relative; }
+    .attrs .cell .k { font-size: 12px; color: #8f95aa; }
+    .attrs .cell .v { font-family: 'NZBZ', 'Number', sans-serif; font-size: 19px; margin-top: 3px; color: #eef0f8; }
+    .attrs .cell .v small { font-size: 11px; color: #9aa0b4; margin-left: 1px; font-family: 'YS', sans-serif; }
+    .attrs .cell .w {
+      position: absolute; right: 5px; top: 4px; font-size: 10px; padding: 0 5px; border-radius: 8px;
+      color: #7d8499; background: rgba(255,255,255,.05);
+    }
+    .attrs .cell .w.gold { color: #ffd88a; background: rgba(242,201,107,.13); }
+
+    /* ======= 武器 + 天赋 ======= */
+    .weapon-row { display: flex; align-items: center; gap: 12px; }
+    .weapon-row .wimg {
+      width: 64px; height: 64px; border-radius: 10px; flex: none;
+      background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.12);
+      background-size: contain; background-repeat: no-repeat; background-position: center;
+    }
+    .weapon-row .winfo { flex: 1; min-width: 0; }
+    .weapon-row .wname { font-size: 19px; color: #f4f5fb; display: flex; align-items: center; gap: 8px; }
+    .weapon-row .wname .re { font-size: 12px; color: #ffd88a; background: rgba(242,201,107,.13); border-radius: 6px; padding: 1px 7px; }
+    .weapon-row .stars { font-size: 12px; color: #f2c96b; letter-spacing: 2px; margin-top: 2px; }
+    .talents { display: flex; gap: 8px; margin-left: auto; flex: none; }
+    .talents .t {
+      width: 44px; text-align: center; background: rgba(255,255,255,.045); border-radius: 9px; padding: 5px 0 4px;
+    }
+    .talents .t .ticon { width: 24px; height: 24px; margin: 0 auto; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    .talents .t .tv { font-family: 'Number', sans-serif; font-size: 15px; color: #eef0f8; }
+    .talents .t .tk { font-size: 11px; color: #8f95aa; }
+
+    /* ======= 套装 ======= */
+    .sets { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .sets .s {
+      display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.09); border-radius: 9px; padding: 5px 10px 5px 5px;
+    }
+    .sets .s.active { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+    .sets .s .simg { width: 30px; height: 30px; border-radius: 6px; background-size: cover; }
+    .sets .s .sn { font-size: 14px; color: #e6e8f2; }
+    .sets .s .sc { font-family: 'Number', sans-serif; color: #ffd88a; font-size: 14px; margin-left: 2px; }
+    .sets .eff { margin-left: auto; font-size: 12px; color: #8f95aa; }
+
+    /* ======= 圣遗物逐件 ======= */
+    .pieces { display: flex; flex-direction: column; gap: 7px; }
+    .piece { display: flex; gap: 10px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; }
+    .piece .pimg {
+      width: 50px; height: 50px; border-radius: 9px; flex: none; background-size: cover;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .piece .pbody { flex: 1; min-width: 0; }
+    .piece .prow1 { display: flex; align-items: baseline; gap: 8px; }
+    .piece .pname { font-size: 15px; color: #f0f1f8; }
+    .piece .plv { font-family: 'Number', sans-serif; font-size: 12px; color: #9aa0b4; }
+    .piece .pset { font-size: 12px; color: #8f95aa; }
+    .piece .pmark { margin-left: auto; font-family: 'Number', sans-serif; font-size: 15px; color: #ffd88a; flex: none; }
+    .piece .pmark .cl { font-size: 10px; padding: 0 5px; margin-left: 3px; border-radius: 7px; color: #ffd88a; background: rgba(242,201,107,.14); font-family: 'YS', sans-serif; }
+    .piece .prow2 { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { font-size: 12px; padding: 2px 8px; border-radius: 7px; background: rgba(255,255,255,.055); color: #c9cddc; }
+    .chip.main { color: var(--accent); background: var(--accent-soft); }
+    .chip b { font-family: 'Number', sans-serif; font-weight: normal; color: #eef0f8; margin-left: 3px; }
+    .chip .eff { color: #7d8499; font-size: 10px; margin-left: 2px; }
+
+    /* ======= AI 点评 ======= */
+    .ai-sect { background: linear-gradient(150deg, rgba(242,201,107,.07), rgba(255,255,255,.03) 55%); border-color: rgba(242,201,107,.22); }
+    .ai-sect .cap::before { background: #f2c96b; }
+    .ai-sect .cap .badge {
+      margin-left: auto; font-size: 11px; letter-spacing: 1.5px; color: #1a1c26; background: #f2c96b;
+      border-radius: 6px; padding: 1px 7px; font-weight: bold;
+    }
+    .opinion { font-size: 14.5px; line-height: 1.62; color: #d6d9e6; }
+    .tips { margin-top: 9px; display: flex; flex-direction: column; gap: 8px; }
+    .tip { display: flex; gap: 9px; background: rgba(255,255,255,.045); border-radius: 10px; padding: 8px 10px; }
+    .tip .no {
+      flex: none; width: 21px; height: 21px; border-radius: 50%; font-size: 12px; text-align: center; line-height: 21px;
+      color: #1a1c26; background: var(--accent); font-weight: bold; margin-top: 1px;
+    }
+    .tip .tbody { flex: 1; min-width: 0; }
+    .tip .ttext { font-size: 13.5px; line-height: 1.6; color: #d9dce8; }
+    .tip .ticons { display: flex; gap: 7px; margin-top: 7px; }
+    .tip .ti { text-align: center; width: 56px; }
+    .tip .ti .tii {
+      width: 46px; height: 46px; margin: 0 auto; border-radius: 9px; background-size: contain; background-repeat: no-repeat; background-position: center;
+      background-color: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    }
+    .tip .ti.equipped .tii { border-color: rgba(242,201,107,.6); box-shadow: 0 0 10px rgba(242,201,107,.2); }
+    .tip .ti .tin { font-size: 10.5px; color: #9aa0b4; margin-top: 3px; display: block; }
+    .tip .ti.equipped .tin { color: #ffd88a; }
+    .ai-tail { margin-top: 9px; display: flex; align-items: center; gap: 10px; }
+    .ai-tail .score { margin-left: auto; display: flex; align-items: baseline; gap: 3px; }
+    .ai-tail .score .n { font-family: 'NZBZ', 'Number', sans-serif; font-size: 30px; color: #ffd88a; }
+    .ai-tail .score .d { font-size: 13px; color: #9aa0b4; }
+    .ai-tail .concl { font-size: 13px; color: #b9bdd0; line-height: 1.55; flex: 1; }
+
+    /* ======= 伤害模拟 ======= */
+    .sim-sect { background: linear-gradient(150deg, rgba(110,160,255,.07), rgba(255,255,255,.03) 55%); border-color: rgba(110,160,255,.22); }
+    .sim-sect .cap::before { background: #6ea0ff; }
+    .sim-sect .cap .badge { margin-left: auto; font-size: 11px; letter-spacing: 1px; color: #10131c; background: #6ea0ff; border-radius: 6px; padding: 1px 7px; font-weight: bold; }
+    .sim-note { font-size: 11.5px; color: #8f95aa; margin-bottom: 9px; }
+    .sim-rows { display: flex; flex-direction: column; gap: 6px; }
+    .sim-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.04); border-radius: 9px; padding: 6px 10px; }
+    .sim-row.equipped { background: rgba(242,201,107,.09); border: 1px solid rgba(242,201,107,.4); }
+    .sim-row .simg { width: 38px; height: 38px; flex: none; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    .sim-row .sinfo { flex: 1; min-width: 0; }
+    .sim-row .sname { font-size: 14px; color: #e6e8f2; display: flex; align-items: center; gap: 6px; }
+    .sim-row .sname .tag { font-size: 10px; color: #1a1c26; background: #f2c96b; border-radius: 6px; padding: 0 6px; font-weight: bold; }
+    .sim-row .sstars { font-size: 10px; color: #f2c96b; letter-spacing: 1px; }
+    .sim-row .sval { font-family: 'Number', 'NZBZ', sans-serif; font-size: 19px; color: #eef0f8; }
+    .sim-row .sdiff { width: 62px; text-align: right; font-family: 'Number', sans-serif; font-size: 13px; }
+    .sim-row .sdiff.up { color: #7be08c; }
+    .sim-row .sdiff.down { color: #ff8b8b; }
+    .sim-row .sdiff.flat { color: #9aa0b4; }
+    .sim-attr { margin-top: 8px; font-size: 11.5px; color: #8f95aa; }
+    .sim-attr span { color: #6ea0ff; margin-right: 6px; }
+
+    /* ======= 条形图 ======= */
+    .chart-cap { margin: 11px 0 7px; font-size: 12px; color: #8f95aa; display: flex; align-items: center; gap: 6px; }
+    .chart-cap::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: #6ea0ff; }
+    .bars { display: flex; flex-direction: column; gap: 6px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.04); border-radius: 9px; padding: 7px 10px; }
+    .bar-row.equipped { background: rgba(242,201,107,.09); border: 1px solid rgba(242,201,107,.38); }
+    .bar-row .bimg { width: 38px; height: 38px; flex: none; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    .bar-row .ccons {
+      width: 38px; flex: none; text-align: center; font-family: 'NZBZ', 'Number', sans-serif; font-size: 14px; color: #c9cddc;
+    }
+    .bar-row .bmid { flex: 1; min-width: 0; }
+    .bar-row .bname { font-size: 13px; color: #e6e8f2; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .bar-row .bname .tag { font-size: 10px; color: #1a1c26; background: #f2c96b; border-radius: 6px; padding: 0 6px; font-weight: bold; }
+    .bar-row .bname .tag.warn { background: #ff8b8b; color: #2a0f0f; }
+    .bar-row .bname .tag.affix { background: rgba(120,200,255,.18); color: #8fd4ff; border: 1px solid rgba(120,200,255,.45); font-weight: normal; }
+    .bar-row .btrack { height: 8px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .bar-row .bfill { height: 100%; border-radius: 5px; transition: width .2s; }
+    .bar-row .bfill.up { background: linear-gradient(90deg, #4f8cff, #7be08c); }
+    .bar-row .bfill.down { background: linear-gradient(90deg, #8a4f4f, #ff8b8b); }
+    .bar-row .bfill.flat { background: linear-gradient(90deg, #5a6070, #8f95aa); }
+    .bar-row .bval { width: 96px; flex: none; text-align: right; }
+    .bar-row .bnum { font-family: 'Number', 'NZBZ', sans-serif; font-size: 17px; color: #eef0f8; }
+    .bar-row .bdiff { font-family: 'Number', sans-serif; font-size: 12px; }
+    .bar-row .bdiff.cur { color: #f2c96b; }
+    .bar-row .bdiff.up { color: #7be08c; }
+    .bar-row .bdiff.down { color: #ff8b8b; }
+    .bar-row .bdiff.flat { color: #9aa0b4; }
+    .bar-row .bdiff .cur { font-size: 10px; color: #f2c96b; margin-left: 5px; font-family: 'YS', sans-serif; }
+    .cons-bars .bar-row { padding: 5px 10px; min-height: 30px; }
+    .cons-bars .bar-row .bmid { display: flex; align-items: center; align-self: stretch; }
+    .cons-bars .bar-row .btrack { width: 100%; margin-top: 0; }
+    .sim-sub { margin: 11px 0 7px; font-size: 12px; color: #8f95aa; display: flex; align-items: center; gap: 6px; }
+    .sim-sub::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: #6ea0ff; }
+    .sim-tips { display: flex; flex-direction: column; gap: 6px; }
+    .sim-tip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.04); border-radius: 9px; padding: 7px 10px; }
+    .sim-tip.setfix { margin-top: 6px; background: rgba(110,160,255,.09); border: 1px solid rgba(110,160,255,.3); }
+    .sim-tip .timg { width: 40px; height: 40px; flex: none; border-radius: 8px; background-size: cover; border: 1px solid rgba(255,255,255,.1); }
+    .sim-tip .tbody { flex: 1; min-width: 0; }
+    .sim-tip .ttitle { font-size: 13.5px; color: #e6e8f2; }
+    .sim-tip .tchange { font-size: 12px; color: #9aa0b4; margin-top: 3px; }
+    .sim-tip .tchange b { color: #7be08c; font-weight: normal; }
+    .sim-tip .tdiff { font-family: 'Number', 'NZBZ', sans-serif; font-size: 17px; color: #7be08c; flex: none; }
+    .sim-tip .tdiff.down { color: #ff8b8b; }
+
+    /* ======= 推荐武器 ======= */
+    .rec-row { display: flex; gap: 9px; }
+    .rec {
+      flex: 1; max-width: 96px; text-align: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px; padding: 8px 4px 6px; position: relative;
+    }
+    .rec.equipped { border-color: rgba(242,201,107,.55); background: rgba(242,201,107,.1); }
+    .rec .rimg { width: 56px; height: 56px; margin: 0 auto; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    .rec .rname { font-size: 11.5px; color: #c9cddc; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec .rstars { font-size: 10px; color: #f2c96b; letter-spacing: 1px; }
+    .rec .now {
+      position: absolute; top: -7px; right: 6px; font-size: 10px; color: #1a1c26; background: #f2c96b;
+      padding: 0 6px; border-radius: 7px; font-weight: bold;
+    }
+
+    /* ======= 页脚 ======= */
+    .footer { margin: 11px 18px 0; display: flex; align-items: center; color: #6f7690; font-size: 11.5px; }
+    .footer .sp { flex: 1; }
+  </style>
+</head>
+<body>
+{{if panel}}
+<div class="card elem-{{panel.elem}}" id="container">
+  <!-- 头部 -->
+  <div class="hero">
+    <div class="splash" style="background-image:url('{{_miao_path}}{{panel.imgs.splash}}')"></div>
+    <div class="veil"></div>
+    <div class="head">
+      <div class="name">{{panel.name}}</div>
+      <div class="sub">
+        <span class="uid">UID {{panel.uid}}</span>
+        <span>Lv.{{panel.level}}</span>
+        <span class="cons">{{panel.cons}}命</span>
+      </div>
+      <div class="markline">
+        <span class="total">{{panel.mark.total || '-'}}</span>
+        <span class="tag">{{panel.mark.class || '未评级'}}</span>
+        <span class="cap">圣遗物总评分</span>
+      </div>
+    </div>
+    {{if score}}
+    <div class="score-ball">
+      <div class="num">{{score}}</div>
+      <div class="den">/ 10</div>
+      <div class="ai">AI评分</div>
+    </div>
+    {{/if}}
+  </div>
+
+  <!-- 属性 -->
+  <div class="sect">
+    <div class="cap">面板属性</div>
+    <div class="attrs">
+      <div class="cell"><div class="k">生命值</div><div class="v">{{panel.attrText.hp}}</div>{{if panel.weight.hp}}<div class="w {{panel.weight.hp >= 80 ? 'gold' : ''}}">{{panel.weight.hp}}</div>{{/if}}</div>
+      <div class="cell"><div class="k">攻击力</div><div class="v">{{panel.attrText.atk}}</div>{{if panel.weight.atk}}<div class="w {{panel.weight.atk >= 80 ? 'gold' : ''}}">{{panel.weight.atk}}</div>{{/if}}</div>
+      <div class="cell"><div class="k">防御力</div><div class="v">{{panel.attrText.def}}</div></div>
+      <div class="cell"><div class="k">元素精通</div><div class="v">{{panel.attrText.mastery}}</div>{{if panel.weight.mastery}}<div class="w {{panel.weight.mastery >= 80 ? 'gold' : ''}}">{{panel.weight.mastery}}</div>{{/if}}</div>
+      <div class="cell"><div class="k">暴击率</div><div class="v">{{panel.attrText.cpct}}<small>%</small></div>{{if panel.weight.cpct}}<div class="w {{panel.weight.cpct >= 80 ? 'gold' : ''}}">{{panel.weight.cpct}}</div>{{/if}}</div>
+      <div class="cell"><div class="k">暴击伤害</div><div class="v">{{panel.attrText.cdmg}}<small>%</small></div>{{if panel.weight.cdmg}}<div class="w {{panel.weight.cdmg >= 80 ? 'gold' : ''}}">{{panel.weight.cdmg}}</div>{{/if}}</div>
+      <div class="cell"><div class="k">元素充能</div><div class="v">{{panel.attrText.recharge}}<small>%</small></div></div>
+      <div class="cell"><div class="k">伤害加成</div><div class="v">{{panel.attrText.dmg}}<small>%</small></div>{{if panel.weight.dmg}}<div class="w {{panel.weight.dmg >= 80 ? 'gold' : ''}}">{{panel.weight.dmg}}</div>{{/if}}</div>
+    </div>
+  </div>
+
+  <!-- 武器 + 天赋 -->
+  <div class="sect">
+    <div class="cap">武器与天赋</div>
+    <div class="weapon-row">
+      <div class="wimg" style="background-image:url('{{_miao_path}}{{panel.imgs.weapon}}')"></div>
+      <div class="winfo">
+        <div class="wname">{{panel.weapon.name}}<span class="re">精{{panel.weapon.affix}}</span></div>
+        <div class="stars">{{'★'.repeat(panel.weapon.star)}} <span style="color:#8f95aa">Lv.{{panel.weapon.level}}</span></div>
+      </div>
+      <div class="talents">
+        <div class="t"><div class="ticon" style="background-image:url('{{_miao_path}}{{panel.imgs.talentA}}')"></div><div class="tv">{{panel.talent.a}}</div><div class="tk">普攻</div></div>
+        <div class="t"><div class="ticon" style="background-image:url('{{_miao_path}}{{panel.imgs.talentE}}')"></div><div class="tv">{{panel.talent.e}}</div><div class="tk">战技</div></div>
+        <div class="t"><div class="ticon" style="background-image:url('{{_miao_path}}{{panel.imgs.talentQ}}')"></div><div class="tv">{{panel.talent.q}}</div><div class="tk">爆发</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 套装 -->
+  <div class="sect">
+    <div class="cap">圣遗物套装</div>
+    <div class="sets">
+      {{each panel.setsList s}}
+      <div class="s {{s.active ? 'active' : ''}}">
+        <div class="simg" style="background-image:url('{{_miao_path}}{{s.img}}')"></div>
+        <span class="sn">{{s.name}}</span>
+        <span class="sc">×{{s.count}}</span>
+      </div>
+      {{/each}}
+      <span class="eff">{{panel.activeSet}}</span>
+    </div>
+  </div>
+
+  <!-- 逐件 -->
+  <div class="sect">
+    <div class="cap">圣遗物详情</div>
+    <div class="pieces">
+      {{each panel.pieces p}}
+      <div class="piece">
+        <div class="pimg" style="background-image:url('{{_miao_path}}{{p.img}}')"></div>
+        <div class="pbody">
+          <div class="prow1">
+            <span class="pname">{{p.name}}</span>
+            <span class="plv">+{{p.level}}</span>
+            <span class="pset">{{p.set}}</span>
+            <span class="pmark">{{p.mark}}{{if p.markClass}}<span class="cl">{{p.markClass}}</span>{{/if}}</span>
+          </div>
+          <div class="prow2">
+            {{if p.main}}<span class="chip main">{{p.main.label}}<b>{{p.main.value}}</b></span>{{/if}}
+            {{each p.subs s}}
+            <span class="chip">{{s.label}}<b>{{s.value}}</b>{{if s.eff && s.eff !== '-'}}<span class="eff">{{s.eff}}</span>{{/if}}</span>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- AI 点评 -->
+  <div class="sect ai-sect">
+    <div class="cap">AI 养成点评<span class="badge">{{model}}</span></div>
+    {{if parsed.summary}}<div class="opinion">{{parsed.summary}}</div>{{/if}}
+    {{if parsed.tips.length}}
+    <div class="tips">
+      {{each parsed.tips tip i}}
+      <div class="tip">
+        <div class="no">{{i + 1}}</div>
+        <div class="tbody">
+          <div class="ttext">{{tip.text}}</div>
+          {{if tip.icons.length}}
+          <div class="ticons">
+            {{each tip.icons ic}}
+            <div class="ti {{ic.equipped ? 'equipped' : ''}}">
+              <div class="tii" style="background-image:url('{{_miao_path}}{{ic.img}}')"></div>
+              <div class="tin">{{ic.label}}</div>
+            </div>
+            {{/each}}
+          </div>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{if parsed.tail}}
+    <div class="ai-tail">
+      <div class="concl">{{parsed.tail}}</div>
+    </div>
+    {{/if}}
+  </div>
+
+  <!-- 伤害模拟 -->
+  {{if sim && sim.rows.length}}
+  <div class="sect sim-sect">
+    <div class="cap">真实伤害模拟<span class="badge">实测</span></div>
+    <div class="sim-note">基于你当前配置由伤害引擎实算（{{sim.mainTitle}}）｜精炼口径：五星精1、四星精1/精5、当前装备按实际精{{sim.affix}}｜已计入天赋加成、套装效果、武器被动、队伍Buff</div>
+
+    <!-- 武器条形图 -->
+    {{if sim.weaponSource}}<div class="chart-cap">武器对比{{if sim.weaponSource}} · 候选来源：{{sim.weaponSource}}{{/if}}</div>{{/if}}
+    <div class="bars">
+      {{each sim.rows w}}
+      <div class="bar-row {{w.equipped ? 'equipped' : ''}}">
+        <div class="bimg" style="background-image:url('{{_miao_path}}{{w.img}}')"></div>
+        <div class="bmid">
+          <div class="bname">{{w.name}}{{if w.starTag}}<span class="tag affix">{{w.starTag}}</span>{{/if}}{{if w.equipped}}<span class="tag">当前</span>{{/if}}{{if w.suspicious}}<span class="tag warn">被动满层?</span>{{/if}}</div>
+          <div class="btrack"><div class="bfill {{w.diff > 0.5 ? (w.suspicious ? 'flat' : 'up') : (w.diff < -0.5 ? 'down' : 'flat')}}" style="width:{{w.barPct}}%"></div></div>
+        </div>
+        <div class="bval">
+          <div class="bnum">{{w.avg}}</div>
+          <div class="bdiff {{w.diff > 0.5 ? 'up' : (w.diff < -0.5 ? 'down' : 'flat')}}">{{w.equipped ? '基准' : (w.diff >= 0 ? '+' : '') + w.diff.toFixed(1) + '%'}}</div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <!-- 命座条形图 -->
+    {{if sim.consRows && sim.consRows.length > 1}}
+    <div class="chart-cap">命座伤害曲线（全输出项合计，0命为基准）</div>
+    <div class="bars cons-bars">
+      {{each sim.consRows c}}
+      <div class="bar-row cons {{c.isCurrent ? 'equipped' : ''}}">
+        <div class="ccons">{{c.cons}}命</div>
+        <div class="bmid">
+          <div class="btrack"><div class="bfill {{c.diff > 0.5 ? 'up' : 'flat'}}" style="width:{{c.barPct}}%"></div></div>
+        </div>
+        <div class="bval">
+          <div class="bnum">{{c.diff >= 0 ? '+' : ''}}{{c.diff}}%</div>
+          {{if c.isCurrent}}<div class="bdiff cur">当前</div>{{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{if sim.attr}}
+    <div class="sim-attr">
+      <span>基准属性</span>
+      生命 {{sim.attr.hp}} · 精通 {{sim.attr.mastery}} · 暴击 {{sim.attr.cpct}}% · 暴伤 {{sim.attr.cdmg}}%
+    </div>
+    {{/if}}
+
+    {{if sim.artis && sim.artis.length}}
+    <div class="sim-sub">圣遗物词条优化（把无效词条换成核心词条满档后实算）</div>
+    <div class="sim-tips">
+      {{each sim.artis a}}
+      <div class="sim-tip">
+        <div class="timg" style="background-image:url('{{_miao_path}}{{a.img}}')"></div>
+        <div class="tbody">
+          <div class="ttitle">{{a.piece}}【{{a.name}}】</div>
+          <div class="tchange">{{a.from}} → <b>{{a.to}}</b></div>
+        </div>
+        <div class="tdiff">+{{a.diff}}%</div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="sim-sub">圣遗物词条：当前各件副词条均已有效，无需换算</div>
+    {{/if}}
+
+    {{if sim.setFix}}
+    <div class="sim-tip setfix">
+      <div class="timg" style="background-image:url('{{_miao_path}}{{sim.setFix.img}}')"></div>
+      <div class="tbody">
+        <div class="ttitle">套装成型：{{sim.setFix.piece}}【{{sim.setFix.from}} → {{sim.setFix.to}}】</div>
+        <div class="tchange">补齐套装效果后伤害 {{sim.setFix.avg}}</div>
+      </div>
+      <div class="tdiff {{sim.setFix.diff < 0 ? 'down' : ''}}">{{sim.setFix.diff >= 0 ? '+' : ''}}{{sim.setFix.diff}}%</div>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <!-- 推荐武器 -->
+  {{if recommend.length}}
+  <div class="sect">
+    <div class="cap">推荐武器（按该角色优先级）</div>
+    <div class="rec-row">
+      {{each recommend w}}
+      <div class="rec {{w.equipped ? 'equipped' : ''}}">
+        {{if w.equipped}}<div class="now">当前</div>{{/if}}
+        <div class="rimg" style="background-image:url('{{_miao_path}}{{w.img}}')"></div>
+        <div class="rstars">{{'★'.repeat(w.star)}}</div>
+        <div class="rname">{{w.name}}</div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="footer">
+    <span>数据来源：miao 面板 · {{panel.uid}}{{if guide.version}}｜攻略库 {{guide.version}}（{{guide.charCount}}角色/{{guide.weaponCount}}武器）{{/if}}</span>
+    <span class="sp"></span>
+    <span>{{date}}</span>
+  </div>
+</div>
+{{/if}}
+</body>
+</html>

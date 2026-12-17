@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    /* lolomi-calc 风格整轴卡片（版式参照 lolomi 资源预览图：
+       顶部角色立绘横幅 + 面板五维 + 套装/天赋 + 伤害明细表） */
+    @font-face { font-family: 'Number'; src: url('{{_miao_path}}common/font/tttgbnumber.woff') format('woff'); }
+    @font-face { font-family: 'NZBZ'; src: url('{{_miao_path}}common/font/NZBZ.woff') format('woff'); }
+    @font-face { font-family: 'YS'; src: url('{{_miao_path}}common/font/HYWH-65W.woff') format('woff'); }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+    html, body { width: 660px; }
+    body {
+      font-family: 'YS', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      font-size: 16px; color: #e9ebf3; background: #14161f;
+      transform: scale(1.4); transform-origin: 0 0;
+    }
+    #container {
+      width: 660px; padding: 0 0 12px; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #1b1e2b 0%, #14161f 100%);
+    }
+
+    .m { --accent: #ff7a4d; --accent-soft: rgba(255,122,77,.14); }
+    .m.elem-hydro   { --accent: #4fc3f7; --accent-soft: rgba(79,195,247,.14); }
+    .m.elem-cryo    { --accent: #9fd8ff; --accent-soft: rgba(159,216,255,.14); }
+    .m.elem-electro { --accent: #b48aff; --accent-soft: rgba(180,138,255,.14); }
+    .m.elem-anemo   { --accent: #6ee7c8; --accent-soft: rgba(110,231,200,.14); }
+    .m.elem-geo     { --accent: #f2c96b; --accent-soft: rgba(242,201,107,.14); }
+    .m.elem-dendro  { --accent: #a5e34f; --accent-soft: rgba(165,227,79,.14); }
+
+    /* ── 顶栏：标题 + 队伍总伤（lolomi 大数字风格）── */
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 16px 18px 8px; }
+    .head .title { white-space: nowrap; }
+    .head .title { font-size: 28px; font-family: 'NZBZ', 'YS', sans-serif; letter-spacing: 1px; }
+    .head .title small { font-size: 13px; opacity: .62; margin-left: 8px; letter-spacing: 0; font-family: 'YS'; white-space: nowrap; }
+    .head .total { text-align: right; }
+    .head .total b { display: block; font-family: 'Number'; font-size: 36px; color: #ffd479; line-height: 1.05; }
+    .head .total i { font-style: normal; font-size: 12px; opacity: .6; }
+
+    /* ── 概览条：总伤 / DPS / 时长 ── */
+    .overview {
+      display: flex; gap: 10px; margin: 0 18px 12px; padding: 10px 12px;
+      border-radius: 12px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.07);
+    }
+    .overview .cell { flex: 1; min-width: 0; }
+    .overview .cell.wide { flex: 1.6; }
+    .overview .cell .k { font-size: 12px; opacity: .58; margin-bottom: 3px; }
+    .overview .cell .v { font-family: 'Number'; font-size: 19px; color: #fff; }
+    .overview .cell .v.gold { color: #ffd479; }
+    .overview .cell .v.small { font-size: 14px; font-family: 'Number'; line-height: 1.35; }
+    .overview .cell .sub { font-size: 11px; opacity: .48; margin-top: 2px; }
+
+    /* ── 手法 / 星超导条 ── */
+    .rotation {
+      margin: 0 18px 12px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07);
+      font-size: 14px; line-height: 1.5; color: #cfd6ea;
+    }
+    .rotation b { color: #ffd479; font-weight: 700; margin-right: 6px; }
+    .stellar {
+      display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+      margin: 0 18px 12px; padding: 8px 12px; border-radius: 12px;
+      background: rgba(159,216,255,.07); border: 1px solid rgba(159,216,255,.2);
+      font-size: 13px;
+    }
+    .stellar b { color: #9fd8ff; font-size: 13.5px; }
+    .stellar .sv { font-family: 'Number'; font-size: 13px; }
+    .stellar .sv.gold { color: #ffd479; }
+    .stellar .sn { flex: 1 1 100%; font-size: 11px; opacity: .5; margin-top: 2px; }
+
+    /* ── 输出占比条 ── */
+    .stack { display: flex; height: 30px; border-radius: 15px; overflow: hidden; margin: 0 18px 14px; }
+    .stack > div {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden;
+      text-shadow: 0 1px 3px rgba(0,0,0,.35);
+    }
+
+    /* ═══ lolomi 风格角色卡：立绘横幅 + 面板五维 ═══ */
+    .member {
+      position: relative; margin: 0 18px 14px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(180deg, var(--accent-soft), rgba(255,255,255,.02) 70%);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .member .hero {
+      position: relative; height: 118px; overflow: hidden;
+      background: linear-gradient(115deg, rgba(10,12,18,.92) 0%, rgba(10,12,18,.55) 55%, rgba(10,12,18,.15) 100%);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .member .hero .art {
+      position: absolute; right: -12px; top: -34px; width: 300px; height: 210px;
+      background: center top / cover no-repeat;
+      -webkit-mask-image: linear-gradient(100deg, transparent 0%, #000 34%);
+      mask-image: linear-gradient(100deg, transparent 0%, #000 34%);
+      opacity: .92;
+    }
+    .member .hero .face {
+      position: absolute; left: 14px; top: 16px; width: 86px; height: 86px;
+      border-radius: 12px; background: #0e1118 center/cover no-repeat;
+      border: 1px solid rgba(255,255,255,.18); box-shadow: 0 4px 14px rgba(0,0,0,.45);
+    }
+    .member .hero .who { position: absolute; left: 114px; top: 18px; }
+    .member .hero .nm { font-size: 23px; font-weight: 700; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+    .member .hero .nm .cons {
+      display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 10px;
+      font-family: 'Number'; font-size: 14px; vertical-align: 3px;
+      background: linear-gradient(135deg, #ffcf5a, #e8962a); color: #2a1c00; font-weight: 700;
+    }
+    .member .hero .mt { font-size: 12.5px; opacity: .75; margin-top: 4px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .member .hero .weap {
+      position: absolute; left: 114px; bottom: 12px; display: flex; align-items: center; gap: 7px;
+      font-size: 13.5px; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+    }
+    .member .hero .weap img { width: 30px; height: 30px; border-radius: 7px; background: rgba(14,17,24,.8); border: 1px solid rgba(255,255,255,.14); }
+    .member .hero .weap i { font-style: normal; opacity: .65; font-size: 12px; }
+    .member .hero .dmg {
+      position: absolute; right: 16px; bottom: 10px; text-align: right;
+      text-shadow: 0 2px 6px rgba(0,0,0,.65);
+    }
+    .member .hero .dmg b { font-family: 'Number'; font-size: 24px; color: #ffd479; }
+    .member .hero .dmg i { font-style: normal; font-size: 11px; opacity: .7; display: block; }
+    .member .hero .main-tag {
+      position: absolute; left: 14px; bottom: 12px; font-size: 11px; padding: 2px 8px; border-radius: 9px;
+      background: #ffd479; color: #14161f; font-weight: 700;
+    }
+
+    /* 面板五维（lolomi 表格风：图标+名称+数值+突破绿字） */
+    .pnl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 10px 16px 8px; }
+    .pnl .row { display: flex; align-items: center; gap: 8px; padding: 4.5px 0; border-bottom: 1px dashed rgba(255,255,255,.07); font-size: 14px; }
+    .pnl .row:nth-last-child(-n+2) { border-bottom: none; }
+    .pnl .row .ic { flex: none; width: 18px; height: 18px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .pnl .row .lb { flex: none; width: 58px; opacity: .68; }
+    .pnl .row .vv { flex: 1; text-align: right; font-family: 'Number'; font-size: 15.5px; color: #fff; }
+    .pnl .row .vv small { font-size: 10px; opacity: .45; }
+    .pnl .row .grow { flex: none; font-family: 'Number'; font-size: 11.5px; color: #8be28b; }
+
+    /* 套装 / 天赋 chips */
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
+    .meta .set {
+      font-size: 12.5px; padding: 3px 10px; border-radius: 8px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #d5dbea;
+    }
+    .meta .set b { font-family: 'Number'; color: #ffd479; margin-left: 4px; }
+    .meta .tal {
+      font-size: 12.5px; padding: 3px 10px; border-radius: 8px;
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
+    }
+    .meta .tal b { font-family: 'Number'; }
+
+    /* 招式明细（lolomi 伤害计算表风格） */
+    .rows { padding: 0 16px 14px; }
+    .rows .t { font-size: 13px; opacity: .6; margin-bottom: 6px; }
+    .rows .r {
+      display: flex; align-items: baseline; gap: 8px; font-size: 14px;
+      padding: 6px 10px; border-radius: 8px; margin-bottom: 3px;
+      background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06);
+    }
+    .rows .r.head { background: rgba(0,0,0,.32); font-size: 12.5px; opacity: .85; border: none; padding: 4px 10px; }
+    .rows .r.off { opacity: .45; }
+    .rows .act { flex: 1.5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rows .st { flex: none; width: 74px; font-size: 12px; opacity: .62; }
+    .rows .vv { flex: none; width: 84px; text-align: right; font-family: 'Number'; font-size: 14px; color: #fff; }
+    .rows .vv small { font-size: 10.5px; opacity: .55; margin-right: 3px; }
+    .rows .vv2 { flex: none; width: 92px; text-align: right; font-family: 'Number'; font-size: 14.5px; color: #ffd479; }
+    .rows .r.head .vv2 { color: inherit; }
+
+    /* ── 逐击伤害 ── */
+    .hits { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .hits .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+    .hits .h .t { font-size: 14px; font-weight: 700; }
+    .hits .h .s { font-size: 11.5px; opacity: .55; font-family: 'Number'; }
+    .hits .hl { max-height: 470px; overflow: hidden; }
+    .hits .hr { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; line-height: 1.66; }
+    .hits .hr .tm { flex: none; width: 46px; font-family: 'Number'; font-size: 11.5px; opacity: .45; }
+    .hits .hr .ch { flex: none; width: 56px; opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hits .hr .ab { flex: 1; min-width: 0; opacity: .86; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hits .hr .cr { flex: none; font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: rgba(255,212,121,.16); color: #ffd479; }
+    .hits .hr .dv { flex: none; width: 76px; text-align: right; font-family: 'Number'; color: #fff; }
+    .hits .hr .sh { flex: none; width: 44px; text-align: right; font-family: 'Number'; font-size: 11.5px; opacity: .45; }
+    .hits .hz { display: flex; gap: 5px; flex-wrap: wrap; margin: 1px 0 0 53px; }
+    .hits .hz .zk { font-size: 10.5px; font-family: 'Number'; color: #9ab; opacity: .78; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.05); }
+    .hits .hz .zk.hi { color: #ffd479; background: rgba(255,212,121,.12); }
+    .hits .hbuffs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0 53px; }
+    .hits .hbuffs .bf {
+      font-size: 10.5px; padding: 1px 6px; border-radius: 7px; line-height: 1.45;
+      background: rgba(110,231,200,.09); border: 1px solid rgba(110,231,200,.22); color: #a8e6d4;
+    }
+    .hits .hbuffs .bf i { font-style: normal; font-family: 'Number'; color: #ffd479; margin-left: 3px; }
+
+    /* ── 图表 ── */
+    .chart { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .chart .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+    .chart .h .t { font-size: 14px; font-weight: 700; }
+    .chart .h .s { font-size: 11.5px; opacity: .55; font-family: 'Number'; }
+    .tl { display: flex; align-items: flex-end; gap: 2px; height: 78px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .tl .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
+    .tl .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(159,216,255,.85), rgba(159,216,255,.22)); }
+    .tl .col.peak > i { background: linear-gradient(180deg, rgba(255,212,121,.95), rgba(255,212,121,.35)); }
+    .tl .col > em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-style: normal; font-family: 'Number'; font-size: 10px; opacity: .75; white-space: nowrap; }
+    .tlx { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .45; margin-top: 3px; font-family: 'Number'; }
+    .hg { display: flex; align-items: flex-end; gap: 3px; height: 78px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .hg .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
+    .hg .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(159,216,255,.85), rgba(159,216,255,.25)); }
+    .hg .col > em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-style: normal; font-family: 'Number'; font-size: 10px; opacity: .7; white-space: nowrap; }
+    .hgx { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .45; margin-top: 3px; font-family: 'Number'; }
+
+    /* 伤害来源 */
+    .sec-src { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.07); }
+    .sec-src .t { font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+    .sec-src .sr { display: flex; justify-content: space-between; font-size: 13px; padding: 2.5px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+    .sec-src .sr:last-child { border-bottom: none; }
+    .sec-src .sr .nm { opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sec-src .sr .vv { font-family: 'Number'; color: #ffd479; }
+
+    .empty { padding: 40px; text-align: center; opacity: .6; }
+    .foot { padding: 4px 18px 8px; font-size: 11px; opacity: .4; text-align: center; }
+  </style>
+</head>
+<body>
+<div id="container">
+  {{if show.header}}
+  <div class="head">
+    <div class="title">队伍伤害·整轴<small>本地计算 · UID{{uid}} · 敌人{{enemyText}}</small></div>
+    <div class="total">
+      <b>{{totalText}}</b>
+      <i>全队期望总伤{{durationText && durationText !== '未指定' ? ` · ${durationText}` : ''}}</i>
+    </div>
+  </div>
+  {{/if}}
+
+  {{if members.length === 0}}
+  <div class="empty">没有可计算的角色（请先 #更新面板）</div>
+  {{/if}}
+
+  {{if members.length > 0}}
+  {{if show.overview}}
+  <div class="overview">
+    <div class="cell wide">
+      <div class="k">全队期望总伤</div>
+      <div class="v gold">{{totalFull}}</div>
+      <div class="sub">{{members.length}} 人轴内伤害合计，按各自暴击率加权</div>
+    </div>
+    <div class="cell">
+      <div class="k">理论 DPS</div>
+      <div class="v">{{dpsText}}</div>
+      <div class="sub">总伤 ÷ 轴长{{dpsNote ? ` = ${dpsNote}` : ''}}</div>
+    </div>
+    <div class="cell">
+      <div class="k">统计时长</div>
+      <div class="v">{{durationText}}</div>
+      <div class="sub">轴内最后一个动作/脱手技能结束</div>
+    </div>
+  </div>
+  {{/if}}
+  {{if show.maxHit || show.critCaliber}}
+  <div class="overview" style="margin-top:-6px">
+    {{if show.maxHit}}
+    <div class="cell wide">
+      <div class="k">最强一击（{{maxHit.char}}）</div>
+      <div class="v gold">{{maxHit.value}}</div>
+      <div class="sub">{{maxHit.title}}{{maxHit.frame != null ? ` · 第 ${maxHit.frame} 帧` : ' · 单次取样的最大值'}}</div>
+    </div>
+    {{/if}}
+    {{if show.critCaliber}}
+    <div class="cell">
+      <div class="k">全暴击总伤</div>
+      <div class="v">{{critFull}}</div>
+      <div class="sub">暴击率视为 100% 的同轴伤害</div>
+    </div>
+    <div class="cell">
+      <div class="k">全暴击 DPS</div>
+      <div class="v">{{dpsCritText}}</div>
+      <div class="sub">全暴击总伤 ÷ 轴长</div>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{if show.distribution && critRange}}
+  <div class="overview" style="margin-top:-6px">
+    <div class="cell wide">
+      <div class="k">多次模拟的期望总伤分布（min ~ max）</div>
+      <div class="v small">{{critRange}}</div>
+    </div>
+  </div>
+  {{/if}}
+  {{/if}}
+
+  {{if show.rotation && rotationText}}
+  <div class="rotation"><b>手法</b>{{rotationText}}</div>
+  {{/if}}
+
+  {{if show.stellarStacks && stellar}}
+  <div class="stellar">
+    <b>星超导 · 极星辉域</b>
+    <span class="sv">峰值 {{stellar.max}} 层</span>
+    <span class="sv">均值 {{stellar.avg}} 层</span>
+    <span class="sv gold">倍率 ×{{stellar.mult}}</span>
+    <span class="sn">{{stellar.note}}</span>
+  </div>
+  {{/if}}
+
+  {{if members.length > 0 && show.shareStack}}
+  <div class="stack">
+    {{each members m}}
+    <div style="width:{{m.sharePct}}%;background:{{m.accentColor}}">{{if m.sharePct >= 16}}{{m.name}} {{m.shareText}}{{else if m.sharePct >= 7}}{{m.shareText}}{{/if}}</div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{if show.members}}
+  {{each members m}}
+  <div class="member m elem-{{m.elemCls}}">
+    <div class="hero">
+      {{if m.splash}}<div class="art" style="background-image:url('{{_miao_path}}{{m.splash}}')"></div>{{/if}}
+      <div class="face" style="background-image:url('{{_miao_path}}{{m.face}}')"></div>
+      <div class="who">
+        <div class="nm">{{m.name}}{{if m.cons > 0}}<span class="cons">{{m.cons}}命</span>{{/if}}</div>
+        <div class="mt">Lv.{{m.level}} · {{m.elemZh}}属性{{m.totalCrit > 0 ? ` · 全暴击 ${m.totalCritText}` : ''}} · 占比 {{m.shareText}}</div>
+      </div>
+      {{if m.isMain}}<div class="main-tag">主输出</div>{{/if}}
+      <div class="weap">
+        {{if m.weaponIcon}}<img src="{{_miao_path}}{{m.weaponIcon}}" />{{/if}}
+        <span>{{m.weaponName}}</span>
+        <i>精{{m.weaponAffixNum}}</i>
+      </div>
+      <div class="dmg"><b>{{m.totalText}}</b><i>轴内总伤</i></div>
+    </div>
+
+    {{if m.panel}}
+    <div class="pnl">
+      <div class="row"><span class="ic">生</span><span class="lb">生命值</span><span class="vv">{{m.panel.hp == null ? '—' : m.panel.hp}}</span>{{if m.panel.growKey === 'hp'}}<span class="grow">+{{m.panel.growValue}}%</span>{{/if}}</div>
+      <div class="row"><span class="ic">攻</span><span class="lb">攻击力</span><span class="vv">{{m.panel.atk == null ? '—' : m.panel.atk}}</span>{{if m.panel.growKey === 'atk'}}<span class="grow">+{{m.panel.growValue}}%</span>{{/if}}</div>
+      <div class="row"><span class="ic">防</span><span class="lb">防御力</span><span class="vv">{{m.panel.def == null ? '—' : m.panel.def}}</span>{{if m.panel.growKey === 'def'}}<span class="grow">+{{m.panel.growValue}}%</span>{{/if}}</div>
+      <div class="row"><span class="ic">精</span><span class="lb">元素精通</span><span class="vv">{{m.panel.em == null ? '—' : m.panel.em}}</span></div>
+      <div class="row"><span class="ic">暴</span><span class="lb">暴击率</span><span class="vv">{{m.panel.cr == null ? '—' : m.panel.cr.toFixed(1) + '%'}}<small> 基础5%</small></span>{{if m.panel.growKey === 'cpct'}}<span class="grow">+{{m.panel.growValue}}%</span>{{/if}}</div>
+      <div class="row"><span class="ic">伤</span><span class="lb">暴击伤害</span><span class="vv">{{m.panel.cd == null ? '—' : m.panel.cd.toFixed(1) + '%'}}<small> 基础50%</small></span>{{if m.panel.growKey === 'cdmg'}}<span class="grow">+{{m.panel.growValue}}%</span>{{/if}}</div>
+      <div class="row"><span class="ic">充</span><span class="lb">元素充能</span><span class="vv">{{m.panel.er == null ? '—' : m.panel.er.toFixed(1) + '%'}}<small> 基础100%</small></span></div>
+      <div class="row"><span class="ic">加</span><span class="lb">伤害加成</span><span class="vv">{{m.panel.dmg == null ? '—' : m.panel.dmg.toFixed(1) + '%'}}{{m.panel.heal > 0 ? ' · 治疗 ' + m.panel.heal.toFixed(1) + '%' : ''}}</span></div>
+    </div>
+    {{/if}}
+
+    <div class="meta">
+      {{if m.talent}}<span class="tal">天赋 <b>A{{m.talent.a}}</b>/<b>E{{m.talent.e}}</b>/<b>Q{{m.talent.q}}</b></span>{{/if}}
+      {{each m.setNames s}}<span class="set">{{s.name}}<b>{{s.count}}</b></span>{{/each}}
+    </div>
+
+    {{if (show.abilityRows && m.abilities.length > 0) || (show.abilityRows && m.rows.length > 0)}}
+    <div class="rows">
+      {{if m.abilities.length > 0}}
+      <div class="t">招式明细（gcsim 逐招统计）</div>
+      <div class="r head"><span class="act">招式</span><span class="st">次数</span><span class="vv"><small>单次</small></span><span class="vv2">合计</span></div>
+      {{each m.abilities a}}
+      <div class="r">
+        <span class="act">{{a.title}}</span>
+        <span class="st">{{a.count || '×1'}}</span>
+        <span class="vv">{{a.perHit}}</span>
+        <span class="vv2">{{a.total}}</span>
+      </div>
+      {{/each}}
+      {{/if}}
+      {{if m.rows.length > 0}}
+      {{if m.abilities.length > 0}}<div class="t" style="margin-top:8px">动作明细（miao 机制库）</div>{{else}}<div class="t">动作明细（miao 机制库 · 单个动作的期望伤害）</div>{{/if}}
+      <div class="r head"><span class="act">动作</span><span class="st">状态</span><span class="vv"><small>单次</small></span><span class="vv2">合计</span></div>
+      {{each m.rows r}}
+      <div class="r {{if r.off}}off{{/if}}">
+        <span class="act">{{r.action}}{{r.timesText}}</span>
+        <span class="st">{{r.stateText}}</span>
+        <span class="vv">{{r.perText}}</span>
+        <span class="vv2">{{r.tot}}</span>
+      </div>
+      {{/each}}
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+  {{/each}}
+  {{/if}}
+
+  {{if show.sources && topSources.length > 0}}
+  <div class="sec-src">
+    <div class="t">伤害来源</div>
+    {{each topSources s}}
+    <div class="sr"><span class="nm">{{s.name}}</span><span class="vv">{{s.value}}</span></div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{if show.hitLog && hitLog}}
+  <div class="hits">
+    <div class="h">
+      <span class="t">逐击伤害（第 1 次取样，共 {{hitLog.count}} 击）</span>
+      <span class="s">合计 {{hitLog.total}} · {{hitLog.sortLabel}} · 显示前 {{hitLog.shown}} 击</span>
+    </div>
+    <div class="hl">
+      {{each hitLog.hits x}}
+      <div class="hr">
+        <span class="tm">{{x.t}}</span>
+        <span class="ch">{{x.char}}</span>
+        <span class="ab">{{x.title}}</span>
+        {{if x.crit}}<span class="cr">暴击</span>{{/if}}
+        <span class="dv">{{x.damage}}</span>
+        <span class="sh">{{x.shareText}}</span>
+      </div>
+      {{if show.hitLogWithBuffs && x.zones}}
+      <div class="hz">
+        <span class="zk">倍率 {{x.zones.talent}}</span>
+        <span class="zk">增伤 {{x.zones.bonus}}</span>
+        <span class="zk">暴击 {{x.zones.crit}}</span>
+        <span class="zk">防御 {{x.zones.defMod}}</span>
+        <span class="zk">抗性 {{x.zones.resMod}}</span>
+        {{if x.zones.react}}<span class="zk hi">反应 {{x.zones.react}}</span>{{/if}}
+        {{if x.zones.em}}<span class="zk">{{x.zones.em}} 精通</span>{{/if}}
+      </div>
+      {{/if}}
+      {{if show.hitLogWithBuffs && x.buffs.length > 0}}
+      <div class="hbuffs">
+        {{each x.buffs b}}<span class="bf" title="{{b.mods}}">{{b.name}}{{if b.mods}} <i>{{b.mods}}</i>{{/if}}</span>{{/each}}
+      </div>
+      {{/if}}
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{if show.timeline && timeline}}
+  <div class="chart">
+    <div class="h">
+      <span class="t">伤害时间分布</span>
+      <span class="s">每 {{timeline.bucketSec}}s 一段 · 峰值 {{timeline.total}}</span>
+    </div>
+    <div class="tl">
+      {{each timeline.bars b}}
+      <div class="col {{if b.peak}}peak{{/if}}">{{if b.peak}}<em>{{b.v}}</em>{{/if}}<i style="height:{{b.h}}%"></i></div>
+      {{/each}}
+    </div>
+    <div class="tlx"><span>0s</span><span>每格 {{timeline.bucketSec}}s · 共 {{timeline.bars.length}} 段</span><span>{{timeline.bars.length}}×{{timeline.bucketSec}}s</span></div>
+  </div>
+  {{/if}}
+
+  {{if show.histogram && histogram}}
+  <div class="chart">
+    <div class="h">
+      <span class="t">DPS 分布（{{histogram.iterations}} 次模拟）</span>
+      <span class="s">均值 {{histogram.mean}} · 标准差 {{histogram.sd}}</span>
+    </div>
+    <div class="hg">
+      {{each histogram.bins b}}
+      <div class="col">{{if b.showLabel}}<em>{{b.count}}</em>{{/if}}<i style="height:{{b.h}}%"></i></div>
+      {{/each}}
+    </div>
+    <div class="hgx"><span>{{histogram.range}}</span></div>
+  </div>
+  {{/if}}
+
+  <div class="foot">team-damage · gcsim 真状态机本地计算 · 数据来源：miao 面板</div>
+</div>
+</body>
+</html>

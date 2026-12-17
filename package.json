@@ -1,0 +1,27 @@
+{
+  "name": "team-damage",
+  "version": "1.2.0",
+  "description": "原神队伍伤害本地计算 + AI 面板养成评价 — gcsim 真状态机（exe/wasm 双后端）+ 7.2 独立伤害引擎 + miao 面板接入",
+  "type": "module",
+  "main": "index.js",
+  "author": "",
+  "license": "MIT",
+  "keywords": [
+    "yunzai",
+    "genshin",
+    "team-damage",
+    "miao-plugin",
+    "gcsim",
+    "panel-review"
+  ],
+  "private": true,
+  "dependencies": {
+    "@msgpack/msgpack": "^3.1.3"
+  },
+  "comments": {
+    "依赖说明": "miao-plugin 是宿主 plugins/ 下的本地目录（不是 npm 包），通过相对路径 import，因此【不能】写进 peerDependencies —— 否则 pnpm workspace（pnpm-workspace.yaml 含 plugins/**）会把它当成 registry 依赖去安装并 404。lodash / puppeteer / art-template 等一律复用 Yunzai 根目录已有的，不要在这里声明。",
+    "msgpack": "gcsim 结果（MessagePack）解码必需。node_modules/ 被 .gitignore 忽略，干净部署需在插件目录执行 npm install --omit=dev（或把随包携带的 node_modules/@msgpack/ 一起拷过去）。缺失时整轴会明确报「缺少 @msgpack/msgpack（结果解码需要）」。",
+    "wasm": "bin/main.wasm（44.7MB）不入库（.gitignore 忽略 bin/*.wasm）。缺失时整轴自动回退 miao 机制库并标注「近似」；获取/构建方式见 README「gcsim 引擎」一节。",
+    "gcsim二进制": "bin/gcsim.exe（37MB，各平台不同）与 bin/main.wasm（44MB）都不入库：首次运行 model/gcsim-fetch.js 自动从 GitHub Release 下载（走 ghproxy.net 镜像），也可手工放置或设 GCSIM_EXE_URL。exe 支持 sandrone 等全部新角色且快 3-5 倍，wasm 仅作兜底。"
+  }
+}

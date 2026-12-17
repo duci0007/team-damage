@@ -1,0 +1,59 @@
+{
+  "enabled": true,
+  "priority": -100,
+  "defaultEnemyLv": 103,
+  "maxMembers": 4,
+  "dummyEnemyFullHp": true,
+  "huacaiTransferStacks": 2,
+  "axis": {
+    "engine": "auto",
+    "iterations": 100,
+    "duration": 0,
+    "startEnergy": -1,
+    "ignoreBurstEnergy": false,
+    "dualCaliber": true
+  },
+  "stellarConductStacks": 0,
+  "ai": {
+    "enabled": false,
+    "tavilyKeys": [],
+    "tavilyDepth": "advanced",
+    "tavilyTopic": "general",
+    "llmUrl": "",
+    "llmKey": "",
+    "llmModel": "deepseek-v4.1-flash",
+    "llmTimeout": 60000,
+    "repairs": 2,
+    "duration": 0,
+    "hint": ""
+  },
+  "display": {
+    "showHeader": true,
+    "showOverview": true,
+    "showMaxHit": true,
+    "showCritCaliber": true,
+    "showDistribution": true,
+    "showRotation": true,
+    "showShareStack": true,
+    "showMembers": true,
+    "showAbilityRows": true,
+    "showHitLog": true,
+    "hitLogWithBuffs": true,
+    "hitLogSort": "time",
+    "hitLogLimit": 40,
+    "showTimeline": true,
+    "showHistogram": true,
+    "showSources": false,
+    "showStellarStacks": true
+  },
+  "rate": {
+    "enabled": true,
+    "llmUrl": "https://api.example.com/v1/chat/completions",
+    "llmKey": "",
+    "llmModel": "deepseek-v4.1-flash",
+    "llmTimeoutSec": 240,
+    "cooldown": 30,
+    "tavilyKeys": [],
+    "tavilyDepth": "advanced"
+  }
+}

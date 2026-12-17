@@ -1,0 +1,371 @@
+/**
+ * 角色默认手法库（per-character default rotation）
+ *
+ * 用途：队伍没有固定手法预设时，按「每个角色的默认手法」自动拼轴。
+ * 用户指定：固定队伍手法放本地（ROTATION_PRESETS）；不固定的队伍按角色手法计算。
+ *
+ * ── 设计 ─────────────────────────────────────────────────
+ * 每个角色一条默认手法，描述「他在队伍里该做什么」：
+ *   open    开场动作（如班尼特 EQ、砂糖 E）
+ *   loop    循环动作（默认空 = 只放一次）
+ *   burst   是否放大招（'start' | 'end' | 'none'）
+ *   role    定位（决定插入顺序）
+ *
+ * 时序：按 role 排序展开 → 每步消耗 gcsim 帧数据的动作时长 → 得到带时间戳的动作序列。
+ *
+ * ── 增益联动 ──────────────────────────────────────────────
+ * 每步动作会查 CHAR_BUFFS（model/buffs.js）挂载对应增益，
+ * 并记录「谁在什么时候下场」以便 onLeave 类增益失效。
+ */
+
+/**
+ * 定位权重：越小越先出场
+ *
+ * 为什么 support 内部还要再分先后：同档角色如果按输入顺序排，
+ * 同一支队伍换个输入顺序就会算出不同结果（实测 DPS 差 6%）。
+ * 因此同级内用下面的 `order` 显式排序；没写 order 的按 hold 倒序。
+ */
+export const ROLE_ORDER = { support: 0, sustain: 1, sub: 2, dps: 3 }
+
+/**
+ * 同 role 内的出场顺序（越小越先）。
+ *
+ * 原则：
+ *   ① 纯加攻/加伤拐先上（班尼特、九条、申鹤），让后面所有人的增益都吃到
+ *   ② 减抗类后上（希诺宁、茜特菈莉、珐露珊），因为减抗要对齐主 C 输出窗口
+ *   ③ 需要「先有元素附着」才生效的（茜特菈莉要冻结/融化）排在同档最后
+ */
+export const ROLE_TIEBREAK = {
+  // support
+  班尼特: 10, 九条裟罗: 11, 申鹤: 12, 云堇: 13, 五郎: 14, 闲云: 15,
+  纳西妲: 20, 砂糖: 21, 枫原万叶: 22, 莫娜: 23, 芙宁娜: 24, 妮露: 25,
+  夏沃蕾: 30, 卡齐娜: 31, 伊安珊: 32,
+  希诺宁: 40, 珐露珊: 41, 茜特菈莉: 45,   // 减抗/易伤类，靠后
+  尼可: 50,                                // E 领域 20s，最后上也能覆盖
+  // sustain
+  钟离: 10, 迪奥娜: 11, 莱依拉: 12,
+  // sub（后台副 C）：持续长的先挂
+  阿贝多: 10, 甘雨: 11, 夜兰: 12, 行秋: 13, 香菱: 14, 北斗: 15,
+  哥伦比娅: 20, 伊涅芙: 21, 爱可菲: 22, 千织: 23,
+  八重神子: 30, 菲谢尔: 31, 伊安珊副C: 32,
+  奥黛塔: 40, 阿罗夏: 41, 罗莎莉亚: 42, 凯亚: 43, 重云: 44,
+  迪希雅: 45, 欧洛伦: 46,
+}
+
+/**
+ * 角色默认手法。
+ * open/loop 用动作名（E/Q/重击/普攻），逗号分隔。
+ * hold: 该角色「脱手/站场窗口」持续秒数（排轴与轴长用）
+ * pre:  true = 开场先手（在所有人之前放，如雷神 E 的 25 秒脱手增伤）
+ */
+export const CHAR_ROTATIONS = {
+  // ── 攻击拐（先手上 buff）──
+  班尼特: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 起手接 Q，Q 领域 12 秒给场上加攻' },
+  九条裟罗: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 6, note: 'E 加攻 6 秒' },
+  申鹤: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
+  云堇: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  五郎: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 10 },
+  珐露珊: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  砂糖: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 8, note: 'E 给全队精通 8 秒；Q 6 秒风场' },
+  枫原万叶: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 8 },
+  莫娜: { role: 'support', open: 'Q,E', loop: '', burst: 'start', hold: 5, note: 'Q 星异 5 秒（泡影 8 秒）' },
+  纳西妲: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
+  钟离: { role: 'sustain', open: 'E', loop: '', burst: 'none', hold: 20, note: 'E 护盾 20 秒，减抗 20' },
+  迪奥娜: { role: 'sustain', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  莱依拉: { role: 'sustain', open: 'E', loop: '', burst: 'none', hold: 12 },
+  希诺宁: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 减抗' },
+  茜特菈莉: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: '减抗（需冻结/融化）' },
+  夏沃蕾: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 12 },
+  芙宁娜: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 18, note: 'Q 气氛值增伤' },
+  妮露: { role: 'support', open: 'E', loop: '', burst: 'none', hold: 30 },
+  闲云: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 16 },
+  卡齐娜: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+
+  // ── 后台副 C（挂上脱手技能）──
+  香菱: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'Q 旋火轮 14 秒，锁面板' },
+  行秋: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 剑雨 15 秒，锁面板' },
+  北斗: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 斫雷 15 秒，锁面板' },
+  菲谢尔: { role: 'sub', open: 'E', loop: 'E', burst: 'start', hold: 10, note: 'E 奥兹 10 秒，锁面板' },
+  八重神子: { role: 'sub', open: 'E,E,E', loop: '', burst: 'start', hold: 14, note: '三 E 杀生樱' },
+  夜兰: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 玄掷玲珑 15 秒' },
+  纳西妲副C: null, // 占位（纳西妲已在 support）
+  甘雨: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 冰灵珠 15 秒，锁面板' },
+  罗莎莉亚: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  凯亚: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 8, note: 'Q 锁面板' },
+  重云: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  迪希雅: { role: 'sub', open: 'E', loop: 'E', burst: 'none', hold: 12 },
+  阿贝多: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 30 },
+  千织: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 17 },
+  爱可菲: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 20 },
+  伊涅芙: { role: 'sub', open: 'E,Q', loop: 'E', burst: 'start', hold: 20 },
+  哥伦比娅: { role: 'sub', open: 'E,Q', loop: 'E', burst: 'start', hold: 25 },
+  伊安珊: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
+
+  // ── 站场主 C ──
+  桑多涅: { role: 'dps', open: '重击,E,重击,Q', loop: '重击', burst: 'end', hold: 10, note: '重击 E 重击 Q；法洁欧解算模式持续约 10 秒' },
+  奥黛塔: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
+  阿罗夏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14 },
+  尼可: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: 'E 虚己之赐 20 秒' },
+  胡桃: { role: 'dps', open: 'E', loop: '重击', burst: 'end', hold: 9, note: 'E 后重击循环 9 秒' },
+  宵宫: { role: 'dps', open: 'E', loop: '普攻', burst: 'none', hold: 10 },
+  那维莱特: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
+  // 雷电将军：E 是 25 秒脱手（全队 Q 增伤 + 协同攻击），必须最先手放；
+  //   站场是梦想一心 7 秒内的「4A重3A」= 4普攻 + 1重击 + 3普攻 = 8 次攻击。
+  雷电将军: {
+    role: 'dps', pre: true,
+    open: 'E',                       // 先手 E（25s 脱手）
+    preOpen: 'E',                    // 在全员之前放
+    burstOpen: 'Q',                  // 自己的 Q
+    loop: '普攻,普攻,普攻,普攻,重击,普攻,普攻,普攻',
+    burst: 'start', hold: 7,
+    note: 'E 先手挂雷（25s）→ Q → 梦想一心 7 秒 4A重3A',
+  },
+  神里绫华: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
+  甘雨主C: null,
+  菲林斯: { role: 'dps', open: 'E,E,Q', loop: '重击', burst: 'start', hold: 10, note: 'E 进状态 → E 枪暴 → Q 雷震交响' },
+  莱欧斯利: { role: 'dps', open: 'E', loop: '重击', burst: 'start', hold: 0 },
+  克洛琳德: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
+  阿蕾奇诺: { role: 'dps', open: 'E', loop: '普攻', burst: 'end', hold: 0 },
+  // 玛薇卡：Q 进「燔天之火」8 秒，期间用重击输出；hold=8 让站场窗口按状态算
+  // （之前是 0，走 mainLoopTimes=6 的兜底，和她的真实窗口无关）
+  玛薇卡: {
+    role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 8,
+    note: 'E → Q 进燔天之火 → 重击站场 8 秒（冲撞重击需要贴身）',
+  },
+  恰斯卡: { role: 'dps', open: 'E', loop: '瞄准', burst: 'start', hold: 0 },
+  瓦雷莎: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
+  基尼奇: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
+  玛拉妮: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
+  流浪者: { role: 'dps', open: 'E', loop: '普攻', burst: 'end', hold: 10 },
+  魈: { role: 'dps', open: 'E,E,Q', loop: '下落', burst: 'start', hold: 15 },
+  赛诺: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 10 },
+  提纳里: { role: 'dps', open: 'E,Q', loop: '瞄准', burst: 'start', hold: 0 },
+  刻晴: { role: 'dps', open: 'E,E,Q', loop: '重击', burst: 'start', hold: 0 },
+  迪卢克: { role: 'dps', open: 'E,E,E,Q', loop: '普攻', burst: 'start', hold: 0 },
+  优菈: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 7 },
+  达达利亚: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
+  娜维娅: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
+  丝柯克: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
+}
+
+/** 通用兜底手法（未收录角色） */
+export const GENERIC_ROTATION = { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 10, note: '通用：E 接 Q' }
+
+/** 动作时长下限（秒）：过滤帧数据里的异常小值 */
+export const MIN_ACTION_SEC = 0.4
+/** 动作时长兜底（秒）：帧数据缺失时按 0.8s 估 */
+export const FALLBACK_ACTION_SEC = 0.8
+
+/** 取角色默认手法（未收录则用兜底） */
+export function rotationOf (charName) {
+  return CHAR_ROTATIONS[charName] || GENERIC_ROTATION
+}
+
+/** 角色的定位（用于排轴顺序） */
+export function roleOf (charName) {
+  return rotationOf(charName).role || 'sub'
+}
+
+/**
+ * 动作时长（秒）——从 gcsim 帧数据取，60 帧 = 1 秒。
+ *
+ * 取值优先级：animation（技能动画总长，最贴近「这个动作占多久」）
+ *            → cancel.Swap（可切人时机）
+ *            → cancelFastest（最快取消，可能靠冲刺/跳跃，仅兜底）
+ *
+ * 为什么不用 cancelFastest：它可能对应冲刺/跳跃取消，实战排轴不会用；
+ * 且部分角色的 cancel 表记录的是「蓄力版」时长（如班尼特 E 的 Swap=175 帧是
+ * 三段蓄力的切人时机，点按版实际 42 帧 = 0.7s），animation 更稳。
+ *
+ * 下限保护：普攻/技能动画至少 0.4s（个别角色帧数据缺失或异常）。
+ */
+export function actionDuration (frames, charName, action, fallback = FALLBACK_ACTION_SEC) {
+  const a = frames?.[charName]?.actions
+  if (!a) return fallback
+  const key = /^重击|charge/i.test(action) ? 'charge'
+    : /^E$|skill/i.test(action) ? 'skill'
+      : /^Q$|burst/i.test(action) ? 'burst'
+        : /^普攻|attack/i.test(action) ? 'attack'
+          : /^下落|plunge/i.test(action) ? 'plunge'
+            : null
+  if (!key || !a[key]) return fallback
+  const d = a[key]
+  const cands = [d.animation, d.cancel?.Swap, d.cancelFastest]
+    .map(f => (typeof f === 'number' && f > 0 ? f / 60 : null))
+    .filter(v => v != null)
+  if (!cands.length) return fallback
+  // 取第一个 >= 0.4s 的候选（过滤异常小值），否则取最大值；再兜底到 fallback
+  const ok = cands.find(v => v >= MIN_ACTION_SEC)
+  const val = ok ?? Math.max(...cands)
+  return val >= MIN_ACTION_SEC ? val : fallback
+}
+
+export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, actionDuration, buildAutoRotation }
+
+/* ============================ 自动拼轴 ============================ */
+
+/** 把 'E,Q' 这样的串切成动作数组 */
+function splitActions (s) {
+  return String(s || '').split(/[,，+]/).map(x => x.trim()).filter(Boolean)
+}
+
+/**
+ * 按角色默认手法拼出一支队伍的完整轴。
+ *
+ * 顺序：support → sustain → sub → dps（先上 buff，再挂脱手，最后站场）
+ * 每个角色：open 动作 → burst（start 时插在 open 后 / end 时放最后）
+ * 时间戳：按 gcsim 帧数据的 Swap 时长累加。
+ *
+ * ⚠ 轴长与主C站场（重要，实测教训）：
+ *   错误做法：把轴长延长到「最长技能持续」——那只是让主C空转等脱手技能，
+ *             实测同 12.2s 下总伤 53万（空转）vs 106万（主C打满），差一倍。
+ *   正确做法：**主C站场时间要打满**（其 Q/状态持续期内持续输出），
+ *             脱手技能在后台自然跳完。
+ *   因此这里按「主C 站场窗口」而不是「最长技能持续」决定循环次数。
+ *
+ * @param {string[]} teamNames  队伍成员名（含「木偶」等别名时请先转正式名）
+ * @param {Object} frames       gcsim-frames.json
+ * @param {Object} [opts]
+ * @param {number} [opts.mainLoopTimes]  主 C 循环次数（默认 6）
+ * @param {number} [opts.maxDuration]    轴长上限（秒，默认 30）
+ * @returns {{ segs: Array, timeline: Array, totalSec: number, notes: string[] }}
+ *          segs 元素：[角色名, 动作, 状态占位('auto'), 时间戳, 动作时长]
+ */
+export function buildAutoRotation (teamNames, frames, opts = {}) {
+  const mainLoopTimes = opts.mainLoopTimes ?? 6
+  const maxDuration = opts.maxDuration ?? 30
+  const notes = []
+
+  const ordered = [...teamNames].sort((a, b) => {
+    const ra = ROLE_ORDER[roleOf(a)] ?? 2
+    const rb = ROLE_ORDER[roleOf(b)] ?? 2
+    if (ra !== rb) return ra - rb
+    // 同 role：显式 order 优先，其次 hold 长的先上（后台技能覆盖更久），
+    // 最后按名字兜底，保证「同队伍不同输入顺序」结果完全一致
+    const ta = ROLE_TIEBREAK[a]
+    const tb = ROLE_TIEBREAK[b]
+    if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
+    const ha = Number(rotationOf(a).hold) || 0
+    const hb = Number(rotationOf(b).hold) || 0
+    if (ha !== hb) return hb - ha
+    return String(a).localeCompare(String(b), 'zh')
+  })
+
+  const segs = []
+  const timeline = []
+  let t = 0
+  // 记录每个技能释放时刻 + 持续，用于最后算「轴应该多长」
+  const pending = []
+  const push = (name, action) => {
+    const dur = actionDuration(frames, name, action)
+    const at = t
+    segs.push([name, action, 'auto', Number(at.toFixed(2)), Number(dur.toFixed(2))])
+    timeline.push({ char: name, action, at: Number(at.toFixed(2)), dur: Number(dur.toFixed(2)) })
+    // Q/E 可能产生脱手效果：按其 hold 记结束时刻
+    if (/^Q$|^Q/i.test(action) || /^E$|^E/i.test(action)) {
+      const hold = Number(rotationOf(name).hold) || 0
+      if (hold > 0) pending.push({ char: name, action, at, endsAt: at + hold })
+    }
+    t += dur
+    return t <= maxDuration
+  }
+
+  // ── 阶段 0：先手动作（pre）──
+  // 在所有人之前放「覆盖整场的脱手技能」（如雷神 E：25 秒全队 Q 增伤 + 挂雷协同）。
+  // 必须在主循环之前统一处理，否则会按 role 排序排到最后就没意义了。
+  for (const name of ordered) {
+    const r = rotationOf(name)
+    if (!r.pre || !r.preOpen) continue
+    for (const a of splitActions(r.preOpen)) {
+      if (!push(name, a)) break
+    }
+    notes.push(`${name} 先手 ${r.preOpen}（脱手覆盖整轴）`)
+  }
+
+  for (const name of ordered) {
+    const r = rotationOf(name)
+    if (t > maxDuration) { notes.push(`轴长超过 ${maxDuration}s，${name} 及之后未排入`); break }
+
+    const preActs = r.pre && r.preOpen ? splitActions(r.preOpen) : []
+    const open = splitActions(r.open).filter(a => !preActs.includes(a))
+    const burstAtStart = r.burst === 'start'
+    // open 里若已含 Q，不重复插
+    const openHasQ = open.some(a => /^Q$|^Q/i.test(a))
+    for (const a of open) {
+      if (!push(name, a)) break
+    }
+    if (burstAtStart && !openHasQ) {
+      if (!push(name, 'Q')) break
+    }
+    if (r.loop && roleOf(name) === 'dps') {
+      // 主C站场：严格填满 hold（输出技能窗口）
+      //
+      // 用户要求：「站场轮数应该持续到主C输出技能结束」
+      //   雷神 hold=7（梦想一心），4A重3A 一轮 5.75s → 剩余 1.25s 用普攻补齐，
+      //   而不是凑整后浪费掉窗口尾巴。
+      const loopActions = splitActions(r.loop)
+      const perLoop = loopActions.reduce((s, a) => s + actionDuration(frames, name, a), 0) || 1
+      const holdSec = Number(r.hold) || 0
+      const space = Math.max(0, maxDuration - t)
+      const window = holdSec > 0 ? Math.min(holdSec, space) : space
+
+      if (holdSec > 0) {
+        // ① 整轮填充：能放几套完整 loop
+        const fullRounds = Math.floor(window / perLoop)
+        let used = 0
+        for (let i = 0; i < fullRounds; i++) {
+          let ok = true
+          for (const a of loopActions) { if (!push(name, a)) { ok = false; break } }
+          if (!ok) break
+          used += perLoop
+        }
+        // ② 剩余窗口用 loop 里的「普攻」补齐（不浪费技能尾巴）
+        const remain = window - used
+        const unit = actionDuration(frames, name, '普攻')
+        if (remain >= unit * 0.8) {
+          const extra = Math.floor(remain / unit)
+          for (let i = 0; i < extra; i++) { if (!push(name, '普攻')) break }
+          used += extra * unit
+        }
+        const extraCount = unit > 0 ? Math.round(Math.max(0, used - fullRounds * perLoop) / unit) : 0
+        notes.push(`${name} 站场填满 ${holdSec}s 窗口：${fullRounds} 轮 + ${extraCount} 次补招 = ${used.toFixed(2)}s（每轮 ${perLoop.toFixed(2)}s）`)
+      } else {
+        const times = Math.max(1, Math.min(mainLoopTimes, Math.floor(window / perLoop)))
+        for (let i = 0; i < times; i++) {
+          let ok = true
+          for (const a of loopActions) { if (!push(name, a)) { ok = false; break } }
+          if (!ok) break
+        }
+        notes.push(`${name} 站场 ${times} 轮（无状态窗口，按兜底次数）`)
+      }
+    }
+    if (r.burst === 'end') {
+      if (!push(name, 'Q')) break
+    }
+  }
+
+  // ── 轴长 = max(动作结束, 所有脱手技能结束) ──
+  // 为什么：动作排完时，香菱旋火轮(14s)/行秋剑雨(15s) 往往还没打完 →
+  //   截断会把后半段的持续伤害全丢掉（实测雷神队差 26%）。
+  // 注意：这里只是「让模拟继续跑到技能自然结束」，不是让主C空转 ——
+  //   主C动作已在上面的循环里按 hold 打满。
+  const actionEnd = Number(t.toFixed(2))
+  let effectEnd = 0
+  let longest = null
+  for (const p of pending) {
+    if (p.endsAt > effectEnd) { effectEnd = p.endsAt; longest = p }
+  }
+  let totalSec = actionEnd
+  if (effectEnd > actionEnd + 0.2) {
+    totalSec = Number(Math.min(effectEnd, maxDuration).toFixed(2))
+    if (longest) {
+      notes.push(`${longest.char} ${longest.action} 持续到 ${longest.endsAt.toFixed(1)}s → 轴长延长到 ${totalSec}s（动作排完 ${actionEnd}s）`)
+    }
+  }
+
+  notes.push(`按角色默认手法拼轴：${ordered.map(n => `${n}(${rotationOf(n).role})`).join(' → ')}`)
+  notes.push(`轴长 ${totalSec}s（动作时长取自 gcsim 帧数据 Swap 时机）`)
+
+  return { segs, timeline, totalSec, notes, order: ordered }
+}

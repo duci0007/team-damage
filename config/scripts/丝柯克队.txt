@@ -1,0 +1,36 @@
+# 丝柯克冻结队 — KQM Sim Database 标准手法
+# 来源：db.kqm.gg 条目 kDHmWKmfgqtF（C0R0 Skirk/Furina/Citlali + C0 Homa Escoffier）
+# 队伍：丝柯克 / 芙宁娜 / 茜特菈莉 / 爱可菲
+#
+# 说明：本文件只写「动作」，char / weapon / set / stats 由插件按 miao 面板生成；
+#       options / target / energy 由插件统一重写。
+#
+# 手法记号：N5D = 普攻5段+冲刺取消；N5C = 普攻5段+重击；N2Q = 普攻2段+Q
+# 起手：Q 爆发核弹 → N5D N5C N5D N5
+# 循环：2N2D N2Q 2N2Q N5D N2D N2C 2N2D N5D
+#
+# ⚠️ 必须满能量开局（0 能量会断链）；escoreffier 在脚本里写作 esco
+# duration: 90
+
+active skirk;
+furina attack, skill, dash, burst, attack;
+citlali skill, attack;
+esco skill, burst, attack;
+skirk burst, skill;
+skirk attack:5, dash;
+skirk attack:5, charge;
+skirk attack:5, dash;
+skirk attack:5; 
+for let a=0; a<5; a=a+1 {
+  furina attack, skill, dash, burst;
+  citlali skill,attack;
+  esco skill, burst, attack:3;
+  skirk skill;
+  skirk attack:2, dash, attack:2, dash;
+  skirk attack:2, burst;
+  skirk attack:2, dash, attack:2, dash;
+  skirk attack:5, dash, attack:2, dash;
+  skirk attack:2, charge;
+  skirk attack:2, dash, attack:2, dash;
+  skirk attack:5, dash;
+}
