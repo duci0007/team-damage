@@ -1067,7 +1067,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
         if (calcable.length === loaded.length && loaded.length === specs.length) {
           const g = await runGcsimAxis({
             calcable, rotation, enemyLv,
-            duration: opts.duration ?? null,
+            duration: opts.duration || null,   // 0 = 自动（转 null 让引擎按预设/站场窗口取）
             iterations: opts.iterations ?? 1,
             startEnergy: opts.startEnergy ?? null,
             ignoreBurstEnergy: opts.ignoreBurstEnergy ?? false,
