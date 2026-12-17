@@ -64,7 +64,7 @@ const schemas = [
   {
     field: 'priority',
     label: '指令优先级',
-    bottomHelpMessage: '数值越小越优先。默认 -100（比 xhh-TL 的 -98 更优先）',
+    bottomHelpMessage: '数值越小越优先。默认 -200（xhh-TL 默认 -98，比它优先；改完需重启 Yunzai 生效）',
     component: 'InputNumber',
     componentProps: { min: -9999, max: 9999, step: 10 },
   },

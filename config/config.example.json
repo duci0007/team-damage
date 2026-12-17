@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "priority": -100,
+  "priority": -200,
   "defaultEnemyLv": 103,
   "maxMembers": 4,
   "dummyEnemyFullHp": true,

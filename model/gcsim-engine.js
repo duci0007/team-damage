@@ -17,7 +17,7 @@
  * + character_details[]），所以解析层可以共用。
  *
  * ── 部署约定 ──────────────────────────────────────────────
- *   bin/gcsim.exe            主二进制（37MB，.gitignore 忽略，走 Release 下载）
+ *   bin/gcsim(.exe)          主二进制（37MB，.gitignore 忽略，走 Release 下载；Win=exe，Linux/Mac=gcsim）
  *   bin/main.wasm            WASM 兜底（44MB，同样不入库）
  *   config.gcsim.engine      auto | exe | wasm（默认 auto）
  */
@@ -52,7 +52,15 @@ export function findExe () {
   for (const name of exeCandidates()) {
     const p = path.join(BIN_DIR, name)
     try {
-      if (fs.existsSync(p) && fs.statSync(p).size > 1e6) return p
+      if (!fs.existsSync(p) || fs.statSync(p).size <= 1e6) continue
+      // Linux/macOS：拷贝/解压/checkout 过来的二进制可能没有可执行位，
+      // spawn 会 EACCES。这里顺手补一次 chmod +x（失败不影响返回值，让上层报真实错误）
+      if (process.platform !== 'win32') {
+        try { fs.accessSync(p, fs.constants.X_OK) } catch (_) {
+          try { fs.chmodSync(p, 0o755) } catch (_) {}
+        }
+      }
+      return p
     } catch { /* 忽略 */ }
   }
   return null
@@ -98,7 +106,7 @@ const MAX_CONCURRENT = Math.max(1, Math.min(4, os.cpus().length - 1))
  */
 export async function runExe (script, opts = {}) {
   const exe = findExe()
-  if (!exe) return { error: '未找到 gcsim exe（bin/gcsim.exe）' }
+  if (!exe) return { error: `未找到 gcsim 二进制（${process.platform === 'win32' ? 'bin/gcsim.exe' : 'bin/gcsim'}）` }
 
   const { iterations = 1, timeoutMs = 180_000 } = opts
 
@@ -308,7 +316,7 @@ export async function runEngine (script, opts = {}) {
       errors.push(`exe: ${r.error}`)
       log()?.warn?.(`[gcsim] exe 失败，尝试回退 WASM：${r.error}`)
     } else {
-      errors.push('exe: 未找到 bin/gcsim.exe')
+      errors.push(`exe: 未找到 ${process.platform === 'win32' ? 'bin/gcsim.exe' : 'bin/gcsim'}`)
     }
   }
 

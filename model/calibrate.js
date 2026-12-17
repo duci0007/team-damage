@@ -333,7 +333,7 @@ export class PanelCalibrator {
    */
   _readStatsExe (cfg) {
     const exe = findExe()
-    if (!exe) throw new Error('未找到 gcsim exe（bin/gcsim.exe）')
+    if (!exe) throw new Error(`未找到 gcsim 二进制（${process.platform === 'win32' ? 'bin/gcsim.exe' : 'bin/gcsim'}）`)
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'calib-'))
     const cfgFile = path.join(tmpDir, 'probe.txt')
     const outFile = path.join(tmpDir, 'sample.json')

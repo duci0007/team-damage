@@ -7,9 +7,10 @@
  */
 export const DEFAULT_CONFIG = {
   enabled: true,
-  /** 比 xhh-TL(-98) / TD-plugin(3141) 都小：同名指令由本地计算抢答；
-   *  设为 false 时 query 返回 false，自动回落到原插件 */
-  priority: -100,
+  /** 比 xhh-TL 默认(-98，锅巴可调 -9999~9999) / TD-plugin(3141) 都小：
+   *  同名指令由本地计算抢答。留 100 的余量（-200），即使把 xhh-TL 调到
+   *  更低也仍可再往下调；设为 false 时 query 返回 false，自动回落到原插件 */
+  priority: -200,
   defaultEnemyLv: 103,
   maxMembers: 4,
   /** 木桩/测试口径：敌人始终满血 → 「敌人生命值低于X%」类条件增益一律不计
