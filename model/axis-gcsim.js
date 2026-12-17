@@ -17,8 +17,10 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runSim, runIterations, runDualCaliber, isSupported, getGcsim, rewriteOptions } from './gcsim-runner.js'
+import { runEngine } from './gcsim-engine.js'
 import { buildAutoRotation, actionDuration } from './rotations.js'
 import { matchPreset } from './axis.js'
+import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
 import { buffZh, formatMod } from './buff-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-condcut.js'
@@ -142,7 +144,9 @@ export function actionToGcsim (action) {
   if (/^(Q|爆发)$/i.test(a)) return 'burst'
   if (/^(EE|战技×2|战技x2|E×2)$/i.test(a)) return 'skill, skill'
   if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
-  if (/重击|charge/i.test(a)) return 'charge'
+  // 透传方括号参数（如 charge[frames=181] / charge[beams=2]，桑多涅 KQM 官方手法）
+  const param = /\[([^\]]+)\]/.exec(a)
+  if (/重击|charge/i.test(a)) return param ? `charge[${param[1]}]` : 'charge'
   if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
   if (/下落|plunge/i.test(a)) return 'plunge'
   if (/跳|jump/i.test(a)) return 'jump'
@@ -225,6 +229,8 @@ export async function runGcsimAxis ({
   let autoDur = null
   /** 预设指定了脚本文件（脚本自带循环，外层不能再包） */
   let presetScriptFile = null
+  let kqmApplied = false   // KQM 手法已套用（跳过后续预设/自动拼轴）
+  let skipWrap = false     // KQM 脚本自带 for 循环，不再包循环
   if (rotation?.rawScript) {
     // 用户直接粘 gcsim 脚本（可含 fn / for / while / pick_up_crystallize 等高级语法）。
     // 只抽走 options / target 这类全局行由本函数统一重写，其余原样保留，
@@ -260,8 +266,38 @@ export async function runGcsimAxis ({
       } catch { autoDur = null }
     }
   } else {
-    // 队伍预设（如有）或角色默认手法自动拼轴
-    const presetHit = preset || matchPreset(names)
+    // ① KQM 优先：整队精确匹配的手法直接套用（社区调好的轴 + 实测数字背书）。
+    //    静默尝试：网络不通/无匹配/实跑失败都回退到预设/自动拼轴，不阻塞。
+    if (!rotation && !preset && names.length >= 2) {
+      try {
+        const kqm = await import('./kqm-search.js')
+        const hits = await kqm.searchKqmRotations(names.map(n => toGcsimChar(n)).filter(Boolean), { limit: 50 })
+        // 逐条实跑校验（KQM 脚本可能依赖特定命座/武器，跑不通就试下一条，最多 3 条）
+        for (const h of hits.slice(0, 3)) {
+          const body = extractRotationBody(h.config)
+          if (!body) continue
+          // probe 必须带角色声明段（KQM body 被剥掉了 char/add 行，单独发会
+          // 因角色未定义而解析失败）—— 用本队面板的 charLines 拼成完整脚本
+          const probeScript = ['target lvl=100 resist=0.1 pos=0,2.4 radius=2;', ...charLines, rewriteOptions(body, { iterations: 1, workers: 1 })].join('\n')
+          const probe = await runEngine(probeScript, { iterations: 1 })
+          if (!probe.error) {
+            scriptBody = body
+            rotationText = `KQM 手法（${h.id.slice(0, 14)}）：${h.description.slice(0, 60)}`
+            // KQM 脚本自带 for 循环轮数；轴长取 KQM 实测时长，保证跑满
+            autoDur = h.duration > 0 ? h.duration : null
+            skipWrap = true
+            warnings.push(`已套用 KQM 手法 ${h.id.slice(0, 20)}（KQM 基准 ${Math.round(h.total).toLocaleString()} / ${Math.round(h.dps).toLocaleString()} DPS）`)
+            kqmApplied = true
+            break
+          }
+          warnings.push(`KQM ${h.id.slice(0, 14)} 实跑失败，试下一条`)
+        }
+      } catch (err) {
+        warnings.push(`KQM 检索不可用（${err.message.slice(0, 60)}），回退预设/自动拼轴`)
+      }
+    }
+    // ② 队伍预设（如有）或角色默认手法自动拼轴（KQM 已套用时跳过）
+    const presetHit = kqmApplied ? null : (preset || matchPreset(names))
     if (presetHit?.scriptFile) {
       // 预设指定脚本文件：从 config/scripts/ 读（玛薇卡这类依赖夜魂值/
       // 冲刺取消机制的角色，只能靠脚本表达，动作序列会掉 3 倍伤害）
@@ -332,7 +368,7 @@ export async function runGcsimAxis ({
   //      也一起套进循环体，且轮数翻倍 —— 实测火神队 934 万被拉成 1423 万）
   //   ③ 脚本体内已经出现 `for let i` / `while`
   const bodyHasLoop = /^\s*(for|while)\b/m.test(scriptBody)
-  const skipWrap = !!rotation?.rawScript || !!presetScriptFile || bodyHasLoop
+  skipWrap = skipWrap || !!rotation?.rawScript || !!presetScriptFile || bodyHasLoop
   const useDur = duration ?? autoDur
   if (useDur && useDur > 0 && scriptBody && !skipWrap) {
     const oneLoop = autoDur || null

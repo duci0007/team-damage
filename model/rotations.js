@@ -103,7 +103,7 @@ export const CHAR_ROTATIONS = {
   欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
 
   // ── 站场主 C ──
-  桑多涅: { role: 'dps', open: '重击,E,重击,Q', loop: '重击', burst: 'end', hold: 10, note: '重击 E 重击 Q；法洁欧解算模式持续约 10 秒' },
+  桑多涅: { role: 'dps', open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '重击须带 frames=181 退出 CA（KQM 手法）；不带参数会蓄满 3 beams 后 decode 过载报错' },
   奥黛塔: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
   阿罗夏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14 },
   尼可: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: 'E 虚己之赐 20 秒' },
