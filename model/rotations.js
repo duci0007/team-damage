@@ -82,7 +82,7 @@ export const CHAR_ROTATIONS = {
 
   // ── 后台副 C（挂上脱手技能）──
   香菱: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'Q 旋火轮 14 秒，锁面板' },
-  行秋: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 剑雨 15 秒，锁面板' },
+  行秋: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 15, note: 'E 起手挂剑雨 → Q → 尾 E（祭礼刷新 E，产球留给下一轮）；Q 剑雨 15 秒，锁面板' },
   北斗: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'Q 斫雷 15 秒，锁面板' },
   菲谢尔: { role: 'sub', open: 'E', loop: 'E', burst: 'start', hold: 10, note: 'E 奥兹 10 秒，锁面板' },
   八重神子: { role: 'sub', open: 'E,E,E', loop: '', burst: 'start', hold: 14, note: '三 E 杀生樱' },
@@ -105,8 +105,8 @@ export const CHAR_ROTATIONS = {
   桑多涅: { role: 'dps', open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '重击须带 frames=181 退出 CA（KQM 手法）；不带参数会蓄满 3 beams 后 decode 过载报错' },
   奥黛塔: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
   阿罗夏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14 },
-  尼可: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: 'E 虚己之赐 20 秒' },
-  胡桃: { role: 'dps', open: 'E', loop: '重击', burst: 'end', hold: 9, note: 'E 后重击循环 9 秒' },
+  尼可: { role: 'support', open: 'E', loop: '', burst: 'none', hold: 20, note: 'E 虚己之赐 20 秒；不开 Q' },
+  胡桃: { role: 'dps', open: 'E', loop: '重击,跳', burst: 'end', hold: 9, note: 'E 后 A重跳循环 9 秒（跳打断重击后摇；重击前 attack 由翻译层自动补）' },
   宵宫: { role: 'dps', open: 'E', loop: '普攻', burst: 'none', hold: 10 },
   那维莱特: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
   // 雷电将军：E 是 25 秒脱手（全队 Q 增伤 + 协同攻击），必须最先手放；
@@ -180,6 +180,12 @@ export function roleOf (charName) {
  * 下限保护：普攻/技能动画至少 0.4s（个别角色帧数据缺失或异常）。
  */
 export function actionDuration (frames, charName, action, fallback = FALLBACK_ACTION_SEC) {
+  // 「跳」是取消动作用（胡桃 A重跳 跳断重击后摇 / 魈 跳→下落），
+  // gcsim 帧数据没有 jump 项。实测 gcsim：单独 jump 31 帧，但在取消链里
+  // 净周期被压缩 —— 胡桃 A重 82 帧(1.367s) vs A重跳 75 帧(1.25s)；
+  // 魈 跳+下落 12 轮/15s 窗口 = 1.25s/轮。这里按 0.2s 计（≈13 帧），
+  // 让「重击+跳」= 1.033+0.2 ≈ 1.25s，与实测周期一致。
+  if (/^跳$|^jump$/i.test(String(action || '').trim())) return 0.2
   const a = frames?.[charName]?.actions
   if (!a) return fallback
   const key = /^重击|charge/i.test(action) ? 'charge'
