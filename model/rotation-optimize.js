@@ -38,15 +38,13 @@ const REF_FILE = path.join(_dirname, '../data/ref-rotations.json')
  *   2. KQM 相似队伍（≥2 人重合，searchKqmSimilar）——动作骨架可参考，
  *      但成员不同，脚本大概率跑不通，只作为变异种子
  *   3. 本地 ref-rotations.json（无网兜底）
- *   4. 队伍预设（ROTATION_PRESETS 由调用方传入，本模块不重复实现）
  *
  * @param {Object} o
  * @param {string[]} o.gcsimIds  队伍的 gcsim ID 列表
- * @param {Object} [o.presetScript] 队伍预设脚本文本（可选）
  * @param {Function} [o.log]
  * @returns {Promise<Array<{source, id?, desc, script, kqmTotal?, kqmDuration?}>>} 按优先级排列的去重候选
  */
-export async function collectCandidates ({ gcsimIds, presetScript = null, log = () => {} }) {
+export async function collectCandidates ({ gcsimIds, log = () => {} }) {
   const candidates = []
   const seen = new Set()
   const push = (source, id, desc, script, kqmTotal = null, kqmDuration = null) => {
@@ -91,9 +89,6 @@ export async function collectCandidates ({ gcsimIds, presetScript = null, log = 
       }
     }
   } catch (_) { /* 本地库缺失不阻塞 */ }
-
-  // ④ 队伍预设（调用方传入的脚本文件内容，永远保留为收敛底座）
-  if (presetScript) push('队伍预设', null, '本地预设脚本', presetScript)
 
   return candidates
 }

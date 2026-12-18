@@ -15,7 +15,7 @@
  *
  * ── 命令 ────────────────────────────────────────────────
  *   #队伍伤害帮助
- *   #队伍伤害 胡桃,钟离,夜兰,莫娜                  整队整轴总伤（旧 #队伍轴，手法预设/自动拼轴）
+ *   #队伍伤害 胡桃,钟离,夜兰,莫娜                  整队整轴总伤（旧 #队伍轴，自动排轴）
  *   #队伍伤害 胡桃,钟离,夜兰,莫娜 116155779        指定 UID（9 位数字，位置随意）
  *   #队伍伤害 胡桃换6命换若水换魔女4,钟离,夜兰      换命座 / 换武器 / 换精炼 / 换套装
  *   #队伍单击 胡桃,钟离,夜兰,莫娜                  单次代表技能口径（旧 #队伍伤害）
@@ -48,7 +48,7 @@ import {
 import { ELEM_ZH as EL_ZH, REACTION_ZH } from './model/element.js'
 import {
   EXTRA_DETAILS, AXIS_ACTIONS, AXIS_STATE_LABELS,
-  filterBuffsByState, matchPreset, parseRotationSpec, actionsOf, genericActionRows,
+  filterBuffsByState, parseRotationSpec, actionsOf, genericActionRows,
 } from './model/axis.js'
 import { buildAutoRotation, actionDuration } from './model/rotations.js'
 import { buildScheduler, isScheduledBuff } from './model/buffs.js'
@@ -1048,7 +1048,7 @@ function axisSegActions (segs, charName, rule = null, member = {}) {
  * @param uid        UID
  * @param specs      队伍成员（parseTeamInput 结果）
  * @param enemyLv    敌人等级
- * @param rotation   显式手法（parseRotationSpec 结果）或 null（用预设）
+ * @param rotation   显式手法（parseRotationSpec 结果）或 null（自动排轴）
  * @param opts       { preferGcsim=true, iterations, duration, startEnergy, ignoreBurstEnergy, dualCaliber }
  * @returns { engine, rotationText, durationSec, members[], total, dps, maxHit, notes[] }
  */
@@ -1067,7 +1067,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
         if (calcable.length === loaded.length && loaded.length === specs.length) {
           const g = await runGcsimAxis({
             calcable, rotation, enemyLv,
-            duration: opts.duration || null,   // 0 = 自动（转 null 让引擎按预设/站场窗口取）
+            duration: opts.duration || null,   // 0 = 自动（一轮：主C站场窗口）
             iterations: opts.iterations ?? 1,
             startEnergy: opts.startEnergy ?? null,
             ignoreBurstEnergy: opts.ignoreBurstEnergy ?? false,
@@ -1142,7 +1142,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
  * @param uid        UID
  * @param specs      队伍成员（parseTeamInput 结果）
  * @param enemyLv    敌人等级
- * @param rotation   显式手法（parseRotationSpec 结果）或 null（用预设）
+ * @param rotation   显式手法（parseRotationSpec 结果）或 null（自动排轴）
  * @returns { rotationText, durationSec, members[], total, dps, maxHit, notes[] }
  */
 async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {} }) {
@@ -2245,7 +2245,7 @@ export class teamDamageLocal extends plugin {
       sections: [
         {
           title: '整队整轴',
-          sub: '手法预设 / 自动拼轴 / KQM 套用',
+          sub: '自动排轴 / KQM 套用',
           lines: [
             cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜') + dim('　整队整轴总伤'),
             cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜 116155779') + dim('　指定 UID'),
@@ -2898,7 +2898,7 @@ export class teamDamageLocal extends plugin {
       await e.reply([
         '【队伍伤害·整轴】gcsim 真状态机逐帧模拟（跳数/层数/锁面板/反应为涌现结果）',
         '',
-        '#队伍伤害 雷电将军,行秋,香菱,班尼特          自动拼轴（有预设用预设）',
+        '#队伍伤害 雷电将军,行秋,香菱,班尼特          自动排轴（KQM优先+排列搜索）',
         '#队伍伤害 桑多涅:重击x2+E+Q, 奥黛塔:E+Q+EE   显式手法',
         '#队伍伤害 雷电将军,行秋,香菱,班尼特 生成手法   AI 搜索+校验后给手法',
         '#队伍伤害 雷电将军,行秋,香菱,班尼特 优化手法   KQM套用+变异搜索找最高DPS',
@@ -2907,7 +2907,7 @@ export class teamDamageLocal extends plugin {
         '',
         '可选参数（写在末尾）：',
         '  迭代=200        跑 200 次取分布（含 min/max/sd/分位数）',
-        '  轴长=17.88      指定轴长秒数（默认用预设/自动拼轴的时长）',
+        '  轴长=120        指定轴长秒数并包循环（默认一轮：主C站场窗口）',
         '  双口径          同时输出「期望」与「全暴击」两个口径',
         '  能量=0          开局能量（默认 gcsim 满能量开局）',
         '  忽略能量        忽略爆发能量限制（0 能量也能放 Q）',
@@ -3510,7 +3510,7 @@ export const __internals = {
   buffsForTarget, runTeamCalc, buildCardView, buildTeamText, fillTitle,
   ROLE_TEAM_BUFFS, WEAPON_TEAM_BUFFS, ARTIS_TEAM_BUFFS, RESONANCE,
   runAxisCalc, runAxisAuto, buildAxisView, buildAxisText, parseAxisOptions, stripAxisOptions,
-  EXTRA_DETAILS, AXIS_ACTIONS, filterBuffsByState, matchPreset, parseRotationSpec,
+  EXTRA_DETAILS, AXIS_ACTIONS, filterBuffsByState, parseRotationSpec,
   /** 函数属性不会被加载器 new（无 .prototype 判断走 loadPlugin 的 p?.prototype 检查前的 forEach，
    *  但 forEach 是对所有导出值做 loadPlugin —— loadPlugin 有 p?.prototype 守卫，类不能放这里） */
   get TeamProfileDmg () { return TeamProfileDmg },

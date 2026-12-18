@@ -187,7 +187,7 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .../team-damage/bin/
 | 参数 | 作用 |
 | --- | --- |
 | `迭代=200` | 跑 N 次取分布（min/max/mean/sd/分位数）—— 真实多迭代，见下 |
-| `轴长=120` | 指定轴长秒数并把手法包进 for 循环（默认 0 = 一轮：按预设/主C站场窗口自动） |
+| `轴长=120` | 指定轴长秒数并把手法包进 for 循环（默认 0 = 一轮：主C站场窗口自动） |
 | `双口径` | 同时输出「期望」（按暴击率加权）与「全暴击」（cr=1，对应测试环境） |
 | `能量=0` | 开局能量（gcsim 默认是满能量开局：`char.Energy = char.EnergyMax`） |
 | `忽略能量` | 忽略爆发能量限制（`ignore_burst_energy=true`，0 能量也能放 Q） |
@@ -213,7 +213,7 @@ gcsim 路径的优势：跳数、层数、锁面板、能量、反应全部是**
 `#队伍伤害` 的手法来源（优先级从高到低）：
 
 1. **显式手法**：`角色:动作+动作xN`（全部按满 buff 计）
-2. **队伍预设**：`model/axis.js` 的 `ROTATION_PRESETS`（固定队伍，含逐动作增益档位）
+2. **KQM 现成轴**：整队精确匹配的社区手法直接套用（实跑校验通过才用）
 3. **角色默认手法自动拼轴**：`model/rotations.js` 的 `CHAR_ROTATIONS`（70+ 角色），
    动作时长取自 `data/gcsim-frames.json`（gcsim 帧数据）。
    出场序用**排列搜索**：主C 固定末位，其余角色全排列（4人队 = 6 种）逐一实跑，
@@ -254,8 +254,8 @@ gcsim 路径的优势：跳数、层数、锁面板、能量、反应全部是**
 
 **人工核对进展**：班尼特、香菱、行秋、砂糖、钟离、阿罗夏、尼可（7 个）。
 
-**队伍预设的档位制**（`model/axis.js` 的 `AXIS_STATES`）：木偶队这类固定预设仍按逐动作
-档位注入（开场 / 尼可E后 / 尼可E+圣祝 / 满buff / 后台），精确复现实战窗口。
+**增益档位制**（`model/axis.js` 的 `AXIS_STATES`）：自动拼轴仍按逐动作档位注入
+（开场 / 满buff / 后台），精确复现实战窗口。
 
 ### 面板精确校准（可选，提高整轴精度）
 
@@ -444,9 +444,9 @@ index.js                       插件主体（指令 + 出图 + 换装 + 反应/
 guoba.support.js               锅巴配置面板（保存后写 config.json 并热重载，priority 需重启）
 model/element.js               元素附着/反应/ICD 引擎
 model/rotation.js              循环推演 + 元素微粒/充能
-model/axis.js                  整轴口径：动作表 / 增益状态 / 手法预设与解析 / 通用动作映射
+model/axis.js                  整轴口径：动作表 / 增益状态 / 手法解析 / 通用动作映射
 model/axis-gcsim.js            整轴 → gcsim 脚本（逐段展开 + 结果解析）
-model/rotations.js             角色默认手法库 + 自动拼轴（无队伍预设时启用）
+model/rotations.js             角色默认手法库 + 自动拼轴（排列搜索挑出场序）
 model/buffs.js                 增益生命周期引擎（挂载/下场失效/到期 + 锁面板）+ 角色增益库
 model/mechanics.js             角色机制库（手动覆盖 / lunaris 提取 / 硬编码兜底）
 model/config.js                miao 面板 → gcsim 配置生成（delta 模式）

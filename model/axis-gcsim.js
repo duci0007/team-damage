@@ -274,18 +274,17 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
  * @param {Array}  o.calcable   成员（含 char/av/sets/name/cons）
  * @param {Object} [o.rotation] 显式手法（parseRotationSpec 结果）
  * @param {number} [o.enemyLv]
- * @param {number} [o.duration] 轴长（秒）；null = 用预设/自动拼轴的时长
+ * @param {number} [o.duration] 轴长（秒）；null = 用自动拼轴的时长
  * @param {number} [o.iterations] 迭代次数（>1 走 aggregator，默认 1）
  * @param {number} [o.startEnergy] 开局能量（null = gcsim 默认满能量）
  * @param {boolean} [o.ignoreBurstEnergy] 忽略爆发能量限制
  * @param {boolean} [o.dualCaliber] 是否同时算「期望 + 全暴击」两口径
- * @param {Object} [o.preset] 指定队伍预设
  * @returns {Object} { ok, unsupported?, ... }
  */
 export async function runGcsimAxis ({
   calcable, rotation = null, enemyLv = 100, duration = null,
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
-  dualCaliber = false, preset = null, onProgress = null,
+  dualCaliber = false, onProgress = null,
 }) {
   const { lines: charLines, unsupported, charMap } = await buildCharSections(calcable)
   if (unsupported.length) {
@@ -299,9 +298,7 @@ export async function runGcsimAxis ({
   let scriptBody = ''
   let rotationText = ''
   let autoDur = null
-  /** 预设指定了脚本文件（脚本自带循环，外层不能再包） */
-  let presetScriptFile = null
-  let kqmApplied = false   // KQM 手法已套用（跳过后续预设/自动拼轴）
+  let kqmApplied = false   // KQM 手法已套用（跳过后续自动拼轴）
   let skipWrap = false     // KQM 脚本自带 for 循环，不再包循环
   if (rotation?.rawScript) {
     // 用户直接粘 gcsim 脚本（可含 fn / for / while / pick_up_crystallize 等高级语法）。
@@ -339,8 +336,8 @@ export async function runGcsimAxis ({
     }
   } else {
     // ① KQM 优先：整队精确匹配的手法直接套用（社区调好的轴 + 实测数字背书）。
-    //    静默尝试：网络不通/无匹配/实跑失败都回退到预设/自动拼轴，不阻塞。
-    if (!rotation && !preset && names.length >= 2) {
+    //    静默尝试：网络不通/无匹配/实跑失败都回退到自动拼轴，不阻塞。
+    if (!rotation && names.length >= 2) {
       try {
         const kqm = await import('./kqm-search.js')
         const hits = await kqm.searchKqmRotations(names.map(n => toGcsimChar(n)).filter(Boolean), { limit: 50 })
@@ -365,44 +362,11 @@ export async function runGcsimAxis ({
           warnings.push(`KQM ${h.id.slice(0, 14)} 实跑失败，试下一条`)
         }
       } catch (err) {
-        warnings.push(`KQM 检索不可用（${err.message.slice(0, 60)}），回退预设/自动拼轴`)
+        warnings.push(`KQM 检索不可用（${err.message.slice(0, 60)}），回退自动拼轴`)
       }
     }
-    // ② 自动排轴（本地预设已停用：一律按角色默认手法 + 排列搜索挑出场序；
-    //    preset 仅剩显式传参入口，matchPreset 不再参与自动匹配）
-    const presetHit = kqmApplied ? null : preset
-    if (presetHit?.scriptFile) {
-      // 预设指定脚本文件：从 config/scripts/ 读（玛薇卡这类依赖夜魂值/
-      // 冲刺取消机制的角色，只能靠脚本表达，动作序列会掉 3 倍伤害）
-      const sp = path.join(PLUGIN_ROOT, 'config', 'scripts', presetHit.scriptFile)
-      try {
-        const raw = fs.readFileSync(sp, 'utf8')
-        // 去掉注释行，保留 fn/while/if 等全部逻辑
-        scriptBody = raw.split('\n').filter(l => !/^\s*#/.test(l)).join('\n').trim()
-        const hasActive = /^\s*active\s+\w+/m.test(scriptBody)
-        if (!hasActive) {
-          const firstG = charMap[names[0]] || toGcsimChar(names[0])
-          scriptBody = `active ${firstG};\n\n${scriptBody}`
-        }
-        rotationText = presetHit.rotationText || `脚本：${presetHit.scriptFile}`
-        autoDur = presetHit.durationSec || null
-        presetScriptFile = presetHit.scriptFile
-        warnings.push(`使用预设脚本 ${presetHit.scriptFile}`)
-      } catch (err) {
-        warnings.push(`预设脚本 ${presetHit.scriptFile} 读取失败（回退自动拼轴）：${err.message}`)
-        const frames = await loadFrames()
-        const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv })
-        if (!auto) return { ok: false, reason: '无法拼出手法' }
-        scriptBody = auto.scriptBody
-        rotationText = auto.rotationText
-        autoDur = auto.totalSec
-      }
-    } else if (presetHit?.segs?.length) {
-      scriptBody = segsToGcsimScript(presetHit.segs, { warnings })
-      rotationText = presetHit.rotationText || ''
-      autoDur = presetHit.durationSec || null
-    } else {
-      // 自动拼轴：按角色默认手法（排列搜索挑最优出场序）
+    // ② 自动排轴：按角色默认手法 + 排列搜索挑最优出场序（KQM 已套用时跳过）
+    if (!kqmApplied) {
       const frames = await loadFrames()
       const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv })
       if (!auto) return { ok: false, reason: '无法拼出手法' }
@@ -441,7 +405,7 @@ export async function runGcsimAxis ({
   //      也一起套进循环体，且轮数翻倍 —— 实测火神队 934 万被拉成 1423 万）
   //   ③ 脚本体内已经出现 `for let i` / `while`
   const bodyHasLoop = /^\s*(for|while)\b/m.test(scriptBody)
-  skipWrap = skipWrap || !!rotation?.rawScript || !!presetScriptFile || bodyHasLoop
+  skipWrap = skipWrap || !!rotation?.rawScript || bodyHasLoop
   const useDur = duration ?? autoDur
   if (useDur && useDur > 0 && scriptBody && !skipWrap) {
     const oneLoop = autoDur || null
