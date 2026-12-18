@@ -199,6 +199,76 @@ export async function buildCharSections (calcable) {
 }
 
 /**
+ * 自动拼轴 + 排列搜索（「拉表式」自动排手法，零 AI 零 token）：
+ * 主C 固定末位，其余角色全排列（4人队 = 6 种），每个候选序真实仿真 1 迭代，
+ * 取 DPS 最高的出场序再正式产出脚本。排列失败（无主C/实跑全败）回退默认序。
+ *
+ * @param {string[]} names 成员中文名
+ * @param {Object} frames gcsim 帧数据
+ * @param {string[]} charLines 本队 char 声明段（probe 用）
+ * @param {Object} o { warnings, enemyLv }
+ * @returns {{ scriptBody, rotationText, totalSec } | null}
+ */
+async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100 } = {}) {
+  const rots = await import('./rotations.js')
+  const orders = rots.enumerateOrders(names)
+  // 无法枚举（无主C/多主C）→ 直接用默认启发式序
+  if (!orders || orders.length <= 1) {
+    const auto = rots.buildAutoRotation(names, frames)
+    if (!auto.segs.length) return null
+    return {
+      scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
+      rotationText: auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+      totalSec: auto.totalSec,
+    }
+  }
+  // 每个候选序拼轴 → 完整脚本 → 1 迭代实跑（失败者淘汰）
+  let best = null
+  let bestDps = -1
+  const tried = []
+  for (const order of orders) {
+    const auto = rots.buildAutoRotation(names, frames, { order })
+    if (!auto.segs.length) continue
+    const body = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings: [] })
+    // probe 必须带 duration：不传 gcsim 默认跑 90s，轴只有 ~25s 时 DPS 被
+    // 稀释 3 倍多（排名仍公平——分母相同——但日志数字会严重误导）。
+    // 各候选轴长由同一批动作拼出，长度几乎一致，按各自轴长取 DPS 对比。
+    const probe = [
+      `options iteration=1 workers=1 swap_delay=12 duration=${auto.totalSec};`, '',
+      ...charLines,
+      `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`, '',
+      body,
+    ].join('\n')
+    let dps = -1
+    try {
+      const r = await runEngine(probe, { iterations: 1 })
+      const d = r?.stats?.dps?.mean ?? r?.stats?.dps ?? r?.raw?.statistics?.dps?.mean
+      if (Number.isFinite(Number(d))) dps = Number(d)
+    } catch { /* 保持 -1 淘汰 */ }
+    tried.push(`${order.join('→')}: ${dps >= 0 ? Math.round(dps).toLocaleString() : '失败'}`)
+    if (dps > bestDps) { bestDps = dps; best = { order, auto, body } }
+  }
+  if (!best) {
+    // 全排列实跑失败（如面板/动作映射问题）→ 回退默认序的拼轴结果，让后续流程报真实错误
+    const auto = rots.buildAutoRotation(names, frames)
+    if (!auto.segs.length) return null
+    warnings.push(`排列搜索全部实跑失败（试了 ${tried.length} 个候选序），回退默认序`)
+    return {
+      scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
+      rotationText: auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+      totalSec: auto.totalSec,
+    }
+  }
+  warnings.push(`排列搜索：${orders.length} 个候选出场序逐一实跑，最优「${best.order.join('→')}」DPS ${Math.round(bestDps).toLocaleString()}`)
+  warnings.push(...tried.map(t => `  ${t}`))
+  return {
+    scriptBody: segsToGcsimScript(best.auto.segs.map(s => [s[0], s[1]]), { warnings }),
+    rotationText: best.auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+    totalSec: best.auto.totalSec,
+  }
+}
+
+/**
  * 用 gcsim 算整轴。
  *
  * @param {Object} o
@@ -321,10 +391,10 @@ export async function runGcsimAxis ({
       } catch (err) {
         warnings.push(`预设脚本 ${presetHit.scriptFile} 读取失败（回退自动拼轴）：${err.message}`)
         const frames = await loadFrames()
-        const auto = buildAutoRotation(names, frames)
-        if (!auto.segs.length) return { ok: false, reason: '无法拼出手法' }
-        scriptBody = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings })
-        rotationText = auto.timeline.map(s => `${s.char}${s.action}`).join(' → ')
+        const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv })
+        if (!auto) return { ok: false, reason: '无法拼出手法' }
+        scriptBody = auto.scriptBody
+        rotationText = auto.rotationText
         autoDur = auto.totalSec
       }
     } else if (presetHit?.segs?.length) {
@@ -332,12 +402,12 @@ export async function runGcsimAxis ({
       rotationText = presetHit.rotationText || ''
       autoDur = presetHit.durationSec || null
     } else {
-      // 自动拼轴：按角色默认手法
+      // 自动拼轴：按角色默认手法（排列搜索挑最优出场序）
       const frames = await loadFrames()
-      const auto = buildAutoRotation(names, frames)
-      if (!auto.segs.length) return { ok: false, reason: '无法拼出手法' }
-      scriptBody = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings })
-      rotationText = auto.timeline.map(s => `${s.char}${s.action}`).join(' → ')
+      const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv })
+      if (!auto) return { ok: false, reason: '无法拼出手法' }
+      scriptBody = auto.scriptBody
+      rotationText = auto.rotationText
       autoDur = auto.totalSec
     }
   }

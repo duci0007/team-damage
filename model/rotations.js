@@ -201,13 +201,67 @@ export function actionDuration (frames, charName, action, fallback = FALLBACK_AC
   return val >= MIN_ACTION_SEC ? val : fallback
 }
 
-export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, actionDuration, buildAutoRotation }
+export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, actionDuration, buildAutoRotation, enumerateOrders }
 
 /* ============================ 自动拼轴 ============================ */
 
 /** 把 'E,Q' 这样的串切成动作数组 */
 function splitActions (s) {
   return String(s || '').split(/[,，+]/).map(x => x.trim()).filter(Boolean)
+}
+
+/**
+ * 生成排列候选序：主C（role=dps）固定末位，其余角色全排列。
+ * 「拉表式」自动排手法 —— 不靠启发式规则，让仿真自己挑 DPS 最高的出场序。
+ *
+ * 4 人队 = 3! = 6 种；3 人队 = 2 种；主C未识别/无 dps 时退回 null（不搜索）。
+ * 主C 多于 1 个时不枚举（乱枚举没有意义），返回 null。
+ *
+ * @returns {string[][] | null} 候选出场序数组（每个元素是完整 teamNames 排列），
+ *          首个元素保证是启发式默认序，失败时上层可直接用它兜底。
+ */
+export function enumerateOrders (teamNames) {
+  const names = [...teamNames]
+  const roles = names.map(n => roleOf(n))
+  const dpsIdx = roles.map((r, i) => r === 'dps' ? i : -1).filter(i => i >= 0)
+  // 没有识别出主C，或主C多于一个 → 无法固定末位，不搜索
+  if (dpsIdx.length !== 1) return null
+  const rest = names.filter((_, i) => i !== dpsIdx[0])
+  const out = []
+  // 首个候选 = 启发式默认序（sort 稳定可复现），失败时直接用
+  const defaultOrder = names.slice().sort((a, b) => {
+    const ra = ROLE_ORDER[roleOf(a)] ?? 2
+    const rb = ROLE_ORDER[roleOf(b)] ?? 2
+    if (ra !== rb) return ra - rb
+    const ta = ROLE_TIEBREAK[a]
+    const tb = ROLE_TIEBREAK[b]
+    if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
+    const ha = Number(rotationOf(a).hold) || 0
+    const hb = Number(rotationOf(b).hold) || 0
+    if (ha !== hb) return hb - ha
+    return String(a).localeCompare(String(b), 'zh')
+  })
+  out.push(defaultOrder)
+  // 其余 = 非主C 的全排列 × 主C 固定末位
+  const perm = (arr) => {
+    if (arr.length <= 1) return [arr]
+    const res = []
+    for (let i = 0; i < arr.length; i++) {
+      const head = arr[i]
+      const tail = perm([...arr.slice(0, i), ...arr.slice(i + 1)])
+      for (const t of tail) res.push([head, ...t])
+    }
+    return res
+  }
+  for (const p of perm(rest)) out.push([...p, names[dpsIdx[0]]])
+  // 去重（默认序可能恰好也在全排列里）
+  const seen = new Set()
+  return out.filter(o => {
+    const k = o.join('|')
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
 }
 
 /**
@@ -237,20 +291,24 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   const maxDuration = opts.maxDuration ?? 30
   const notes = []
 
-  const ordered = [...teamNames].sort((a, b) => {
-    const ra = ROLE_ORDER[roleOf(a)] ?? 2
-    const rb = ROLE_ORDER[roleOf(b)] ?? 2
-    if (ra !== rb) return ra - rb
-    // 同 role：显式 order 优先，其次 hold 长的先上（后台技能覆盖更久），
-    // 最后按名字兜底，保证「同队伍不同输入顺序」结果完全一致
-    const ta = ROLE_TIEBREAK[a]
-    const tb = ROLE_TIEBREAK[b]
-    if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
-    const ha = Number(rotationOf(a).hold) || 0
-    const hb = Number(rotationOf(b).hold) || 0
-    if (ha !== hb) return hb - ha
-    return String(a).localeCompare(String(b), 'zh')
-  })
+  // 排列搜索（自动排手法）：外部指定角色出场序（如全排列枚举后的胜者），
+  // 直接按给定顺序拼轴 —— 手法内容（每个角色的 open/loop/Q）不变，只变位置。
+  const ordered = Array.isArray(opts.order) && opts.order.length === teamNames.length
+    ? [...opts.order]
+    : [...teamNames].sort((a, b) => {
+      const ra = ROLE_ORDER[roleOf(a)] ?? 2
+      const rb = ROLE_ORDER[roleOf(b)] ?? 2
+      if (ra !== rb) return ra - rb
+      // 同 role：显式 order 优先，其次 hold 长的先上（后台技能覆盖更久），
+      // 最后按名字兜底，保证「同队伍不同输入顺序」结果完全一致
+      const ta = ROLE_TIEBREAK[a]
+      const tb = ROLE_TIEBREAK[b]
+      if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
+      const ha = Number(rotationOf(a).hold) || 0
+      const hb = Number(rotationOf(b).hold) || 0
+      if (ha !== hb) return hb - ha
+      return String(a).localeCompare(String(b), 'zh')
+    })
 
   const segs = []
   const timeline = []

@@ -215,7 +215,10 @@ gcsim 路径的优势：跳数、层数、锁面板、能量、反应全部是**
 1. **显式手法**：`角色:动作+动作xN`（全部按满 buff 计）
 2. **队伍预设**：`model/axis.js` 的 `ROTATION_PRESETS`（固定队伍，含逐动作增益档位）
 3. **角色默认手法自动拼轴**：`model/rotations.js` 的 `CHAR_ROTATIONS`（70+ 角色），
-   按 support → sustain → sub → dps 排序，动作时长取自 `data/gcsim-frames.json`（gcsim 帧数据）
+   动作时长取自 `data/gcsim-frames.json`（gcsim 帧数据）。
+   出场序用**排列搜索**：主C 固定末位，其余角色全排列（4人队 = 6 种）逐一实跑，
+   取 DPS 最高的序（见 `model/axis-gcsim.js` 的 `buildAutoBest`）——
+   不靠启发式规则，让仿真自己挑（实测胡桃队最优序比默认序高 ~23%）。
 
 动作名见 `model/axis.js` 的 `AXIS_ACTIONS`（如桑多涅：`重击`/`E`/`Q`；奥黛塔：`E`/`Q`/`EE`/`倒影`）。
 未收录的角色/动作会从该角色自己的 miao `details` 里按关键词自动挑伤害项（`genericActionRows`）。
