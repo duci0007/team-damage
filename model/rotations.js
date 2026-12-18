@@ -138,7 +138,7 @@ export const CHAR_ROTATIONS = {
   基尼奇: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
   玛拉妮: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
   流浪者: { role: 'dps', open: 'E', loop: '普攻', burst: 'end', hold: 10 },
-  魈: { role: 'dps', open: 'E,E,Q', loop: '下落', burst: 'start', hold: 15 },
+  魈: { role: 'dps', open: 'E,E,Q', loop: '跳,下落', burst: 'start', hold: 15, note: 'Q 15s 窗口；gcsim 要求每次 low_plunge 前必须紧邻 jump（不能连 plunge）' },
   赛诺: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 10 },
   提纳里: { role: 'dps', open: 'E,Q', loop: '瞄准', burst: 'start', hold: 0 },
   刻晴: { role: 'dps', open: 'E,E,Q', loop: '重击', burst: 'start', hold: 0 },

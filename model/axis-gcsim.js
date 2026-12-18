@@ -148,7 +148,10 @@ export function actionToGcsim (action) {
   const param = /\[([^\]]+)\]/.exec(a)
   if (/重击|charge/i.test(a)) return param ? `charge[${param[1]}]` : 'charge'
   if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
-  if (/下落|plunge/i.test(a)) return 'plunge'
+  // 魈等角色：gcsim 的 plunge 需先 jump 且动作名是 low_plunge/high_plunge（裸 plunge 未实现）
+  if (/^低空下落$/.test(a)) return 'low_plunge'
+  if (/^高空下落$/.test(a)) return 'high_plunge'
+  if (/下落|plunge/i.test(a)) return 'low_plunge'
   if (/跳|jump/i.test(a)) return 'jump'
   if (/冲刺|dash/i.test(a)) return 'dash'
   if (/瞄准|aim|射击/i.test(a)) return 'aim'
