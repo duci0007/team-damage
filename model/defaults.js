@@ -23,7 +23,7 @@ export const DEFAULT_CONFIG = {
   axis: {
     engine: 'auto',        // auto | gcsim | miao
     iterations: 100,
-    duration: 120,         // 默认轴长秒数；0 = 自动（按预设/主C站场窗口）
+    duration: 0,           // 默认轴长秒数；0 = 自动（一轮：按预设/主C站场窗口）；要包循环用 轴长=120
     startEnergy: -1,       // -1 = gcsim 默认（满能量）
     ignoreBurstEnergy: false,
     dualCaliber: true,

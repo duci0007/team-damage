@@ -19,7 +19,6 @@ import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runSim, runIterations, runDualCaliber, isSupported, getGcsim, rewriteOptions } from './gcsim-runner.js'
 import { runEngine } from './gcsim-engine.js'
 import { buildAutoRotation, actionDuration } from './rotations.js'
-import { matchPreset } from './axis.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
 import { buffZh, formatMod } from './buff-zh.js'
@@ -369,8 +368,9 @@ export async function runGcsimAxis ({
         warnings.push(`KQM 检索不可用（${err.message.slice(0, 60)}），回退预设/自动拼轴`)
       }
     }
-    // ② 队伍预设（如有）或角色默认手法自动拼轴（KQM 已套用时跳过）
-    const presetHit = kqmApplied ? null : (preset || matchPreset(names))
+    // ② 自动排轴（本地预设已停用：一律按角色默认手法 + 排列搜索挑出场序；
+    //    preset 仅剩显式传参入口，matchPreset 不再参与自动匹配）
+    const presetHit = kqmApplied ? null : preset
     if (presetHit?.scriptFile) {
       // 预设指定脚本文件：从 config/scripts/ 读（玛薇卡这类依赖夜魂值/
       // 冲刺取消机制的角色，只能靠脚本表达，动作序列会掉 3 倍伤害）

@@ -187,7 +187,7 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .../team-damage/bin/
 | 参数 | 作用 |
 | --- | --- |
 | `迭代=200` | 跑 N 次取分布（min/max/mean/sd/分位数）—— 真实多迭代，见下 |
-| `轴长=17.88` | 指定轴长秒数（默认 120，配置 `axis.duration` 可改；`0` = 按预设/主C站场窗口自动） |
+| `轴长=120` | 指定轴长秒数并把手法包进 for 循环（默认 0 = 一轮：按预设/主C站场窗口自动） |
 | `双口径` | 同时输出「期望」（按暴击率加权）与「全暴击」（cr=1，对应测试环境） |
 | `能量=0` | 开局能量（gcsim 默认是满能量开局：`char.Energy = char.EnergyMax`） |
 | `忽略能量` | 忽略爆发能量限制（`ignore_burst_energy=true`，0 能量也能放 Q） |

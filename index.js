@@ -1161,8 +1161,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
 
   for (const m of calcable) m.teamBuffs = buffsForTarget(ctx, m, { allowSwitch: false })
 
-  // 手法：显式 > 队伍预设 > 角色默认手法自动拼轴
-  const preset = matchPreset(calcable.map(m => m.name))
+  // 手法：显式 > 角色默认手法自动拼轴（本地预设已停用，一律自动排轴）
   const notes = []
   // miao 机制库只做单次确定性计算：迭代/开局能量/双口径是 gcsim 专属参数，
   // 回退后无法生效——不要静默丢弃，明确写进 notes 让用户知道口径已变
@@ -1192,14 +1191,8 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
     }
     rotationText = rotation.list.map(x => `${x.name} ${x.actions.map(a => a.action + (a.n > 1 ? `×${a.n}` : '')).join('+')}`).join(' ｜ ')
     notes.push('显式手法：全部增益按「满 buff」计（不模拟增益时序）')
-  } else if (preset) {
-    segs = preset.segs.map(s => [...s])
-    rotationText = preset.rotationText
-    durationSec = preset.durationSec
-    durationLabel = preset.durationLabel || ''
-    if (preset.notes) notes.push(...preset.notes)
   } else {
-    // 无预设：按角色默认手法自动拼轴
+    // 自动拼轴：按角色默认手法（排列搜索挑出场序在 gcsim 路径，miao 兜底用启发式序）
     const auto = buildAutoRotation(calcable.map(m => m.name), loadFrames())
     if (auto.segs.length) {
       // 转成 [角色名, 动作, 状态] 三元组（状态先占位，下面按时间线算真实档位）
@@ -1209,7 +1202,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
       durationLabel = '自动拼轴'
       rotationText = auto.timeline.map(s => `${s.char}${s.action}`).join(' → ')
       notes.push(...auto.notes)
-      notes.push('无队伍预设，已按角色默认手法拼轴（model/rotations.js）')
+      notes.push('已按角色默认手法自动拼轴（model/rotations.js）')
     } else {
       return {
         uid: String(uid), enemyLv, members: calcable, missing, unknown, noRule,
