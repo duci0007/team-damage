@@ -25,7 +25,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
@@ -351,7 +351,47 @@ let _exeUnsupported = null
 /** WASM 已知不支持的角色（实测确认，v2.50 之前的构建） */
 const WASM_MISSING = new Set([
   'sandrone', 'nefer', 'linnea', 'brunei', 'alyosha', 'durinthephilosopher',
+  'vodyanitsa', 'kachina', 'lohen', 'vesna',
 ])
+
+// 各 exe 版本支持的角色清单（gcsim 官方 tag → 版本支持的 kirara-sim 角色）。
+// 背景：CHAR_MAP 把 kirara-sim 的 6 个角色（卡齐娜/奈芙尔/莉奈娅/洛恩/沃雅妮莎/薇斯纳）
+// 也映射了 gcsim 名，但主线 exe 只有部分版本支持它们：
+//   v2.51.0：只支持 vodyanitsa（sandrone 也在 v2.51 已实装）
+//   v2.52.0/2.52.1：新增 Linnea（#2596/#3304）
+// 用 exe `-version` 返回的 git hash 精确匹配，避免 canRun 误报 true
+// 导致整轴路径报 `expecting ; ... got char` 这种难懂错误（会静默回退 miao）。
+// 未知版本（hash 不在表里）→ 按「全部可试」处理（保守，靠实跑失败来兜底）。
+const EXE_TAG_HASHES = {
+  '346047506e6499fcf4971c62d6428d54a6e22192': 'v2.51.0',
+  '126e6e60944585b301ddc5cc02376c84b12d835d': 'v2.52.0',
+  'f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b': 'v2.52.1',
+}
+// 该版本 exe 不支持的 gcsim 名字（主线 + kirara-sim 尚未合入的）
+const EXE_VERSION_MISSING = {
+  'v2.51.0': new Set(['kachina', 'nefer', 'linnea', 'lohen', 'vesna']),
+  'v2.52.0': new Set(['kachina', 'nefer', 'lohen', 'vesna']),
+  'v2.52.1': new Set(['kachina', 'nefer', 'lohen', 'vesna']),
+}
+let _exeVersion = undefined   // undefined=未检测，null=未知，string=版本
+let _exeVersionAt = 0
+const EXE_VERSION_TTL = 600_000
+
+/** 检测 exe 版本（`-version` 输出 git hash → tag），带缓存 */
+function detectExeVersion (exePath) {
+  const now = Date.now()
+  if (_exeVersion !== undefined && now - _exeVersionAt < EXE_VERSION_TTL) return _exeVersion
+  try {
+    const r = spawnSync(exePath, ['-version'], { timeout: 5000, windowsHide: true })
+    const hash = String(r.stdout || '').trim().split(/\s+/)[0]
+    _exeVersion = EXE_TAG_HASHES[hash] || null
+    _exeVersionAt = now
+  } catch (_) {
+    _exeVersion = null
+    _exeVersionAt = now
+  }
+  return _exeVersion
+}
 
 export async function canRun (gcsimName, opts = {}) {
   const name = String(gcsimName || '').toLowerCase()
@@ -360,7 +400,11 @@ export async function canRun (gcsimName, opts = {}) {
 
   if (prefer !== 'wasm' && findExe()) {
     // exe 支持面更广：只要不在已知缺失清单就认为可以试
-    return !(_exeUnsupported && _exeUnsupported.has(name))
+    if (_exeUnsupported && _exeUnsupported.has(name)) return false
+    // 按 exe 版本精确判定 kirara-sim 角色支持情况
+    const ver = detectExeVersion(findExe())
+    if (ver && EXE_VERSION_MISSING[ver]?.has(name)) return false
+    return true
   }
 
   if (prefer !== 'exe') {

@@ -1,5 +1,5 @@
 {
- "_src": "由 lunaris.moe 中英对照 + gcsim wasm 校验生成（2026-10-14）",
+ "_src": "由 lunaris.moe 中英对照 + gcsim wasm 校验生成（2026-12-22 补录 v2.51 实装武器 8 件）",
  "weapons": {
   "无锋剑": "dullblade",
   "银剑": "silversword",
@@ -245,7 +245,15 @@
   "白雨心弦": "silvershowerheartstrings",
   "星鹫赤羽": "astralvulturescrimsonplumage",
   "黎明破晓之史": "thedaybreakchronicles",
-  "霜结的誓金枝": "goldenfrostboundoath"
+  "霜结的誓金枝": "goldenfrostboundoath",
+  "熔猎异端之刃": "hereticsmoltenblade",
+  "新枝": "newbough",
+  "白湖冬羽": "whitelakefrostfeather",
+  "蝶变": "beyondthechrysalis",
+  "凝雪沉心": "wintersheavyheart",
+  "漩流颂歌": "hymnofthemaelstrom",
+  "秘星典谕": "starsealededict",
+  "柔风游弦": "breezebornerefrain"
  },
  "sets": {
   "行者之心": "resolutionofsojourner",
@@ -305,17 +313,7 @@
   "炉火融炼之心": "heartofthefurnace"
  },
  "weaponMissing": [
-  "「一心传」名刀",
-  "「一心传」名刀",
-  "「一心传」名刀",
-  "熔猎异端之刃",
-  "新枝",
-  "白湖冬羽",
-  "蝶变",
-  "凝雪沉心",
-  "漩流颂歌",
-  "秘星典谕",
-  "柔风游弦"
+  "「一心传」名刀"
  ],
  "setMissing": [
   "奇迹",
