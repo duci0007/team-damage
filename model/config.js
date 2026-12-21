@@ -283,7 +283,7 @@ export const CHAR_MAP = {
   卡齐娜: 'kachina', 莉奈娅: 'linnea', 奈芙尔: 'nefer',
   洛恩: 'lohen', 沃雅妮莎: 'vodyanitsa', 薇斯纳: 'vesna',
   // 7.4 新角色（安娜丝塔夏/达妮卡/萍末/青枰）gcsim v2.51 主线未实装、也不在 kirara-sim 帧数据里，
-  // 故意不写进 CHAR_MAP：让轴计算按「未支持」回退到 miao / 独立引擎（calc72 已补 7.4 数据）
+  // 故意不写进 CHAR_MAP：让轴计算按「未支持」回退到 miao / 独立引擎（calc73 已补 7.4 数据）
 }
 
 /** 中文角色名 → gcsim 名 */

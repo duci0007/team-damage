@@ -6,13 +6,13 @@
  * 每个角色一份手写脚本，新角色要等作者补完才能算。桑多涅这类 7.x 体系角色
  * 一旦 calc.js 没跟上，整条伤害链路就返回 null。
  *
- * 本引擎走另一条路：**只用 7.2 工具的结构化数据（data/calc72）+ 分乘区公式**
+ * 本引擎走另一条路：**只用计算工具的结构化数据（data/calc73）+ 分乘区公式**
  * 直接算，不读任何 calc.js。只要 7.2 数据里有这个角色的天赋倍率，就能算。
  *
  * ── 数据来源 ──────────────────────────────────────────────
- *   data/calc72/characters.json  角色各等级三围 + 天赋倍率 LV1~15 + 命座
- *   data/calc72/weapons.json     武器 Lv1~90 白值与副属性
- *   data/calc72/formulas.json    分乘区公式表（含星超导等 7.x 反应）
+ *   data/calc73/characters.json  角色各等级三围 + 天赋倍率 LV1~15 + 命座
+ *   data/calc73/weapons.json     武器 Lv1~90 白值与副属性
+ *   data/calc73/formulas.json    分乘区公式表（含星超导等 7.x 反应）
  *
  * ── 计算模型（与官方口径一致）────────────────────────────
  *   单次伤害 = 基础区 × 倍率区 × 增伤区 × 暴击区 × 反应区 × 防御区 × 抗性区
@@ -39,7 +39,7 @@ import { STELLAR_CONDUCT_MULT } from './stellar-condcut.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 
-/** 元素中文 → 内部键（与 calc72 / miao 对齐） */
+/** 元素中文 → 内部键（与计算工具 / miao 对齐） */
 const ELEM_KEY = {
   火: 'pyro', 水: 'hydro', 风: 'anemo', 雷: 'electro',
   草: 'dendro', 冰: 'cryo', 岩: 'geo', 物理: 'phys', phys: 'phys',

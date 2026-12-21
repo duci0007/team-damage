@@ -1,18 +1,24 @@
 /**
- * 7.2 伤害计算工具数据（内置）
+ * 伤害计算工具数据（内置）—— 当前为 7.3 版
  *
- * 来源：根目录 `自定义原神伤害计算工具(7.2)/`，2026-11-28 结构化抽取：
- *   data/calc72/characters.json  129 角色（含 7 元素主）：
+ * 来源：根目录 `自定义原神伤害计算工具(7.3)/`，2026-12-22 结构化抽取：
+ *   data/calc73/characters.json  133 角色（含 7 元素主）：
  *                                基础面板（1/20/40/50/60/70/80/90/95/100 各等级突破前后）
  *                                + 天赋倍率（普通攻击/元素战技/元素爆发，LV1~15）+ 6 命座
- *   data/calc72/weapons.json     253 把武器（5 类）：Lv1~90 基础攻击力与副属性 + 武器技能说明
- *   data/calc72/formulas.json    伤害公式表（基础区/倍率区/增伤区/暴击区/反应区/防御区/抗性区）
+ *   data/calc73/weapons.json     258 把武器（5 类）：Lv1~90 基础攻击力与副属性 + 武器技能说明
+ *   data/calc73/formulas.json    伤害公式表（基础区/倍率区/增伤区/暴击区/反应区/防御区/抗性区）
  *                                含 7.x 新反应：星超导 / 星扩散 / 月感电 / 月绽放 / 月结晶
+ *                                7.3 反应区补了星超导/星扩散/月感电/月结晶的详细公式与倍率规则说明
+ *
+ * 7.3 相对 7.2 的变化：
+ *   · 安娜丝塔夏 / 达妮卡 改为官方工具数据（7.2 版是 wiki 补录）
+ *   · 反应区扩到 300 行（星扩散风涡系数、星超导层数倍率、月感电/月结晶多目标公式）
+ *   · 倍率区新增「反应倍率」；银昼/春潮/炎烈狮牙 等 wiki 武器改为工具取整值
+ *   · 萍末/青枰/武器-长柄/7.4测试长柄武器1 仍是 wiki 补录（工具未收录），保留
  *
  * 用途：
  *   ① 给 #角色评价 提供「权威数值底稿」——面板对不上时能指出是哪一项偏离
- *   ② 与 miao 数据交叉校验（2026-11-28 实测：基础属性 389 项最大差 1.31%、
- *      武器 484 项 0 项超 1%、天赋倍率 1181 项最大差 0.72%，差异均为 7.2 取整所致）
+ *   ② 与 miao 数据交叉校验
  *   ③ 提供 miao 缺少的新体系数据（星超导等）——目前 miao 引擎尚未支持
  */
 
@@ -21,7 +27,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
-const DATA_DIR = path.resolve(_dirname, '../data/calc72')
+const DATA_DIR = path.resolve(_dirname, '../data/calc73')
 
 const log = () => globalThis.logger
 const cache = new Map()
@@ -44,7 +50,7 @@ function loadJson (name) {
   }
 }
 
-/** 是否已内置 7.2 数据 */
+/** 是否已内置计算工具数据 */
 export function hasCalc72 () {
   return fs.existsSync(path.join(DATA_DIR, 'characters.json'))
 }
@@ -118,7 +124,7 @@ export function talentValue (charName, block, skill, lv) {
 /**
  * 解析带单位说明的倍率值。
  *
- * 7.2 数据里很多技能的值是**字符串**，且缩放属性不是攻击力：
+ * 工具数据里很多技能的值是**字符串**，且缩放属性不是攻击力：
  *   "38.4%生命值上限"   → { mult: 0.384, scaling: 'hp' }
  *   "128.0%元素精通"    → { mult: 1.28,  scaling: 'mastery' }
  *   "2.5%防御力"        → { mult: 0.025, scaling: 'def' }
@@ -250,7 +256,7 @@ export function formulaValue (sheet, label) {
 /* ============================== 与 miao 交叉校验 ============================== */
 
 /**
- * 用 7.2 数据校验 miao 面板的关键属性，返回偏差列表（供评价提示词指出「数据源不一致」）。
+ * 用工具数据校验 miao 面板的关键属性，返回偏差列表（供评价提示词指出「数据源不一致」）。
  * 只比有明确对应关系的：基础攻击力（角色+武器）、暴击伤害。
  *
  * @param {object} panel  buildPanelData 的返回
@@ -266,7 +272,7 @@ export function crossCheck (panel, av) {
   const base90 = baseStats(panel.name, 90, true)
   if (base90?.atk != null && av?.weapon) {
     // 面板攻击 = (角色基础 + 武器基础) × (1 + 攻击%) + 小攻击
-    // 这里只做「武器基础攻击」这一项的比对（miao 与 7.2 都直接给武器白值）
+    // 这里只做「武器基础攻击」这一项的比对（miao 与工具都直接给武器白值）
     const wtype = panel.weaponType
     const w72 = weaponStats(panel.weapon?.name, wtype, 90)
     if (w72?.atk != null) {

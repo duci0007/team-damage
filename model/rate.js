@@ -1146,7 +1146,7 @@ export async function evaluate (uid, charName) {
   } catch (err) {
     log()?.error?.(`[AI面板评价] 伤害模拟失败: ${err.message}`)
   }
-  // 7.2 计算工具数据：补 miao 缺的值 + 交叉校验（差异 >=1% 才提示模型）
+  // 计算工具数据：补 miao 缺的值 + 交叉校验（差异 >=1% 才提示模型）
   let calc72Text = ''
   let calc72Check = []
   try {
@@ -1155,7 +1155,7 @@ export async function evaluate (uid, charName) {
       calc72Check = c72.crossCheck(panel, av)
       const b = c72.baseStats(panel.name, 90, true)
       if (b?.hp) {
-        calc72Text = `【权威数值·7.2工具】${panel.name} Lv90 基础：` +
+        calc72Text = `【权威数值·7.3工具】${panel.name} Lv90 基础：` +
           `生命${Math.round(b.hp)} 攻击${Math.round(b.atk)} 防御${Math.round(b.def)}` +
           (b.cdmg != null ? ` 暴伤${b.cdmg}%` : '') +
           (b.cpct != null ? ` 暴击${b.cpct}%` : '')
@@ -1166,7 +1166,7 @@ export async function evaluate (uid, charName) {
       }
     }
   } catch (err) {
-    log()?.debug?.(`[AI面板评价] 7.2 数据读取失败: ${err.message}`)
+    log()?.debug?.(`[AI面板评价] 计算工具数据读取失败: ${err.message}`)
   }
   const simText = simulationText(sim, panel.role)
   // 武器榜单（该类型五档梯度 + 白值/副属性/适用说明），只在模拟出了候选武器时给

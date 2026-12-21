@@ -30,7 +30,7 @@ Yunzai/
         │   ├── config.json     用户配置（不进 git；不存在则用内置默认值）
         │   ├── config.example.json  默认值样例（给手改参考，代码不读）
         │   └── scripts/        用户保存的 gcsim 脚本
-        ├── data/               只读数据（11 个 json + calc72/guide 目录）
+        ├── data/               只读数据（11 个 json + calc73/guide 目录）
         ├── docs/               设计 / 状态 / 参考文档（4 篇）
         ├── model/              计算模块（33 个 js）
         ├── node_modules/       @msgpack/msgpack（结果解码，可 npm install 生成）
@@ -307,14 +307,14 @@ gcsim 路径的优势：跳数、层数、锁面板、能量、反应全部是**
 - **知识库**：`resources/knowledge/base.md`（通用常识）+ `characters/<角色名>.md`（80 个角色），
   按 mtime 缓存，改文件即生效，不用重启。攻略库（`data/guide`）负责版本内具体配装，
   knowledge 负责通用机制，两者都喂。
-- **7.2 权威数值**（`data/calc72/*.json`，由根目录 `自定义原神伤害计算工具(7.2)/` 结构化）：
+- **7.3 权威数值**（`data/calc73/*.json`，由根目录 `自定义原神伤害计算工具(7.3)/` 结构化）：
   | 文件 | 内容 |
   | --- | --- |
-  | `characters.json` | 129 角色（含 7 元素主）：各等级（1/20/40/50/60/70/80/90/95/100）突破前后三围 + 天赋倍率 LV1~15 + 6 命座 |
-  | `weapons.json` | 253 把武器（5 类）：Lv1~90 白值与副属性 + 武器技能说明 |
+  | `characters.json` | 133 角色（含 7 元素主）：各等级（1/20/40/50/60/70/80/90/95/100）突破前后三围 + 天赋倍率 LV1~15 + 6 命座 |
+  | `weapons.json` | 258 把武器（5 类）：Lv1~90 白值与副属性 + 武器技能说明 |
   | `formulas.json` | 分乘区公式表（基础/倍率/增伤/暴击/反应/防御/抗性），含星超导·月感电等 7.x 新反应 |
 
-  用途：给评价提示词注入【权威数值·7.2工具】段（基础三围），并对 miao 数据做交叉校验，
+  用途：给评价提示词注入【权威数值·7.3工具】段（基础三围），并对 miao 数据做交叉校验，
   差异 ≥1% 时才在提示词里点名（`model/calc72.js` 的 `crossCheck`）。
 
   **与 miao 的实测对账（2026-11-28，全量）**：
@@ -457,7 +457,7 @@ model/calibrate.js             面板精确校准（print-only 探针 + 闭环 +
 model/rotation-ai.js           AI 生成手法（可选，需配置 llm）
 model/rate.js                  AI 面板评价（面板组装 / 知识库 / 伤害+武器+词条+命座模拟 / LLM）
 model/guide.js                 攻略库读取（data/guide/*.json）：角色配装 / 武器五档梯度 / 提示词组装
-model/calc72.js                7.2 计算工具数据读取（data/calc72/*.json）：基础面板 / 天赋倍率 / 武器 / 公式表 / 交叉校验
+model/calc72.js                计算工具数据读取（data/calc73/*.json）：基础面板 / 天赋倍率 / 武器 / 公式表 / 交叉校验
 model/dmg-core.js              独立伤害引擎：分乘区计算 + 6 类反应精通曲线（不依赖 miao calc.js）
 model/buff-parse.js            增益解析：武器/套装/共鸣的文本描述 → 可计算数值
 model/dmg-independent.js       独立计算门面：7.2 数据 + 面板 → 伤害（含与 miao 对账）
@@ -489,7 +489,7 @@ resources/rate/rate.html       卡片模板（AI 面板评价）
 resources/knowledge/           评价知识库：base.md + characters/*.md（80 角色）
 data/guide/characters.json     攻略库：121 角色 × 7 字段（圣遗物/武器/毕业面板/配队/天赋）
 data/guide/weapons.json        攻略库：196 把武器（白值/副属性/适用说明/五档梯度）
-data/calc72/characters.json    7.2 工具：129 角色各等级三围 + 天赋倍率 LV1~15 + 命座
-data/calc72/weapons.json       7.2 工具：253 把武器 Lv1~90 数值 + 技能说明
-data/calc72/formulas.json      7.2 工具：分乘区公式表（含星超导/月反应）
+data/calc73/characters.json    7.3 工具：133 角色各等级三围 + 天赋倍率 LV1~15 + 命座
+data/calc73/weapons.json       7.3 工具：258 把武器 Lv1~90 数值 + 技能说明
+data/calc73/formulas.json      7.3 工具：分乘区公式表（含星超导/月反应）
 ```
