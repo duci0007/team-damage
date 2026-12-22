@@ -349,10 +349,7 @@ export async function runEngine (script, opts = {}) {
  */
 let _exeUnsupported = null
 /** WASM 已知不支持的角色（实测确认，v2.50 之前的构建） */
-const WASM_MISSING = new Set([
-  'sandrone', 'nefer', 'linnea', 'brunei', 'alyosha', 'durinthephilosopher',
-  'vodyanitsa', 'kachina', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy',
-])
+const WASM_MISSING = new Set([]) // 打过 nukvah 14 个补丁的 wasm 支持全部角色（旧值: sandrone/nefer/linnea/brunei/alyosha/durinthephilosopher/vodyanitsa/kachina/lohen/vesna/anastasya/danica/mitya/valeriy）
 
 // 各 exe 版本支持的角色清单（gcsim 官方 tag → 版本支持的 kirara-sim 角色）。
 // 背景：CHAR_MAP 把 kirara-sim 的 6 个角色（卡齐娜/奈芙尔/莉奈娅/洛恩/沃雅妮莎/薇斯纳）
@@ -366,12 +363,14 @@ const EXE_TAG_HASHES = {
   '346047506e6499fcf4971c62d6428d54a6e22192': 'v2.51.0',
   '126e6e60944585b301ddc5cc02376c84b12d835d': 'v2.52.0',
   'f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b': 'v2.52.1',
+  '2e76a50406c4dcdd3042750c06b86c5d069a6bc4': 'v2.52.1+patched',
 }
 // 该版本 exe 不支持的 gcsim 名字（主线 + kirara-sim 尚未合入的）
 const EXE_VERSION_MISSING = {
   'v2.51.0': new Set(['kachina', 'nefer', 'linnea', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
   'v2.52.0': new Set(['kachina', 'nefer', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
   'v2.52.1': new Set(['kachina', 'nefer', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
+  'v2.52.1+patched': new Set([]),
 }
 let _exeVersion = undefined   // undefined=未检测，null=未知，string=版本
 let _exeVersionAt = 0
