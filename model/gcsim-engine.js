@@ -351,7 +351,7 @@ let _exeUnsupported = null
 /** WASM 已知不支持的角色（实测确认，v2.50 之前的构建） */
 const WASM_MISSING = new Set([
   'sandrone', 'nefer', 'linnea', 'brunei', 'alyosha', 'durinthephilosopher',
-  'vodyanitsa', 'kachina', 'lohen', 'vesna',
+  'vodyanitsa', 'kachina', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy',
 ])
 
 // 各 exe 版本支持的角色清单（gcsim 官方 tag → 版本支持的 kirara-sim 角色）。
@@ -369,9 +369,9 @@ const EXE_TAG_HASHES = {
 }
 // 该版本 exe 不支持的 gcsim 名字（主线 + kirara-sim 尚未合入的）
 const EXE_VERSION_MISSING = {
-  'v2.51.0': new Set(['kachina', 'nefer', 'linnea', 'lohen', 'vesna']),
-  'v2.52.0': new Set(['kachina', 'nefer', 'lohen', 'vesna']),
-  'v2.52.1': new Set(['kachina', 'nefer', 'lohen', 'vesna']),
+  'v2.51.0': new Set(['kachina', 'nefer', 'linnea', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
+  'v2.52.0': new Set(['kachina', 'nefer', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
+  'v2.52.1': new Set(['kachina', 'nefer', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
 }
 let _exeVersion = undefined   // undefined=未检测，null=未知，string=版本
 let _exeVersionAt = 0
