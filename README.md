@@ -60,7 +60,7 @@ Yunzai/
 | WASM | `bin/main.wasm` | 跨平台，无子进程 | 44MB，自行编译的旧版**不支持 sandrone 等新角色** |
 
 **首装无需手工操作**：`model/gcsim-fetch.js` 会在首次启动时后台自动下载对应平台的官方二进制
-（`GCSIM_VERSION = v2.51.0`），来源按顺序为 `GCSIM_EXE_URL` 环境变量 → 配置 `gcsim.downloadUrl`
+（`GCSIM_VERSION = v2.52.1`），来源按顺序为 `GCSIM_EXE_URL` 环境变量 → 配置 `gcsim.downloadUrl`
 → GitHub Release（**自动附加 `ghproxy.net` / `gh-proxy.com` 镜像**，国内可直连）。
 下载完会跑一次最小脚本校验（`verifyBinary`），通过后才认为就绪。
 
@@ -69,10 +69,10 @@ Yunzai/
 ```bash
 # Windows
 curl -L -o plugins/team-damage/bin/gcsim.exe \
-  https://github.com/genshinsim/gcsim/releases/download/v2.51.0/gcsim_windows_amd64.exe
+  https://github.com/genshinsim/gcsim/releases/download/v2.52.1/gcsim_windows_amd64.exe
 # Linux / macOS（记得 chmod +x）
 curl -L -o plugins/team-damage/bin/gcsim \
-  https://github.com/genshinsim/gcsim/releases/download/v2.51.0/gcsim_linux_amd64
+  https://github.com/genshinsim/gcsim/releases/download/v2.52.1/gcsim_linux_amd64
 chmod +x plugins/team-damage/bin/gcsim
 ```
 

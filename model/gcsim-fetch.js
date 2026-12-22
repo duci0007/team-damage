@@ -34,9 +34,10 @@ const BIN_DIR = path.join(PLUGIN_ROOT, 'bin')
 const log = () => globalThis.logger
 
 /** gcsim 官方版本（固定 tag，避免上游变动导致行为漂移）
- * v2.51.0 (2026-12-14)：修 stellar swirl ICD（木偶队星扩散）、Mav bike frame fixes
- * （火神队重击帧）、Mizuki C2、Key of Khaj-Nisut 多人持有、新增 Starsealed Edict */
-export const GCSIM_VERSION = 'v2.51.0'
+ * v2.52.1 (2026-12-16)：Add Linnea（+ 修 linnea sim crash）、Fix Yanfei Q 切人失效、
+ * Zhongli hold_nostele 参数、damage mode 超时防死循环；含 v2.52.0 的 Linnea 与
+ * v2.51.0 的 stellar swirl ICD / Mav bike frame / Mizuki C2 / Key of Khaj-Nisut 修复 */
+export const GCSIM_VERSION = 'v2.52.1'
 
 /** 当前平台对应的官方资产名 */
 export function assetName () {
