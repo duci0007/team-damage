@@ -424,6 +424,7 @@ export const CHAR_MAP = {
   布伦妮: 'prune', 法尔伽: 'varka',
   // 本机打补丁的 v2.52.1+patched 已实现 7.3 新角色；仅别名映射，默认循环仍需专门校验。
   安娜丝塔夏: 'anastasya', 安娜斯塔夏: 'anastasya', 达妮卡: 'danica', 丹妮卡: 'danica', 米提亚: 'mitya',
+  瓦列里: 'valeriy', 瓦莱里: 'valeriy',
   // gcsim 已实装、此前漏映射的一批（补上即可直接走 gcsim 路径）
   伊法: 'ifa', 克洛琳德: 'clorinde', 凯亚: 'kaeya', 埃洛伊: 'aloy', 基尼奇: 'kinich',
   塔利雅: 'dahlia', 烟绯: 'yanfei', 爱诺: 'aino', 玛拉妮: 'mualani', 瓦雷莎: 'varesa',
