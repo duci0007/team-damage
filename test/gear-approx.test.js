@@ -87,10 +87,12 @@ test('重复动作与长按 E 的时长按实际次数计入，避免短轴截�
   assert.equal(actionDuration(frames, 'x', 'E长按[hold=1]'), 0.75)
 })
 
-test('达妮卡默认手法包含锚击攒心意和二次特殊E；女皇保留长按起手', () => {
-  const danica = rotationOf('达妮卡').open
-  assert.match(danica, /普攻×4/)
-  assert.match(danica, /E,普攻×4,E,Q,E/)
-  assert.match(rotationOf('达妮卡').note, /荡除之志/)
+test('达妮卡默认是后台副C E→Q，不再排前台锚击/荡除循环；女皇保留长按起手', () => {
+  const danica = rotationOf('达妮卡')
+  assert.equal(danica.role, 'sub')
+  assert.equal(danica.open, 'E,Q')
+  assert.doesNotMatch(danica.open, /普攻|荡除/)
+  assert.match(danica.note, /后台副C/)
+  assert.match(danica.note, /护持之志/)
   assert.match(rotationOf('安娜丝塔夏').open, /E长按\[hold=1\]/)
 })

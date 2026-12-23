@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runSim, runIterations, runDualCaliber, getGcsim, rewriteOptions } from './gcsim-runner.js'
 import { runEngine, canRun } from './gcsim-engine.js'
-import { buildAutoRotation, actionDuration } from './rotations.js'
+import { buildAutoRotation, actionDuration, roleOf } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
 import { buffZh, formatMod } from './buff-zh.js'
@@ -228,10 +228,11 @@ function splitActionTokens (text) {
  *     同一行后续的 E / 普攻/技能仍会继续执行；
  *   - 下一轮队友 E 产球后会再次尝试 Q；低贡献角色的 Q 未就绪时自然跳过。
  */
-export function wrapEnergyAwareLoop (scriptBody, durationSec) {
+export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField = false } = {}) {
   const lines = []
   let firstActive = ''
   let danicaExpanded = false
+  let danicaOffFieldTail = null
   for (const raw of String(scriptBody || '').split(/\r?\n/)) {
     const t = raw.trim()
     if (!t) continue
@@ -245,22 +246,36 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec) {
       lines.push(t)
       continue
     }
-    // 达妮卡：E 只负责放锚，真正的爆发在「涤尘的心意」满 100 后按 E 触发荡除之志。
-    // 固定 E/Q 会把她的高倍率特殊 E 整段吞掉（截图里 120s 只有护持之志 ×3、没有荡除之志）。
-    // 用 gcsim 的 anchor/will 条件自适应：无锚先补 E；有锚就普攻锚击 4 次攒满，
-    // 再放荡除之志 → Q（清扫者形态回满心意）→ 第二次荡除之志。
+    // 达妮卡：
+    //  · 队内有其他主C（后台副C）：E 只放锚；前台冰/雷命中自动触发锚点协同并攒心意，
+    //    心意满后切她入场触发护持之志（皇家护卫）再 Q，给全队攻击加成。Q 放到循环末尾，
+    //    等主C命中把心意攒满后再切她入场。不站场打锚击、不放荡除之志。
+    //  · 队内没有其他主C（达妮卡自己站场）：保留前台锚击×4 → 荡除之志（Cleaner）→ Q → 再次荡除之志。
     if (char === 'danica' && !danicaExpanded && actions.some(a => /^burst/i.test(a)) && actions.some(a => /^skill/i.test(a))) {
-      lines.push(
-        '  if .danica.anchor == 0 {',
-        '    if .danica.skill.ready { danica skill; }',
-        '  }',
-        '  if .danica.anchor {',
-        '    danica attack:4;',
-        '    if .danica.will >= 100 { danica skill; }',
-        '  }',
-        '  if .danica.burst.ready { danica burst; }',
-        '  if .danica.will >= 100 { danica skill; }',
-      )
+      if (danicaOffField) {
+        lines.push(
+          '  if .danica.anchor == 0 {',
+          '    if .danica.skill.ready { danica skill; }',
+          '  }',
+        )
+        danicaOffFieldTail = [
+          '  if .danica.burst.ready {',
+          '    danica burst;',
+          '  }',
+        ]
+      } else {
+        lines.push(
+          '  if .danica.anchor == 0 {',
+          '    if .danica.skill.ready { danica skill; }',
+          '  }',
+          '  if .danica.anchor {',
+          '    danica attack:4;',
+          '    if .danica.will >= 100 { danica skill; }',
+          '  }',
+          '  if .danica.burst.ready { danica burst; }',
+          '  if .danica.will >= 100 { danica skill; }',
+        )
+      }
       danicaExpanded = true
       continue
     }
@@ -309,7 +324,7 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec) {
   const frames = Math.max(1, Math.round(Number(durationSec) * 60))
   return {
     // 末尾 wait(1) 保证即使所有受保护动作都在冷却，循环也能推进 1 帧，避免空转。
-    scriptBody: `${firstActive ? `active ${firstActive};\n` : ''}while f() < ${frames} {\n${lines.join('\n')}\n  wait(1);\n}`,
+    scriptBody: `${firstActive ? `active ${firstActive};\n` : ''}while f() < ${frames} {\n${lines.join('\n')}${danicaOffFieldTail ? `\n${danicaOffFieldTail.join('\n')}` : ''}\n  wait(1);\n}`,
     hasEnergyGuards: lines.some(line => line.includes('.burst.ready')),
   }
 }
@@ -331,6 +346,11 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
   const genericNames = names.filter(name => !rots.CHAR_ROTATIONS[name])
   if (genericNames.length) {
     warnings.push(`默认手法未收录：${genericNames.join('、')} 使用通用 E/Q 兜底；该队仍可模拟，但结果不是已核实的最优手法。`)
+  }
+  // 有其他主C时达妮卡是后台副C；没有其他主C时才按前台 Cleaner 循环。
+  const danicaOffField = names.some(n => n !== '达妮卡' && rots.roleOf(n) === 'dps')
+  if (danicaOffField && names.includes('达妮卡')) {
+    warnings.push('达妮卡：队伍有其他主C，按后台副C处理——E 放锚 → 前台冰/雷命中触发协同并攒心意 → 切她入场护持之志 + Q；不站场锚击/荡除之志')
   }
   const orders = rots.enumerateOrders(names)
   // 无法枚举（无主C/多主C）→ 直接用默认启发式序
@@ -355,7 +375,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
     // 长轴不能只看单轮探针（短循环里角色能量/形态完全不同，实测会选错顺序）。
     // 只要请求轴长超过单轮1.5倍，候选序也用相同轴长+能量/形态条件包装来比 DPS。
     const isLong = longDur && longDur > auto.totalSec * 1.5
-    if (isLong) body = wrapEnergyAwareLoop(body, longDur).scriptBody
+    if (isLong) body = wrapEnergyAwareLoop(body, longDur, { danicaOffField }).scriptBody
     const probeDur = isLong ? longDur : auto.totalSec
     const probe = [
       // 注意：当前 gcsim exe 不接受 options seed（会报 unrecognized option specified: seed），
@@ -436,6 +456,8 @@ export async function runGcsimAxis ({
     return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
   }
   const names = calcable.map(m => m.name)
+  // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环。
+  const danicaOffField = names.some(n => n !== '达妮卡' && roleOf(n) === 'dps')
   /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
   const warnings = []
   warnings.push(...gearWarnings)
@@ -556,7 +578,7 @@ export async function runGcsimAxis ({
   if (useDur && useDur > 0 && scriptBody && !skipWrap) {
     const oneLoop = autoDur || null
     if (oneLoop && oneLoop > 0 && useDur > oneLoop * 1.5) {
-      const wrapped = wrapEnergyAwareLoop(scriptBody, useDur)
+      const wrapped = wrapEnergyAwareLoop(scriptBody, useDur, { danicaOffField })
       scriptBody = wrapped.scriptBody
       warnings.push(`长轴 ${useDur}s（单轮约 ${oneLoop}s）：while 循环续排到时间结束；Q 能量不足时自动跳过并在后续轮次重试`)
     }

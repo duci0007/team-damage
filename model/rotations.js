@@ -60,8 +60,8 @@ export const ROLE_TIEBREAK = {
 export const CHAR_ROTATIONS = {
   // ── 攻击拐（先手上 buff）──
   达妮卡: {
-    role: 'support', open: 'E,普攻×4,E,Q,E', loop: '', burst: 'start', hold: 18,
-    note: 'E 放锚点 → 4 次锚击攒满涤尘的心意 → 荡除之志（特殊E）→ Q → 清扫者形态再放荡除之志；长轴中按 anchor/will 条件自适应补锚与补普攻。',
+    role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 25,
+    note: '后台副C：E 放锚点 → Q，不站场打锚击/荡除之志。锚点由前台角色冰/雷命中触发协同攻击并积攒涤尘的心意；满 100 后切她入场触发护持之志（皇家护卫）再放 Q，提供全队攻击加成。若队内没有其他主C，长轴仍保留前台锚击→荡除之志循环。',
   },
   班尼特: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 起手接 Q，Q 领域 12 秒给场上加攻' },
   九条裟罗: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 6, note: 'E 加攻 6 秒' },

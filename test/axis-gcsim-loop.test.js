@@ -43,3 +43,21 @@ test('Danica long axis expands anchor, anchor attacks and Will to Purge blocks',
   assert.match(scriptBody, /if \.danica\.will >= 100 \{ danica skill; \}\n  if \.anastasya|if \.danica\.will >= 100 \{ danica skill; \}\n  wait\(1\);/)
   assert.ok(!/danica skill, burst;/.test(scriptBody))
 })
+
+test('Danica as sub-DPS stays off-field: anchor E only, Q after main DPS fills Will', () => {
+  const source = [
+    'active danica;',
+    'danica skill, burst;',
+    'anastasya skill[hold=1], attack:5, burst;',
+  ].join('\n')
+  const { scriptBody } = wrapEnergyAwareLoop(source, 120, { danicaOffField: true })
+  // 后台模式只放锚，不站场普攻、不放荡除之志。
+  assert.match(scriptBody, /if \.danica\.anchor == 0 \{\n\s+if \.danica\.skill\.ready \{ danica skill; \}/)
+  assert.doesNotMatch(scriptBody, /danica attack/)
+  assert.doesNotMatch(scriptBody, /if \.danica\.will >= 100 \{ danica skill; \}/)
+  // Q 必须排到循环末尾：等安娜的冰命中把心意攒满并触发护持之志后再切达妮卡入场。
+  const lastAna = scriptBody.lastIndexOf('anastasya')
+  const danicaQ = scriptBody.lastIndexOf('if .danica.burst.ready')
+  assert.ok(lastAna > 0 && danicaQ > lastAna, 'Danica Q should be after the main DPS block')
+  assert.match(scriptBody, /if \.danica\.burst\.ready \{\n\s+danica burst;\n\s+\}\n\s+wait\(1\);/)
+})
