@@ -330,6 +330,28 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
 }
 
 /**
+ * 生成页面「手法」文本。短轴 timeline 把达妮卡写成 E→Q；
+ * 后台副C的长轴实际把 Q 放在循环末尾（其他人打完 → 护持之志切入 → Q），
+ * 所以这里同步把 Q 移到末尾并标注，避免显示成 E 后立刻 Q。
+ */
+export function formatRotationText (auto, { danicaOffField = false } = {}) {
+  const items = auto?.timeline || []
+  if (!danicaOffField) return items.map(s => `${s.char}${s.action}`).join(' → ')
+  const rest = []
+  const danicaQ = []
+  for (const s of items) {
+    if (s.char === '达妮卡' && /^Q$/i.test(String(s.action).trim())) {
+      danicaQ.push(s)
+      continue
+    }
+    const note = s.char === '达妮卡' && /^E$/i.test(String(s.action).trim()) ? '（放锚后下场）' : ''
+    rest.push(`${s.char}${s.action}${note}`)
+  }
+  for (const _ of danicaQ) rest.push('达妮卡Q（其他人打完后护持之志切入）')
+  return rest.join(' → ')
+}
+
+/**
  * 自动拼轴 + 排列搜索（「拉表式」自动排手法，零 AI 零 token）：
  * 主C 固定末位，其余角色全排列（4人队 = 6 种），每个候选序真实仿真多迭代，
  * 取期望 DPS 最高的出场序再正式产出脚本。多迭代可降低暴击随机性造成的误排序。
@@ -359,7 +381,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
     if (!auto.segs.length) return null
     return {
       scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+      rotationText: formatRotationText(auto, { danicaOffField }),
       totalSec: auto.totalSec,
     }
   }
@@ -409,7 +431,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
     warnings.push(`排列搜索全部实跑失败（试了 ${tried.length} 个候选序），回退默认序`)
     return {
       scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+      rotationText: formatRotationText(auto, { danicaOffField }),
       totalSec: auto.totalSec,
     }
   }
@@ -427,7 +449,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
   warnings.push(...tried.map(t => `  ${t}`))
   return {
     scriptBody: segsToGcsimScript(best.auto.segs.map(s => [s[0], s[1]]), { warnings }),
-    rotationText: best.auto.timeline.map(s => `${s.char}${s.action}`).join(' → '),
+    rotationText: formatRotationText(best.auto, { danicaOffField }),
     totalSec: best.auto.totalSec,
   }
 }

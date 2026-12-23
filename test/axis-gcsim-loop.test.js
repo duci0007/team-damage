@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { wrapEnergyAwareLoop } from '../model/axis-gcsim.js'
+import { wrapEnergyAwareLoop, formatRotationText } from '../model/axis-gcsim.js'
 
 test('long axis loops until the frame limit and guards burst/skill readiness', () => {
   const source = [
@@ -60,4 +60,22 @@ test('Danica as sub-DPS stays off-field: anchor E only, Q after main DPS fills W
   const danicaQ = scriptBody.lastIndexOf('if .danica.burst.ready')
   assert.ok(lastAna > 0 && danicaQ > lastAna, 'Danica Q should be after the main DPS block')
   assert.match(scriptBody, /if \.danica\.burst\.ready \{\n\s+danica burst;\n\s+\}\n\s+wait\(1\);/)
+})
+
+test('Danica sub-DPS rotation text shows Q after the others, not E→Q immediately', () => {
+  const auto = {
+    timeline: [
+      { char: '达妮卡', action: 'E' },
+      { char: '达妮卡', action: 'Q' },
+      { char: '安娜丝塔夏', action: 'E长按[hold=1]' },
+      { char: '安娜丝塔夏', action: '普攻×5' },
+      { char: '安娜丝塔夏', action: 'Q' },
+    ],
+  }
+  assert.equal(
+    formatRotationText(auto, { danicaOffField: true }),
+    '达妮卡E（放锚后下场） → 安娜丝塔夏E长按[hold=1] → 安娜丝塔夏普攻×5 → 安娜丝塔夏Q → 达妮卡Q（其他人打完后护持之志切入）',
+  )
+  // 达妮卡自己主C时仍保留前台 E→Q/锚击循环的显示顺序。
+  assert.equal(formatRotationText({ timeline: [{ char: '达妮卡', action: 'E' }, { char: '达妮卡', action: 'Q' }] }), '达妮卡E → 达妮卡Q')
 })
