@@ -10,8 +10,7 @@
  * 所以「某一次星超导伤害吃几层」= 上一次 4s 结算时记下的层数。
  * 这里用 sample() 日志里的 element 事件（冰/雷附着）按上述规则重放。
  *
- * 注：文件名 `stellar-condcut.js` 是历史拼写错误（应为 conduct），
- * 因 model/axis-gcsim.js 直接按该路径 import，暂不改名以免破坏引用。
+ * 文件名已更正为 stellar-conduct.js；历史拼写 stellar-condcut 不再使用。
  */
 
 /** 反应倍率表（gcsim pkg/reactable/stellarconduct.go） */

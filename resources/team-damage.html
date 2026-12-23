@@ -41,7 +41,7 @@
 
     /* ── 成员卡 ── */
     .member {
-      position: relative; display: flex; gap: 14px; padding: 14px;
+      position: relative; display: flex; gap: 14px; padding: 14px; min-width: 0;
       margin-bottom: 12px; border-radius: 14px;
       background: linear-gradient(120deg, var(--accent-soft), rgba(255,255,255,.03) 62%);
       border: 1px solid rgba(255,180,110,.14);
@@ -65,7 +65,7 @@
     .tag.mod { color: #8be0a4; border-color: rgba(139,224,164,.5); background: rgba(139,224,164,.12); }
     .weapon { margin-top: 7px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
     .weapon img { width: 34px; height: 34px; border-radius: 7px; background: #222633; border: 1px solid rgba(255,190,130,.18); }
-    .weapon span.w { opacity: .95; }
+    .weapon span.w { opacity: .95; min-width: 0; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .weapon span.a { opacity: .6; font-size: 12px; }
 
     .ref { margin-top: 9px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }

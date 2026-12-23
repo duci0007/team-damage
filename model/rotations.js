@@ -38,7 +38,7 @@ export const ROLE_TIEBREAK = {
   // support
   班尼特: 10, 九条裟罗: 11, 申鹤: 12, 云堇: 13, 五郎: 14, 闲云: 15,
   纳西妲: 20, 砂糖: 21, 枫原万叶: 22, 莫娜: 23, 芙宁娜: 24, 妮露: 25,
-  夏沃蕾: 30, 卡齐娜: 31, 伊安珊: 32,
+  夏沃蕾: 30, 卡齐娜: 31, 伊安珊: 32, 达妮卡: 33,
   希诺宁: 40, 珐露珊: 41, 茜特菈莉: 45,   // 减抗/易伤类，靠后
   尼可: 50,                                // E 领域 20s，最后上也能覆盖
   // sustain
@@ -59,6 +59,10 @@ export const ROLE_TIEBREAK = {
  */
 export const CHAR_ROTATIONS = {
   // ── 攻击拐（先手上 buff）──
+  达妮卡: {
+    role: 'support', open: 'E,普攻×4,E,Q,E', loop: '', burst: 'start', hold: 18,
+    note: 'E 放锚点 → 4 次锚击攒满涤尘的心意 → 荡除之志（特殊E）→ Q → 清扫者形态再放荡除之志；长轴中按 anchor/will 条件自适应补锚与补普攻。',
+  },
   班尼特: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 起手接 Q，Q 领域 12 秒给场上加攻' },
   九条裟罗: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 6, note: 'E 加攻 6 秒' },
   申鹤: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
@@ -102,6 +106,10 @@ export const CHAR_ROTATIONS = {
   欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
 
   // ── 站场主 C ──
+  安娜丝塔夏: {
+    role: 'dps', open: 'E长按[hold=1],普攻×5,Q,普攻×5,E×3', loop: '', burst: 'none', hold: 0,
+    note: '7.3 星超导站场起手参考；长按 E 进入荣耀→普攻×5→Q（永夜将明）→普攻×5→裁灭×3。长轴按技能CD/加护/特殊E状态条件释放，避免长E被跳过时误放慈爱Q。',
+  },
   桑多涅: { role: 'dps', open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '重击须带 frames=181 退出 CA（KQM 手法）；不带参数会蓄满 3 beams 后 decode 过载报错' },
   奥黛塔: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
   阿罗夏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14 },
@@ -180,6 +188,13 @@ export function roleOf (charName) {
  * 下限保护：普攻/技能动画至少 0.4s（个别角色帧数据缺失或异常）。
  */
 export function actionDuration (frames, charName, action, fallback = FALLBACK_ACTION_SEC) {
+  // 支持动作重复写法（普攻×4 / E×3）：按单次动画乘以次数。
+  // 不处理会导致 autoDur 严重低估（整轮只算一次普攻），短轴直接被 duration 截断。
+  const repeated = /^(.+?)\s*[×xX]\s*(\d+)$/.exec(String(action || '').trim())
+  if (repeated) {
+    const count = Math.min(20, Math.max(1, Number(repeated[2])))
+    return count * actionDuration(frames, charName, repeated[1], fallback)
+  }
   // 「跳」是取消动作用（胡桃 A重跳 跳断重击后摇 / 魈 跳→下落），
   // gcsim 帧数据没有 jump 项。实测 gcsim：单独 jump 31 帧，但在取消链里
   // 净周期被压缩 —— 胡桃 A重 82 帧(1.367s) vs A重跳 75 帧(1.25s)；
@@ -189,8 +204,8 @@ export function actionDuration (frames, charName, action, fallback = FALLBACK_AC
   const a = frames?.[charName]?.actions
   if (!a) return fallback
   const key = /^重击|charge/i.test(action) ? 'charge'
-    : /^E$|skill/i.test(action) ? 'skill'
-      : /^Q$|burst/i.test(action) ? 'burst'
+    : /^E(?:\b|$|长按|短按|\[)|skill/i.test(action) ? 'skill'
+      : /^Q(?:\b|$|\[)|burst/i.test(action) ? 'burst'
         : /^普攻|attack/i.test(action) ? 'attack'
           : /^下落|plunge/i.test(action) ? 'plunge'
             : null

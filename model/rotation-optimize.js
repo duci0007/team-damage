@@ -2,8 +2,8 @@
  * 最优手法搜索（KQM 套用优先 + 变异搜索兜底）
  *
  * ── 分层策略（为什么这样排）──────────────────────────────
- * ① KQM Sim Database 套用：社区已调好的轴 + 100 迭代实测数字，
- *    拿来按本 UID 面板实跑，成功即是最强候选——成本一次仿真（<1s）。
+ * ① KQM Sim Database 套用：社区轴作为候选，不把社区 DPS 当作本 UID 结果；
+ *    按本 UID 面板实跑后进入候选比较。
  * ② 变异搜索：KQM 没有这支队伍（或脚本跑不通）时才启动。
  *    从「本地参考库 / 队伍预设 / 角色默认轴」出发做遗传式局部变异，
  *    每个变异真跑 gcsim，数字说话。纯生成（LLM 编）作为最后手段，
@@ -18,7 +18,7 @@
  *   repeat     普攻/重击段数 +1 / −1（attack:3 → attack:4）
  *   window     站场主 C 输出窗口 ±1s（改循环段最后一组动作的重复次数）
  *   burstShift Q 在序列里的位置前移 / 后移一位
- * 每个 varmant 变异后都跑 sanitize（非法动作回退原脚本）再实跑，
+ * 变异后直接由 gcsim 做语法/状态机验证，失败候选淘汰；
  * 连续 2 代无提升即收敛（预算没花完也停，省时间）。
  */
 
@@ -48,10 +48,10 @@ export async function collectCandidates ({ gcsimIds, log = () => {} }) {
   const candidates = []
   const seen = new Set()
   const push = (source, id, desc, script, kqmTotal = null, kqmDuration = null) => {
-    const key = String(script || '').replace(/\s+/g, ' ').trim().slice(0, 200)
+    const key = String(script || '').replace(/\s+/g, ' ').trim()
     if (!key || seen.has(key)) return
     seen.add(key)
-    candidates.push({ source, id, desc, script, kqmTotal, kqmDuration })
+    candidates.push({ source, id, desc: String(desc || ''), script: String(script), kqmTotal, kqmDuration })
   }
 
   // ① KQM 精确整队匹配
@@ -59,14 +59,14 @@ export async function collectCandidates ({ gcsimIds, log = () => {} }) {
     const { searchKqmRotations, searchKqmSimilar } = await import('./kqm-search.js')
     const exact = await searchKqmRotations(gcsimIds, { limit: 50 })
     for (const h of exact.slice(0, 3)) {
-      push(`KQM 库（整队精确）`, h.id, h.description.slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
+      push('KQM 库（整队精确）', h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
     }
     log(`KQM 精确匹配：${exact.length} 条`)
     // ② 相似队伍（只在精确匹配不足时拉，省一次请求）
     if (exact.length < 2) {
       const sim = await searchKqmSimilar(gcsimIds, { limit: 50 })
       for (const h of sim.slice(0, 3)) {
-        push(`KQM 库（相似 ${h.matched}/${gcsimIds.length} 人）`, h.id, h.description.slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
+        push(`KQM 库（相似 ${h.matched}/${gcsimIds.length} 人）`, h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
       }
       log(`KQM 相似匹配：${sim.length} 条`)
     }
@@ -77,7 +77,6 @@ export async function collectCandidates ({ gcsimIds, log = () => {} }) {
   // ③ 本地参考库：按 gcsim ID 反查（ref-rotations.json 里存的是 gcsim 脚本，直接比角色行）
   try {
     const data = JSON.parse(fs.readFileSync(REF_FILE, 'utf8'))
-    const idSet = new Set(gcsimIds)
     for (const r of data.rotations || []) {
       if (r.kind !== 'gcsim' || !r.script) continue
       const chars = new Set(
@@ -249,6 +248,21 @@ function mutateLoopDial (lines, _mainChar, rng) {
 
 const MUTATORS = [mutateSwap, mutateRepeat, mutateBurstShift]
 
+/** 将同一组种子映射到可复现的伪随机流，便于复跑同一轮优化。 */
+function seededRng (input) {
+  const text = String(input ?? '')
+  let state = 2166136261
+  for (let i = 0; i < text.length; i++) state = Math.imul(state ^ text.charCodeAt(i), 16777619) >>> 0
+  if (!state) state = 0x6d2b79f5
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 /** 行视图 → 脚本文本（非 simple 行原样保留） */
 function renderLines (lines) {
   return lines.map(l => (l.simple ? renderLine(l) : l.raw)).join('\n')
@@ -313,22 +327,30 @@ export function mutateScript (seedScript, { upTo = 4, rng = Math.random, mainCha
  * @param {number} [o.seedDur]      种子的轴长秒数（KQM 条目的实测时长；
  *                                  null = 调用方自己决定）。变异体继承此轴长，
  *                                  保证与种子同口径比较
+ * @param {Function} [o.durationForSeed] 根据脚本文本返回该种子的轴长，允许不同种子
+ *                                  使用各自的 KQM 时长；最优种子的时长随变异链传递。
+ * @param {boolean} [o.scaleLoopDuration] 循环轮数变异时是否同比例扩展 duration；
+ *                                  用户明确指定轴长时应关闭。
  * @param {number} [o.generations]  最大代数（默认 4）
  * @param {number} [o.perGen]       每代变异数（默认 4）
  * @param {number} [o.simIters]     搜索期迭代数（建议 30~50；最终胜者调用方会复跑高迭代）
+ * @param {string|number} [o.randomSeed] 搜索随机种子；省略时从候选脚本确定性派生
  * @param {Function} [o.log]
  * @returns {Promise<{best:{script,dps,gen}|null, history:Array<{gen,bestDps,tries,ok}>}>}
  */
-export async function searchMutations ({ seeds, evaluate, seedDur = null, generations = 4, perGen = 4, simIters = 30, log = () => {} }) {
-  const rng = Math.random
+export async function searchMutations ({ seeds, evaluate, seedDur = null, durationForSeed = null, scaleLoopDuration = true, generations = 4, perGen = 4, simIters = 30, randomSeed = null, log = () => {} }) {
+  const rng = seededRng(randomSeed ?? (seeds || []).join('\n---\n'))
   const history = []
   let best = null
+  let seedBest = null
 
   // 评估种子，取最优当起点
   for (const s of seeds) {
-    const r = await evaluate(s, simIters, seedDur)
-    if (r.ok && (!best || r.dps > best.dps)) best = { script: s, dps: r.dps, gen: 0 }
+    const dur = typeof durationForSeed === 'function' ? durationForSeed(s) : seedDur
+    const r = await evaluate(s, simIters, dur)
+    if (r.ok && (!seedBest || r.dps > seedBest.dps)) seedBest = { script: s, dps: r.dps, gen: 0, dur }
   }
+  best = seedBest
   if (!best) return { best: null, history }
 
   let current = best
@@ -341,9 +363,9 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, genera
     for (const v of variants) {
       tries++
       // loopRatio 非 null：结构脚本的轮数变了，轴长按同比例缩放
-      const dur = v.loopRatio && seedDur ? seedDur * v.loopRatio : seedDur
+      const dur = scaleLoopDuration && v.loopRatio && current.dur ? current.dur * v.loopRatio : current.dur
       const r = await evaluate(v.text, simIters, dur)
-      if (r.ok && (!genBest || r.dps > genBest.dps)) genBest = { script: v.text, dps: r.dps }
+      if (r.ok && (!genBest || r.dps > genBest.dps)) genBest = { script: v.text, dps: r.dps, dur }
     }
     if (genBest && genBest.dps > current.dps * 1.001) {
       log(`第 ${gen} 代：${tries} 个变异，最优 DPS ${Math.round(genBest.dps).toLocaleString()}（+${((genBest.dps / current.dps - 1) * 100).toFixed(1)}%）`)
@@ -356,5 +378,5 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, genera
     }
     history.push({ gen, bestDps: genBest?.dps ?? null, tries, ok: tries > 0 })
   }
-  return { best, history }
+  return { best, seedBest, history }
 }

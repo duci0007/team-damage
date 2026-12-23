@@ -25,6 +25,8 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
@@ -89,15 +91,12 @@ export function candidateUrls (customUrl = '') {
  */
 async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null } = {}) {
   const part = `${dest}.part`
+  let timer = null
   try {
     const ac = new AbortController()
-    const timer = setTimeout(() => ac.abort(), timeoutMs)
-    let resp
-    try {
-      resp = await fetch(url, { signal: ac.signal, redirect: 'follow' })
-    } finally {
-      clearTimeout(timer)
-    }
+    // 超时覆盖响应体传输；只保护 fetch 首部会让卡住的下载永久挂起。
+    timer = setTimeout(() => ac.abort(), timeoutMs)
+    const resp = await fetch(url, { signal: ac.signal, redirect: 'follow' })
     if (!resp.ok) return { ok: false, reason: `HTTP ${resp.status}` }
 
     const total = Number(resp.headers.get('content-length') || 0)
@@ -107,30 +106,21 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
     }
 
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    const out = fs.createWriteStream(part)
     let received = 0
-
-    // Node 18+ 的 fetch body 是 Web ReadableStream
-    const reader = resp.body?.getReader?.()
-    if (!reader) {
-      // 兜底：整体 buffer
-      const buf = Buffer.from(await resp.arrayBuffer())
-      fs.writeFileSync(part, buf)
-      received = buf.length
-    } else {
-      let lastTick = 0
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        out.write(Buffer.from(value))
-        received += value.length
+    let lastTick = 0
+    if (!resp.body) return { ok: false, reason: '响应没有内容' }
+    // pipeline 会处理写入背压与流错误，Transform 同时统计进度。
+    const meter = new Transform({
+      transform (chunk, _encoding, callback) {
+        received += chunk.length
         if (onProgress && Date.now() - lastTick > 1000) {
           lastTick = Date.now()
           try { onProgress(received, total) } catch { /* 忽略 */ }
         }
-      }
-      await new Promise((res, rej) => out.end(err => err ? rej(err) : res()))
-    }
+        callback(null, chunk)
+      },
+    })
+    await pipeline(Readable.fromWeb(resp.body), meter, fs.createWriteStream(part), { signal: ac.signal })
     if (received < 1_000_000) {
       try { fs.unlinkSync(part) } catch { /* 忽略 */ }
       return { ok: false, reason: `下载不完整（仅 ${received} 字节）` }
@@ -148,6 +138,8 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
     try { fs.unlinkSync(part) } catch { /* 忽略 */ }
     const msg = err.name === 'AbortError' ? `超时（${timeoutMs}ms）` : err.message
     return { ok: false, reason: msg }
+  } finally {
+    if (timer) clearTimeout(timer)
   }
 }
 

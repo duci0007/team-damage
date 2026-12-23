@@ -35,7 +35,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ELEM_ZH } from './element.js'
-import { STELLAR_CONDUCT_MULT } from './stellar-condcut.js'
+import { STELLAR_CONDUCT_MULT } from './stellar-conduct.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 

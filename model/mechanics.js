@@ -1,10 +1,11 @@
 /**
  * 角色机制库（运行时）
  *
- * 数据来源三层：
- *   ① data/char-mechanics.json  自动提取（lunaris 文本解析）—— 覆盖广，需人工核对
- *   ② MANUAL_OVERRIDES          人工核对过的条目（可信，优先）
+ * 数据来源与优先级：
+ *   ① MANUAL_OVERRIDES          人工核对过的角色条目；存在时整角色覆盖自动数据
+ *   ② data/char-mechanics.json  自动提取（lunaris 文本解析）—— 仅人工表未覆盖的角色使用
  *   ③ SNAPSHOT_SKILLS           锁面板技能表（model/buffs.js）
+ * 注意：自动提取字段是候选/元数据，不代表增益已经通过运行时数值口径校验。
  *
  * ── 数值引用原则（重要）──────────────────────────────────
  * 增益数值【不手填常量】，而是引用「角色 + 技能 + 天赋表行名」：
@@ -255,7 +256,16 @@ export const MANUAL_OVERRIDES = {
 export function mechOf (charName) {
   const man = MANUAL_OVERRIDES[charName]
   if (man) return man
-  return loadMechanics()[charName] || null
+  const auto = loadMechanics()[charName]
+  if (!auto) return null
+  // Lunaris 自动数据用 skill/burst；运行时统一成 E/Q。不要据此自动启用增益：
+  // 自动抽取的 value/unit/target 尚未完成逐条口径审计。
+  const skills = {}
+  for (const [key, value] of Object.entries(auto.skills || {})) {
+    const runtimeKey = key === 'skill' ? 'e' : key === 'burst' ? 'q' : key
+    skills[runtimeKey] = value
+  }
+  return { ...auto, skills }
 }
 
 /** 该角色的机制来源 */
@@ -315,7 +325,9 @@ export function talentLv (member, skillKey) {
  */
 export function buffsOfSkill (charName, action, member = null) {
   const mech = mechOf(charName)
-  if (!mech) return []
+  // 自动条目尚未完成 unit / target / valueKey 审核，不能直接变成数值增益。
+  // 该角色仍会走 buffs.js 的已核对 CHAR_BUFFS 兜底；只有 MANUAL_OVERRIDES 生效。
+  if (!mech || mech.confidence !== 'manual') return []
   const skKey = String(action || '').toLowerCase() === 'e' ? 'e'
     : String(action || '').toLowerCase() === 'q' ? 'q'
       : String(action || '').toLowerCase()
@@ -401,12 +413,17 @@ export function mechanicsStats () {
   const mech = loadMechanics()
   const manual = Object.keys(MANUAL_OVERRIDES)
   const withRef = manual.filter(n => Object.values(MANUAL_OVERRIDES[n].skills || {}).some(s => s.buffs?.some(b => b.ref)))
+  const autoBuffCandidates = Object.entries(mech).flatMap(([name, character]) =>
+    Object.entries(character.skills || {}).flatMap(([skill, entry]) =>
+      (entry.buffs || []).map(buff => ({ name, skill, valueKey: buff.valueKey || null, unit: buff.unit || null }))))
   return {
     total: Object.keys(mech).length,
     manualCount: manual.length,
     manual,
     withRef,
     refCount: withRef.length,
+    autoBuffCandidateCount: autoBuffCandidates.length,
+    autoBuffCandidates: autoBuffCandidates.map(b => `${b.name}.${b.skill}:${b.valueKey || '需人工核验'}`),
   }
 }
 

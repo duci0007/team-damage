@@ -1062,11 +1062,12 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
       const { members: loaded, missing, unknown } = await loadTeamMembers(uid, specs)
       if (loaded.length) {
         const ctx = await buildCtx(uid, loaded)
-        const calcable = ctx.members.filter(m => m.rule)
-        // 全员可算才走 gcsim（缺伤害规则 / 缺面板的走回退，回退路径有更细的提示）
-        if (calcable.length === loaded.length && loaded.length === specs.length) {
+        // gcsim 只需要面板与当前引擎支持，不依赖 miao 的 calc 规则。
+        // 之前这里要求“每人都有 miao 规则”才走 gcsim，miao 缺新角色规则时会
+        // 直接回退到机制库，再把没有匹配到伤害项的角色过滤掉，表现为卡片漏人。
+        if (ctx.members.length) {
           const g = await runGcsimAxis({
-            calcable, rotation, enemyLv,
+            calcable: ctx.members, rotation, enemyLv,
             duration: opts.duration || null,   // 0 = 自动（一轮：主C站场窗口）
             iterations: opts.iterations ?? 1,
             startEnergy: opts.startEnergy ?? null,
@@ -1075,7 +1076,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
           })
           if (g.ok) {
             // 合并 miao 成员信息（gcsim 只给名字与伤害，显示需要命座/武器/面板）
-            const byName = new Map(calcable.map(m => [m.name, m]))
+            const byName = new Map(ctx.members.map(m => [m.name, m]))
             const critTotal = g.fullCrit?.total ?? 0
             const members = g.members.map(m => {
               const src = byName.get(m.name)
@@ -1312,13 +1313,17 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
       totalCrit: d?.totalCrit || 0,  // 全暴击伤害
       rows: d?.rows || [],
     }
-  }).filter(m => m.total > 0)
+  })
 
   const total = membersOut.reduce((s, m) => s + m.total, 0)
   const totalCrit = membersOut.reduce((s, m) => s + m.totalCrit, 0)
   for (const m of membersOut) {
     m.share = total > 0 ? m.total / total : 0
     m.shareCrit = totalCrit > 0 ? m.totalCrit / totalCrit : 0
+  }
+  const zeroMembers = membersOut.filter(m => !(m.total > 0)).map(m => m.name)
+  if (zeroMembers.length) {
+    notes.push(`以下角色有面板但 miao 机制库未匹配到伤害项，按 0 计入（不代表角色无伤害）：${zeroMembers.join('、')}`)
   }
 
   if (total > 0 && maxHit && maxHit.crit < maxHit.avg) maxHit = { ...maxHit, crit: maxHit.avg }
@@ -1531,6 +1536,8 @@ function buildAxisView (result) {
     },
     uid: result.uid,
     enemyText: `Lv${result.enemyLv}`,
+    engineLabel: result.engine === 'gcsim' ? 'gcsim 真状态机' : 'miao 机制库（近似）',
+    engineFallback: result.engine !== 'gcsim',
     rotationText: result.rotationText,
     durationText: result.durationSec ? `${fmtSec(result.durationSec)}秒${result.durationLabel ? `（${result.durationLabel}）` : ''}` : '未指定',
     totalText: fmtShort(result.total),
@@ -1738,6 +1745,9 @@ function buildAxisView (result) {
       '期望 = 按各角色暴击率加权；全暴击 = 暴击率视为 100%（对应测试环境）',
       result.durationSec ? 'DPS = 轴总伤 ÷ 轴长' : '未指定轴长时不计算 DPS',
       ...(result.notes || []),
+      ...(result.missing?.length ? [`缺少面板、未计入：${result.missing.join('、')}`] : []),
+      ...(result.unknown?.length ? [`未识别角色、未计入：${result.unknown.join('、')}`] : []),
+      ...(result.noRule?.length ? [`缺少伤害规则、未计入：${result.noRule.join('、')}`] : []),
       `敌人 Lv${result.enemyLv}；可先用 #更新面板 补齐缺失角色`,
     ],
     generatedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
@@ -2907,10 +2917,13 @@ export class teamDamageLocal extends plugin {
         '',
         '可选参数（写在末尾）：',
         '  迭代=200        跑 200 次取分布（含 min/max/sd/分位数）',
-        '  轴长=120        指定轴长秒数并包循环（默认一轮：主C站场窗口）',
+        '  轴长=120        指定轴长秒数，续排到时间结束（默认一轮：主C站场窗口）',
         '  双口径          同时输出「期望」与「全暴击」两个口径',
         '  能量=0          开局能量（默认 gcsim 满能量开局）',
         '  忽略能量        忽略爆发能量限制（0 能量也能放 Q）',
+        '  例（120秒轴）：#队伍伤害 冰神 达妮卡 奥黛塔 阿罗夏 轴长=120 迭代=100',
+        '  长轴按帧续排至轴长结束；Q/E 未就绪时自动跳过，后续轮次再重试',
+        '  不同轴长或能量设置的 DPS 不可直接横比',
         '',
         '动作：重击 / E / Q / 普攻 / 下落；次数：动作后加 x2 / ×2',
         '优化手法：① KQM 手法库套用现成轴（有实测数字背书）',
@@ -2922,8 +2935,7 @@ export class teamDamageLocal extends plugin {
         '  plugins/team-damage/config/scripts/<名字>.txt',
         '  支持 fn 定义 / for / while / pick_up_crystallize 等完整语法；',
         '  脚本里写 "# duration: 100" 可指定轴长（不写会按动作量自动推算）',
-        '引擎：4 人都在 gcsim 支持列表（113 角色）时走 gcsim；',
-        '      有未实装角色（如木偶）时自动回退到本地机制库（标注近似）',
+        '引擎：当前 gcsim 支持的角色走真状态机；有未支持角色时回退本地机制库（标注近似）',
       ].join('\n'))
       return true
     }
@@ -2996,7 +3008,7 @@ export class teamDamageLocal extends plugin {
       rotation = { rawScript: ref.script, summary: `${ref.source} ${ref.id}（参考手法）`, durationSec: null }
     }
 
-    const { specs, unknown } = parseTeamInput(teamRest)
+    const { specs, unknown: inputUnknown } = parseTeamInput(teamRest)
     if (!specs.length) {
       await e.reply(`没能识别出队伍成员：${teamRest}`)
       return true
@@ -3076,9 +3088,9 @@ export class teamDamageLocal extends plugin {
         const seeds = []
         const seedMeta = []
         for (const c of cands.slice(0, 5)) {
-          const r = await evaluate(c.script, 50)
+          const r = await evaluate(c.script, 30)
           optLog.push(`${c.source} ${c.id ? c.id.slice(0, 14) : ''} → ${r.ok ? `DPS ${Math.round(r.dps).toLocaleString()}` : `失败：${String(r.reason || '').slice(0, 50)}`}`)
-          if (r.ok) { seeds.push(c.script); seedMeta.push({ source: c.source, id: c.id, dps: r.dps, dur: c.kqmDuration || null }) }
+          if (r.ok) { seeds.push(c.script); seedMeta.push({ source: c.source, id: c.id, script: c.script, dps: r.dps, dur: opt.duration ?? c.kqmDuration ?? null }) }
         }
         if (!seeds.length) {
           await e.reply([
@@ -3090,15 +3102,16 @@ export class teamDamageLocal extends plugin {
         // 种子按实测 DPS 排序（searchMutations 内部也会评估，这里排个序让日志更直观）
         seedMeta.sort((a, b) => b.dps - a.dps)
         seeds.length = 0
-        for (const s of seedMeta) {
-          const cand = cands.find(c => c.id === s.id || (!c.id && s.source === c.source))
-          if (cand) seeds.push(cand.script)
-        }
+        for (const s of seedMeta) seeds.push(s.script)
         // 变异搜索（种子按 DPS 排序后的脚本列表；变异用的 duration 由 evaluate
         // 内部按 candDur 映射——变异体源自种子脚本文本，取不到映射时回退种子时长）
-        const { best, history } = await ropt.searchMutations({
+        const { best, seedBest: searchSeedBest, history } = await ropt.searchMutations({
           seeds,
           evaluate,
+          // 每条 KQM 种子可能有不同实测轴长；把种子自己的长度传进搜索，
+          // 后续循环轮数变异才可同比例调整 duration，而不是意外回到引擎默认 90s。
+          durationForSeed: script => opt.duration ?? candDur.get(script) ?? null,
+          scaleLoopDuration: opt.duration == null,
           generations: 4,
           perGen,
           simIters: 30,
@@ -3106,9 +3119,17 @@ export class teamDamageLocal extends plugin {
         })
         // 结果落盘 + 汇报
         const winner = best
-        const seedBestDps = Math.max(...seedMeta.map(s => s.dps || 0))
+        const seedBest = searchSeedBest
+        const finalIterations = Math.max(100, opt.iterations > 100 ? opt.iterations : 100)
         let finalRun = null
-        if (winner) finalRun = await evaluate(winner.script, Math.max(100, opt.iterations > 100 ? opt.iterations : 100))
+        let finalSeedRun = null
+        if (winner) {
+          finalRun = await evaluate(winner.script, finalIterations, winner.dur)
+          if (seedBest) finalSeedRun = await evaluate(seedBest.script, finalIterations, seedBest.dur)
+        }
+        const seedBestDps = finalSeedRun?.ok ? finalSeedRun.dps : (seedBest?.dps || 0)
+        const winnerDps = finalRun?.ok ? finalRun.dps : (winner?.dps || 0)
+        const finalCompared = !!(finalRun?.ok && finalSeedRun?.ok)
         let saved = ''
         if (winner) {
           const saveName = `OPT-${names.join('')}`.slice(0, 40)
@@ -3116,6 +3137,7 @@ export class teamDamageLocal extends plugin {
             fs.mkdirSync(SCRIPT_DIR, { recursive: true })
             fs.writeFileSync(path.join(SCRIPT_DIR, `${saveName}.txt`), [
               `# 优化手法 · ${names.join(' / ')}`,
+              winner.dur != null ? `# duration: ${Number(winner.dur.toFixed(2))}` : '',
               `# 搜索：${seedMeta.length} 个种子 → ${history.length + 1} 代变异，${history.reduce((s, h) => s + h.tries, 0)} 个变体实测`,
               '',
               winner.script,
@@ -3123,19 +3145,20 @@ export class teamDamageLocal extends plugin {
             saved = saveName
           } catch (err) { logger.warn?.(`[队伍伤害] 优化脚本保存失败: ${err.message}`) }
         }
-        const gainTxt = winner && seedBestDps > 0
-          ? `变异提升：${((winner.dps / seedBestDps - 1) * 100).toFixed(1)}%（种子最优 ${Math.round(seedBestDps).toLocaleString()} → ${Math.round(winner.dps).toLocaleString()}）`
+        const gainTxt = winner && finalCompared && seedBestDps > 0
+          ? `变异提升：${((winnerDps / seedBestDps - 1) * 100).toFixed(1)}%（同 ${finalIterations} 次复验：种子 ${Math.round(seedBestDps).toLocaleString()} → ${Math.round(winnerDps).toLocaleString()}）`
+          : winner ? `高迭代复验未完整成功；搜索估计 DPS ${Math.round(winnerDps).toLocaleString()}，提升幅度不确认`
           : '变异未找到更优轴（种子已是本轮最优）'
         await e.reply([
-          winner ? `✓ 最优手法搜索完成（DPS ${Math.round(winner.dps).toLocaleString()}）` : '✗ 变异搜索未收敛，保留种子最优',
+          winner ? `✓ 最优手法搜索完成（DPS ${Math.round(winnerDps).toLocaleString()}）` : '✗ 变异搜索未收敛，保留种子最优',
           gainTxt,
           `种子：${seedMeta.map(s => `${s.source}${s.id ? `(${s.id.slice(0, 12)})` : ''} ${Math.round(s.dps).toLocaleString()}`).join('；')}`,
-          history.length ? `搜索过程：${history.map(h => `第${h.gen}代${h.bestDps ? `+${((h.bestDps / seedBestDps - 1) * 100).toFixed(1)}%` : '平'}`).join(' → ')}` : '未进入变异代',
+          history.length ? `搜索过程（${searchSeedBest?.dps ? '相对30次种子基准' : 'DPS'}）：${history.map(h => `第${h.gen}代${h.bestDps ? (searchSeedBest?.dps ? `+${((h.bestDps / searchSeedBest.dps - 1) * 100).toFixed(1)}%` : Math.round(h.bestDps).toLocaleString()) : '平'}`).join(' → ')}` : '未进入变异代',
           saved ? `已存为脚本「${saved}」：#队伍伤害 队伍=${names.join(',')} 脚本=${saved}` : '',
         ].filter(Boolean).join('\n'))
         if (winner) {
-          rotation = { rawScript: winner.script, summary: `优化手法（+${seedBestDps > 0 ? ((winner.dps / seedBestDps - 1) * 100).toFixed(1) : 0}%）`, durationSec: null }
-          opt.duration = null
+          rotation = { rawScript: winner.script, summary: finalCompared && seedBestDps > 0 ? `优化手法（+${((winnerDps / seedBestDps - 1) * 100).toFixed(1)}%）` : '优化手法（复验未确认）', durationSec: winner.dur ?? null }
+          opt.duration = winner.dur ?? null
         } else {
           rotation = { rawScript: seeds[0], summary: '候选种子最优', durationSec: null }
           opt.duration = null
@@ -3367,6 +3390,9 @@ export class teamDamageLocal extends plugin {
       await e.reply(`整轴计算失败：${err.message}`)
       return true
     }
+    if (inputUnknown?.length) {
+      result.unknown = [...new Set([...(result.unknown || []), ...inputUnknown])]
+    }
 
     if (result.noPreset) {
       await e.reply(result.notes.join('\n'))
@@ -3379,8 +3405,12 @@ export class teamDamageLocal extends plugin {
       return true
     }
     // 手法里有无法识别的动作/角色时先提示（卡片底部也会列）
+    const metaWarns = []
+    if (result.missing?.length) metaWarns.push(`缺少面板：${result.missing.join('、')}（已跳过）`)
+    if (result.unknown?.length) metaWarns.push(`未识别角色：${result.unknown.join('、')}（已跳过）`)
+    if (result.noRule?.length) metaWarns.push(`缺少伤害规则：${result.noRule.join('、')}（未计入）`)
     const actionWarns = (result.notes || []).filter(n => /未识别角色|无「/.test(n))
-    if (actionWarns.length) await e.reply(actionWarns.join('\n'), true)
+    if (metaWarns.length || actionWarns.length) await e.reply([...metaWarns, ...actionWarns].join('\n'), true)
 
     const cardData = buildAxisView(result)
     let img = null

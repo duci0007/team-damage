@@ -1,6 +1,6 @@
 {
   "name": "team-damage",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "原神队伍伤害本地计算 + AI 面板养成评价 — gcsim 真状态机（exe/wasm 双后端）+ 7.2 独立伤害引擎 + miao 面板接入",
   "type": "module",
   "main": "index.js",
@@ -15,6 +15,9 @@
     "panel-review"
   ],
   "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "@msgpack/msgpack": "^3.1.3"
   },

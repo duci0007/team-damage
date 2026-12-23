@@ -79,6 +79,121 @@ export function fallbackWeapon (char) {
 }
 
 /**
+ * 7.3 新装备的近似模型（gcsim v2.52.1+patched 尚未内置）。
+ *
+ * 这些条目如果不处理，旧逻辑会把「银昼/春潮」悄悄换成西风武器，把「肇史之遗」
+ * 整套丢掉 —— 满命安娜丝塔夏的伤害会被严重低估。这里改为：
+ *   · 用一星无被动武器占位（只提供 23.245 白值，不污染副词条/被动）；
+ *   · 用「最终面板 + 静态化被动」反推 add stats；
+ *   · 面板里已经计入的 2 件套不再重复加，只补面板外的条件效果。
+ * 近似项都会进入 warnings，不能当成 gcsim 原生精确结果。
+ */
+export const GEAR_APPROX = {
+  weapons: {
+    银昼: {
+      atkPct: 40,   // E/Q 后「白冕的遗礼」攻击 +40%（按覆盖处理）
+      cdmg: 40,     // 仅星烁反应暴伤 +40%，这里保守按全暴伤近似
+      er: 100,      // 18秒回10点不能由 add stats 表达；按每次循环回能近似为+100%充能
+      note: '银昼：攻击+40%、星烁暴伤+40%按常驻近似；18秒回10能量以+100%充能等效近似，非逐次回能事件',
+    },
+    春潮: {
+      atkPct: 32,   // 常驻 +16%，触发强化后再 +16%
+      note: '春潮：按攻击+32%（强化后）近似；前台星超导增伤未计入',
+    },
+  },
+  sets: {
+    肇史之遗: {
+      // 2 件套攻击 +18% 已计入 miao 面板；4 件套按「星火」几乎常驻近似。
+      4: { cpct: 40 },
+      note: '肇史之遗：4件套按星火覆盖时冰伤暴击+20%、星烁冰伤再+20% 近似（面板已含2件套攻击+18%）',
+    },
+  },
+  // 一星武器 lvl=1 在 gcsim 里的白值（无副词条、无被动）。避免把占位武器算进真实面板。
+  placeholderBaseAtk: 23.245,
+  placeholderWeapons: {
+    bow: 'huntersbow',
+    claymore: 'wastergreatsword',
+    polearm: 'beginnersprotector',
+    sword: 'dullblade',
+    catalyst: 'apprenticesnotes',
+  },
+}
+
+/** 实际武器的 90 级白值（用于从 miao atkBase 反推角色基础攻击）。 */
+function weaponBaseAtkAtLevel (av) {
+  try {
+    const w = _miao?.Weapon?.get(av?.weapon?.name, 'gs')
+    const lv = Math.min(90, av?.weapon?.level || 90)
+    const atk = w?.detail?.attr?.atk
+    const val = atk?.[String(lv)] ?? atk?.['90']
+    if (val != null) return Number(val) || 0
+  } catch (_) {}
+  return 0
+}
+
+function approxWeaponType (char, av) {
+  const raw = char?.weaponType || char?.weaponTypeName || char?.detail?.weapon ||
+    _miao?.Weapon?.get(av?.weapon?.name, 'gs')?.type
+  return WEAPON_TYPE[raw] || String(raw || '').toLowerCase()
+}
+
+/** 角色突破属性（miao Character.detail.growAttr，百分数口径）。 */
+function growAttrOf (char) {
+  const g = char?.detail?.growAttr || char?.growAttr
+  return { key: String(g?.key || '').toLowerCase(), value: Number(g?.value) || 0 }
+}
+
+/**
+ * 未实装装备的最终面板 stats：把真实武器白值/副词条和已计入面板的 2 件套
+ * 全部压进最终值，再扣掉 gcsim 的基础值与占位武器，避免重复或漏算。
+ */
+export function approxGearStats (av, char, setCounts = {}) {
+  const a = av?.attr || {}
+  const wApprox = GEAR_APPROX.weapons[av?.weapon?.name] || {}
+  const out = []
+  const f = (v, digits = 4) => Number(Number(v || 0).toFixed(digits))
+  let atkPct = Number(wApprox.atkPct) || 0
+  let cpct = Number(wApprox.cpct) || 0
+  let cdmg = Number(wApprox.cdmg) || 0
+  const erBonus = Number(wApprox.er) || 0
+  for (const [setName, count] of Object.entries(setCounts || {})) {
+    const def = GEAR_APPROX.sets[setName]
+    if (!def || count < 2) continue
+    if (count >= 4 && def[4]) {
+      atkPct += Number(def[4].atkPct) || 0
+      cpct += Number(def[4].cpct) || 0
+      cdmg += Number(def[4].cdmg) || 0
+    }
+  }
+  const wBase = weaponBaseAtkAtLevel(av)
+  const charAtkBase = Math.max(0, (a.atkBase || 0) - wBase)
+  const grow = growAttrOf(char)
+  const growPct = (key) => (grow.key === key ? grow.value : 0)
+  const baseWithPlaceholder = charAtkBase + GEAR_APPROX.placeholderBaseAtk
+  // 面板攻击已含武器白值、副词条、2件套等；这里只叠加面板外近似被动。
+  const targetAtk = (a.atk || 0) + (a.atkBase || 0) * atkPct / 100
+  // gcsim 会自动叠加角色突破属性（如达妮卡 ATK+28.8%、安娜 CD+38.4%）；不能重复计算。
+  const atkFlat = targetAtk - baseWithPlaceholder * (1 + growPct('atkPct') / 100)
+  if (atkFlat > 0) out.push(`atk=${f(atkFlat, 2)}`)
+  if (a.hpBase != null && (a.hp || 0) > (a.hpBase || 0) * (1 + growPct('hpPct') / 100)) out.push(`hp=${f((a.hp || 0) - a.hpBase * (1 + growPct('hpPct') / 100), 2)}`)
+  if (a.defBase != null && (a.def || 0) > (a.defBase || 0) * (1 + growPct('defPct') / 100)) out.push(`def=${f((a.def || 0) - a.defBase * (1 + growPct('defPct') / 100), 2)}`)
+  const em = (a.mastery || 0) - growPct('mastery') - growPct('em')
+  if (em) out.push(`em=${f(em, 2)}`)
+  // gcsim 自带基础暴击 5%、暴伤 50%、充能 100%。
+  const cr = (a.cpct || 0) + cpct - 5 - growPct('cpct')
+  const cd = (a.cdmg || 0) + cdmg - 50 - growPct('cdmg')
+  const er = (a.recharge || 0) + erBonus - 100 - growPct('recharge')
+  if (Math.abs(cr) > 1e-6) out.push(`cr=${f(cr / 100)}`)
+  if (Math.abs(cd) > 1e-6) out.push(`cd=${f(cd / 100)}`)
+  if (Math.abs(er) > 1e-6) out.push(`er=${f(er / 100)}`)
+  if (a.heal) out.push(`heal=${f(a.heal / 100)}`)
+  for (const [k, v] of Object.entries(ELEM_STAT)) {
+    if (a[k] > 0) out.push(`${v}=${f(a[k] / 100)}`)
+  }
+  return out
+}
+
+/**
  * 生成单个角色的 gcsim 配置段
  * @param member  buildCtx 出来的成员对象（含 av/char）
  * @param opts.game 目前只支持 gs
@@ -104,20 +219,49 @@ export function charSection (member, opts = {}) {
   const lvl = Math.min(90, Math.max(1, Math.round(av.level || 90)))
   lines.push(`${gcsimName} char lvl=${lvl}/90 cons=${av.cons || 0} talent=${t('a')},${t('e')},${t('q')};`)
 
+  // 未实装武器：用一星占位 + 最终面板近似，而不是悄悄换成西风武器。
+  const w = av.weapon || {}
+  const mappedWeapon = toGcsimWeapon(w.name)
+  const wApprox = mappedWeapon ? null : GEAR_APPROX.weapons[w.name]
+  const mappedSets = []
+  const approxSetCounts = {}
+  for (const [setName, count] of Object.entries(member.sets || {})) {
+    if (count < 2) continue
+    const gName = toGcsimSet(setName)
+    if (gName) mappedSets.push([gName, count])
+    else if (GEAR_APPROX.sets[setName]) approxSetCounts[setName] = count
+  }
+  if (wApprox) {
+    const wt = approxWeaponType(char, av)
+    const placeholder = GEAR_APPROX.placeholderWeapons[wt]
+    if (placeholder) {
+      // 必须用 1/20：gcsim 的白值随 max_level 的突破阶段变化；lvl=1/90 会把一星弓白值从 23.245 抬到 69.94。
+      lines.push(`${gcsimName} add weapon="${placeholder}" refine=1 lvl=1/20;`)
+      const approx = approxGearStats(av, char, approxSetCounts)
+      if (approx.length) lines.push(`${gcsimName} add stats ${approx.join(' ')};`)
+      const notes = []
+      notes.push(`${name}：${wApprox.note}；用一星${placeholder}占位，已按最终面板补偿`)
+      for (const [sn] of Object.entries(approxSetCounts)) {
+        if (GEAR_APPROX.sets[sn]?.note) notes.push(`${name}：${GEAR_APPROX.sets[sn].note}`)
+      }
+      if (mappedSets.some(([, c]) => c >= 4)) {
+        notes.push(`${name}：该角色同时有 gcsim 原生4件套，未实装武器近似路径下未重复叠加4件套条件效果，伤害可能偏低`)
+      }
+      if (Array.isArray(opts.warnings)) opts.warnings.push(...notes)
+      return lines
+    }
+  }
+
   // 武器：必须给一个合法武器，否则 gcsim 配置非法。
   // 未收录的武器用同类型兜底（标注近似），避免整队跑不起来。
-  const w = av.weapon || {}
-  const wName = toGcsimWeapon(w.name) || fallbackWeapon(char)
+  const wName = mappedWeapon || fallbackWeapon(char)
   if (wName) {
     lines.push(`${gcsimName} add weapon="${wName}" refine=${w.affix || 1} lvl=${Math.min(90, w.level || 90)}/90;`)
   }
 
   // 套装（gcsim 按名字自动生效；只填能识别的）
-  for (const [setName, count] of Object.entries(member.sets || {})) {
-    const gName = toGcsimSet(setName)
-    if (gName && count >= 2) {
-      lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
-    }
+  for (const [gName, count] of mappedSets) {
+    lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
   }
 
   // stats：优先用校准结果（精确）；否则用 panelStats 的 delta 模式。
@@ -127,7 +271,7 @@ export function charSection (member, opts = {}) {
   //   delta = 总值 − 白值×(1+百分比)（固定值部分）+ 显式百分比词条。
   const stats = Array.isArray(opts.calibratedStats) && opts.calibratedStats.length
     ? opts.calibratedStats
-    : panelStats(av, { mode: opts.mode || 'delta' })
+    : panelStats(av, { mode: opts.mode || 'delta', char })
   if (stats.length) lines.push(`${gcsimName} add stats ${stats.join(' ')};`)
 
   return lines
@@ -156,7 +300,7 @@ export function charSection (member, opts = {}) {
  *   - 固定值部分：总值 − 白值 × (1 + pct)（即圣遗物主副词条的固定值部分）
  *   - 暴击/暴伤/充能/精通：这些不受武器套装影响（或影响很小），直接填面板值减去武器副词条
  */
-export function panelStats (av, { mode = 'delta' } = {}) {
+export function panelStats (av, { mode = 'delta', char = null } = {}) {
   const a = av.attr || {}
   const out = []
   const pct = (v) => Math.round((v || 0) * 1000) / 100000 // 百分数 → 小数（0.6 而非 60）
@@ -181,6 +325,8 @@ export function panelStats (av, { mode = 'delta' } = {}) {
   //    所以这里必须先扣掉武器贡献，否则武器 atk%/hp%/def% 会被算两遍。
   const sa = a.staticAttr || {}
   const wSub = weaponSubstats(av)
+  const grow = growAttrOf(char)
+  const growPct = (key) => (grow.key === key ? grow.value : 0)
   const atkPct = (sa.atk?.pct || 0) / 100
   const hpPct = (sa.hp?.pct || 0) / 100
   const defPct = (sa.def?.pct || 0) / 100
@@ -195,9 +341,9 @@ export function panelStats (av, { mode = 'delta' } = {}) {
   const dHp = (a.hp || 0) - (a.hpBase || 0) * (1 + hpPct)
   const dDef = (a.def || 0) - (a.defBase || 0) * (1 + defPct)
 
-  const atkPctDelta = Math.max(0, atkPct - wAtkPct)
-  const hpPctDelta = Math.max(0, hpPct - wHpPct)
-  const defPctDelta = Math.max(0, defPct - wDefPct)
+  const atkPctDelta = Math.max(0, atkPct - wAtkPct - growPct('atkPct') / 100)
+  const hpPctDelta = Math.max(0, hpPct - wHpPct - growPct('hpPct') / 100)
+  const defPctDelta = Math.max(0, defPct - wDefPct - growPct('defPct') / 100)
   if (atkPctDelta > 0) out.push(`atk%=${Math.round(atkPctDelta * 10000) / 10000}`)
   if (dAtk > 0) out.push(`atk=${Math.round(dAtk)}`)
   if (hpPctDelta > 0) out.push(`hp%=${Math.round(hpPctDelta * 10000) / 10000}`)
@@ -207,10 +353,12 @@ export function panelStats (av, { mode = 'delta' } = {}) {
 
   // ③ 暴击/暴伤/充能/精通：面板值（gcsim 会加武器副词条 → 需要减去武器部分）
   //    wSub 已在 ① 处取好，这里不再重复 weaponSubstats
-  const cr = (a.cpct || 0) - (wSub.cpct || 0)
-  const cd = (a.cdmg || 0) - (wSub.cdmg || 0)
-  const er = (a.recharge || 0) - 100 - (wSub.recharge || 0)   // 充能基础 100%
-  const em = (a.mastery || 0) - (wSub.mastery || 0)
+  // gcsim 角色自带基础暴击 5%、暴伤 50%（与充能基础 100% 同理），miao 面板已包含它们。
+  // gcsim 除了基础 5%/50%/100%，还会自动叠加角色突破属性（如安娜 CD+38.4%、阿罗夏 ER+26.67%）。
+  const cr = (a.cpct || 0) - 5 - (wSub.cpct || 0) - growPct('cpct')
+  const cd = (a.cdmg || 0) - 50 - (wSub.cdmg || 0) - growPct('cdmg')
+  const er = (a.recharge || 0) - 100 - (wSub.recharge || 0) - growPct('recharge')
+  const em = (a.mastery || 0) - (wSub.mastery || 0) - growPct('mastery') - growPct('em')
   if (cr > 0) out.push(`cr=${pct(cr)}`)
   if (cd > 0) out.push(`cd=${pct(cd)}`)
   if (er > 0) out.push(`er=${pct(er)}`)
@@ -274,6 +422,8 @@ export const CHAR_MAP = {
   菲林斯: 'flins', 兹白: 'zibai', 杜林: 'durin', 阿罗夏: 'alyosha', 奈芙尔: 'nefer',
   菈乌玛: 'lauma', 莉奈娅: 'linnea', 叶洛亚: 'illuga', 桑多涅: 'sandrone',
   布伦妮: 'prune', 法尔伽: 'varka',
+  // 本机打补丁的 v2.52.1+patched 已实现 7.3 新角色；仅别名映射，默认循环仍需专门校验。
+  安娜丝塔夏: 'anastasya', 安娜斯塔夏: 'anastasya', 达妮卡: 'danica', 丹妮卡: 'danica', 米提亚: 'mitya',
   // gcsim 已实装、此前漏映射的一批（补上即可直接走 gcsim 路径）
   伊法: 'ifa', 克洛琳德: 'clorinde', 凯亚: 'kaeya', 埃洛伊: 'aloy', 基尼奇: 'kinich',
   塔利雅: 'dahlia', 烟绯: 'yanfei', 爱诺: 'aino', 玛拉妮: 'mualani', 瓦雷莎: 'varesa',
@@ -282,8 +432,7 @@ export const CHAR_MAP = {
   // 帧数据从其源码解析后并入 data/gcsim-frames.json
   卡齐娜: 'kachina', 莉奈娅: 'linnea', 奈芙尔: 'nefer',
   洛恩: 'lohen', 沃雅妮莎: 'vodyanitsa', 薇斯纳: 'vesna',
-  // 7.4 新角色（安娜丝塔夏/达妮卡/萍末/青枰）gcsim v2.51 主线未实装、也不在 kirara-sim 帧数据里，
-  // 故意不写进 CHAR_MAP：让轴计算按「未支持」回退到 miao / 独立引擎（calc73 已补 7.4 数据）
+  // 其他本地模型尚无可靠 gcsim 映射/帧序列时，继续走未支持回退，勿据角色数据表推断引擎支持。
 }
 
 /** 中文角色名 → gcsim 名 */

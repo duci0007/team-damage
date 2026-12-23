@@ -1,0 +1,45 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { wrapEnergyAwareLoop } from '../model/axis-gcsim.js'
+
+test('long axis loops until the frame limit and guards burst/skill readiness', () => {
+  const source = [
+    'active anastasya;',
+    'anastasya skill[hold=1], attack:5, burst, attack, attack, skill:3;',
+    'active odette;',
+    'odette skill, burst, skill;',
+  ].join('\n')
+  const { scriptBody, hasEnergyGuards } = wrapEnergyAwareLoop(source, 120)
+  assert.equal(hasEnergyGuards, true)
+  assert.match(scriptBody, /^active anastasya;\nwhile f\(\) < 7200 \{/)
+  // 长按 E 要看普通 E 的 CD（不能只看 skill.ready，否则解封窗口会误判导致 Q 变成慈爱形态）。
+  assert.match(scriptBody, /if \.anastasya\.skill\.cd == 0 && \.anastasya\.edict == 0 \{\n\s+anastasya skill\[hold=1\];/)
+  assert.match(scriptBody, /if \.anastasya\.burst\.ready && \.anastasya\.blessing == 2 \{\n\s+anastasya burst;/)
+  // Q 只差 <=3 秒冷却时先等，避免每两轮才放一次永夜将明。
+  assert.match(scriptBody, /while \.anastasya\.burst\.cd > 0 && \.anastasya\.blessing == 2 && f\(\) < 7200/)
+  // 普攻后的 E 只在解封特殊 E 可用时释放，不能退化成点 E 进慈爱。
+  assert.match(scriptBody, /if \.anastasya\.edict != 0 && \.anastasya\.skill\.ready \{\n\s+anastasya skill:3;/)
+  assert.match(scriptBody, /if \.odette\.skill\.ready \{\n\s+odette skill;/)
+  assert.match(scriptBody, /if \.odette\.burst\.ready \{\n\s+odette burst;/)
+  // 不依赖 Q 的后续普攻仍应无条件执行；Q 被跳过后由后续 E/下一轮继续充能重试。
+  assert.match(scriptBody, /\n  anastasya attack, attack;\n/)
+  assert.match(scriptBody, /\n  wait\(1\);\n\}/)
+  // 循环体内不能有 active 语句，否则 gcsim 报 no prefix parse function for active。
+  assert.ok(!/^  active /m.test(scriptBody))
+})
+
+test('bracketed action parameters with commas are preserved', () => {
+  const { scriptBody } = wrapEnergyAwareLoop('active mavuika;\nmavuika charge[hold=6, final=1], burst;', 120)
+  assert.match(scriptBody, /mavuika charge\[hold=6, final=1\];/)
+  assert.match(scriptBody, /if \.mavuika\.burst\.ready/)
+})
+
+test('Danica long axis expands anchor, anchor attacks and Will to Purge blocks', () => {
+  const { scriptBody } = wrapEnergyAwareLoop('active danica;\ndanica skill, burst;', 120)
+  assert.match(scriptBody, /if \.danica\.anchor == 0 \{\n\s+if \.danica\.skill\.ready \{ danica skill; \}/)
+  assert.match(scriptBody, /if \.danica\.anchor \{\n\s+danica attack:4;\n\s+if \.danica\.will >= 100 \{ danica skill; \}/)
+  assert.match(scriptBody, /if \.danica\.burst\.ready \{ danica burst; \}/)
+  // Q 之后清扫者形态回满心意，再来一次荡除之志。
+  assert.match(scriptBody, /if \.danica\.will >= 100 \{ danica skill; \}\n  if \.anastasya|if \.danica\.will >= 100 \{ danica skill; \}\n  wait\(1\);/)
+  assert.ok(!/danica skill, burst;/.test(scriptBody))
+})

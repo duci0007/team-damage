@@ -16,13 +16,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
-import { runSim, runIterations, runDualCaliber, isSupported, getGcsim, rewriteOptions } from './gcsim-runner.js'
-import { runEngine } from './gcsim-engine.js'
+import { runSim, runIterations, runDualCaliber, getGcsim, rewriteOptions } from './gcsim-runner.js'
+import { runEngine, canRun } from './gcsim-engine.js'
 import { buildAutoRotation, actionDuration } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
 import { buffZh, formatMod } from './buff-zh.js'
-import { simulatePolestarStacks, stacksToMult } from './stellar-condcut.js'
+import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
 /** 插件根目录：不依赖 process.cwd()，从任何目录启动都能找到资源 */
@@ -139,12 +139,19 @@ export function stripGlobalLines (script, { keepEnergy = true } = {}) {
 export function actionToGcsim (action) {
   const a = String(action || '').trim()
   if (!a) return null
+  const repeated = /^(E|战技|普攻|A)\s*[×xX]\s*(\d+)$/i.exec(a)
+  if (repeated) {
+    const count = Math.min(12, Math.max(1, Number(repeated[2])))
+    const token = /^(?:E|战技)$/i.test(repeated[1]) ? 'skill' : 'attack'
+    return Array(count).fill(token).join(', ')
+  }
   if (/^(E|战技)$/i.test(a)) return 'skill'
   if (/^(Q|爆发)$/i.test(a)) return 'burst'
   if (/^(EE|战技×2|战技x2|E×2)$/i.test(a)) return 'skill, skill'
   if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
   // 透传方括号参数（如 charge[frames=181] / charge[beams=2]，桑多涅 KQM 官方手法）
   const param = /\[([^\]]+)\]/.exec(a)
+  if (/长按/.test(a) && param) return `skill[${param[1]}]`
   if (/重击|charge/i.test(a)) return param ? `charge[${param[1]}]` : 'charge'
   if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
   // 魈等角色：gcsim 的 plunge 需先 jump 且动作名是 low_plunge/high_plunge（裸 plunge 未实现）
@@ -175,6 +182,7 @@ export async function buildCharSections (calcable) {
   const lines = []
   const unsupported = []
   const charMap = {}
+  const warnings = []
   for (const m of calcable) {
     const gName = toGcsimChar(m.name)
     if (!gName) { unsupported.push(m.name); continue }
@@ -183,24 +191,134 @@ export async function buildCharSections (calcable) {
     //   而 data/gcsim-supported.json 是旧 WASM 的 113 角色清单，不含它们。
     // 这里用 gcsim-engine.canRun 统一判断（exe 优先、wasm 兜底），
     // 否则木偶队会被误判「WASM 未实装」而静默回退 miao。
-    const { canRun } = await import('./gcsim-engine.js')
     if (!await canRun(gName)) { unsupported.push(m.name); continue }
     // charSection 需要 { av, char, sets, name }；有校准结果时直接用它
     const sec = charSection(
       { char: m.char, av: m.av, sets: m.sets, name: m.name },
-      { calibratedStats: calibratedStats?.[m.name] || null },
+      { calibratedStats: calibratedStats?.[m.name] || null, warnings },
     )
     if (!sec.length) { unsupported.push(m.name); continue }
     lines.push(...sec, '')
     charMap[m.name] = gName
   }
-  return { lines, unsupported, charMap }
+  return { lines, unsupported, charMap, warnings }
+}
+
+/** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */
+function splitActionTokens (text) {
+  const out = []
+  let cur = ''
+  let depth = 0
+  for (const ch of String(text || '')) {
+    if (ch === '[' || ch === '(') depth++
+    else if ((ch === ']' || ch === ')') && depth > 0) depth--
+    if (ch === ',' && depth === 0) {
+      if (cur.trim()) out.push(cur.trim())
+      cur = ''
+    } else cur += ch
+  }
+  if (cur.trim()) out.push(cur.trim())
+  return out
+}
+
+/**
+ * 把一轮简单动作脚本包成按帧计时的长轴 while 循环：
+ *   - 循环直到 `f()` 到达轴长帧数，不再用固定轮数导致尾段空转；
+ *   - 每个 `burst` 改为 `if .<char>.burst.ready { ... }`，能量不足只跳过该 Q，
+ *     同一行后续的 E / 普攻/技能仍会继续执行；
+ *   - 下一轮队友 E 产球后会再次尝试 Q；低贡献角色的 Q 未就绪时自然跳过。
+ */
+export function wrapEnergyAwareLoop (scriptBody, durationSec) {
+  const lines = []
+  let firstActive = ''
+  let danicaExpanded = false
+  for (const raw of String(scriptBody || '').split(/\r?\n/)) {
+    const t = raw.trim()
+    if (!t) continue
+    const am = /^active\s+([a-z_][a-z0-9_]*)\s*;\s*$/i.exec(t)
+    if (am) { if (!firstActive) firstActive = am[1]; continue }
+    const m = /^([a-z_][a-z0-9_]*)\s+(.+?);?\s*$/i.exec(t)
+    if (!m) { lines.push(t); continue }
+    const char = m[1].toLowerCase()
+    const actions = splitActionTokens(m[2].replace(/;\s*$/, ''))
+    if (!actions.length || !actions.every(a => /^[a-z_]+(?:\[[^\]]*\])?(?::\d+)?$/i.test(a))) {
+      lines.push(t)
+      continue
+    }
+    // 达妮卡：E 只负责放锚，真正的爆发在「涤尘的心意」满 100 后按 E 触发荡除之志。
+    // 固定 E/Q 会把她的高倍率特殊 E 整段吞掉（截图里 120s 只有护持之志 ×3、没有荡除之志）。
+    // 用 gcsim 的 anchor/will 条件自适应：无锚先补 E；有锚就普攻锚击 4 次攒满，
+    // 再放荡除之志 → Q（清扫者形态回满心意）→ 第二次荡除之志。
+    if (char === 'danica' && !danicaExpanded && actions.some(a => /^burst/i.test(a)) && actions.some(a => /^skill/i.test(a))) {
+      lines.push(
+        '  if .danica.anchor == 0 {',
+        '    if .danica.skill.ready { danica skill; }',
+        '  }',
+        '  if .danica.anchor {',
+        '    danica attack:4;',
+        '    if .danica.will >= 100 { danica skill; }',
+        '  }',
+        '  if .danica.burst.ready { danica burst; }',
+        '  if .danica.will >= 100 { danica skill; }',
+      )
+      danicaExpanded = true
+      continue
+    }
+    // 安娜丝塔夏：`skill[hold=1]` 的 .skill.ready 会用 p=nil 检查，
+    // 解封窗口内即使长按 E 在 CD 也会返回 true，导致长 E 被跳过、Q 掉进慈爱形态（致新世界）。
+    // 因此长按 E 单独看普通 E 的 CD；Q 只在荣耀加护下释放；普攻后的 E 只在解封特殊 E 可用时释放。
+    const anaHonor = char === 'anastasya' && actions.some(a => /^skill\[[^\]]*hold\s*=\s*[1-9]/.test(a))
+    let pending = []
+    const flush = () => {
+      if (pending.length) { lines.push(`  ${char} ${pending.join(', ')};`); pending = [] }
+    }
+    for (const action of actions) {
+      const isBurst = /^burst(?:\[[^\]]*\])?$/i.test(action)
+      const isSkill = /^skill(?:\[[^\]]*\])?(?::\d+)?$/i.test(action)
+      const isHoldSkill = /^skill\[[^\]]*hold\s*=\s*[1-9]/i.test(action)
+      let cond = null
+      if (anaHonor) {
+        if (isBurst) cond = '.anastasya.burst.ready && .anastasya.blessing == 2'
+        else if (isHoldSkill) cond = '.anastasya.skill.cd == 0 && .anastasya.edict == 0'
+        else if (isSkill) cond = '.anastasya.edict != 0 && .anastasya.skill.ready'
+      }
+      if (!cond) {
+        if (isBurst) cond = `.${char}.burst.ready`
+        else if (isSkill) cond = `.${char}.skill.ready`
+      }
+      if (cond) {
+        flush()
+        // 荣耀形态下 Q 是主要爆发；若只差 1~3 秒冷却，先等 Q 而不是直接跳过
+        // （否则每两轮才放一次 Q，120s 的满命女皇会白白损失一半爆发窗口）。
+        if (anaHonor && isBurst) {
+          lines.push(
+            '  if .anastasya.blessing == 2 && .anastasya.burst.cd > 0 && .anastasya.burst.cd <= 180 {',
+            '    while .anastasya.burst.cd > 0 && .anastasya.blessing == 2 && f() < 7200 {',
+            '      wait(1);',
+            '    }',
+            '  }',
+          )
+        }
+        lines.push(`  if ${cond} {`, `    ${char} ${action};`, '  }')
+      } else {
+        pending.push(action)
+      }
+    }
+    flush()
+  }
+  const frames = Math.max(1, Math.round(Number(durationSec) * 60))
+  return {
+    // 末尾 wait(1) 保证即使所有受保护动作都在冷却，循环也能推进 1 帧，避免空转。
+    scriptBody: `${firstActive ? `active ${firstActive};\n` : ''}while f() < ${frames} {\n${lines.join('\n')}\n  wait(1);\n}`,
+    hasEnergyGuards: lines.some(line => line.includes('.burst.ready')),
+  }
 }
 
 /**
  * 自动拼轴 + 排列搜索（「拉表式」自动排手法，零 AI 零 token）：
- * 主C 固定末位，其余角色全排列（4人队 = 6 种），每个候选序真实仿真 1 迭代，
- * 取 DPS 最高的出场序再正式产出脚本。排列失败（无主C/实跑全败）回退默认序。
+ * 主C 固定末位，其余角色全排列（4人队 = 6 种），每个候选序真实仿真多迭代，
+ * 取期望 DPS 最高的出场序再正式产出脚本。多迭代可降低暴击随机性造成的误排序。
+ * 排列失败（无主C/实跑全败）回退默认序。
  *
  * @param {string[]} names 成员中文名
  * @param {Object} frames gcsim 帧数据
@@ -208,8 +326,12 @@ export async function buildCharSections (calcable) {
  * @param {Object} o { warnings, enemyLv }
  * @returns {{ scriptBody, rotationText, totalSec } | null}
  */
-async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100 } = {}) {
+async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null } = {}) {
   const rots = await import('./rotations.js')
+  const genericNames = names.filter(name => !rots.CHAR_ROTATIONS[name])
+  if (genericNames.length) {
+    warnings.push(`默认手法未收录：${genericNames.join('、')} 使用通用 E/Q 兜底；该队仍可模拟，但结果不是已核实的最优手法。`)
+  }
   const orders = rots.enumerateOrders(names)
   // 无法枚举（无主C/多主C）→ 直接用默认启发式序
   if (!orders || orders.length <= 1) {
@@ -221,33 +343,46 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
       totalSec: auto.totalSec,
     }
   }
-  // 每个候选序拼轴 → 完整脚本 → 1 迭代实跑（失败者淘汰）
-  let best = null
-  let bestDps = -1
-  const tried = []
-  for (const order of orders) {
+  // 每个候选序拼轴 → 完整脚本 → 多迭代实跑（失败者淘汰），Top 2 再高迭代复验。
+  const ORDER_PROBE_ITERATIONS = 20
+  const ORDER_CONFIRM_ITERATIONS = 100
+  const longDur = Number(duration) > 0 ? Number(duration) : null
+  const orderResults = []
+  const evaluateOrder = async (order, iterationCount) => {
     const auto = rots.buildAutoRotation(names, frames, { order })
-    if (!auto.segs.length) continue
-    const body = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings: [] })
-    // probe 必须带 duration：不传 gcsim 默认跑 90s，轴只有 ~25s 时 DPS 被
-    // 稀释 3 倍多（排名仍公平——分母相同——但日志数字会严重误导）。
-    // 各候选轴长由同一批动作拼出，长度几乎一致，按各自轴长取 DPS 对比。
+    if (!auto.segs.length) return null
+    let body = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings: [] })
+    // 长轴不能只看单轮探针（短循环里角色能量/形态完全不同，实测会选错顺序）。
+    // 只要请求轴长超过单轮1.5倍，候选序也用相同轴长+能量/形态条件包装来比 DPS。
+    const isLong = longDur && longDur > auto.totalSec * 1.5
+    if (isLong) body = wrapEnergyAwareLoop(body, longDur).scriptBody
+    const probeDur = isLong ? longDur : auto.totalSec
     const probe = [
-      `options iteration=1 workers=1 swap_delay=12 duration=${auto.totalSec};`, '',
+      // 注意：当前 gcsim exe 不接受 options seed（会报 unrecognized option specified: seed），
+      // 不能为了“可复现”加该参数，否则全部候选序实跑失败后退回默认序。
+      `options iteration=${iterationCount} workers=1 swap_delay=12 duration=${probeDur};`, '',
       ...charLines,
       `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`, '',
       body,
     ].join('\n')
-    let dps = -1
     try {
-      const r = await runEngine(probe, { iterations: 1 })
-      const d = r?.stats?.dps?.mean ?? r?.stats?.dps ?? r?.raw?.statistics?.dps?.mean
-      if (Number.isFinite(Number(d))) dps = Number(d)
-    } catch { /* 保持 -1 淘汰 */ }
-    tried.push(`${order.join('→')}: ${dps >= 0 ? Math.round(dps).toLocaleString() : '失败'}`)
-    if (dps > bestDps) { bestDps = dps; best = { order, auto, body } }
+      const r = await runEngine(probe, { iterations: iterationCount })
+      const rawDps = r?.stats?.dps?.mean ?? r?.stats?.dps ?? r?.raw?.statistics?.dps?.mean
+      if (rawDps == null || rawDps === '' || !Number.isFinite(Number(rawDps)) || Number(rawDps) <= 0) return null
+      return { dps: Number(rawDps), auto, body }
+    } catch { return null }
   }
-  if (!best) {
+  let best = null
+  const tried = []
+  for (const order of orders) {
+    const result = await evaluateOrder(order, ORDER_PROBE_ITERATIONS)
+    tried.push(`${order.join('→')}: ${result ? Math.round(result.dps).toLocaleString() : '失败'}`)
+    if (result) {
+      const candidate = { order, ...result }
+      orderResults.push(candidate)
+    }
+  }
+  if (!orderResults.length) {
     // 全排列实跑失败（如面板/动作映射问题）→ 回退默认序的拼轴结果，让后续流程报真实错误
     const auto = rots.buildAutoRotation(names, frames)
     if (!auto.segs.length) return null
@@ -258,7 +393,17 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
       totalSec: auto.totalSec,
     }
   }
-  warnings.push(`排列搜索：${orders.length} 个候选出场序逐一实跑，最优「${best.order.join('→')}」DPS ${Math.round(bestDps).toLocaleString()}`)
+  // Top 2 复验，避免 20 次样本的偶然差异决定最终方案。
+  // 从首轮结果保留 top-k 候选本体，只额外复验，不重复花初筛预算。
+  const top = orderResults.sort((a, b) => b.dps - a.dps)
+  let confirmedBest = null
+  for (const candidate of top.slice(0, 2)) {
+    const confirmed = await evaluateOrder(candidate.order, ORDER_CONFIRM_ITERATIONS)
+    if (confirmed && (!confirmedBest || confirmed.dps > confirmedBest.dps)) confirmedBest = { order: candidate.order, ...confirmed }
+  }
+  // 只比较相同复验预算的结果；复验全失败才退回首轮 top-1。
+  best = confirmedBest || top[0]
+  warnings.push(`排列搜索：${orders.length} 序初筛 ${ORDER_PROBE_ITERATIONS} 次，Top ${Math.min(2, top.length)} 复验 ${ORDER_CONFIRM_ITERATIONS} 次；最优「${best.order.join('→')}」DPS ${Math.round(best.dps).toLocaleString()}`)
   warnings.push(...tried.map(t => `  ${t}`))
   return {
     scriptBody: segsToGcsimScript(best.auto.segs.map(s => [s[0], s[1]]), { warnings }),
@@ -286,13 +431,14 @@ export async function runGcsimAxis ({
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
   dualCaliber = false, onProgress = null,
 }) {
-  const { lines: charLines, unsupported, charMap } = await buildCharSections(calcable)
+  const { lines: charLines, unsupported, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
   if (unsupported.length) {
     return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
   }
   const names = calcable.map(m => m.name)
   /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
   const warnings = []
+  warnings.push(...gearWarnings)
 
   // ── 手法 ──
   let scriptBody = ''
@@ -368,7 +514,7 @@ export async function runGcsimAxis ({
     // ② 自动排轴：按角色默认手法 + 排列搜索挑最优出场序（KQM 已套用时跳过）
     if (!kqmApplied) {
       const frames = await loadFrames()
-      const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv })
+    const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv, duration })
       if (!auto) return { ok: false, reason: '无法拼出手法' }
       scriptBody = auto.scriptBody
       rotationText = auto.rotationText
@@ -392,12 +538,12 @@ export async function runGcsimAxis ({
   //   interval=120,180（2-3 秒 1 球）  → 526 万（接近实战：4 人轮流产球）
   // 实战 4 人队各角色 E 轮流产球，平均 2~3 秒 1 颗，取 120,180。
   const energyLine = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
-  // ── 轴长 > 单轮时长时，把手法包进 for 循环反复执行 ──
-  // 否则 duration=120 但手法只有 21.84s，后 98 秒全是空转，
-  // 总伤会低到离谱（实测 8.2 万 vs 循环后数百倍）。
-  // ⚠️ gcsim 的循环是 **JS 风格**，不是 Go 风格：
-  //   正确：for let i=0; i<5; i=i+1 { ... }
-  //   错误：for i := 0; i < 5; i += 1 { ... }  → expecting { after for
+  // ── 长轴：用 while f() < 轴长帧 循环，直到整段时间结束 ──
+  // 旧实现按单轮×1.15 取整，120s 只排 4 轮（约96.9s），后面 23s 空转；
+  // 现在按真实帧计时持续续轮，第 5 轮会继续排到 120s 截止。
+  // 每个 burst 都用 `.char.burst.ready` 做条件：能量/冷却不足时只跳过这次 Q，
+  // 继续该角色的 E/普攻，并在下一轮由队友 E 产球后再次尝试 Q。
+  // 低贡献角色的 Q 在未就绪时自然跳过，不阻塞主要输出。
   //
   // ⚠️ 三种情况**不能**自动包循环：
   //   ① 用户 rawScript（自己可能已有循环）
@@ -410,33 +556,9 @@ export async function runGcsimAxis ({
   if (useDur && useDur > 0 && scriptBody && !skipWrap) {
     const oneLoop = autoDur || null
     if (oneLoop && oneLoop > 0 && useDur > oneLoop * 1.5) {
-      // 循环次数留余量：gcsim 里动作会因 CD/能量不足被跳过或排队，
-      // 实际耗时可能超过理论单轮时长。取 floor(轴长/单轮) 会顶满，
-      // 多轮叠加后动作数爆炸，gcsim 在 duration 截止时报校验错
-      // （实测 9 轮 × 12 动作 → ln3 expecting ; ）。
-      // 这里按 1.15 倍保守折算，宁可少跑一轮也不报错。
-      const loops = Math.max(1, Math.floor(useDur / (oneLoop * 1.15)))
-      // ⚠️ `active` 不能出现在 for 循环体内（gcsim: no prefix parse function for active）。
-      // 必须把整轮手法里的 active 行提到循环外，只把动作行留在循环里。
-      // 做法：给每行补上「此前最后一条 active」作为隐式前提，循环体只保留动作。
-      const srcLines = scriptBody.split('\n')
-      let lastActive = ''
-      const bodyLines = []
-      // 循环外必须先有一个 active（gcsim: config does not contain active char）
-      let firstActive = ''
-      for (const ln of srcLines) {
-        const am = /^\s*active\s+(\w+)\s*;\s*$/.exec(ln)
-        if (am) { lastActive = am[1]; if (!firstActive) firstActive = am[1]; continue }
-        if (!ln.trim()) continue
-        const act = /^\s*(\w+)\s+(.+)$/.exec(ln)
-        if (act && lastActive && act[1] !== lastActive) {
-          bodyLines.push(`active ${act[1]};`)
-          lastActive = act[1]
-        }
-        bodyLines.push(ln)
-      }
-      scriptBody = `${firstActive ? `active ${firstActive};\n` : ''}for let i=0; i<${loops}; i=i+1 {\n${bodyLines.join('\n')}\n}`
-      warnings.push(`轴长 ${useDur}s ÷ 单轮 ${oneLoop}s → 循环 ${loops} 次`)
+      const wrapped = wrapEnergyAwareLoop(scriptBody, useDur)
+      scriptBody = wrapped.scriptBody
+      warnings.push(`长轴 ${useDur}s（单轮约 ${oneLoop}s）：while 循环续排到时间结束；Q 能量不足时自动跳过并在后续轮次重试`)
     }
   }
 
@@ -653,7 +775,8 @@ export async function runGcsimAxis ({
     total: totalMean,
     dps: dpsMean,
     durationSec,
-    members: members.filter(m => m.total > 0),
+    // 保留全队成员，输出为 0 的辅助也不能从卡片里消失。
+    members,
     abilityRows,
     hitLog,
     stellar,
@@ -690,7 +813,7 @@ export async function runGcsimAxis ({
     out.fullCrit = {
       total: cst.total_damage?.mean ?? 0,
       dps: cst.dps?.mean ?? 0,
-      members: cMembers.filter(m => m.total > 0),
+      members: cMembers,
       distribution: cst.total_damage ? {
         min: cst.total_damage.min, max: cst.total_damage.max,
         mean: cst.total_damage.mean, sd: cst.total_damage.sd,
