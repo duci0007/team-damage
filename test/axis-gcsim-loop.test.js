@@ -44,7 +44,7 @@ test('Danica long axis expands anchor, anchor attacks and Will to Purge blocks',
   assert.ok(!/danica skill, burst;/.test(scriptBody))
 })
 
-test('Danica as sub-DPS stays off-field: anchor E only, Q after main DPS fills Will', () => {
+test('Danica as sub-DPS stays off-field: anchor E only, Q can open via C2 guard or after main DPS fills Will', () => {
   const source = [
     'active danica;',
     'danica skill, burst;',
@@ -55,14 +55,17 @@ test('Danica as sub-DPS stays off-field: anchor E only, Q after main DPS fills W
   assert.match(scriptBody, /if \.danica\.anchor == 0 \{\n\s+if \.danica\.skill\.ready \{ danica skill; \}/)
   assert.doesNotMatch(scriptBody, /danica attack/)
   assert.doesNotMatch(scriptBody, /if \.danica\.will >= 100 \{ danica skill; \}/)
-  // Q 必须排到循环末尾：等安娜的冰命中把心意攒满并触发护持之志后再切达妮卡入场。
+  // 首位先手：C2 开局护持之志（form==1）或已攒满心意时先 Q，让女皇第一轮就吃加攻。
+  assert.match(scriptBody, /if \.danica\.anchor && \.danica\.burst\.ready && \.danica\.form == 1 \{\n\s+danica burst;/)
+  assert.match(scriptBody, /if \.danica\.anchor && \.danica\.burst\.ready && \.danica\.will >= 100 \{\n\s+danica burst;/)
+  // 循环末尾保留兜底：若首位刚补锚/心意未满，等安娜命中攒满后再切她入场护持+Q。
   const lastAna = scriptBody.lastIndexOf('anastasya')
-  const danicaQ = scriptBody.lastIndexOf('if .danica.burst.ready')
+  const danicaQ = scriptBody.lastIndexOf('if .danica.anchor && .danica.burst.ready && .danica.will >= 100')
   assert.ok(lastAna > 0 && danicaQ > lastAna, 'Danica Q should be after the main DPS block')
-  assert.match(scriptBody, /if \.danica\.burst\.ready \{\n\s+danica burst;\n\s+\}\n\s+wait\(1\);/)
+  assert.match(scriptBody, /if \.danica\.anchor && \.danica\.burst\.ready && \.danica\.will >= 100 \{\n\s+danica burst;\n\s+\}\n\s+wait\(1\);/)
 })
 
-test('Danica sub-DPS rotation text shows Q after the others, not E→Q immediately', () => {
+test('Danica sub-DPS rotation text marks opening anchor and guarded burst', () => {
   const auto = {
     timeline: [
       { char: '达妮卡', action: 'E' },
@@ -74,6 +77,11 @@ test('Danica sub-DPS rotation text shows Q after the others, not E→Q immediate
   }
   assert.equal(
     formatRotationText(auto, { danicaOffField: true }),
+    '达妮卡E（放锚） → 达妮卡Q（护持之志后） → 安娜丝塔夏E长按[hold=1] → 安娜丝塔夏普攻×5 → 安娜丝塔夏Q',
+  )
+  // C0 没有开局护持之志：先手 E 后不能立即 Q，显示应把 Q 放到其他人之后。
+  assert.equal(
+    formatRotationText(auto, { danicaOffField: true, danicaC2: false }),
     '达妮卡E（放锚后下场） → 安娜丝塔夏E长按[hold=1] → 安娜丝塔夏普攻×5 → 安娜丝塔夏Q → 达妮卡Q（其他人打完后护持之志切入）',
   )
   // 达妮卡自己主C时仍保留前台 E→Q/锚击循环的显示顺序。

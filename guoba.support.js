@@ -235,37 +235,6 @@ const schemas = [
     component: 'Switch',
   },
   {
-    field: 'display.showHitLog',
-    label: '显示逐击伤害',
-    bottomHelpMessage: 'gcsim 单次取样得到的每一击明细',
-    component: 'Switch',
-  },
-  {
-    field: 'display.hitLogWithBuffs',
-    label: '逐击显示生效增益',
-    bottomHelpMessage: '每击下方标注乘区（倍率/增伤/暴击/防御/抗性/反应）与该击生效的 buff',
-    component: 'Switch',
-  },
-  {
-    field: 'display.hitLogSort',
-    label: '逐击排序方式',
-    bottomHelpMessage: 'time = 按时间（推荐，能看轴内节奏）；damage = 按伤害降序',
-    component: 'Select',
-    componentProps: {
-      options: [
-        { label: '按时间', value: 'time' },
-        { label: '按伤害降序', value: 'damage' },
-      ],
-    },
-  },
-  {
-    field: 'display.hitLogLimit',
-    label: '逐击显示条数',
-    bottomHelpMessage: '太多会让卡片过长，默认 40',
-    component: 'InputNumber',
-    componentProps: { min: 5, max: 500, step: 5 },
-  },
-  {
     field: 'display.showTimeline',
     label: '显示伤害时间分布',
     bottomHelpMessage: '每 0.5s 一段的柱状图',

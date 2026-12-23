@@ -247,9 +247,10 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
       continue
     }
     // 达妮卡：
-    //  · 队内有其他主C（后台副C）：E 只放锚；前台冰/雷命中自动触发锚点协同并攒心意，
-    //    心意满后切她入场触发护持之志（皇家护卫）再 Q，给全队攻击加成。Q 放到循环末尾，
-    //    等主C命中把心意攒满后再切她入场。不站场打锚击、不放荡除之志。
+    //  · 队内有其他主C（后台副C）：E 只放锚，不站场打锚击、不放荡除之志。
+    //    先手时若有 C2 开局护持之志（form==1）可直接在首位 Q，让主C第一轮就吃加攻；
+    //    普通轮次在首位若已攒满心意（will>=100）也会切入场护持之志再 Q；
+    //    若首位刚补锚/心意未满，Q 留给循环末尾（其他人打完后护持之志切入）。
     //  · 队内没有其他主C（达妮卡自己站场）：保留前台锚击×4 → 荡除之志（Cleaner）→ Q → 再次荡除之志。
     if (char === 'danica' && !danicaExpanded && actions.some(a => /^burst/i.test(a)) && actions.some(a => /^skill/i.test(a))) {
       if (danicaOffField) {
@@ -257,9 +258,15 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
           '  if .danica.anchor == 0 {',
           '    if .danica.skill.ready { danica skill; }',
           '  }',
+          '  if .danica.anchor && .danica.burst.ready && .danica.form == 1 {',
+          '    danica burst;',
+          '  }',
+          '  if .danica.anchor && .danica.burst.ready && .danica.will >= 100 {',
+          '    danica burst;',
+          '  }',
         )
         danicaOffFieldTail = [
-          '  if .danica.burst.ready {',
+          '  if .danica.anchor && .danica.burst.ready && .danica.will >= 100 {',
           '    danica burst;',
           '  }',
         ]
@@ -329,26 +336,30 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
   }
 }
 
-/**
- * 生成页面「手法」文本。短轴 timeline 把达妮卡写成 E→Q；
- * 后台副C的长轴实际把 Q 放在循环末尾（其他人打完 → 护持之志切入 → Q），
- * 所以这里同步把 Q 移到末尾并标注，避免显示成 E 后立刻 Q。
- */
-export function formatRotationText (auto, { danicaOffField = false } = {}) {
+/** 生成页面「手法」文本；后台副C的达妮卡 E 是放锚、Q 是护持之志（御前护卫）后的爆发。 */
+export function formatRotationText (auto, { danicaOffField = false, danicaC2 = true } = {}) {
   const items = auto?.timeline || []
   if (!danicaOffField) return items.map(s => `${s.char}${s.action}`).join(' → ')
-  const rest = []
-  const danicaQ = []
-  for (const s of items) {
-    if (s.char === '达妮卡' && /^Q$/i.test(String(s.action).trim())) {
-      danicaQ.push(s)
-      continue
+  // 无 C2（没有开局护持之志）时，先手 E 后首位无法立即 Q，实际 Q 落到其他人打完后；
+  // 文本也按真实顺序把 Q 移到末尾，避免误报第一轮已吃加攻。
+  if (danicaC2 === false) {
+    const rest = []
+    const qs = []
+    for (const s of items) {
+      const act = String(s.action).trim()
+      if (s.char === '达妮卡' && /^Q$/i.test(act)) { qs.push(s); continue }
+      const note = s.char === '达妮卡' && /^E$/i.test(act) ? '（放锚后下场）' : ''
+      rest.push(`${s.char}${s.action}${note}`)
     }
-    const note = s.char === '达妮卡' && /^E$/i.test(String(s.action).trim()) ? '（放锚后下场）' : ''
-    rest.push(`${s.char}${s.action}${note}`)
+    for (const _ of qs) rest.push('达妮卡Q（其他人打完后护持之志切入）')
+    return rest.join(' → ')
   }
-  for (const _ of danicaQ) rest.push('达妮卡Q（其他人打完后护持之志切入）')
-  return rest.join(' → ')
+  return items.map(s => {
+    const act = String(s.action).trim()
+    if (s.char === '达妮卡' && /^E$/i.test(act)) return '达妮卡E（放锚）'
+    if (s.char === '达妮卡' && /^Q$/i.test(act)) return '达妮卡Q（护持之志后）'
+    return `${s.char}${s.action}`
+  }).join(' → ')
 }
 
 /**
@@ -363,7 +374,7 @@ export function formatRotationText (auto, { danicaOffField = false } = {}) {
  * @param {Object} o { warnings, enemyLv }
  * @returns {{ scriptBody, rotationText, totalSec } | null}
  */
-async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null } = {}) {
+async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null, danicaC2 = true } = {}) {
   const rots = await import('./rotations.js')
   const genericNames = names.filter(name => !rots.CHAR_ROTATIONS[name])
   if (genericNames.length) {
@@ -372,16 +383,21 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
   // 有其他主C时达妮卡是后台副C；没有其他主C时才按前台 Cleaner 循环。
   const danicaOffField = names.some(n => n !== '达妮卡' && rots.roleOf(n) === 'dps')
   if (danicaOffField && names.includes('达妮卡')) {
-    warnings.push('达妮卡：队伍有其他主C，按后台副C处理——E 放锚 → 前台冰/雷命中触发协同并攒心意 → 切她入场护持之志 + Q；不站场锚击/荡除之志')
+    warnings.push('达妮卡：队伍有其他主C，按后台副C并首位先手——E 放锚；C2 开局护持之志/心意满后在首位 Q，让女皇第一轮就吃全队加攻；不站场锚击/荡除之志')
   }
-  const orders = rots.enumerateOrders(names)
+  let orders = rots.enumerateOrders(names)
+  // 达妮卡开大才给全队加攻：后台副C必须首位先手，让女皇第一轮就吃到攻击加成。
+  if (orders && danicaOffField && names.includes('达妮卡')) {
+    const first = orders.filter(o => o[0] === '达妮卡')
+    if (first.length) orders = first
+  }
   // 无法枚举（无主C/多主C）→ 直接用默认启发式序
   if (!orders || orders.length <= 1) {
-    const auto = rots.buildAutoRotation(names, frames)
+    const auto = rots.buildAutoRotation(names, frames, { order: orders?.[0] })
     if (!auto.segs.length) return null
     return {
       scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: formatRotationText(auto, { danicaOffField }),
+      rotationText: formatRotationText(auto, { danicaOffField, danicaC2 }),
       totalSec: auto.totalSec,
     }
   }
@@ -431,7 +447,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
     warnings.push(`排列搜索全部实跑失败（试了 ${tried.length} 个候选序），回退默认序`)
     return {
       scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: formatRotationText(auto, { danicaOffField }),
+      rotationText: formatRotationText(auto, { danicaOffField, danicaC2 }),
       totalSec: auto.totalSec,
     }
   }
@@ -449,7 +465,7 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
   warnings.push(...tried.map(t => `  ${t}`))
   return {
     scriptBody: segsToGcsimScript(best.auto.segs.map(s => [s[0], s[1]]), { warnings }),
-    rotationText: formatRotationText(best.auto, { danicaOffField }),
+    rotationText: formatRotationText(best.auto, { danicaOffField, danicaC2 }),
     totalSec: best.auto.totalSec,
   }
 }
@@ -480,6 +496,7 @@ export async function runGcsimAxis ({
   const names = calcable.map(m => m.name)
   // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环。
   const danicaOffField = names.some(n => n !== '达妮卡' && roleOf(n) === 'dps')
+  const danicaC2 = (calcable.find(m => m.name === '达妮卡')?.cons || 0) >= 2
   /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
   const warnings = []
   warnings.push(...gearWarnings)
@@ -558,7 +575,7 @@ export async function runGcsimAxis ({
     // ② 自动排轴：按角色默认手法 + 排列搜索挑最优出场序（KQM 已套用时跳过）
     if (!kqmApplied) {
       const frames = await loadFrames()
-    const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv, duration })
+    const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv, duration, danicaC2 })
       if (!auto) return { ok: false, reason: '无法拼出手法' }
       scriptBody = auto.scriptBody
       rotationText = auto.rotationText

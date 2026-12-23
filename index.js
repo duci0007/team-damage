@@ -1527,8 +1527,6 @@ function buildAxisView (result) {
       shareStack: d.showShareStack,
       members: d.showMembers,
       abilityRows: d.showAbilityRows,
-      hitLog: d.showHitLog,
-      hitLogWithBuffs: d.hitLogWithBuffs,
       timeline: d.showTimeline,
       histogram: d.showHistogram,
       sources: d.showSources,
@@ -1570,9 +1568,8 @@ function buildAxisView (result) {
     members: (result.members || []).map(m => ({
       name: m.name,
       face: memberFace(m.char),
-      // lolomi 风格：横幅立绘（gacha.webp）+ 侧头（side.webp）
-      splash: safeAsset(m.char?.imgs?.gacha || ''),
-      side: safeAsset(m.char?.imgs?.side || ''),
+      // miao-plugin 角色名片（card.webp），完整显示不裁切
+      card: safeAsset(m.char?.imgs?.card || m.char?.imgs?.splash || m.char?.imgs?.gacha || ''),
       elemZh: m.elemZh,
       elemCls: ELEM_CLS[m.elemZh] || 'hydro',
       accentColor: ELEM_COLOR[m.elemZh] || '#ffcf9a',
@@ -1638,70 +1635,6 @@ function buildAxisView (result) {
         note: `峰值 ${s.max} 层 / 均值 ${s.avg} 层，对应反应倍率 ×${s.mult.toFixed(2)}（4s 结算一次，上限 12 层，0.1s ICD 计层）`,
       }
     })(),
-    // 逐击伤害列表（gcsim 单次取样）：时间 / 角色 / 招式 / 这一击的伤害 / 生效增益
-    hitLog: (() => {
-      const h = result.hitLog
-      if (!h?.hits?.length) return null
-      const fmtT = t => (t == null ? '-' : `${t.toFixed(2)}s`)
-      const byDamage = d.hitLogSort === 'damage'
-      const limit = Math.max(1, Math.min(500, d.hitLogLimit || 40))
-      const sorted = [...h.hits].sort(byDamage
-        ? (a, b) => b.damage - a.damage                    // 按伤害降序
-        : (a, b) => (a.t ?? 0) - (b.t ?? 0))               // 按时间（默认）
-      return {
-        total: fmtInt(h.total),
-        count: h.hits.length,
-        shown: Math.min(limit, sorted.length),
-        sortLabel: byDamage ? '按伤害降序' : '按时间排序',
-        withBuffs: !!d.hitLogWithBuffs,
-        hits: sorted.slice(0, limit).map(x => ({
-          t: fmtT(x.t),
-          char: x.char,
-          title: x.title || x.ability,
-          damage: fmtInt(x.damage),
-          crit: x.crit,
-          shareText: (x.share * 100).toFixed(1) + '%',
-          // 乘区摘要：倍率 / 增伤 / 暴击 / 防御 / 抗性 / 反应
-          zones: x.zones
-            ? {
-                talent: `${(x.zones.talent * 100).toFixed(1)}%`,
-                bonus: `+${(x.zones.bonusDmg * 100).toFixed(0)}%`,
-                crit: `${(x.zones.critRate * 100).toFixed(0)}%/${(x.zones.critDmg * 100).toFixed(0)}%`,
-                defMod: `${(x.zones.defMod * 100).toFixed(0)}%`,
-                resMod: `${(x.zones.resMod * 100).toFixed(0)}%`,
-                react: x.zones.reactMult ? `×${x.zones.reactMult.toFixed(2)}` : '',
-                em: Math.round(x.zones.em),
-              }
-            : null,
-          // 生效增益（只列 status: added 的）。同名 mod 会由多个来源重复挂载
-          //（如天之美赐2pc + 4pc载体都加火伤），这里按 rawKey 合并并累加数值
-          buffs: (x.buffs || []).map(b => {
-            const merged = new Map()
-            for (const m of b.mods) {
-              const key = m.rawKey || m.label
-              const prev = merged.get(key)
-              if (prev) {
-                prev.raw += Number(m.rawNum) || 0
-                prev.value = fmtModValue(key, prev.raw, m.pct)
-              } else {
-                merged.set(key, {
-                  label: m.label,
-                  raw: Number(m.rawNum) || 0,
-                  pct: m.pct,
-                  value: m.value,
-                })
-              }
-            }
-            return {
-              name: b.name,
-              permanent: b.permanent,
-              mods: [...merged.values()].map(m => `${m.label}${m.value}`).join(' '),
-            }
-          }),
-          buffCount: (x.buffs || []).length,
-        })),
-      }
-    })(),
     // 伤害时间轴（每 0.5s 一段，用平方根缩放让低段也可见）
     timeline: (() => {
       const tl = result.timeline
@@ -1724,17 +1657,20 @@ function buildAxisView (result) {
       const h = result.histogram
       if (!h || !h.bins?.length) return null
       const maxC = Math.max(...h.bins.map(b => b.count)) || 1
-      // 只在柱子够高时标注次数，避免挤在一起
+      // 每根柱子标注次数；横轴每个节点直接标出该档 DPS 区间，不再只有一个总区间。
+      const manyBins = h.bins.length > 7
       return {
         iterations: h.iterations,
         mean: fmtInt(h.mean),
         sd: fmtInt(h.sd),
         range: `${fmtInt(h.min)} ~ ${fmtInt(h.max)}`,
+        rangeShort: `${fmtShort(h.min)} ~ ${fmtShort(h.max)}`,
         bins: h.bins.map(b => ({
-          label: fmtShort(b.lo),
+          axisLabel: manyBins ? fmtShort((b.lo + b.hi) / 2) : `${fmtShort(b.lo)}–${fmtShort(b.hi)}`,
+          axisTitle: `${fmtInt(b.lo)} ~ ${fmtInt(b.hi)} DPS`,
           count: b.count,
           h: Math.max(6, Math.round(b.count / maxC * 100)),
-          showLabel: b.count / maxC >= 0.35,
+          showLabel: b.count > 0,
         })),
       }
     })(),

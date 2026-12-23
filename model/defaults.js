@@ -46,10 +46,6 @@ export const DEFAULT_CONFIG = {
     showShareStack: true,   // 输出占比堆叠条
     showMembers: true,      // 角色卡（头像/武器/占比）
     showAbilityRows: true,  // 招式明细（每招 单次/次数/合计）
-    showHitLog: true,       // 逐击伤害列表
-    hitLogWithBuffs: true,  // 逐击列表里标注每击生效的增益
-    hitLogSort: 'time',     // time = 按时间排序 | damage = 按伤害降序
-    hitLogLimit: 40,        // 逐击列表最多显示多少条
     showTimeline: true,     // 伤害时间分布柱状图
     showHistogram: true,    // 模拟次数分布直方图
     showSources: false,     // 伤害来源排行（默认关：与招式明细重复）

@@ -86,11 +86,10 @@
       border-bottom: 1px solid rgba(255,180,110,.14);
     }
     .member .hero .art {
-      position: absolute; right: -12px; top: -34px; width: 300px; height: 210px;
-      background: center top / cover no-repeat;
-      -webkit-mask-image: linear-gradient(100deg, transparent 0%, #000 34%);
-      mask-image: linear-gradient(100deg, transparent 0%, #000 34%);
-      opacity: .92;
+      position: absolute; right: 0; top: 0; width: 270px; height: 118px;
+      background: right center / contain no-repeat;
+      border-radius: 0 14px 0 12px;
+      opacity: .96;
     }
     .member .hero .face {
       position: absolute; left: 14px; top: 16px; width: 86px; height: 86px;
@@ -166,29 +165,6 @@
     .rows .vv2 { flex: none; width: 92px; text-align: right; font-family: 'Number'; font-size: 14.5px; color: #ffd479; }
     .rows .r.head .vv2 { color: inherit; }
 
-    /* ── 逐击伤害 ── */
-    .hits { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
-    .hits .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
-    .hits .h .t { font-size: 14px; font-weight: 700; }
-    .hits .h .s { font-size: 11.5px; opacity: .55; font-family: 'Number'; }
-    .hits .hl { max-height: 470px; overflow: hidden; }
-    .hits .hr { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; line-height: 1.66; }
-    .hits .hr .tm { flex: none; width: 46px; font-family: 'Number'; font-size: 11.5px; opacity: .45; }
-    .hits .hr .ch { flex: none; width: 56px; opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hits .hr .ab { flex: 1; min-width: 0; opacity: .86; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hits .hr .cr { flex: none; font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: rgba(255,212,121,.16); color: #ffd479; }
-    .hits .hr .dv { flex: none; width: 76px; text-align: right; font-family: 'Number'; color: #fff; }
-    .hits .hr .sh { flex: none; width: 44px; text-align: right; font-family: 'Number'; font-size: 11.5px; opacity: .45; }
-    .hits .hz { display: flex; gap: 5px; flex-wrap: wrap; margin: 1px 0 0 53px; }
-    .hits .hz .zk { font-size: 10.5px; font-family: 'Number'; color: #c9a985; opacity: .78; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.05); }
-    .hits .hz .zk.hi { color: #ffd479; background: rgba(255,212,121,.12); }
-    .hits .hbuffs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0 53px; }
-    .hits .hbuffs .bf {
-      font-size: 10.5px; padding: 1px 6px; border-radius: 7px; line-height: 1.45;
-      background: rgba(255,195,122,.09); border: 1px solid rgba(255,195,122,.22); color: #a8e6d4;
-    }
-    .hits .hbuffs .bf i { font-style: normal; font-family: 'Number'; color: #ffd479; margin-left: 3px; }
-
     /* ── 图表 ── */
     .chart { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
     .chart .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
@@ -204,7 +180,8 @@
     .hg .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
     .hg .col > i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(255,190,130,.85), rgba(255,190,130,.25)); }
     .hg .col > em { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-style: normal; font-family: 'Number'; font-size: 10px; opacity: .7; white-space: nowrap; }
-    .hgx { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .45; margin-top: 3px; font-family: 'Number'; }
+    .hgx { display: flex; gap: 3px; margin-top: 4px; font-family: 'Number'; }
+    .hgx span { flex: 1; min-width: 0; text-align: center; font-size: 9.5px; opacity: .6; white-space: nowrap; }
 
     /* 伤害来源 */
     .sec-src { margin: 0 18px 14px; padding: 10px 14px; border-radius: 12px; background: rgba(20,12,6,.35); border: 1px solid rgba(255,180,110,.14); }
@@ -318,7 +295,7 @@
   {{each members m}}
   <div class="member m elem-{{m.elemCls}}">
     <div class="hero">
-      {{if m.splash}}<div class="art" style="background-image:url('{{_miao_path}}{{m.splash}}')"></div>{{/if}}
+      {{if m.card}}<div class="art" style="background-image:url('{{_miao_path}}{{m.card}}')"></div>{{/if}}
       <div class="face" style="background-image:url('{{_miao_path}}{{m.face}}')"></div>
       <div class="who">
         <div class="nm">{{m.name}}{{if m.cons > 0}}<span class="cons">{{m.cons}}命</span>{{/if}}</div>
@@ -392,43 +369,6 @@
   </div>
   {{/if}}
 
-  {{if show.hitLog && hitLog}}
-  <div class="hits">
-    <div class="h">
-      <span class="t">逐击伤害 · 单次取样（非期望，共 {{hitLog.count}} 击）</span>
-      <span class="s">该次合计 {{hitLog.total}} · {{hitLog.sortLabel}} · 显示前 {{hitLog.shown}} 击</span>
-    </div>
-    <div class="hl">
-      {{each hitLog.hits x}}
-      <div class="hr">
-        <span class="tm">{{x.t}}</span>
-        <span class="ch">{{x.char}}</span>
-        <span class="ab">{{x.title}}</span>
-        {{if x.crit}}<span class="cr">暴击</span>{{/if}}
-        <span class="dv">{{x.damage}}</span>
-        <span class="sh">{{x.shareText}}</span>
-      </div>
-      {{if show.hitLogWithBuffs && x.zones}}
-      <div class="hz">
-        <span class="zk">倍率 {{x.zones.talent}}</span>
-        <span class="zk">增伤 {{x.zones.bonus}}</span>
-        <span class="zk">暴击 {{x.zones.crit}}</span>
-        <span class="zk">防御 {{x.zones.defMod}}</span>
-        <span class="zk">抗性 {{x.zones.resMod}}</span>
-        {{if x.zones.react}}<span class="zk hi">反应 {{x.zones.react}}</span>{{/if}}
-        {{if x.zones.em}}<span class="zk">{{x.zones.em}} 精通</span>{{/if}}
-      </div>
-      {{/if}}
-      {{if show.hitLogWithBuffs && x.buffs.length > 0}}
-      <div class="hbuffs">
-        {{each x.buffs b}}<span class="bf" title="{{b.mods}}">{{b.name}}{{if b.mods}} <i>{{b.mods}}</i>{{/if}}</span>{{/each}}
-      </div>
-      {{/if}}
-      {{/each}}
-    </div>
-  </div>
-  {{/if}}
-
   {{if show.timeline && timeline}}
   <div class="chart">
     <div class="h">
@@ -448,14 +388,16 @@
   <div class="chart">
     <div class="h">
       <span class="t">DPS 分布（{{histogram.iterations}} 次模拟）</span>
-      <span class="s">均值 {{histogram.mean}} · 标准差 {{histogram.sd}}</span>
+      <span class="s">均值 {{histogram.mean}} · 标准差 {{histogram.sd}} · 区间 {{histogram.rangeShort}}</span>
     </div>
     <div class="hg">
       {{each histogram.bins b}}
-      <div class="col">{{if b.showLabel}}<em>{{b.count}}</em>{{/if}}<i style="height:{{b.h}}%"></i></div>
+      <div class="col" title="{{b.axisTitle}}">{{if b.showLabel}}<em>{{b.count}}</em>{{/if}}<i style="height:{{b.h}}%"></i></div>
       {{/each}}
     </div>
-    <div class="hgx"><span>{{histogram.range}}</span></div>
+    <div class="hgx">
+      {{each histogram.bins b}}<span title="{{b.axisTitle}}">{{b.axisLabel}}</span>{{/each}}
+    </div>
   </div>
   {{/if}}
 
