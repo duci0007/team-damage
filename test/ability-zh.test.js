@@ -25,6 +25,15 @@ const cases = {
   'Normal 1': '普通攻击2',
   'Normal 0 (hit 2)': '普通攻击1·第2击',
   'Storm Anchor Normal 1': '准雷定锚·普通攻击1',
+  'Gradient Detonation': '递变聚爆',
+  'Gradient Detonation (Stellar-Conduct)': '递变聚爆（星超导）',
+  'Analysis: Gradient Theory': '解析·递变之理',
+  'Principle: Variable Detection (Hold)': '律定·变量侦测（长按）',
+  'Detection Core: Steady State': '侦测炉心·稳态',
+  'Direct-Fire Mortar: Point-Blank Bombardment': '臼炮直射·抵近轰击',
+  'Thunderburst Shell': '雷霰重弹',
+  'Active Defense: Bastion Charge': '攻势防御·堡垒骤进',
+  'Focused Fire: Lightning Salvo': '火力焦点·雷霰急袭',
 }
 
 test('gcsim ability names are rendered in Chinese', () => {

@@ -55,6 +55,20 @@ export const ABILITY_ZH = {
   'Presto: Bluebird Finale (Final)': '疾板·苍羽一梦·最终段',
   'Daybreak Finale (C1)': '柔板·破晓终奏·1命额外',
   'Odette C4': '奥黛塔4命·协同攻击',
+  // ── 米提亚 ──
+  'Principle: Variable Detection (Tap)': '律定·变量侦测（点按）',
+  'Principle: Variable Detection (Hold)': '律定·变量侦测（长按）',
+  'Analysis: Gradient Theory': '解析·递变之理',
+  'Gradient Detonation': '递变聚爆',
+  'Detection Core: Steady State': '侦测炉心·稳态',
+  'Detection Core: Detonation': '侦测炉心·引爆',
+  'Detection Core: Gradient Beacon Consumption': '侦测炉心·信标消耗',
+  'The Isotopes Born of Decay (C4)': '衰变的同位素（4命）',
+  // ── 瓦列里 ──
+  'Active Defense: Bastion Charge': '攻势防御·堡垒骤进',
+  'Direct-Fire Mortar: Point-Blank Bombardment': '臼炮直射·抵近轰击',
+  'Focused Fire: Lightning Salvo': '火力焦点·雷霰急袭',
+  'Thunderburst Shell': '雷霰重弹',
   // ── 八重神子 ──
   'Sesshou Sakura Tick': '杀生樱',
   'Sesshou Sakura (Stellar-Conduct)': '杀生樱·星超导',
