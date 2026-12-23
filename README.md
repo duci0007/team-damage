@@ -57,12 +57,13 @@ Yunzai/
 | 后端 | 文件 | 优势 | 局限 |
 | --- | --- | --- | --- |
 | **exe**（推荐） | `bin/gcsim.exe`（Linux/Mac 为 `bin/gcsim`） | **支持 sandrone/nefer/linnea 等全部新角色**，原生执行快 3-5 倍，多迭代在引擎内完成 | 37MB，需按平台各放一份 |
-| WASM | `bin/main.wasm` | 跨平台，无子进程 | 44MB，自行编译的旧版**不支持 sandrone 等新角色** |
+| WASM | `bin/main.wasm` | 跨平台，无子进程 | 47MB；当前本地版本已用与 exe 相同的补丁源码重编（含 C6），旧官方 WASM 不含这些补丁 |
 
-**首装无需手工操作**：`model/gcsim-fetch.js` 会在首次启动时后台自动下载对应平台的官方二进制
-（`GCSIM_VERSION = v2.52.1`），来源按顺序为 `GCSIM_EXE_URL` 环境变量 → 配置 `gcsim.downloadUrl`
-→ GitHub Release（**自动附加 `ghproxy.net` / `gh-proxy.com` 镜像**，国内可直连）。
-下载完会跑一次最小脚本校验（`verifyBinary`），通过后才认为就绪。
+**首装自动下载的是官方 v2.52.1 二进制，不包含安娜丝塔夏 C6/突破属性等本地补丁**。
+若需要完整 C6 计算，必须使用补丁源码重编的 `bin/gcsim.exe` 与 `bin/main.wasm`（本机已放好；
+仓库因体积/分发原因不提交这两个二进制）。`model/gcsim-fetch.js` 的候选来源顺序仍为
+`GCSIM_EXE_URL` 环境变量 → 配置 `gcsim.downloadUrl` → GitHub Release（自动附加 `ghproxy.net`/`gh-proxy.com` 镜像）
+→ gcsim 官方 Release；下载完会跑一次最小脚本校验（`verifyBinary`）。
 
 **手工安装**（无网 / 想指定版本时）：
 
@@ -96,7 +97,8 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .../team-damage/bin/
 | `timeoutSec` | 单次模拟超时（默认 180） |
 
 > 两个二进制都不入库（`.gitignore` 忽略）。缺失且下载失败时，整轴自动回退 miao 机制库并标注
-> 「近似」，其余指令不受影响；日志会打印可手工执行的下载命令。
+> 「近似」，其余指令不受影响；日志会打印可手工执行的下载命令。**注意：官方下载版不包含 C6 补丁，
+> 女皇 C6 额外裁灭/凯旋与 7.3 面板修正需要本地补丁引擎才生效。**
 
 ### 独立伤害引擎（不依赖 miao 的 `calc.js`）
 
