@@ -1,0 +1,178 @@
+diff --git a/internal/characters/anastasya/anastasya.go b/internal/characters/anastasya/anastasya.go
+index fce7ef9..1462a4f 100644
+--- a/internal/characters/anastasya/anastasya.go
++++ b/internal/characters/anastasya/anastasya.go
+@@ -12,6 +12,8 @@
+ package anastasya
+ 
+ import (
++	"strings"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+@@ -43,6 +45,7 @@ const (
+ 	c2LoveKey    = "anastasya-c2-love"
+ 	c2HonorKey   = "anastasya-c2-honor"
+ 	c6Key        = "anastasya-c6"
++	c6LoveKey    = "anastasya-c6-love-pending"
+ 	particleICD  = "anastasya-particle-icd"
+ 
+ 	crownDur   = 20 * 60
+@@ -79,6 +82,7 @@ type char struct {
+ 	sealEnds     int
+ 	sealSrc      int
+ 	sealHitsLeft int
++	c6ReadyAt    int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+@@ -103,6 +107,9 @@ func (c *char) Init() error {
+ 	c.c6Init()
+ 	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
+ 		prev := args[0].(int)
++		if prev == c.Index() && c.StatusIsActive(c6LoveKey) && c.StatusIsActive(c6Key) && c.Core.F >= c.c6ReadyAt && c.love() {
++			c.triggerC6Love()
++		}
+ 		if prev == c.Index() && c.StatusIsActive(newWorldKey) && !c.selfSeal {
+ 			// To the New World: she Seals herself when she leaves the field; the Seal ends with the Burst (assumption)
+ 			c.selfSeal = true
+@@ -397,6 +404,11 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 	}
+ 	if c.Base.Cons >= 6 {
+ 		c.AddStatus(c6Key, 30*60, true)
++		if hold {
++			c.AddStatus(c6LoveKey, 0, false)
++		} else if c.love() {
++			c.AddStatus(c6LoveKey, 30*60, true)
++		}
+ 	}
+ 	c.SetCDWithDelay(action.ActionSkill, int(skill22[0])*60, 0)
+ 	return action.Info{
+@@ -546,7 +558,8 @@ func (c *char) edictSkill() (action.Info, error) {
+ 			State:           action.SkillState,
+ 		}, nil
+ 	}
+-	// Doom: 1st attack 5 Cryo instances and a Stellar one, 2nd and 3rd one Stellar hit each
++	// Doom: 1st attack 5 Cryo instances and a Stellar one, 2nd and 3rd one Stellar hit each.
++	// C6 adds a separate 250% Doom III hit on the first eligible tap, not after the normal three presses.
+ 	k := c.c2Honor()
+ 	n := c.doomNext
+ 	switch n {
+@@ -569,6 +582,17 @@ func (c *char) edictSkill() (action.Info, error) {
+ 		ai.Abil = "Palestar Edict: Doom 3"
+ 		c.Core.QueueAttack(stellarAI(ai, ss, burst13[lvl]*k, burst14[lvl]*k), ap, doomHitmark, doomHitmark)
+ 	}
++	if c.Base.Cons >= 6 && c.honor() && c.StatusIsActive(c6Key) && c.Core.F >= c.c6ReadyAt {
++		// C6 Honor: next tap E deals a separate 250% Doom III hit; while other members
++		// are unsealed this hit is treated as carrying all four Accolades. c2Honor() is
++		// included in k above, and three extra C4-scaled Cryo ATK Accolades are added here.
++		extra := base
++		extra.Abil = "Palestar Edict: Doom 3 (C6)"
++		extra = stellarAI(extra, ss, burst13[lvl]*k*2.5, burst14[lvl]*k*2.5)
++		c.Core.QueueAttack(extra, ap, doomHitmark, doomHitmark)
++		c.c6ReadyAt = c.Core.F + 15*60
++		c.AddStatus(c6LoveKey, 0, false)
++	}
+ 	c.doomNext++
+ 	if c.doomNext >= 3 {
+ 		c.edict = edictNone
+@@ -581,6 +605,30 @@ func (c *char) edictSkill() (action.Info, error) {
+ 	}, nil
+ }
+ 
++// C6 Love: the first switch away after Skill adds a 200% Triumph hit; its 10% Stellar elevation
++// applies to the whole party until this 30s C6 window expires.
++func (c *char) triggerC6Love() {
++	if c.Base.Cons < 6 || !c.StatusIsActive(c6LoveKey) || c.Core.F < c.c6ReadyAt || !c.love() {
++		return
++	}
++	ss := c.radianceSS()
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Palestar Edict: Triumph (C6)",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Cryo,
++		Durability: 25,
++	}
++	ai = stellarAI(ai, ss, burst4[c.TalentLvlBurst()]*2, burst5[c.TalentLvlBurst()]*2)
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), triumphHitmark, triumphHitmark)
++	c.AddStatus(c6LoveKey, 0, false)
++	c.c6ReadyAt = c.Core.F + 15*60
++	c.Core.Log.NewEvent("anastasya-c6-love", glog.LogCharacterEvent, c.Index())
++}
++
+ // ---- Passives ----
+ 
+ // A0 Stellar Jubilee: Superconduct and Cryo Swirl become Stellar-Conduct and Stellar Swirl; party Stellar base DMG
+@@ -717,12 +765,31 @@ func (c *char) c2Init() {
+ 	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) { elevate(args[1].(*info.AttackEvent)) }, "anastasya-c2-reaction")
+ }
+ 
+-// C6 (30s after her Skill): Love: party Stellar Glimmer elevated 10%; Honor: her own 20%. The extra Triumph on
+-// switch-in and Doom on tap are not modelled.
++// C6 (30s after her Skill): Love: party Stellar Glimmer elevated 10%; Honor: her own 20%.
++// The separate extra Triumph/Doom hits and 15s trigger ICD are modelled above.
+ func (c *char) c6Init() {
+ 	if c.Base.Cons < 6 {
+ 		return
+ 	}
++	// On the C6 Honor extra Doom, when the other members are not Sealed, this attack
++	// counts all four Accolades. The normal self Accolade is already in StatMod, so
++	// add the other three C4-scaled copies only to the C6 hit.
++	allAccolades := make([]float64, attributes.EndStatType)
++	accoladeScale := 1.0
++	if c.Base.Cons >= 4 {
++		accoladeScale = 1.3
++	}
++	allAccolades[attributes.ATKP] = 3 * 0.15 * accoladeScale
++	allAccolades[attributes.CD] = 3 * 0.12 * accoladeScale
++	c.AddAttackMod(character.AttackMod{
++		Base: modifier.NewBase("anastasya-c6-all-accolades", -1),
++		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++			if atk.Info.ActorIndex != c.Index() || !strings.HasPrefix(atk.Info.Abil, "Palestar Edict: Doom 3 (C6)") || c.StatusIsActive(othersSealed) {
++				return nil
++			}
++			return allAccolades
++		},
++	})
+ 	elevate := func(atk *info.AttackEvent) {
+ 		if !c.StatusIsActive(c6Key) || !isStellar(atk.Info.AttackTag) {
+ 			return
+diff --git a/internal/characters/danica/danica.go b/internal/characters/danica/danica.go
+index d5c7628..b553e57 100644
+--- a/internal/characters/danica/danica.go
++++ b/internal/characters/danica/danica.go
+@@ -66,6 +66,7 @@ type char struct {
+ 	guardBuff  []float64
+ 	a4Guard    []float64
+ 	a4Speed    []float64
++	c2Start    bool
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+@@ -82,6 +83,10 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 
+ func (c *char) Init() error {
+ 	c.chorus = make([]int, len(c.Core.Player.Chars()))
++	// C2: entering combat allows one immediate Will to Protect ("护持之志").
++	// Approximate it on the first Skill that places the Anchor; gcsim does not model
++	// the dedicated opening special-E input. The guard still lasts until Anchor ends.
++	c.c2Start = c.Base.Cons >= 2
+ 	c.stellarInit()
+ 	c.a1Init()
+ 	c.a4Init()
+@@ -313,6 +318,10 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 				c.chorus[i] = chorusStacks
+ 			}
+ 		}
++		if c.c2Start {
++			c.c2Start = false
++			c.willToProtect()
++		}
+ 	}
+ 	c.SetCDWithDelay(action.ActionSkill, 18*60, 0)
+ 	return action.Info{

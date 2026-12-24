@@ -1,0 +1,944 @@
+diff --git a/internal/characters/vesna/data.go b/internal/characters/vesna/data.go
+new file mode 100644
+index 000000000..5dda48046
+--- /dev/null
++++ b/internal/characters/vesna/data.go
+@@ -0,0 +1,36 @@
++// Vesna's talent tables from the game (the site's data/characters/Vesna.json: Genshin Optimizer data checked against
++// Yatta), written by nukvah's gen-char.mjs: gcsim has no datamine for Vesna. Index = talent level - 1; autoN, skillN and
++// burstN are the game's parameter rows in order.
++
++package vesna
++
++var (
++	auto0   = []float64{0.4042, 0.4371, 0.47, 0.517, 0.5499, 0.5875, 0.6392, 0.6909, 0.7426, 0.799, 0.8554, 0.9118, 0.9682, 1.0246, 1.081}
++	auto1   = []float64{0.48676, 0.52638, 0.566, 0.6226, 0.66222, 0.7075, 0.76976, 0.83202, 0.89428, 0.9622, 1.03012, 1.09804, 1.16596, 1.23388, 1.3018}
++	auto2   = []float64{0.28079, 0.303645, 0.3265, 0.35915, 0.382005, 0.408125, 0.44404, 0.479955, 0.51587, 0.55505, 0.59423, 0.63341, 0.67259, 0.71177, 0.75095}
++	auto3   = []float64{0.59168, 0.63984, 0.688, 0.7568, 0.80496, 0.86, 0.93568, 1.01136, 1.08704, 1.1696, 1.25216, 1.33472, 1.41728, 1.49984, 1.5824}
++	auto4   = []float64{0.62436, 0.67518, 0.726, 0.7986, 0.84942, 0.9075, 0.98736, 1.06722, 1.14708, 1.2342, 1.32132, 1.40844, 1.49556, 1.58268, 1.6698}
++	auto5   = []float64{0.7224, 0.7812, 0.84, 0.924, 0.9828, 1.05, 1.1424, 1.2348, 1.3272, 1.428, 1.5288, 1.6296, 1.7304, 1.8312, 1.932}
++	auto6   = []float64{1.33042, 1.43871, 1.547, 1.7017, 1.80999, 1.93375, 2.10392, 2.27409, 2.44426, 2.6299, 2.81554, 3.00118, 3.18682, 3.37246, 3.5581}
++	auto7   = []float64{20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
++	auto8   = []float64{0.639324, 0.691362, 0.7434, 0.81774, 0.869778, 0.92925, 1.011024, 1.092798, 1.174572, 1.26378, 1.352988, 1.442196, 1.531404, 1.620612, 1.70982}
++	auto9   = []float64{1.278377, 1.382431, 1.486485, 1.635134, 1.739187, 1.858106, 2.02162, 2.185133, 2.348646, 2.527025, 2.705403, 2.883781, 3.062159, 3.240537, 3.418915}
++	auto10  = []float64{1.596762, 1.726731, 1.8567, 2.04237, 2.172339, 2.320875, 2.525112, 2.729349, 2.933586, 3.15639, 3.379194, 3.601998, 3.824802, 4.047606, 4.27041}
++	skill0  = []float64{0.4, 0.43, 0.46, 0.5, 0.53, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95}
++	skill1  = []float64{0.4, 0.43, 0.46, 0.5, 0.53, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.85, 0.9, 0.95}
++	skill2  = []float64{0.6, 0.645, 0.69, 0.75, 0.795, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.275, 1.35, 1.425}
++	skill3  = []float64{1.12, 1.204, 1.288, 1.4, 1.484, 1.568, 1.68, 1.792, 1.904, 2.016, 2.128, 2.24, 2.38, 2.52, 2.66}
++	skill4  = []float64{1.12, 1.204, 1.288, 1.4, 1.484, 1.568, 1.68, 1.792, 1.904, 2.016, 2.128, 2.24, 2.38, 2.52, 2.66}
++	skill5  = []float64{0.448, 0.4816, 0.5152, 0.56, 0.5936, 0.6272, 0.672, 0.7168, 0.7616, 0.8064, 0.8512, 0.896, 0.952, 1.008, 1.064}
++	skill6  = []float64{0.448, 0.4816, 0.5152, 0.56, 0.5936, 0.6272, 0.672, 0.7168, 0.7616, 0.8064, 0.8512, 0.896, 0.952, 1.008, 1.064}
++	skill7  = []float64{1.568, 1.6856, 1.8032, 1.96, 2.0776, 2.1952, 2.352, 2.5088, 2.6656, 2.8224, 2.9792, 3.136, 3.332, 3.528, 3.724}
++	skill8  = []float64{1.568, 1.6856, 1.8032, 1.96, 2.0776, 2.1952, 2.352, 2.5088, 2.6656, 2.8224, 2.9792, 3.136, 3.332, 3.528, 3.724}
++	skill9  = []float64{0.104, 0.1118, 0.1196, 0.13, 0.1378, 0.1456, 0.156, 0.1664, 0.1768, 0.1872, 0.1976, 0.208, 0.221, 0.234, 0.247}
++	skill10 = []float64{15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}
++	skill11 = []float64{5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
++	skill12 = []float64{18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18}
++	burst0  = []float64{2.632, 2.8294, 3.0268, 3.29, 3.4874, 3.6848, 3.948, 4.2112, 4.4744, 4.7376, 5.0008, 5.264, 5.593, 5.922, 6.251}
++	burst1  = []float64{2.632, 2.8294, 3.0268, 3.29, 3.4874, 3.6848, 3.948, 4.2112, 4.4744, 4.7376, 5.0008, 5.264, 5.593, 5.922, 6.251}
++	burst2  = []float64{15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}
++	burst3  = []float64{60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
++)
+diff --git a/internal/characters/vesna/vesna.go b/internal/characters/vesna/vesna.go
+new file mode 100644
+index 000000000..5404fbed9
+--- /dev/null
++++ b/internal/characters/vesna/vesna.go
+@@ -0,0 +1,653 @@
++// Package vesna is Vesna for nukvah's build of gcsim (not in upstream gcsim). Multipliers are the game's (data.go).
++// Mechanics as the game text and Prydwen's guide give them: Armed for Action for 15s after The Art of Victory with 2
++// Sword Essence; Wind Pinions with her Normal (1; 2 on N3 and N6), Charged and Plunging Attacks (2), one Essence per 6
++// Pinions; Windborne Sword for 1 Essence, Lv. 1, Lv. 2 (a Spirit Blade), Lv. 3 (4 Spirit Blades and a final one), the
++// mode ends after the third Lv. 3 (C1: fourth); the Burst's Spirit Blade gives 1 Essence. Frames: see frames below.
++package vesna
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Vesna, NewChar)
++}
++
++// Frames, read off Prydwen's combo clip (30 fps, E N1C E N1C E Q E N1C E N1C E; one video frame = 2 game frames, so
++// about ±3): The Art of Victory hits ~8 after the press, Normal Attack 16 later; N1 hits ~8, Charged Attack 18 later;
++// the Charged Attack hits ~8, Skill 16 later; Windborne Sword Lv. 1 hits ~10, N1 46 later; Lv. 2 hits ~10, its Spirit
++// Blade ~30, Burst 52 later; Lv. 3's four Spirit Blades ~32/44/52/58, the final ~80, N1 ~96 later; the Burst's Spirit
++// Blade ~132, the Skill 126 later (cutscene). N2-N6 were not in the footage: estimates.
++const (
++	normalHitNum = 6
++
++	artHitmark   = 8
++	lv1Hitmark   = 10
++	lv2Hitmark   = 10
++	lv2Blade     = 30
++	lv3Final     = 80
++	burstHitmark = 132
++	pinionDelay  = 6 // after the attack's own hit
++
++	armedDur  = 15 * 60
++	a1Dur     = 20 * 60
++	essenceOf = 6 // Wind Pinions per Sword Essence
++)
++
++var (
++	lv3Blades      = []int{32, 44, 52, 58}
++	attackHitmarks = [][]int{{8}, {12}, {12, 20}, {14}, {16}, {14, 24}}
++	attackPinions  = []int{1, 1, 2, 1, 1, 2}
++	attackFrames   [][]int
++	chargeHitmark  = 8
++	chargeFrames   []int
++	artFrames      []int
++	lv1Frames      []int
++	lv2Frames      []int
++	lv3Frames      []int
++	burstFrames    []int
++)
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++	attackFrames[0] = frames.InitNormalCancelSlice(8, 22)
++	attackFrames[0][action.ActionAttack] = 20
++	attackFrames[0][action.ActionCharge] = 18
++	attackFrames[0][action.ActionSkill] = 14
++	attackFrames[1] = frames.InitNormalCancelSlice(12, 28)
++	attackFrames[1][action.ActionAttack] = 22
++	attackFrames[1][action.ActionCharge] = 22
++	attackFrames[2] = frames.InitNormalCancelSlice(20, 36)
++	attackFrames[2][action.ActionAttack] = 30
++	attackFrames[2][action.ActionCharge] = 28
++	attackFrames[3] = frames.InitNormalCancelSlice(14, 30)
++	attackFrames[3][action.ActionAttack] = 24
++	attackFrames[4] = frames.InitNormalCancelSlice(16, 32)
++	attackFrames[4][action.ActionAttack] = 26
++	attackFrames[5] = frames.InitNormalCancelSlice(24, 50)
++	attackFrames[5][action.ActionAttack] = 50
++
++	chargeFrames = frames.InitAbilSlice(34)
++	chargeFrames[action.ActionSkill] = 16
++	chargeFrames[action.ActionBurst] = 16
++	chargeFrames[action.ActionSwap] = 24
++
++	artFrames = frames.InitAbilSlice(30)
++	artFrames[action.ActionAttack] = 16
++	artFrames[action.ActionCharge] = 16
++	artFrames[action.ActionSkill] = 18
++	artFrames[action.ActionBurst] = 18
++	artFrames[action.ActionSwap] = 24
++
++	lv1Frames = frames.InitAbilSlice(50)
++	lv1Frames[action.ActionAttack] = 46
++	lv1Frames[action.ActionCharge] = 46
++	lv1Frames[action.ActionSkill] = 40
++	lv1Frames[action.ActionBurst] = 40
++	lv1Frames[action.ActionSwap] = 44
++
++	lv2Frames = frames.InitAbilSlice(56)
++	lv2Frames[action.ActionAttack] = 50
++	lv2Frames[action.ActionCharge] = 50
++	lv2Frames[action.ActionSkill] = 52
++	lv2Frames[action.ActionBurst] = 52
++	lv2Frames[action.ActionSwap] = 50
++
++	lv3Frames = frames.InitAbilSlice(100)
++	lv3Frames[action.ActionAttack] = 96
++	lv3Frames[action.ActionCharge] = 96
++	lv3Frames[action.ActionSkill] = 92
++	lv3Frames[action.ActionBurst] = 92
++	lv3Frames[action.ActionSwap] = 90
++
++	burstFrames = frames.InitAbilSlice(126)
++}
++
++const (
++	armedKey       = "vesna-armed"
++	a1StackPrefix  = "vesna-a1-"
++	c2Key          = "vesna-c2"
++	a4Key          = "vesna-a4"
++	particleICDKey = "vesna-particle-icd"
++	pinionICDTag   = "vesna-pinion"
++
++	stellarSwirlText = " (Stellar Swirl)"
++)
++
++type char struct {
++	*tmpl.Character
++	pinions  int // Wind Pinions toward Sword Essence: essenceOf per stack
++	essence  int
++	uses     int // Windborne Swords used in this Armed for Action
++	lv3Uses  int
++	lv3Free  bool // C1: the first Lv. 3 consumes no Essence
++	armedSrc int
++	a1At     [6]int
++	a4Buff   []float64
++	c2Buff   []float64
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.SkillCon = 3
++	c.BurstCon = 5
++	w.Character = &c
++	return nil
++}
++
++func (c *char) Init() error {
++	c.stellarInit()
++	c.a4Init()
++	c.c1Init()
++	c.c2Init()
++	c.c6Init()
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		if args[0].(int) != c.Index() {
++			return
++		}
++		c.clearA1() // "or when she leaves the field"
++	}, "vesna-swap")
++	return nil
++}
++
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "essence":
++		return c.essence, nil
++	case "pinions":
++		return c.pinions, nil
++	case "armed":
++		return c.StatusIsActive(armedKey), nil
++	case "windborne-level":
++		return c.windborneLevel(), nil
++	case "disciplinary":
++		return c.a1Stacks(), nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
++func (c *char) radianceSS() bool { return c.StatusIsActive(reactable.RadianceSwirlKey) }
++
++func (c *char) armed() bool { return c.StatusIsActive(armedKey) }
++
++func (c *char) windborneLevel() int { return min(3, c.uses+1) }
++
++func (c *char) lv3Limit() int {
++	if c.Base.Cons >= 1 {
++		return 4
++	}
++	return 3
++}
++
++// ---- Wind Pinions and Sword Essence ----
++
++func (c *char) summonPinions(n, delay int) {
++	if !c.armed() || n <= 0 {
++		return
++	}
++	src := c.armedSrc
++	c.pinions += n
++	for c.pinions >= essenceOf {
++		c.pinions -= essenceOf
++		c.essence++
++		c.Core.Log.NewEvent("vesna sword essence", glog.LogCharacterEvent, c.Index()).Write("essence", c.essence).Write("src", "pinions")
++	}
++	for i := range n {
++		c.Core.Tasks.Add(func() {
++			if c.armedSrc != src {
++				return
++			}
++			ai := info.AttackInfo{
++				ActorIndex: c.Index(),
++				Abil:       "Wind Pinion",
++				AttackTag:  attacks.AttackTagElementalArt,
++				ICDTag:     attacks.ICDTagElementalArt,
++				ICDGroup:   attacks.ICDGroupDefault,
++				StrikeType: attacks.StrikeTypeDefault,
++				Element:    attributes.Anemo,
++				Durability: 25,
++				Mult:       skill9[c.TalentLvlSkill()],
++			}
++			c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1.5), 0, 0)
++		}, delay+i*4)
++	}
++}
++
++// ---- Normal and Charged Attacks: Anemo in Armed for Action (not overridable), with Wind Pinions ----
++
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter
++	ele := attributes.Physical
++	if c.armed() {
++		ele = attributes.Anemo
++	}
++	for i, hm := range attackHitmarks[n] {
++		mult := auto0[c.TalentLvlAttack()]
++		switch n {
++		case 1:
++			mult = auto1[c.TalentLvlAttack()]
++		case 2:
++			mult = auto2[c.TalentLvlAttack()]
++		case 3:
++			mult = auto3[c.TalentLvlAttack()]
++		case 4:
++			mult = auto4[c.TalentLvlAttack()]
++		case 5:
++			mult = auto5[c.TalentLvlAttack()]
++		}
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       fmt.Sprintf("Normal %v", n),
++			AttackTag:  attacks.AttackTagNormal,
++			ICDTag:     attacks.ICDTagNormalAttack,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeSlash,
++			Element:    ele,
++			Durability: 25,
++			Mult:       mult,
++		}
++		if len(attackHitmarks[n]) > 1 {
++			ai.Abil = fmt.Sprintf("Normal %v (hit %v)", n, i+1)
++		}
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2), hm, hm)
++	}
++	c.summonPinions(attackPinions[n], attackHitmarks[n][0]+pinionDelay)
++	defer c.AdvanceNormalIndex()
++	return action.Info{
++		Frames:          frames.NewAttackFunc(c.Character, attackFrames),
++		AnimationLength: attackFrames[n][action.InvalidAction],
++		CanQueueAfter:   attackHitmarks[n][0],
++		State:           action.NormalAttackState,
++	}, nil
++}
++
++func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
++	ele := attributes.Physical
++	if c.armed() {
++		ele = attributes.Anemo
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Charge Attack",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagExtraAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeSlash,
++		Element:    ele,
++		Durability: 25,
++		Mult:       auto6[c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 2.5), chargeHitmark, chargeHitmark)
++	c.summonPinions(2, chargeHitmark+pinionDelay)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(chargeFrames),
++		AnimationLength: chargeFrames[action.InvalidAction],
++		CanQueueAfter:   chargeHitmark,
++		State:           action.ChargeAttackState,
++	}, nil
++}
++
++// ---- Skill: The Art of Victory, or Windborne Sword in Armed for Action ----
++
++func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	if a == action.ActionSkill && c.armed() {
++		if c.essence >= 1 || (c.windborneLevel() == 3 && c.lv3Free) {
++			return true, action.NoFailure
++		}
++		return false, action.SkillCD
++	}
++	return c.Character.ActionReady(a, p)
++}
++
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.armed() {
++		return c.windborne()
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "The Art of Victory",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Anemo,
++		Durability: 25,
++		Mult:       skill0[c.TalentLvlSkill()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), artHitmark, artHitmark, c.particleCB)
++
++	c.clearA1() // "cleared when Vesna uses the Elemental Skill The Art of Victory"
++	c.armedSrc = c.Core.F
++	c.AddStatus(armedKey, armedDur, true)
++	c.essence = 2
++	c.pinions = 0
++	c.uses = 0
++	c.lv3Uses = 0
++	c.lv3Free = c.Base.Cons >= 1
++	src := c.armedSrc
++	c.QueueCharTask(func() {
++		if c.armedSrc == src && !c.armed() {
++			c.exitArmed("duration")
++		}
++	}, armedDur+1)
++	if c.Base.Cons >= 2 && c.Base.Ascension >= 1 {
++		for range 6 {
++			c.addA1()
++		}
++	}
++	c.Core.Log.NewEvent("vesna armed for action", glog.LogCharacterEvent, c.Index()).Write("essence", c.essence)
++	c.SetCDWithDelay(action.ActionSkill, 18*60, 0)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(artFrames),
++		AnimationLength: artFrames[action.InvalidAction],
++		CanQueueAfter:   artFrames[action.ActionAttack],
++		State:           action.SkillState,
++	}, nil
++}
++
++func (c *char) exitArmed(why string) {
++	c.DeleteStatus(armedKey)
++	c.essence = 0
++	c.pinions = 0
++	c.armedSrc = -1
++	c.Core.Log.NewEvent("vesna leaves armed for action", glog.LogCharacterEvent, c.Index()).Write("why", why)
++}
++
++// spiritBlade: Anemo DMG, or in Radiance: Stellar Swirl, Anemo DMG that is Stellar Swirl DMG (direct, its own
++// multiplier); A1: x(1 + 10% per Disciplinary Action stack).
++func (c *char) spiritBlade(abil string, normal, stellar float64, delay int, last bool) {
++	c.Core.Tasks.Add(func() {
++		bonus := 1 + 0.1*float64(c.a1Stacks())
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       abil,
++			AttackTag:  attacks.AttackTagElementalArt,
++			ICDTag:     attacks.ICDTagElementalArt,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeDefault,
++			Element:    attributes.Anemo,
++			Durability: 25,
++			Mult:       normal * bonus,
++		}
++		if c.radianceSS() {
++			ai.Abil = abil + stellarSwirlText
++			ai.AttackTag = attacks.AttackTagDirectStellarSwirl
++			ai.ICDTag = attacks.ICDTagNone
++			ai.Durability = 0
++			ai.Mult = stellar * bonus
++			ai.IgnoreDefPercent = 1
++		}
++		if last {
++			ai.HitlagHaltFrames = 0.06 * 60
++			ai.HitlagFactor = 0.01
++		}
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 4), 0, 0)
++	}, delay)
++}
++
++func (c *char) windborne() (action.Info, error) {
++	lv := c.windborneLevel()
++	if lv == 3 && c.lv3Free {
++		c.lv3Free = false
++	} else {
++		c.essence--
++	}
++	c.uses++
++	c.Core.Log.NewEvent("vesna windborne sword", glog.LogCharacterEvent, c.Index()).Write("level", lv).Write("essence", c.essence)
++	var f []int
++	switch lv {
++	case 1:
++		f = lv1Frames
++		c.Core.QueueAttack(c.swordAI("Windborne Sword Lv. 1", skill1[c.TalentLvlSkill()]), combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 4), lv1Hitmark, lv1Hitmark)
++	case 2:
++		f = lv2Frames
++		c.Core.QueueAttack(c.swordAI("Windborne Sword Lv. 2", skill2[c.TalentLvlSkill()]), combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 4), lv2Hitmark, lv2Hitmark)
++		c.spiritBlade("Windborne Sword Lv. 2 Spirit Blade", skill3[c.TalentLvlSkill()], skill4[c.TalentLvlSkill()], lv2Blade, true)
++	default:
++		f = lv3Frames
++		for _, d := range lv3Blades {
++			c.spiritBlade("Windborne Sword Lv. 3 Spirit Blade", skill5[c.TalentLvlSkill()], skill6[c.TalentLvlSkill()], d, false)
++		}
++		c.spiritBlade("Windborne Sword Lv. 3 Spirit Blade Final Hit", skill7[c.TalentLvlSkill()], skill8[c.TalentLvlSkill()], lv3Final, true)
++		c.lv3Uses++
++		if c.lv3Uses >= c.lv3Limit() {
++			src := c.armedSrc
++			c.QueueCharTask(func() {
++				if c.armedSrc == src {
++					c.exitArmed("windborne lv3 limit")
++				}
++			}, lv3Final+1)
++		}
++	}
++	// A1: a Disciplinary Action stack after the special Skill (the blades of this one count it)
++	c.addA1()
++	return action.Info{
++		Frames:          frames.NewAbilFunc(f),
++		AnimationLength: f[action.InvalidAction],
++		CanQueueAfter:   f[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++func (c *char) swordAI(abil string, mult float64) info.AttackInfo {
++	return info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       abil,
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeSlash,
++		Element:    attributes.Anemo,
++		Durability: 25,
++		Mult:       mult,
++	}
++}
++
++// four Anemo particles from The Art of Victory: an assumption (no source found; Prydwen's teams run her at 100-130%
++// Energy Recharge)
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleICDKey) {
++		return
++	}
++	c.AddStatus(particleICDKey, 60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 4, attributes.Anemo, c.ParticleDelay)
++}
++
++// ---- Burst: For the Tsaritsa! ----
++
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	c.spiritBlade("For the Tsaritsa! Spirit Blade", burst0[c.TalentLvlBurst()], burst1[c.TalentLvlBurst()], burstHitmark, true)
++	if c.armed() {
++		c.essence++
++		c.Core.Log.NewEvent("vesna sword essence", glog.LogCharacterEvent, c.Index()).Write("essence", c.essence).Write("src", "burst")
++	}
++	c.addA1()
++	c.ConsumeEnergy(8)
++	c.SetCD(action.ActionBurst, 15*60)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap],
++		State:           action.BurstState,
++	}, nil
++}
++
++// ---- A1 Rite of Spring's Procession: Disciplinary Action, 6 stacks of 20s each (one status per stack) ----
++
++func (c *char) addA1() {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	idx := 0
++	for i := range c.a1At {
++		if !c.StatusIsActive(fmt.Sprintf("%s%d", a1StackPrefix, i)) {
++			idx = i
++			break
++		}
++		if c.a1At[i] < c.a1At[idx] {
++			idx = i
++		}
++	}
++	c.a1At[idx] = c.Core.F
++	c.AddStatus(fmt.Sprintf("%s%d", a1StackPrefix, idx), a1Dur, true)
++}
++
++func (c *char) a1Stacks() int {
++	n := 0
++	for i := range c.a1At {
++		if c.StatusIsActive(fmt.Sprintf("%s%d", a1StackPrefix, i)) {
++			n++
++		}
++	}
++	return n
++}
++
++// (ended by a refresh to this frame, not deleted: the log shows a refresh, a deletion it does not)
++func (c *char) clearA1() {
++	for i := range c.a1At {
++		if k := fmt.Sprintf("%s%d", a1StackPrefix, i); c.StatusIsActive(k) {
++			c.AddStatus(k, 0, false)
++		}
++	}
++}
++
++// ---- A0 Stellar Jubilee: Cryo Swirl becomes Stellar Swirl; Base Stellar Swirl DMG +0.7% per 100 ATK (max 14%) ----
++
++func (c *char) stellarInit() {
++	c.Core.Flags.Custom[reactable.StellarSwirlEnableKey] = 1
++	bonus := func() float64 { return min(c.TotalAtk()/100.0*0.007, 0.14) }
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagDirectStellarSwirl {
++			return
++		}
++		b := bonus()
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("vesna adding stellar base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", b)
++		}
++		atk.Info.BaseDmgBonus += b
++	}, "vesna-a0")
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagReactionStellarSwirl {
++			return
++		}
++		b := bonus()
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("vesna adding stellar base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", b)
++		}
++		atk.Info.BaseDmgBonus += b
++	}, "vesna-a0-reaction")
++}
++
++// ---- A4 Truth Prevails (Radiance: Stellar Swirl): ATK +6% per Anemo/Cryo member, EM +25 per other (C4: x3) ----
++
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++	ac, other := 0, 0
++	for _, ch := range c.Core.Player.Chars() {
++		switch ch.Base.Element {
++		case attributes.Anemo, attributes.Cryo:
++			ac++
++		default:
++			other++
++		}
++	}
++	k := 1.0
++	if c.Base.Cons >= 4 {
++		k = 3
++	}
++	c.a4Buff = make([]float64, attributes.EndStatType)
++	c.a4Buff[attributes.ATKP] = 0.06 * float64(ac) * k
++	c.a4Buff[attributes.EM] = 25 * float64(other) * k
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBase(a4Key, -1),
++		AffectedStat: attributes.NoStat,
++		Amount: func() []float64 {
++			if !c.radianceSS() {
++				return nil
++			}
++			return c.a4Buff
++		},
++	})
++}
++
++// ---- Constellations ----
++
++// C1: Lv. 3 four times, the first free (in Skill); Stellar Swirl DMG +20% in Armed for Action
++func (c *char) c1Init() {
++	if c.Base.Cons < 1 {
++		return
++	}
++	c.AddReactBonusMod(character.ReactBonusMod{
++		Base: modifier.NewBase("vesna-c1", -1),
++		Amount: func(ai info.AttackInfo) float64 {
++			if ai.AttackTag != attacks.AttackTagDirectStellarSwirl && ai.AttackTag != attacks.AttackTagReactionStellarSwirl {
++				return 0
++			}
++			if !c.armed() {
++				return 0
++			}
++			return 0.2
++		},
++	})
++}
++
++// C2: all six Disciplinary Action stacks on entering Armed for Action (in Skill); ATK +40% with six
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 || c.Base.Ascension < 1 {
++		return
++	}
++	c.c2Buff = make([]float64, attributes.EndStatType)
++	c.c2Buff[attributes.ATKP] = 0.4
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBase(c2Key, -1),
++		AffectedStat: attributes.ATKP,
++		Amount: func() []float64 {
++			if c.a1Stacks() < 6 {
++				return nil
++			}
++			return c.c2Buff
++		},
++	})
++}
++
++// C6: her Stellar Swirl DMG elevated by 20% (Windborne Sword: Transpose is not modelled)
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex == c.Index() && atk.Info.AttackTag == attacks.AttackTagDirectStellarSwirl {
++			atk.Info.Elevation += 0.2
++		}
++	}, "vesna-c6")
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex == c.Index() && atk.Info.AttackTag == attacks.AttackTagReactionStellarSwirl {
++			atk.Info.Elevation += 0.2
++		}
++	}, "vesna-c6-reaction")
++}
+diff --git a/internal/services/assets/character.dm.go b/internal/services/assets/character.dm.go
+index 5eb14aff9..a28c452c4 100644
+--- a/internal/services/assets/character.dm.go
++++ b/internal/services/assets/character.dm.go
+@@ -134,4 +134,5 @@ var avatarMap = map[string]string{
+ 	"yunjin":            "UI_AvatarIcon_Yunjin",
+ 	"zhongli":           "UI_AvatarIcon_Zhongli",
+ 	"zibai":             "UI_AvatarIcon_Zibai",
++	"vesna":             "UI_AvatarIcon_Vesna",
+ }
+diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
+index d35b6c5ff..fa7c5065e 100644
+--- a/pkg/catalog/character.dm.go
++++ b/pkg/catalog/character.dm.go
+@@ -20377,4 +20377,156 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 70.0,
+ 		},
+ 	},
++	keys.Vesna: {
++		Id:          10000143,
++		SubId:       14301,
++		Key:         "vesna",
++		Rarity:      model.QualityType_QUALITY_ORANGE,
++		Body:        model.BodyType_BODY_GIRL,
++		Region:      model.AssocType_ASSOC_TYPE_SNEZHNAYA_STAR,
++		Element:     model.ElementType_Wind,
++		WeaponClass: model.WeaponType_WEAPON_SWORD_ONE_HAND,
++		IconName:    "UI_AvatarIcon_Vesna",
++		Stats: &model.AvatarStatsData{
++			BaseHp:   1032.4456,
++			BaseAtk:  27.5576,
++			BaseDef:  56.8385,
++			HpCurve:  model.GrowCurveType_GROW_CURVE_HP_S5,
++			AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5,
++			DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    885.2287,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    48.735,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    23.626425,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1514.207,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    83.3625,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    40.41362,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.048,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2352.8447,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    129.5325,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    62.796547,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2981.823,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    164.16,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    79.58374,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3610.8013,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    198.7875,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    96.37094,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.144,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    4239.78,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    233.415,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    113.158134,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.192,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11432,
++			Burst:           11435,
++			Attack:          11431,
++			BurstEnergyCost: 60.0,
++		},
++	},
+ }
+diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
+index 8b8b0f34d..108c187d7 100644
+--- a/pkg/core/keys/character.dm.go
++++ b/pkg/core/keys/character.dm.go
+@@ -177,6 +177,7 @@ const (
+ 	Zibai                         // zibai
+ 	Mitya                         // mitya (nukvah patch: not in upstream gcsim)
+ 	Valeriy                       // valeriy (nukvah patch: not in upstream gcsim)
++	Vesna                         // vesna (nukvah patch: not in upstream gcsim)
+ 	InvalidChar                   // invalidchar
+ )
+ 
+@@ -316,6 +317,7 @@ var _CharNames = [...]string{
+ 	"zibai",
+ 	"mitya",
+ 	"valeriy",
++	"vesna",
+ 	"invalidchar",
+ }
+ 
+@@ -455,5 +457,6 @@ var _CharValues = [...]Char{
+ 	Zibai,
+ 	Mitya,
+ 	Valeriy,
++	Vesna,
+ 	InvalidChar,
+ }
+diff --git a/pkg/reactable/stellarswirl_gadget.go b/pkg/reactable/stellarswirl_gadget.go
+index 3dfb24e69..b212ab6fb 100644
+--- a/pkg/reactable/stellarswirl_gadget.go
++++ b/pkg/reactable/stellarswirl_gadget.go
+@@ -5,6 +5,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+ 	"github.com/genshinsim/gcsim/pkg/core/combat"
+ 	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ 	"github.com/genshinsim/gcsim/pkg/core/player"
+ 	"github.com/genshinsim/gcsim/pkg/gadget"
+@@ -57,6 +58,10 @@ func (p *StellarVortex) explode() {
+ 
+ 	stacks := p.r.sswStacks()
+ 	ap := combat.NewCircleHitOnTarget(p, nil, sswStackRadius[stacks])
++	// nukvah: the multiplier this Detonation uses (its stacks may come from before a window the site reads)
++	if p.Core.Flags.LogDebug {
++		p.Core.Log.NewEvent("stellar vortex detonation", glog.LogElementEvent, owner).Write("stacks", stacks).Write("mult", sswStackMult[stacks])
++	}
+ 
+ 	for _, e := range p.r.core.Combat.Enemies() {
+ 		if willHit, _ := e.AttackWillLand(ap); !willHit {
+diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
+index 321dc59b6..bc1dbf4f7 100644
+--- a/pkg/shortcut/character.dm.go
++++ b/pkg/shortcut/character.dm.go
+@@ -204,4 +204,5 @@ var CharNameToKey = map[string]keys.Char{
+ 	"zibai":             keys.Zibai,
+ 	"mitya":             keys.Mitya,
+ 	"valeriy":           keys.Valeriy,
++	"vesna":             keys.Vesna,
+ }
+diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
+index 6ac131153..835104553 100644
+--- a/pkg/simulation/imports.character.dm.go
++++ b/pkg/simulation/imports.character.dm.go
+@@ -120,6 +120,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varesa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varka"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/venti"
++	_ "github.com/genshinsim/gcsim/internal/characters/vesna"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/vodyanitsa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/wanderer"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/wriothesley"

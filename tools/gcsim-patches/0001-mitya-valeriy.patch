@@ -1,0 +1,2295 @@
+diff --git a/internal/characters/mitya/asc.go b/internal/characters/mitya/asc.go
+new file mode 100644
+index 000000000..aa24c68ba
+--- /dev/null
++++ b/internal/characters/mitya/asc.go
+@@ -0,0 +1,82 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++const (
++	a1Key = "mitya-a1-em"
++	a4Key = "mitya-a4-cr"
++)
++
++// Baseline Stress Test (A1): with a Steady State core, the party gains 30 Elemental Mastery for each Beacon Mitya
++// holds (the Overloaded core's part, a Beacon every 1.5s for 6s, is in stellarInit).
++func (c *char) a1Init() {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	for _, ch := range c.Core.Player.Chars() {
++		buff := make([]float64, attributes.EndStatType)
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(a1Key, -1),
++			AffectedStat: attributes.EM,
++			Amount: func() []float64 {
++				if c.core != coreSteady {
++					return nil
++				}
++				n := c.beaconCount()
++				if n == 0 {
++					return nil
++				}
++				buff[attributes.EM] = 30 * float64(n)
++				return buff
++			},
++		})
++	}
++}
++
++// Explosive Reagent: Safe Limits Exceeded (A4): Beacons last 10s (beaconDur), and creating one gives Mitya 5% CRIT
++// Rate for 15s, up to 4 stacks (each stack its own 15s).
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++	buff := make([]float64, attributes.EndStatType)
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBase(a4Key, -1),
++		AffectedStat: attributes.CR,
++		Amount: func() []float64 {
++			n := 0
++			for _, e := range c.a4Stacks {
++				if e > c.Core.F {
++					n++
++				}
++			}
++			if n == 0 {
++				return nil
++			}
++			buff[attributes.CR] = 0.05 * float64(n)
++			return buff
++		},
++	})
++}
++
++func (c *char) a4OnBeacon() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++	// a new stack replaces the oldest when all four are up
++	live := c.a4Stacks[:0]
++	for _, e := range c.a4Stacks {
++		if e > c.Core.F {
++			live = append(live, e)
++		}
++	}
++	c.a4Stacks = live
++	if len(c.a4Stacks) >= 4 {
++		c.a4Stacks = c.a4Stacks[1:]
++	}
++	c.a4Stacks = append(c.a4Stacks, c.Core.F+15*60)
++}
+diff --git a/internal/characters/mitya/attack.go b/internal/characters/mitya/attack.go
+new file mode 100644
+index 000000000..9c9f0babf
+--- /dev/null
++++ b/internal/characters/mitya/attack.go
+@@ -0,0 +1,42 @@
++package mitya
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Normal Attack: up to 3 hits of Electro DMG (1U, standard Normal Attack ICD: Fandom attack data).
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       fmt.Sprintf("Normal %v", c.NormalCounter),
++		AttackTag:  attacks.AttackTagNormal,
++		ICDTag:     attacks.ICDTagNormalAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(
++		ai,
++		combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 1),
++		attackHitmarks[c.NormalCounter],
++		attackHitmarks[c.NormalCounter],
++	)
++
++	defer c.AdvanceNormalIndex()
++
++	return action.Info{
++		Frames:          frames.NewAttackFunc(c.Character, attackFrames),
++		AnimationLength: attackFrames[c.NormalCounter][action.InvalidAction],
++		CanQueueAfter:   attackHitmarks[c.NormalCounter],
++		State:           action.NormalAttackState,
++	}, nil
++}
+diff --git a/internal/characters/mitya/beacons.go b/internal/characters/mitya/beacons.go
+new file mode 100644
+index 000000000..d9086d8c8
+--- /dev/null
++++ b/internal/characters/mitya/beacons.go
+@@ -0,0 +1,118 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++const stellarBonusKey = "mitya-stellar-bonus"
++
++// Stellar Jubilee (A0): Superconduct becomes Stellar-Conduct; a Stellar-Conduct reaction creates a Gradient Beacon
++// every 1.5s for 3s instead of a Starlight Prism (another reaction refreshes the 3s but not the count toward the next
++// Beacon: Prydwen; one per 1.5s, two per reaction: Mobalytics), and the party's Base Stellar-Conduct DMG rises by
++// 0.028% per point of Mitya's Elemental Mastery, up to 14%.
++func (c *char) stellarInit() {
++	c.Core.Flags.Custom[reactable.StellarConductEnableKey] = 1
++
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagDirectStellarConduct {
++			return
++		}
++		bonus := min(c.Stat(attributes.EM)*0.00028, 0.14)
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("mitya adding stellar base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", bonus)
++		}
++		atk.Info.BaseDmgBonus += bonus
++	}, stellarBonusKey)
++
++	c.Core.Events.Subscribe(event.OnStellarConduct, func(args ...any) {
++		window := genWindow
++		// A1, Overloaded core: a Beacon every 1.5s for 6s instead
++		if c.Base.Ascension >= 1 && c.core == coreOverloaded {
++			window = genWindowA1
++		}
++		c.genEnd = max(c.genEnd, c.Core.F+window)
++		if !c.genTicking {
++			c.genTicking = true
++			c.Core.Tasks.Add(c.genTick, 1)
++		}
++	}, "mitya-beacon-generation")
++}
++
++// genTick counts frames toward the next Beacon while generation runs (as gcsim counts Verdant Dew).
++func (c *char) genTick() {
++	if c.Core.F > c.genEnd {
++		c.genTicking = false
++		return
++	}
++	c.genCount++
++	if c.genCount >= beaconStep {
++		c.genCount = 0
++		c.createBeacon("stellar-conduct")
++	}
++	c.Core.Tasks.Add(c.genTick, 1)
++}
++
++func (c *char) beaconCount() int {
++	if c.beacons > 0 && c.Core.F >= c.beaconExpiry {
++		c.Core.Log.NewEvent("gradient beacons expired", glog.LogCharacterEvent, c.Index()).Write("count", c.beacons)
++		c.beacons = 0
++	}
++	return c.beacons
++}
++
++func (c *char) maxBeacons() int {
++	if c.Base.Cons >= 1 {
++		return 5
++	}
++	return 4
++}
++
++func (c *char) beaconDur() int {
++	if c.Base.Ascension >= 4 {
++		return beaconDurA4
++	}
++	return beaconDuration
++}
++
++// createBeacon: one more Beacon (all of them last anew). At the limit the duration is refreshed only, and a Steady
++// State core consumes the new Beacon at once: one hit of Stellar-Conduct DMG.
++func (c *char) createBeacon(src string) {
++	n := c.beaconCount()
++	c.beaconExpiry = c.Core.F + c.beaconDur()
++	c.onBeaconCreated()
++	if n < c.maxBeacons() {
++		c.beacons = n + 1
++		c.Core.Log.NewEvent("gradient beacon created", glog.LogCharacterEvent, c.Index()).Write("src", src).Write("count", c.beacons)
++		return
++	}
++	c.Core.Log.NewEvent("gradient beacon over the limit", glog.LogCharacterEvent, c.Index()).Write("src", src).Write("core", c.core.String())
++	if c.core == coreSteady {
++		c.coreHit("Detection Core: Gradient Beacon Consumption", mvCoreConsume[c.TalentLvlSkill()])
++		c.onConsumed(1, false)
++	}
++}
++
++// onBeaconCreated: A4 CRIT Rate stack, C1 Energy.
++func (c *char) onBeaconCreated() {
++	c.a4OnBeacon()
++	c.c1OnBeacon()
++}
++
++// onConsumed: Beacons consumed while the core stands (C4 hit every 5), and C6's refund chance for those Gradient
++// Detonation fires.
++func (c *char) onConsumed(n int, byDetonation bool) {
++	if c.core == coreNone {
++		return
++	}
++	c.coreConsumed += n
++	c.c4OnConsumed()
++	if byDetonation {
++		c.c6OnFire()
++	}
++}
+diff --git a/internal/characters/mitya/burst.go b/internal/characters/mitya/burst.go
+new file mode 100644
+index 000000000..5c33317fa
+--- /dev/null
++++ b/internal/characters/mitya/burst.go
+@@ -0,0 +1,47 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Analysis: Gradient Theory: AoE Electro DMG (ATK and Elemental Mastery; 2U, no ICD: Fandom attack data) and 3
++// Gradient Beacons.
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	lvl := c.TalentLvlBurst()
++	c.QueueCharTask(func() {
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       "Analysis: Gradient Theory",
++			AttackTag:  attacks.AttackTagElementalBurst,
++			ICDTag:     attacks.ICDTagNone,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeBlunt,
++			PoiseDMG:   150,
++			Element:    attributes.Electro,
++			Durability: 50,
++			Mult:       burstAtk[lvl],
++			FlatDmg:    burstEm[lvl] * c.Stat(attributes.EM),
++		}
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 6), 0, 0)
++	}, burstHitmark)
++	c.QueueCharTask(func() {
++		for range 3 {
++			c.createBeacon("burst")
++		}
++	}, burstBeaconDelay)
++
++	c.ConsumeEnergy(5)
++	c.SetCD(action.ActionBurst, 15*60)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap],
++		State:           action.BurstState,
++	}, nil
++}
+diff --git a/internal/characters/mitya/charge.go b/internal/characters/mitya/charge.go
+new file mode 100644
+index 000000000..646d8b48a
+--- /dev/null
++++ b/internal/characters/mitya/charge.go
+@@ -0,0 +1,104 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++const stellarConductText = " (Stellar-Conduct)"
++
++// Charged Attack. With his own Overloaded Detection Core on the field and at least one Gradient Beacon, Mitya performs
++// the special Charged Attack Gradient Detonation instead: one hit of Electro DMG, then he fires his Beacons one at a
++// time while the attack is held, each a hit that is Stellar-Conduct DMG (the scripts hold it until the last Beacon).
++func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
++	if c.core != coreOverloaded || c.beaconCount() == 0 {
++		return c.plainCharge()
++	}
++	start := c.Core.F
++	c.gdEnd = start + gdMaxAnimation
++
++	// Gradient Detonation: 1U, Charged Attack ICD (Fandom attack data)
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Gradient Detonation",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagExtraAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       gradientDetonation[c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), gdHitmark, gdHitmark)
++	c.QueueCharTask(func() { c.gdFire(start) }, gdHitmark+gdFirstBeacon)
++
++	return action.Info{
++		Frames:          func(action.Action) int { return c.gdEnd - start },
++		AnimationLength: gdMaxAnimation,
++		CanQueueAfter:   gdHitmark,
++		State:           action.ChargeAttackState,
++	}, nil
++}
++
++// gdFire fires one Beacon of the Gradient Detonation started at `src`, and schedules the next while Beacons remain: 20
++// frames apart, the last one 32 frames after the one before it (its own finishing motion). A Beacon that appears
++// before the last one is fired is fired too (Prydwen: from 4 Beacons, 4 or 5 are fired at C0).
++func (c *char) gdFire(src int) {
++	if c.gdEnd < c.Core.F || c.beaconCount() == 0 {
++		c.gdEnd = min(c.gdEnd, c.Core.F+gdRecovery)
++		return
++	}
++	c.beacons--
++	ai := info.AttackInfo{
++		ActorIndex:       c.Index(),
++		Abil:             "Gradient Detonation" + stellarConductText,
++		AttackTag:        attacks.AttackTagDirectStellarConduct,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Electro,
++		Durability:       0,
++		UseEM:            true,
++		Mult:             gradientDetonationStellar[c.TalentLvlAttack()],
++		IgnoreDefPercent: 1,
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), 0, 0)
++	c.Core.Log.NewEvent("gradient beacon fired", glog.LogCharacterEvent, c.Index()).Write("left", c.beacons)
++	c.onConsumed(1, true)
++
++	switch n := c.beaconCount(); {
++	case n >= 2:
++		c.QueueCharTask(func() { c.gdFire(src) }, gdBeaconStep)
++	case n == 1:
++		c.QueueCharTask(func() { c.gdFire(src) }, gdLastStep)
++	default:
++		c.gdEnd = c.Core.F + gdRecovery
++	}
++}
++
++func (c *char) plainCharge() (action.Info, error) {
++	// 1U, no ICD (Fandom attack data); frames: Yae Miko's (estimate)
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Charge Attack",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       charge[c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), chargeHitmark, chargeHitmark)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(chargeFrames),
++		AnimationLength: chargeFrames[action.InvalidAction],
++		CanQueueAfter:   chargeHitmark,
++		State:           action.ChargeAttackState,
++	}, nil
++}
+diff --git a/internal/characters/mitya/cons.go b/internal/characters/mitya/cons.go
+new file mode 100644
+index 000000000..79316df53
+--- /dev/null
++++ b/internal/characters/mitya/cons.go
+@@ -0,0 +1,164 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++const (
++	c1Key       = "mitya-c1-cd"
++	c1EnergyKey = "mitya-c1-energy-icd"
++	c2EmKey     = "mitya-c2-em"
++	c2ResKey    = "mitya-c2-res"
++	c6Key       = "mitya-c6-elevation"
++)
++
++// C1: up to 5 Beacons (maxBeacons) and one from the Skill (createCore); while the core stands the on-field
++// character's CRIT DMG +40%; 10 Energy when a Beacon is created, once every 8s.
++func (c *char) c1Init() {
++	if c.Base.Cons < 1 {
++		return
++	}
++	for i, ch := range c.Core.Player.Chars() {
++		idx := i
++		buff := make([]float64, attributes.EndStatType)
++		buff[attributes.CD] = 0.4
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(c1Key, -1),
++			AffectedStat: attributes.CD,
++			Amount: func() []float64 {
++				if c.core == coreNone || c.Core.Player.Active() != idx {
++					return nil
++				}
++				return buff
++			},
++		})
++	}
++}
++
++func (c *char) c1OnBeacon() {
++	if c.Base.Cons < 1 || c.StatusIsActive(c1EnergyKey) {
++		return
++	}
++	c.AddStatus(c1EnergyKey, 8*60, true)
++	c.AddEnergy("mitya-c1", 10)
++}
++
++// C2: while the core stands, enemies in the Polestar Field lose 20% Cryo and Electro RES; Steady State: the party
++// gains 123 Elemental Mastery; Overloaded: the on-field character gains 234.
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++	for i, ch := range c.Core.Player.Chars() {
++		idx := i
++		buff := make([]float64, attributes.EndStatType)
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(c2EmKey, -1),
++			AffectedStat: attributes.EM,
++			Amount: func() []float64 {
++				switch c.core {
++				case coreSteady:
++					buff[attributes.EM] = 123
++				case coreOverloaded:
++					if c.Core.Player.Active() != idx {
++						return nil
++					}
++					buff[attributes.EM] = 234
++				default:
++					return nil
++				}
++				return buff
++			},
++		})
++	}
++}
++
++// c2Tick: the RES shred is kept up while the core `src` stands and the on-field character is in a Polestar Field
++// (Beacons carry the field along with the on-field character).
++func (c *char) c2Tick(src int) {
++	if c.Base.Cons < 2 || c.coreSrc != src {
++		return
++	}
++	if c.Core.Player.ActiveChar().StatusIsActive(reactable.PolestarFieldKey) {
++		for _, t := range c.Core.Combat.Enemies() {
++			e, ok := t.(*enemy.Enemy)
++			if !ok {
++				continue
++			}
++			for _, ele := range []attributes.Element{attributes.Cryo, attributes.Electro} {
++				e.AddResistMod(info.ResistMod{
++					Base:  modifier.NewBaseWithHitlag(c2ResKey+"-"+ele.String(), 40),
++					Ele:   ele,
++					Value: -0.20,
++				})
++			}
++		}
++	}
++	c.Core.Tasks.Add(func() { c.c2Tick(src) }, 30)
++}
++
++func combatAround(c *char) info.AttackPattern {
++	return combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3)
++}
++
++// C4: every 5 Beacons consumed while the core stands, one hit of Stellar-Conduct DMG equal to 300% of Mitya's
++// Elemental Mastery.
++func (c *char) c4OnConsumed() {
++	if c.Base.Cons < 4 {
++		return
++	}
++	for c.coreConsumed/5 > c.c4Hits {
++		c.c4Hits++
++		ai := info.AttackInfo{
++			ActorIndex:       c.Index(),
++			Abil:             "The Isotopes Born of Decay (C4)" + stellarConductText,
++			AttackTag:        attacks.AttackTagDirectStellarConduct,
++			ICDTag:           attacks.ICDTagNone,
++			ICDGroup:         attacks.ICDGroupDefault,
++			Element:          attributes.Electro,
++			UseEM:            true,
++			Mult:             3,
++			IgnoreDefPercent: 1,
++		}
++		c.Core.QueueAttack(ai, combatAround(c), 0, 0)
++	}
++}
++
++// C6: the party's Stellar-Conduct DMG is Elevated by 20%; a Steady State core deals 115% DMG; each Beacon fired with
++// an Overloaded core has a 34% chance to create a new one.
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagDirectStellarConduct {
++			return
++		}
++		atk.Info.Elevation += 0.2
++	}, c6Key)
++}
++
++func (c *char) c6SteadyMult() float64 {
++	if c.Base.Cons >= 6 && c.core == coreSteady {
++		return 1.15
++	}
++	return 1
++}
++
++func (c *char) c6OnFire() {
++	if c.Base.Cons < 6 || c.core != coreOverloaded {
++		return
++	}
++	if c.Core.Rand.Float64() < 0.34 {
++		c.createBeacon("c6")
++	}
++}
+diff --git a/internal/characters/mitya/data.go b/internal/characters/mitya/data.go
+new file mode 100644
+index 000000000..96b0aca76
+--- /dev/null
++++ b/internal/characters/mitya/data.go
+@@ -0,0 +1,240 @@
++// Mitya's talent multipliers, from the game's tables (Genshin Optimizer data, checked against Yatta), written by
++// nukvah's gen-mitya.mjs: gcsim's own pipeline has no datamine for Mitya yet. Index = talent level - 1.
++
++package mitya
++
++var (
++	attack = [][]float64{
++		{
++			0.587984,
++			0.632083,
++			0.676182,
++			0.73498,
++			0.779079,
++			0.823178,
++			0.881976,
++			0.940774,
++			0.999573,
++			1.058371,
++			1.11717,
++			1.175968,
++			1.249466,
++			1.322964,
++			1.396462,
++		},
++		{
++			0.483008,
++			0.519234,
++			0.555459,
++			0.60376,
++			0.639986,
++			0.676211,
++			0.724512,
++			0.772813,
++			0.821114,
++			0.869414,
++			0.917715,
++			0.966016,
++			1.026392,
++			1.086768,
++			1.147144,
++		},
++		{
++			0.690224,
++			0.741991,
++			0.793758,
++			0.86278,
++			0.914547,
++			0.966314,
++			1.035336,
++			1.104358,
++			1.173381,
++			1.242403,
++			1.311426,
++			1.380448,
++			1.466726,
++			1.553004,
++			1.639282,
++		},
++	}
++	// Charged Attack DMG (ATK)
++	charge = []float64{
++		1.3688,
++		1.47146,
++		1.57412,
++		1.711,
++		1.81366,
++		1.91632,
++		2.0532,
++		2.19008,
++		2.32696,
++		2.46384,
++		2.60072,
++		2.7376,
++		2.9087,
++		3.0798,
++		3.2509,
++	}
++	// Gradient Detonation DMG (ATK)
++	gradientDetonation = []float64{
++		1.68,
++		1.806,
++		1.932,
++		2.1,
++		2.226,
++		2.352,
++		2.52,
++		2.688,
++		2.856,
++		3.024,
++		3.192,
++		3.36,
++		3.57,
++		3.78,
++		3.99,
++	}
++	// Gradient Detonation Stellar-Conduct DMG (Elemental Mastery)
++	gradientDetonationStellar = []float64{
++		2.24,
++		2.408,
++		2.576,
++		2.8,
++		2.968,
++		3.136,
++		3.36,
++		3.584,
++		3.808,
++		4.032,
++		4.256,
++		4.48,
++		4.76,
++		5.04,
++		5.32,
++	}
++	// Tap Skill DMG (ATK)
++	skillTap = []float64{
++		0.9072,
++		0.97524,
++		1.04328,
++		1.134,
++		1.20204,
++		1.27008,
++		1.3608,
++		1.45152,
++		1.54224,
++		1.63296,
++		1.72368,
++		1.8144,
++		1.9278,
++		2.0412,
++		2.1546,
++	}
++	// Hold Skill DMG (ATK)
++	skillHold = []float64{
++		1.296,
++		1.3932,
++		1.4904,
++		1.62,
++		1.7172,
++		1.8144,
++		1.944,
++		2.0736,
++		2.2032,
++		2.3328,
++		2.4624,
++		2.592,
++		2.754,
++		2.916,
++		3.078,
++	}
++	// Steady State Core DMG (ATK)
++	mvCoreSteady = []float64{
++		0.72,
++		0.774,
++		0.828,
++		0.9,
++		0.954,
++		1.008,
++		1.08,
++		1.152,
++		1.224,
++		1.296,
++		1.368,
++		1.44,
++		1.53,
++		1.62,
++		1.71,
++	}
++	// Steady State Core Gradient Beacon Consumption DMG (Elemental Mastery)
++	mvCoreConsume = []float64{
++		0.8,
++		0.86,
++		0.92,
++		1,
++		1.06,
++		1.12,
++		1.2,
++		1.28,
++		1.36,
++		1.44,
++		1.52,
++		1.6,
++		1.7,
++		1.8,
++		1.9,
++	}
++	// Steady State Core Detonation DMG (Elemental Mastery per Beacon)
++	mvCoreDetonation = []float64{
++		0.92,
++		0.989,
++		1.058,
++		1.15,
++		1.219,
++		1.288,
++		1.38,
++		1.472,
++		1.564,
++		1.656,
++		1.748,
++		1.84,
++		1.955,
++		2.07,
++		2.185,
++	}
++	// Burst Skill DMG, ATK part
++	burstAtk = []float64{
++		3.336,
++		3.5862,
++		3.8364,
++		4.17,
++		4.4202,
++		4.6704,
++		5.004,
++		5.3376,
++		5.6712,
++		6.0048,
++		6.3384,
++		6.672,
++		7.089,
++		7.506,
++		7.923,
++	}
++	// Burst Skill DMG, Elemental Mastery part
++	burstEm = []float64{
++		6.672,
++		7.1724,
++		7.6728,
++		8.34,
++		8.8404,
++		9.3408,
++		10.008,
++		10.6752,
++		11.3424,
++		12.0096,
++		12.6768,
++		13.344,
++		14.178,
++		15.012,
++		15.846,
++	}
++)
+diff --git a/internal/characters/mitya/frames.go b/internal/characters/mitya/frames.go
+new file mode 100644
+index 000000000..c5ba0d5fa
+--- /dev/null
++++ b/internal/characters/mitya/frames.go
+@@ -0,0 +1,96 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++)
++
++// Frames. Sources and error bars (nukvah, 4 Dec 2026):
++//   - Gradient Detonation, Skill (tap and hold), Burst and the cancels into Swap were read frame by frame off two
++//     rotations of a 60 fps gameplay video with the HUD on (YouTube FlKEdW6HCJo, Novb Make, "C0R0 Mitya DPS C2 Valeriy
++//     Showcase Rotations"): damage numbers mark hitmarks, the HUD's Skill/Burst icons and the party list mark presses
++//     and swaps. Error: ±2 frames on gaps between hits, ±5 on a press-to-hit time (the press itself is not visible).
++//   - Normal Attacks and the stamina Charged Attack: no clean footage; Yae Miko's (another 3-hit catalyst) stand in.
++//   - Steady State Core: one hit every 1.5s (guides' count, Prydwen and IWinToLose); first hit assumed 1.5s in.
++//   - Burst: ~1.6s until Mitya can act (Prydwen; the video shows 91 frames of cutscene), hit 124 frames after the
++//     press (video).
++const (
++	normalHitNum = 3
++
++	// Gradient Detonation: the opening hit, the first Beacon fired 37 frames later, the next ones every 20 frames, the
++	// last one with its own finishing motion 32 frames after the one before (two videos: 0/20/40/72 and 0/18/42/72
++	// frames for four Beacons), and the motion's end
++	gdHitmark      = 14
++	gdFirstBeacon  = 37
++	gdBeaconStep   = 20
++	gdLastStep     = 32
++	gdRecovery     = 46
++	gdMaxAnimation = 900
++
++	skillTapHitmark  = 19
++	skillHoldHitmark = 32
++	skillSwitchLen   = 30
++	// the hold's cooldown starts late in its animation: ~18.7s between casts (Prydwen)
++	skillHoldCDDelay = 42
++	skillTapCDDelay  = 12
++
++	burstHitmark = 124
++	// Beacons from the Burst appear with its hit
++	burstBeaconDelay = burstHitmark
++
++	coreDuration     = 25 * 60
++	coreTickInterval = 90
++	coreFirstTick    = 90
++
++	beaconStep     = 90  // one Beacon every 1.5s while generation runs
++	genWindow      = 180 // for 3s after a Stellar-Conduct reaction
++	genWindowA1    = 360 // A1, Overloaded core: for 6s
++	beaconDuration = 360 // 6s; A4: 10s
++	beaconDurA4    = 600
++
++	switchWindow = 6 * 60
++	switchLock   = 90
++)
++
++var (
++	attackFrames   [][]int
++	attackHitmarks = []int{14, 22, 33}
++
++	chargeFrames  []int
++	chargeHitmark = 90
++
++	skillTapFrames    []int
++	skillHoldFrames   []int
++	skillSwitchFrames []int
++	burstFrames       []int
++)
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0], 28) // N1 -> CA
++	attackFrames[0][action.ActionAttack] = 16                             // N1 -> N2
++	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1], 40) // N2 -> CA
++	attackFrames[1][action.ActionAttack] = 36                             // N2 -> N3
++	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2], 79) // N3 -> N1
++	attackFrames[2][action.ActionCharge] = 74                             // N3 -> CA
++
++	chargeFrames = frames.InitAbilSlice(96)
++	chargeFrames[action.ActionCharge] = 95
++	chargeFrames[action.ActionDash] = 46
++	chargeFrames[action.ActionJump] = 47
++	chargeFrames[action.ActionSwap] = 94
++
++	// tap: hit at 19, Swap at 36 (two videos: 33-36 after the press flash); other cancels assumed a few frames later
++	skillTapFrames = frames.InitAbilSlice(40)
++	skillTapFrames[action.ActionSwap] = 36
++	skillTapFrames[action.ActionDash] = 36
++	// hold: hit at 32, Swap at 50 (video)
++	skillHoldFrames = frames.InitAbilSlice(54)
++	skillHoldFrames[action.ActionSwap] = 50
++	skillHoldFrames[action.ActionDash] = 50
++	// a tap that only switches the core's state: no footage, assumed short
++	skillSwitchFrames = frames.InitAbilSlice(skillSwitchLen)
++
++	burstFrames = frames.InitAbilSlice(100)
++	burstFrames[action.ActionSwap] = 96
++}
+diff --git a/internal/characters/mitya/mitya.go b/internal/characters/mitya/mitya.go
+new file mode 100644
+index 000000000..eb8c619f8
+--- /dev/null
++++ b/internal/characters/mitya/mitya.go
+@@ -0,0 +1,107 @@
++// Package mitya is Mitya for nukvah's build of gcsim (not in upstream gcsim). Multipliers are the game's (data.go);
++// gauge, ICD and poise follow the datamined attack tables on the Genshin Impact Fandom wiki; frames and timings were
++// read off 60 fps gameplay videos and carry an error of a few frames (see frames.go). Mechanics follow the game's
++// talent texts; where the text leaves a choice open, the choice is noted at the code.
++package mitya
++
++import (
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Mitya, NewChar)
++}
++
++type coreState int
++
++const (
++	coreNone coreState = iota
++	coreSteady
++	coreOverloaded
++)
++
++func (s coreState) String() string {
++	switch s {
++	case coreSteady:
++		return "steady"
++	case coreOverloaded:
++		return "overloaded"
++	}
++	return "none"
++}
++
++type char struct {
++	*tmpl.Character
++	// Gradient Beacons: count and the frame they all expire at (creating one resets the duration of all)
++	beacons      int
++	beaconExpiry int
++	// Detection Core: state, the frame it was created at (its identity), when it ends, the ticker of its Steady State
++	// (restarted when the state switches back) and the Beacons consumed while it stands (C4)
++	core         coreState
++	coreSrc      int
++	coreExpiry   int
++	steadySrc    int
++	coreConsumed int
++	c4Hits       int
++	// Beacon generation after a Stellar-Conduct reaction: window end and frames counted toward the next Beacon
++	genEnd     int
++	genCount   int
++	genTicking bool
++	// A4 CRIT Rate stacks: expiry frame of each
++	a4Stacks []int
++	// Gradient Detonation in progress: the frame it can be left at
++	gdEnd int
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.SkillCon = 3
++	c.NormalCon = 5
++	c.coreSrc = -1
++	c.steadySrc = -1
++
++	w.Character = &c
++	return nil
++}
++
++func (c *char) Init() error {
++	c.stellarInit()
++	c.a1Init()
++	c.a4Init()
++	c.c1Init()
++	c.c2Init()
++	c.c6Init()
++	return nil
++}
++
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "beacons":
++		return c.beaconCount(), nil
++	case "core":
++		return int(c.core), nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
++// A tap within 6s of the Skill switches the Detection Core's state (every 1.5s), while the Skill itself is on cooldown.
++func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	if a == action.ActionSkill && c.canSwitch(p) {
++		return true, action.NoFailure
++	}
++	return c.Character.ActionReady(a, p)
++}
++
++func (c *char) canSwitch(p map[string]int) bool {
++	return p["hold"] == 0 && c.core != coreNone && c.StatusIsActive(switchWindowKey) && !c.StatusIsActive(switchLockKey)
++}
+diff --git a/internal/characters/mitya/skill.go b/internal/characters/mitya/skill.go
+new file mode 100644
+index 000000000..8fbea9ed0
+--- /dev/null
++++ b/internal/characters/mitya/skill.go
+@@ -0,0 +1,174 @@
++package mitya
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++const (
++	switchWindowKey = "mitya-skill-switch-window"
++	switchLockKey   = "mitya-skill-switch-lock"
++	particleICDKey  = "mitya-particle-icd"
++	coreKey         = "mitya-detection-core"
++)
++
++// Principle: Variable Detection. Tap: AoE Electro DMG and a Detection Core in the Steady State; hold: more DMG and an
++// Overloaded core (Prydwen: tap for the off-field mode, hold for the Charged Attack one). Tapping again within 6s
++// switches the core's state, at most every 1.5s. A new core ends the one on the field.
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.canSwitch(p) {
++		return c.switchCore()
++	}
++	hold := p["hold"] > 0
++	state, hitmark, mult, abil, fr, cdDelay := coreSteady, skillTapHitmark, skillTap, "Principle: Variable Detection (Tap)", skillTapFrames, skillTapCDDelay
++	if hold {
++		state, hitmark, mult, abil, fr, cdDelay = coreOverloaded, skillHoldHitmark, skillHold, "Principle: Variable Detection (Hold)", skillHoldFrames, skillHoldCDDelay
++	}
++	// tap and hold: 1U, no ICD (Fandom attack data)
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       abil,
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       mult[c.TalentLvlSkill()],
++	}
++	src := c.Core.F
++	c.DeleteStatus(particleICDKey)
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), hitmark, hitmark, c.particleCB)
++	c.QueueCharTask(func() { c.createCore(state, src) }, hitmark)
++
++	c.AddStatus(switchWindowKey, switchWindow, true)
++	c.AddStatus(switchLockKey, switchLock, true)
++	c.SetCDWithDelay(action.ActionSkill, 18*60, cdDelay)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(fr),
++		AnimationLength: fr[action.InvalidAction],
++		CanQueueAfter:   fr[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++// switchCore: the tap within 6s of the Skill that switches the core between its states (no DMG, no new core).
++func (c *char) switchCore() (action.Info, error) {
++	next := coreSteady
++	if c.core == coreSteady {
++		next = coreOverloaded
++	}
++	c.Core.Log.NewEvent("detection core switched", glog.LogCharacterEvent, c.Index()).Write("from", c.core.String()).Write("to", next.String())
++	c.setState(next)
++	c.AddStatus(switchLockKey, switchLock, true)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillSwitchFrames),
++		AnimationLength: skillSwitchFrames[action.InvalidAction],
++		CanQueueAfter:   skillSwitchFrames[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++// createCore: a new Detection Core; the one on the field ends first (a Steady State core detonates the Beacons held).
++// C1: the Skill also creates a Beacon.
++func (c *char) createCore(state coreState, src int) {
++	if c.core != coreNone {
++		c.endCore()
++	}
++	c.coreSrc = src
++	c.coreExpiry = c.Core.F + coreDuration
++	c.coreConsumed = 0
++	c.c4Hits = 0
++	c.AddStatus(coreKey, coreDuration, false)
++	c.Core.Log.NewEvent("detection core created", glog.LogCharacterEvent, c.Index()).Write("state", state.String())
++	c.setState(state)
++	c.Core.Tasks.Add(func() {
++		if c.coreSrc == src {
++			c.endCore()
++		}
++	}, coreDuration)
++	c.c2Tick(src)
++	if c.Base.Cons >= 1 {
++		c.createBeacon("c1")
++	}
++}
++
++func (c *char) setState(s coreState) {
++	c.core = s
++	c.steadySrc = -1
++	if s == coreSteady {
++		src := c.Core.F
++		c.steadySrc = src
++		c.Core.Tasks.Add(func() { c.steadyTick(src) }, coreFirstTick)
++	}
++}
++
++// endCore: duration over or replaced. A Steady State core consumes every Beacon Mitya holds: one hit of
++// Stellar-Conduct DMG for each Beacon consumed.
++func (c *char) endCore() {
++	if c.core == coreSteady {
++		if n := c.beaconCount(); n > 0 {
++			c.beacons = 0
++			c.coreHit("Detection Core: Detonation", mvCoreDetonation[c.TalentLvlSkill()]*float64(n))
++			c.onConsumed(n, false)
++		}
++	}
++	c.Core.Log.NewEvent("detection core ended", glog.LogCharacterEvent, c.Index()).Write("state", c.core.String())
++	c.core = coreNone
++	c.steadySrc = -1
++	c.coreSrc = -1
++	c.DeleteStatus(coreKey)
++}
++
++// steadyTick: the Steady State core's Electro hit every 1.5s (1U, Elemental Skill ICD: Fandom attack data).
++func (c *char) steadyTick(src int) {
++	if c.steadySrc != src || c.core != coreSteady {
++		return
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Detection Core: Steady State",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       mvCoreSteady[c.TalentLvlSkill()] * c.c6SteadyMult(),
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), 0, 0)
++	c.Core.Tasks.Add(func() { c.steadyTick(src) }, coreTickInterval)
++}
++
++// coreHit: the core's Stellar-Conduct DMG (Beacon consumption, detonation): Elemental Mastery, no gauge, DEF ignored.
++func (c *char) coreHit(abil string, mult float64) {
++	ai := info.AttackInfo{
++		ActorIndex:       c.Index(),
++		Abil:             abil + stellarConductText,
++		AttackTag:        attacks.AttackTagDirectStellarConduct,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Electro,
++		Durability:       0,
++		UseEM:            true,
++		Mult:             mult * c.c6SteadyMult(),
++		IgnoreDefPercent: 1,
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), 0, 0)
++}
++
++// five Electro particles a cast (IWinToLose's overlay, via genshin-build.com)
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleICDKey) {
++		return
++	}
++	c.AddStatus(particleICDKey, 60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 5, attributes.Electro, c.ParticleDelay)
++}
+diff --git a/internal/characters/valeriy/data.go b/internal/characters/valeriy/data.go
+new file mode 100644
+index 000000000..933451759
+--- /dev/null
++++ b/internal/characters/valeriy/data.go
+@@ -0,0 +1,222 @@
++// Valeriy's talent multipliers, from the game's tables (Genshin Optimizer data, checked against Yatta), written by
++// nukvah's gen-valeriy.mjs: gcsim's own pipeline has no datamine for Valeriy yet. Index = talent level - 1.
++
++package valeriy
++
++var (
++	attack = [][]float64{
++		{
++			0.324839,
++			0.35128,
++			0.37772,
++			0.415492,
++			0.441932,
++			0.47215,
++			0.513699,
++			0.555248,
++			0.596798,
++			0.642124,
++			0.68745,
++			0.732777,
++			0.778103,
++			0.82343,
++			0.868756,
++		},
++		{
++			0.29326,
++			0.31713,
++			0.341,
++			0.3751,
++			0.39897,
++			0.42625,
++			0.46376,
++			0.50127,
++			0.53878,
++			0.5797,
++			0.62062,
++			0.66154,
++			0.70246,
++			0.74338,
++			0.7843,
++		},
++		{
++			0.454175,
++			0.491142,
++			0.52811,
++			0.580921,
++			0.617889,
++			0.660137,
++			0.71823,
++			0.776322,
++			0.834414,
++			0.897787,
++			0.96116,
++			1.024533,
++			1.087907,
++			1.15128,
++			1.214653,
++		},
++	}
++	// Charged Attack DMG (ATK, Physical)
++	charge = []float64{
++		1.00276,
++		1.08438,
++		1.166,
++		1.2826,
++		1.36422,
++		1.4575,
++		1.58576,
++		1.71402,
++		1.84228,
++		1.9822,
++		2.12212,
++		2.26204,
++		2.40196,
++		2.54188,
++		2.6818,
++	}
++	// Direct-Fire Mortar: Point-Blank Bombardment DMG (ATK)
++	mortar = []float64{
++		2.292,
++		2.4639,
++		2.6358,
++		2.865,
++		3.0369,
++		3.2088,
++		3.438,
++		3.6672,
++		3.8964,
++		4.1256,
++		4.3548,
++		4.584,
++		4.8705,
++		5.157,
++		5.4435,
++	}
++	// Offensive Directive: Electro DMG Bonus (share of ATK)
++	directiveElectro = []float64{
++		0.2432,
++		0.26144,
++		0.27968,
++		0.304,
++		0.32224,
++		0.34048,
++		0.3648,
++		0.38912,
++		0.41344,
++		0.43776,
++		0.46208,
++		0.4864,
++		0.5168,
++		0.5472,
++		0.5776,
++	}
++	// Offensive Directive: Stellar-Conduct DMG Bonus (share of ATK)
++	directiveStellar = []float64{
++		0.7296,
++		0.78432,
++		0.83904,
++		0.912,
++		0.96672,
++		1.02144,
++		1.0944,
++		1.16736,
++		1.24032,
++		1.31328,
++		1.38624,
++		1.4592,
++		1.5504,
++		1.6416,
++		1.7328,
++	}
++	// Skill DMG (ATK)
++	skill = []float64{
++		1.66,
++		1.7845,
++		1.909,
++		2.075,
++		2.1995,
++		2.324,
++		2.49,
++		2.656,
++		2.822,
++		2.988,
++		3.154,
++		3.32,
++		3.5275,
++		3.735,
++		3.9425,
++	}
++	// Shield DMG Absorption (share of ATK)
++	shieldPct = []float64{
++		2.08896,
++		2.245632,
++		2.402304,
++		2.6112,
++		2.767872,
++		2.924544,
++		3.13344,
++		3.342336,
++		3.551232,
++		3.760128,
++		3.969024,
++		4.17792,
++		4.43904,
++		4.70016,
++		4.96128,
++	}
++	// Shield DMG Absorption (flat)
++	shieldFlat = []float64{
++		1309.6384,
++		1440.6204,
++		1582.5176,
++		1735.33,
++		1899.0575,
++		2073.7002,
++		2259.258,
++		2455.7312,
++		2663.1194,
++		2881.4229,
++		3110.6414,
++		3350.7751,
++		3601.824,
++		3863.788,
++		4136.6675,
++	}
++	// Burst Skill DMG (ATK)
++	burst = []float64{
++		1.3512,
++		1.45254,
++		1.55388,
++		1.689,
++		1.79034,
++		1.89168,
++		2.0268,
++		2.16192,
++		2.29704,
++		2.43216,
++		2.56728,
++		2.7024,
++		2.8713,
++		3.0402,
++		3.2091,
++	}
++	// Thunderburst Shell DMG (ATK)
++	shell = []float64{
++		0.3152,
++		0.33884,
++		0.36248,
++		0.394,
++		0.41764,
++		0.44128,
++		0.4728,
++		0.50432,
++		0.53584,
++		0.56736,
++		0.59888,
++		0.6304,
++		0.6698,
++		0.7092,
++		0.7486,
++	}
++)
+diff --git a/internal/characters/valeriy/valeriy.go b/internal/characters/valeriy/valeriy.go
+new file mode 100644
+index 000000000..4475f6e4d
+--- /dev/null
++++ b/internal/characters/valeriy/valeriy.go
+@@ -0,0 +1,452 @@
++// Package valeriy is Valeriy for nukvah's build of gcsim (not in upstream gcsim). Multipliers are the game's (data.go);
++// gauge and ICD follow the datamined attack tables on the Genshin Impact Fandom wiki; the Burst's shell cadence (one
++// every 0.75s for 12s, Electro at most every 2s) is Prydwen's; frames are rough estimates (see frames.go).
++package valeriy
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Valeriy, NewChar)
++}
++
++// Frames: Normal Attacks and the stamina Charged Attack are Keqing's (another sword user, estimate); the Skill, the
++// Burst and the Mortar were read off one 60 fps video (YouTube FlKEdW6HCJo) where effects cover most of Valeriy, so
++// they carry ±10 frames.
++const (
++	normalHitNum = 3
++
++	skillHitmark  = 24
++	burstHitmark  = 100
++	mortarHitmark = 30
++
++	shellInterval = 45 // one Thunderburst Shell every 0.75s (Prydwen)
++	shellCount    = 16 // for 12s
++	shellFirst    = burstHitmark + shellInterval
++
++	mortarWindow = 48 // 0.8s after the Skill or Burst a Normal Attack becomes the Mortar
++)
++
++var (
++	attackFrames   [][]int
++	attackHitmarks = []int{10, 10, 14}
++	chargeFrames   []int
++	chargeHitmark  = 24
++	mortarFrames   []int
++	skillFrames    []int
++	burstFrames    []int
++)
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0], 19)
++	attackFrames[0][action.ActionAttack] = 15
++	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1], 24)
++	attackFrames[1][action.ActionAttack] = 16
++	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2], 36)
++	chargeFrames = frames.InitAbilSlice(36)
++	chargeFrames[action.ActionSwap] = chargeHitmark
++	mortarFrames = frames.InitAbilSlice(50)
++	mortarFrames[action.ActionSwap] = 46
++	skillFrames = frames.InitAbilSlice(40)
++	skillFrames[action.ActionSwap] = 36
++	burstFrames = frames.InitAbilSlice(104)
++	burstFrames[action.ActionSwap] = 100
++}
++
++const (
++	mortarWindowKey = "valeriy-mortar-window"
++	directiveKey    = "valeriy-offensive-directive"
++	a1WindowKey     = "valeriy-burst-shells"
++	c1IcdKey        = "valeriy-c1-icd"
++	c2Key           = "valeriy-c2-em"
++	c6Key           = "valeriy-c6"
++	particleICDKey  = "valeriy-particle-icd"
++)
++
++type char struct {
++	*tmpl.Character
++	momentum      float64
++	a1Gained      float64
++	directive     int
++	directiveMom  float64 // Impact Momentum the last Mortar consumed (A4)
++	firstSkillOff bool    // C1: the first Skill in combat has been used
++	c6Until       int
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.NormalCon = 3
++	c.SkillCon = 5
++	w.Character = &c
++	return nil
++}
++
++func (c *char) Init() error {
++	c.directiveHook()
++	c.a1Hook()
++	c.c2Init()
++	c.c6Init()
++	return nil
++}
++
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "momentum":
++		return c.momentum, nil
++	case "directive":
++		if !c.StatusIsActive(directiveKey) {
++			return 0, nil
++		}
++		return c.directive, nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
++func (c *char) maxMomentum() float64 {
++	if c.Base.Cons >= 4 {
++		return 130
++	}
++	return 100
++}
++
++// gainMomentum: C4 charges 30% more.
++func (c *char) gainMomentum(v float64, src string) float64 {
++	if c.Base.Cons >= 4 {
++		v *= 1.3
++	}
++	before := c.momentum
++	c.momentum = min(c.maxMomentum(), c.momentum+v)
++	c.Core.Log.NewEvent("impact momentum gained", glog.LogCharacterEvent, c.Index()).Write("src", src).Write("momentum", c.momentum)
++	return c.momentum - before
++}
++
++func (c *char) radianceSC() bool { return c.StatusIsActive(reactable.PolestarFieldKey) }
++
++// Attack: three sword strikes (Physical; 1U table entries, Normal Attack ICD). Within 0.8s of the Skill or Burst, with
++// 40 Impact Momentum, the Normal Attack is the Mortar instead.
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	if c.StatusIsActive(mortarWindowKey) && c.momentum >= 40 {
++		return c.mortar()
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Normal " + string(rune('0'+c.NormalCounter)),
++		AttackTag:  attacks.AttackTagNormal,
++		ICDTag:     attacks.ICDTagNormalAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeSlash,
++		Element:    attributes.Physical,
++		Durability: 25,
++		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2), attackHitmarks[c.NormalCounter], attackHitmarks[c.NormalCounter])
++	defer c.AdvanceNormalIndex()
++	return action.Info{
++		Frames:          frames.NewAttackFunc(c.Character, attackFrames),
++		AnimationLength: attackFrames[c.NormalCounter][action.InvalidAction],
++		CanQueueAfter:   attackHitmarks[c.NormalCounter],
++		State:           action.NormalAttackState,
++	}, nil
++}
++
++// ChargeAttack: with 40 Impact Momentum or more, the Mortar; else a Physical slam.
++func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
++	if c.momentum >= 40 {
++		return c.mortar()
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Charge Attack",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagExtraAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		Element:    attributes.Physical,
++		Durability: 25,
++		Mult:       charge[c.TalentLvlAttack()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 3), chargeHitmark, chargeHitmark)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(chargeFrames),
++		AnimationLength: chargeFrames[action.InvalidAction],
++		CanQueueAfter:   chargeHitmark,
++		State:           action.ChargeAttackState,
++	}, nil
++}
++
++// mortar: Direct-Fire Mortar: Point-Blank Bombardment: AoE Electro DMG (1U, no ICD), all Impact Momentum consumed, 15
++// stacks of Offensive Directive for 18s (refreshed by the next one). C1: 6 Energy + 1.5 per 10 Momentum beyond 40
++// (up to 15), once every 15s. C6: DMG +100%.
++func (c *char) mortar() (action.Info, error) {
++	consumed := c.momentum
++	c.momentum = 0
++	c.DeleteStatus(mortarWindowKey)
++	mult := mortar[c.TalentLvlAttack()]
++	if c.Base.Cons >= 6 {
++		mult *= 2
++	}
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Direct-Fire Mortar: Point-Blank Bombardment",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       mult,
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 4), mortarHitmark, mortarHitmark, c.c6CB)
++	c.QueueCharTask(func() {
++		c.directive = 15
++		c.directiveMom = consumed
++		c.AddStatus(directiveKey, 18*60, true)
++		c.Core.Log.NewEvent("offensive directive", glog.LogCharacterEvent, c.Index()).Write("stacks", 15).Write("momentum_consumed", consumed)
++		if c.Base.Cons >= 1 && !c.StatusIsActive(c1IcdKey) {
++			c.AddStatus(c1IcdKey, 15*60, true)
++			c.AddEnergy("valeriy-c1", min(15, 6+1.5*float64(int((consumed-40)/10))))
++		}
++	}, mortarHitmark+1) // (the stacks come after the Mortar's own hit, which does not use one)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(mortarFrames),
++		AnimationLength: mortarFrames[action.InvalidAction],
++		CanQueueAfter:   mortarHitmark,
++		State:           action.ChargeAttackState,
++	}, nil
++}
++
++// Skill: Active Defense: Bastion Charge: AoE Electro DMG (1U, no ICD), 40 Impact Momentum (C1: the first time in
++// combat 150% more), a Supercharged Shield (not modelled: no damage). C2: party EM +100 for 18s.
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Active Defense: Bastion Charge",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       skill[c.TalentLvlSkill()],
++	}
++	c.DeleteStatus(particleICDKey)
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 3), skillHitmark, skillHitmark, c.particleCB)
++	c.QueueCharTask(func() {
++		gain := 40.0
++		if c.Base.Cons >= 1 && !c.firstSkillOff {
++			gain *= 2.5
++		}
++		c.firstSkillOff = true
++		c.gainMomentum(gain, "skill")
++		c.AddStatus(mortarWindowKey, mortarWindow, true)
++		if c.Base.Cons >= 2 {
++			c.AddStatus(c2Key, 18*60, true)
++		}
++	}, skillHitmark)
++	c.SetCDWithDelay(action.ActionSkill, 10*60, skillHitmark)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillFrames),
++		AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter:   skillFrames[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++// four Electro particles a Skill: an assumption (no source found)
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleICDKey) {
++		return
++	}
++	c.AddStatus(particleICDKey, 60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 4, attributes.Electro, c.ParticleDelay)
++}
++
++// Burst: Focused Fire: Lightning Salvo: AoE Electro DMG (1U, no ICD), then Thunderburst Shells every 0.75s for 12s
++// (1U, Electro at most once every 2s). C6: shells +100% DMG.
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Focused Fire: Lightning Salvo",
++		AttackTag:  attacks.AttackTagElementalBurst,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		Element:    attributes.Electro,
++		Durability: 25,
++		Mult:       burst[c.TalentLvlBurst()],
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), burstHitmark, burstHitmark)
++	c.QueueCharTask(func() {
++		c.a1Gained = 0
++		c.AddStatus(a1WindowKey, shellInterval*shellCount+30, false)
++		c.AddStatus(mortarWindowKey, mortarWindow, true)
++	}, burstHitmark)
++	shellMult := shell[c.TalentLvlBurst()]
++	if c.Base.Cons >= 6 {
++		shellMult *= 2
++	}
++	for i := range shellCount {
++		c.Core.Tasks.Add(func() {
++			sai := info.AttackInfo{
++				ActorIndex: c.Index(),
++				Abil:       "Thunderburst Shell",
++				AttackTag:  attacks.AttackTagElementalBurst,
++				ICDTag:     attacks.ICDTagElementalBurst,
++				ICDGroup:   attacks.ICDGroupSigewinne, // 2s, Electro on the first hit only
++				StrikeType: attacks.StrikeTypeDefault,
++				Element:    attributes.Electro,
++				Durability: 25,
++				Mult:       shellMult,
++			}
++			c.Core.QueueAttack(sai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3), 0, 0, c.c6CB)
++		}, shellFirst+i*shellInterval)
++	}
++	c.ConsumeEnergy(5)
++	c.SetCD(action.ActionBurst, 15*60)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap],
++		State:           action.BurstState,
++	}, nil
++}
++
++// directiveHook: Offensive Directive. In Radiance: Stellar-Conduct, the on-field character's Electro hits that are
++// Stellar-Conduct DMG each use a stack for DMG equal to the Stellar-Conduct share of Valeriy's ATK; otherwise its
++// Electro Normal/Charged/Plunging/Skill/Burst hits use one for the Electro share. A4: each point of Impact Momentum
++// the Mortar consumed adds 0.9% (Radiance) or 0.3% of his ATK.
++func (c *char) directiveHook() {
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.Element != attributes.Electro || atk.Info.ActorIndex != c.Core.Player.Active() {
++			return
++		}
++		if !c.StatusIsActive(directiveKey) || c.directive <= 0 {
++			return
++		}
++		lvl := c.TalentLvlAttack()
++		share, perMom := directiveElectro[lvl], 0.003
++		if c.radianceSC() {
++			if atk.Info.AttackTag != attacks.AttackTagDirectStellarConduct {
++				return
++			}
++			share, perMom = directiveStellar[lvl], 0.009
++		} else {
++			switch atk.Info.AttackTag {
++			case attacks.AttackTagNormal, attacks.AttackTagExtra, attacks.AttackTagPlunge, attacks.AttackTagElementalArt,
++				attacks.AttackTagElementalArtHold, attacks.AttackTagElementalBurst:
++			default:
++				return
++			}
++		}
++		if c.Base.Ascension >= 4 {
++			share += perMom * c.directiveMom
++		}
++		amt := share * c.TotalAtk()
++		c.directive--
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("Valeriy Offensive Directive proc dmg add", glog.LogPreDamageMod, atk.Info.ActorIndex).
++				Write("before", atk.Info.FlatDmg).Write("addition", amt).Write("stacks_left", c.directive)
++		}
++		atk.Info.FlatDmg += amt
++	}, "valeriy-directive")
++}
++
++// a1Hook: Advance With the Creeping Barrage: while the shells fall, another on-field character's Electro hit gives 5
++// Impact Momentum, up to 80 a Burst (C4: 104).
++func (c *char) a1Hook() {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if !c.StatusIsActive(a1WindowKey) || atk.Info.Element != attributes.Electro {
++			return
++		}
++		if atk.Info.ActorIndex == c.Index() || atk.Info.ActorIndex != c.Core.Player.Active() {
++			return
++		}
++		limit := 80.0
++		if c.Base.Cons >= 4 {
++			limit = 104
++		}
++		if c.a1Gained >= limit {
++			return
++		}
++		c.a1Gained += c.gainMomentum(min(5, limit-c.a1Gained), "a1")
++	}, "valeriy-a1")
++}
++
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++	for _, ch := range c.Core.Player.Chars() {
++		buff := make([]float64, attributes.EndStatType)
++		buff[attributes.EM] = 100
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(c2Key, -1),
++			AffectedStat: attributes.EM,
++			Amount: func() []float64 {
++				if !c.StatusIsActive(c2Key) {
++					return nil
++				}
++				return buff
++			},
++		})
++	}
++}
++
++// C6: enemies hit by the Mortar or a shell: Electro DMG against them CRIT Rate +10% for 7s, Stellar-Conduct DMG also
++// CRIT DMG +40% (one target assumed: the effect is kept on Valeriy's side).
++func (c *char) c6CB(a info.AttackCB) {
++	if c.Base.Cons < 6 {
++		return
++	}
++	if _, ok := a.Target.(*enemy.Enemy); !ok {
++		return
++	}
++	c.c6Until = c.Core.F + 7*60
++}
++
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++	for _, ch := range c.Core.Player.Chars() {
++		ch.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBase(c6Key, -1),
++			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++				if c.Core.F >= c.c6Until || atk.Info.Element != attributes.Electro {
++					return nil
++				}
++				m := make([]float64, attributes.EndStatType)
++				m[attributes.CR] = 0.1
++				if atk.Info.AttackTag == attacks.AttackTagDirectStellarConduct {
++					m[attributes.CD] = 0.4
++				}
++				return m
++			},
++		})
++	}
++}
+diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
+index 82e2c919f..3f6c8b027 100644
+--- a/pkg/catalog/character.dm.go
++++ b/pkg/catalog/character.dm.go
+@@ -19463,4 +19463,309 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 60.0,
+ 		},
+ 	},
++	keys.Mitya: {
++		Id:          10000136,
++		SubId:       13601,
++		Key:         "mitya",
++		Rarity:      model.QualityType_QUALITY_ORANGE,
++		Body:        model.BodyType_BODY_BOY,
++		Region:      model.AssocType_ASSOC_TYPE_NODKRAI,
++		Element:     model.ElementType_Electric,
++		WeaponClass: model.WeaponType_WEAPON_CATALYST,
++		IconName:    "UI_AvatarIcon_Mitya",
++		Stats: &model.AvatarStatsData{
++			BaseHp:         905.654,
++			BaseAtk:        20.482,
++			BaseDef:        61.6249,
++			HpCurve:        model.GrowCurveType_GROW_CURVE_HP_S5,
++			AtkCurve:       model.GrowCurveType_GROW_CURVE_ATTACK_S5,
++			DefCruve:       model.GrowCurveType_GROW_CURVE_HP_S5,
++			ElementMastery: 100.0,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    776.5164,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    52.839,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    17.56018,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1328.2517,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    90.3825,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    30.03715,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2063.899,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    140.4405,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    46.67311,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.192,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2615.6343,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    177.984,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    59.15008,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.192,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3167.3696,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    215.5275,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    71.62705,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.288,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3719.105,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    253.071,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    84.10402,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.384,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11362,
++			Burst:           11365,
++			Attack:          11361,
++			BurstEnergyCost: 60.0,
++		},
++	},
++	keys.Valeriy: {
++		Id:          10000137,
++		SubId:       13701,
++		Key:         "valeriy",
++		Rarity:      model.QualityType_QUALITY_PURPLE,
++		Body:        model.BodyType_BODY_MALE,
++		Region:      model.AssocType_ASSOC_TYPE_NODKRAI,
++		Element:     model.ElementType_Electric,
++		WeaponClass: model.WeaponType_WEAPON_SWORD_ONE_HAND,
++		IconName:    "UI_AvatarIcon_Valeriy",
++		Stats: &model.AvatarStatsData{
++			BaseHp:   838.8477,
++			BaseAtk:  21.3696,
++			BaseDef:  58.94175,
++			HpCurve:  model.GrowCurveType_GROW_CURVE_HP_S4,
++			AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S4,
++			DefCruve: model.GrowCurveType_GROW_CURVE_HP_S4,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    626.6622,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    44.0325,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    15.96456,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1071.9221,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    75.31875,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    27.3078,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT,
++							Value:    0.06,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1665.6022,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    117.03375,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    42.43212,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT,
++							Value:    0.12,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2110.862,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    148.32,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    53.77536,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT,
++							Value:    0.12,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2556.122,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    179.60625,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    65.1186,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT,
++							Value:    0.18,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3001.382,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    210.8925,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    76.46184,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_ATTACK_PERCENT,
++							Value:    0.24,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11372,
++			Burst:           11375,
++			Attack:          11371,
++			BurstEnergyCost: 60.0,
++		},
++	},
+ }
+diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
+index af68a9f5f..72495b993 100644
+--- a/pkg/core/keys/character.dm.go
++++ b/pkg/core/keys/character.dm.go
+@@ -171,6 +171,8 @@ const (
+ 	YunJin                        // yunjin
+ 	Zhongli                       // zhongli
+ 	Zibai                         // zibai
++	Mitya                         // mitya (nukvah patch: not in upstream gcsim)
++	Valeriy                       // valeriy (nukvah patch: not in upstream gcsim)
+ 	InvalidChar                   // invalidchar
+ )
+ 
+@@ -304,6 +306,8 @@ var _CharNames = [...]string{
+ 	"yunjin",
+ 	"zhongli",
+ 	"zibai",
++	"mitya",
++	"valeriy",
+ 	"invalidchar",
+ }
+ 
+@@ -437,5 +441,7 @@ var _CharValues = [...]Char{
+ 	YunJin,
+ 	Zhongli,
+ 	Zibai,
++	Mitya,
++	Valeriy,
+ 	InvalidChar,
+ }
+diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
+index ee282ac38..ac1c94dc7 100644
+--- a/pkg/shortcut/character.dm.go
++++ b/pkg/shortcut/character.dm.go
+@@ -197,4 +197,6 @@ var CharNameToKey = map[string]keys.Char{
+ 	"zhong":             keys.Zhongli,
+ 	"zl":                keys.Zhongli,
+ 	"zibai":             keys.Zibai,
++	"mitya":             keys.Mitya,
++	"valeriy":           keys.Valeriy,
+ }
+diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
+index bbe903fa3..af009b660 100644
+--- a/pkg/simulation/imports.character.dm.go
++++ b/pkg/simulation/imports.character.dm.go
+@@ -70,6 +70,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lyney"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mavuika"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mika"
++	_ "github.com/genshinsim/gcsim/internal/characters/mitya"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mizuki"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mona"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mualani"
+@@ -112,6 +113,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/traveler/hydro/lumine"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/traveler/pyro/aether"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/traveler/pyro/lumine"
++	_ "github.com/genshinsim/gcsim/internal/characters/valeriy"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varesa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varka"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/venti"

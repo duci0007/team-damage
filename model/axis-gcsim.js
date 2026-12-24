@@ -21,7 +21,6 @@ import { runEngine, canRun } from './gcsim-engine.js'
 import { buildAutoRotation, actionDuration, roleOf } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
-import { buffZh, formatMod } from './buff-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
@@ -229,6 +228,7 @@ function splitActionTokens (text) {
  *   - 下一轮队友 E 产球后会再次尝试 Q；低贡献角色的 Q 未就绪时自然跳过。
  */
 export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField = false } = {}) {
+  const frames = Math.max(1, Math.round(Number(durationSec) * 60))
   const lines = []
   let firstActive = ''
   let danicaExpanded = false
@@ -315,7 +315,7 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
         if (anaHonor && isBurst) {
           lines.push(
             '  if .anastasya.blessing == 2 && .anastasya.burst.cd > 0 && .anastasya.burst.cd <= 180 {',
-            '    while .anastasya.burst.cd > 0 && .anastasya.blessing == 2 && f() < 7200 {',
+            `    while .anastasya.burst.cd > 0 && .anastasya.blessing == 2 && f() < ${frames} {`,
             '      wait(1);',
             '    }',
             '  }',
@@ -328,7 +328,6 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
     }
     flush()
   }
-  const frames = Math.max(1, Math.round(Number(durationSec) * 60))
   return {
     // 末尾 wait(1) 保证即使所有受保护动作都在冷却，循环也能推进 1 帧，避免空转。
     scriptBody: `${firstActive ? `active ${firstActive};\n` : ''}while f() < ${frames} {\n${lines.join('\n')}${danicaOffFieldTail ? `\n${danicaOffFieldTail.join('\n')}` : ''}\n  wait(1);\n}`,
@@ -724,9 +723,11 @@ export async function runGcsimAxis ({
     })
   }
 
-  // 逐击日志（单次取样）：每一击的伤害 + 时刻 + 这一击吃到的增益/乘区
-  let hitLog = null
+  // 单次取样（只跑一次 sample）：同时用于 极星辉域层数 与 最强一击。
+  // 之前这里调了 sample() + damageLogs() + maxHitOf() 共 3 次取样（后两个内部各调一次 sample），
+  // 逐击伤害 UI 已删 → 只留 stellar / maxHit 需要的日志，合并成一次取样。
   let stellar = null
+  let maxHit = null
   try {
     const sim = await getGcsim()
     if (sim?.sample) {
@@ -745,49 +746,31 @@ export async function runGcsimAxis ({
             multAvg: stacksToMult(st.avg),
           }
         }
-      }
-      const dl = sim.damageLogs(sampleScript, 1, names, { withBuffs: true })
-      if (dl?.hits?.length) {
-        const sum = dl.hits.reduce((s, h) => s + h.damage, 0)
-        hitLog = {
-          total: sum,
-          hits: dl.hits.map((h, idx) => ({
-            no: idx + 1,
-            t: h.frame != null ? Number((h.frame / 60).toFixed(2)) : null,
-            char: h.char,
-            ability: h.ability,
-            title: abilityZh(h.ability),
-            damage: h.damage,
-            crit: !!h.crit,
-            element: h.element || '',
-            share: sum > 0 ? h.damage / sum : 0,
-            zones: h.zones || null,
-            buffs: (h.buffs || []).map(b => ({
-              key: b.key,
-              name: buffZh(b.key),
-              permanent: b.permanent,
-              mods: b.mods.map(m => formatMod(m)),
-            })),
-          })),
+        // 最强一击：从同一次取样日志里找最大单击伤害
+        let best = null
+        for (const l of raw.logs) {
+          if (l.event !== 'damage') continue
+          const inner = l.logs || {}
+          const v = Number(inner.damage) || 0
+          if (v <= 0) continue
+          if (!best || v > best.value) {
+            best = {
+              value: v,
+              char: names?.[l.char_index] ?? (l.char_index != null ? `#${l.char_index}` : null),
+              ability: inner.abil ?? inner.ability ?? null,
+              frame: l.frame ?? null,
+              crit: inner.crit ?? null,
+            }
+          }
         }
-      }
-    }
-  } catch (_) {}
-
-  // 最强一击：走 sample() 拿逐击日志（gcsim 单次取样）
-  let maxHit = null
-  try {
-    const sim = await getGcsim()
-    if (sim?.maxHitOf) {
-      const sampleScript = rewriteOptions(script, { iterations: 1, workers: 1, duration: useDur })
-      const mh = sim.maxHitOf(sampleScript, 1, names)
-      if (mh && !mh.error) {
-        maxHit = {
-          char: mh.char,
-          title: mh.ability,
-          value: mh.value,
-          frame: mh.frame,
-          wasCrit: !!mh.crit,      // 布尔：该击是否暴击（勿与「暴击伤害值」混淆）
+        if (best) {
+          maxHit = {
+            char: best.char,
+            title: best.ability,
+            value: best.value,
+            frame: best.frame,
+            wasCrit: !!best.crit,      // 布尔：该击是否暴击（勿与「暴击伤害值」混淆）
+          }
         }
       }
     }
@@ -839,7 +822,6 @@ export async function runGcsimAxis ({
     // 保留全队成员，输出为 0 的辅助也不能从卡片里消失。
     members,
     abilityRows,
-    hitLog,
     stellar,
     topSources,
     maxHit,

@@ -1,0 +1,850 @@
+diff --git a/internal/characters/lohen/data.go b/internal/characters/lohen/data.go
+new file mode 100644
+index 000000000..7cf337823
+--- /dev/null
++++ b/internal/characters/lohen/data.go
+@@ -0,0 +1,42 @@
++// Lohen's talent tables from the game (the site's data/characters/Lohen.json: Genshin Optimizer data checked against
++// Yatta), written by nukvah's gen-char.mjs: gcsim has no datamine for Lohen. Index = talent level - 1; autoN, skillN and
++// burstN are the game's parameter rows in order.
++
++package lohen
++
++var (
++	auto0   = []float64{0.539917, 0.583863, 0.62781, 0.690591, 0.734538, 0.784763, 0.853822, 0.922881, 0.99194, 1.067277, 1.142614, 1.217951, 1.293289, 1.368626, 1.443963}
++	auto1   = []float64{0.564427, 0.610368, 0.65631, 0.721941, 0.767883, 0.820387, 0.892582, 0.964776, 1.03697, 1.115727, 1.194484, 1.273241, 1.351999, 1.430756, 1.509513}
++	auto2   = []float64{0.254199, 0.274889, 0.29558, 0.325138, 0.345829, 0.369475, 0.401989, 0.434503, 0.467016, 0.502486, 0.537956, 0.573425, 0.608895, 0.644364, 0.679834}
++	auto3   = []float64{0.752259, 0.81349, 0.87472, 0.962192, 1.023422, 1.0934, 1.189619, 1.285838, 1.382058, 1.487024, 1.59199, 1.696957, 1.801923, 1.90689, 2.011856}
++	auto4   = []float64{0.368579, 0.398579, 0.42858, 0.471438, 0.501439, 0.535725, 0.582869, 0.630013, 0.677156, 0.728586, 0.780016, 0.831445, 0.882875, 0.934304, 0.985734}
++	auto5   = []float64{0.552868, 0.597869, 0.64287, 0.707157, 0.752158, 0.803588, 0.874303, 0.945019, 1.015735, 1.092879, 1.170023, 1.247168, 1.324312, 1.401457, 1.478601}
++	auto6   = []float64{0.65876, 0.71238, 0.766, 0.8426, 0.89622, 0.9575, 1.04176, 1.12602, 1.21028, 1.3022, 1.39412, 1.48604, 1.57796, 1.66988, 1.7618}
++	auto7   = []float64{25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25}
++	auto8   = []float64{0.639324, 0.691362, 0.7434, 0.81774, 0.869778, 0.92925, 1.011024, 1.092798, 1.174572, 1.26378, 1.352988, 1.442196, 1.531404, 1.620612, 1.70982}
++	auto9   = []float64{1.278377, 1.382431, 1.486485, 1.635134, 1.739187, 1.858106, 2.02162, 2.185133, 2.348646, 2.527025, 2.705403, 2.883781, 3.062159, 3.240537, 3.418915}
++	auto10  = []float64{1.596762, 1.726731, 1.8567, 2.04237, 2.172339, 2.320875, 2.525112, 2.729349, 2.933586, 3.15639, 3.379194, 3.601998, 3.824802, 4.047606, 4.27041}
++	skill0  = []float64{0.809875, 0.875795, 0.941715, 1.035887, 1.101807, 1.177144, 1.280732, 1.384321, 1.48791, 1.600915, 1.713921, 1.826927, 1.939933, 2.052939, 2.165944}
++	skill1  = []float64{0.84664, 0.915552, 0.984465, 1.082912, 1.151824, 1.230581, 1.338872, 1.447164, 1.555455, 1.67359, 1.791726, 1.909862, 2.027998, 2.146134, 2.264269}
++	skill2  = []float64{0.381298, 0.412334, 0.44337, 0.487707, 0.518743, 0.554212, 0.602983, 0.651754, 0.700525, 0.753729, 0.806933, 0.860138, 0.913342, 0.966547, 1.019751}
++	skill3  = []float64{1.128389, 1.220234, 1.31208, 1.443288, 1.535134, 1.6401, 1.784429, 1.928758, 2.073086, 2.230536, 2.387986, 2.545435, 2.702885, 2.860334, 3.017784}
++	skill4  = []float64{0.552868, 0.597869, 0.64287, 0.707157, 0.752158, 0.803588, 0.874303, 0.945019, 1.015735, 1.092879, 1.170023, 1.247168, 1.324312, 1.401457, 1.478601}
++	skill5  = []float64{0.829302, 0.896804, 0.964305, 1.060736, 1.128237, 1.205381, 1.311455, 1.417528, 1.523602, 1.639319, 1.755035, 1.870752, 1.986468, 2.102185, 2.217901}
++	skill6  = []float64{0.98814, 1.06857, 1.149, 1.2639, 1.34433, 1.43625, 1.56264, 1.68903, 1.81542, 1.9533, 2.09118, 2.22906, 2.36694, 2.50482, 2.6427}
++	skill7  = []float64{10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
++	skill8  = []float64{0.639324, 0.691362, 0.7434, 0.81774, 0.869778, 0.92925, 1.011024, 1.092798, 1.174572, 1.26378, 1.352988, 1.442196, 1.531404, 1.620612, 1.70982}
++	skill9  = []float64{1.278377, 1.382431, 1.486485, 1.635134, 1.739187, 1.858106, 2.02162, 2.185133, 2.348646, 2.527025, 2.705403, 2.883781, 3.062159, 3.240537, 3.418915}
++	skill10 = []float64{1.596762, 1.726731, 1.8567, 2.04237, 2.172339, 2.320875, 2.525112, 2.729349, 2.933586, 3.15639, 3.379194, 3.601998, 3.824802, 4.047606, 4.27041}
++	skill11 = []float64{13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}
++	skill12 = []float64{17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17}
++	skill13 = []float64{17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17}
++	skill14 = []float64{10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
++	skill15 = []float64{20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20}
++	skill16 = []float64{0.6, 0.645, 0.69, 0.75, 0.795, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.275, 1.35, 1.425}
++	skill17 = []float64{0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004}
++	skill18 = []float64{18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18}
++	burst0  = []float64{1.188, 1.2771, 1.3662, 1.485, 1.5741, 1.6632, 1.782, 1.9008, 2.0196, 2.1384, 2.2572, 2.376, 2.5245, 2.673, 2.8215}
++	burst1  = []float64{0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004}
++	burst2  = []float64{15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15}
++	burst3  = []float64{60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60}
++)
+diff --git a/internal/characters/lohen/lohen.go b/internal/characters/lohen/lohen.go
+new file mode 100644
+index 000000000..fb91a08fa
+--- /dev/null
++++ b/internal/characters/lohen/lohen.go
+@@ -0,0 +1,576 @@
++// Package lohen is Lohen for nukvah's build of gcsim (not in upstream gcsim). Multipliers are the game's (data.go).
++// Mechanics as the game text, KQM's and Prydwen's guides give them: Masterstroke for 13s after Unforeseen Strike, his
++// Normal/Charged/Plunging Attacks Cryo on his Skill's multipliers, Cryo at most 6 times every 5s from them; Joy +17 per
++// Normal or Charged Attack hit (100 after 6), Etched Into Bone and Soul at 100 Joy, 3 times a Masterstroke; Will to Win
++// +20 for each teammate's damage instance of at least 10x his Base ATK (A1: +60 more from 30x), at most 100.
++// Frames: see below.
++package lohen
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Lohen, NewChar)
++}
++
++// Frames, read off Prydwen's Lohen combo clip (30 fps: one video frame is two game frames, about ±3): an N1C string is
++// ~50 frames (N1 hits ~8 after the press, the Charged Attack ~18 after N1, its two hits ~8 and ~14 into it, the next N1
++// ~34 after it); Etched Into Bone and Soul's four hits ~28/36/44/52 after the press, the next action ~80. Unforeseen
++// Strike and N2-N5 were not in the clip, nor was the Burst: estimates.
++const (
++	normalHitNum   = 5
++	masterDur      = 13 * 60
++	burstExtend    = 99 // 1.65s
++	c6Extend       = 75 // 1.25s
++	joyMax         = 100
++	cryoWindow     = 5 * 60
++	cryoPerWindow  = 6
++	highSpiritsDur = 9 * 60
++	highSpiritsCD  = 18 * 60
++	a4Dur          = 8 * 60
++	hexDur         = 6 * 60
++)
++
++var (
++	attackHitmarks = [][]int{{8}, {10}, {8, 14, 20}, {12}, {10, 18}}
++	attackFrames   [][]int
++	chargeHitmarks = []int{8, 14}
++	chargeFrames   []int
++	skillFrames    []int
++	etchHitmarks   = []int{28, 36, 44, 52}
++	etchFrames     []int
++	burstHitmarks  = []int{44, 52, 60, 68, 76, 92}
++	burstFrames    []int
++)
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++	attackFrames[0] = frames.InitNormalCancelSlice(8, 24)
++	attackFrames[0][action.ActionAttack] = 20
++	attackFrames[0][action.ActionCharge] = 18
++	attackFrames[1] = frames.InitNormalCancelSlice(10, 28)
++	attackFrames[1][action.ActionAttack] = 24
++	attackFrames[1][action.ActionCharge] = 24
++	attackFrames[2] = frames.InitNormalCancelSlice(20, 36)
++	attackFrames[2][action.ActionAttack] = 32
++	attackFrames[2][action.ActionCharge] = 32
++	attackFrames[3] = frames.InitNormalCancelSlice(12, 30)
++	attackFrames[3][action.ActionAttack] = 26
++	attackFrames[3][action.ActionCharge] = 26
++	attackFrames[4] = frames.InitNormalCancelSlice(18, 50)
++	attackFrames[4][action.ActionAttack] = 50
++
++	chargeFrames = frames.InitAbilSlice(40)
++	chargeFrames[action.ActionAttack] = 34
++	chargeFrames[action.ActionSkill] = 26
++	chargeFrames[action.ActionBurst] = 26
++	chargeFrames[action.ActionSwap] = 30
++
++	skillFrames = frames.InitAbilSlice(24)
++	skillFrames[action.ActionAttack] = 16
++	skillFrames[action.ActionCharge] = 16
++	skillFrames[action.ActionSwap] = 20
++
++	etchFrames = frames.InitAbilSlice(84)
++	etchFrames[action.ActionAttack] = 80
++	etchFrames[action.ActionCharge] = 80
++	etchFrames[action.ActionSwap] = 78
++
++	burstFrames = frames.InitAbilSlice(104)
++	burstFrames[action.ActionSwap] = 100
++}
++
++const (
++	masterKey      = "lohen-masterstroke"
++	highSpiritsKey = "lohen-high-spirits"
++	highSpiritsCDK = "lohen-high-spirits-cd"
++	a4Key          = "lohen-a4"
++	hexKey         = "lohen-hexerei"
++	c2Key          = "lohen-c2-blade"
++	c2ICDKey       = "lohen-c2-icd"
++	c2EMKey        = "lohen-c2-em"
++	c6ICDKey       = "lohen-c6-icd"
++)
++
++type char struct {
++	*tmpl.Character
++	joy       float64
++	will      float64
++	etches    int
++	cryoApps  []int
++	masterSrc int
++	a4Buff    []float64
++	hexBuff   []float64
++	c2EMBuff  []float64
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.SkillCon = 3
++	c.BurstCon = 5
++	hex, ok := p.Params["hexerei"]
++	if !ok {
++		hex = 1
++	}
++	c.IsHexerei = hex != 0
++	w.Character = &c
++	return nil
++}
++
++func (c *char) Init() error {
++	c.willInit()
++	c.a4Init()
++	c.hexInit()
++	c.c2Init()
++	c.c6Init()
++	return nil
++}
++
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "joy":
++		return c.joy, nil
++	case "will":
++		return c.will, nil
++	case "masterstroke":
++		return c.StatusIsActive(masterKey), nil
++	case "etches":
++		return c.etches, nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
++func (c *char) master() bool { return c.StatusIsActive(masterKey) }
++
++func (c *char) willMax() float64 {
++	if c.Base.Cons >= 1 {
++		return 300
++	}
++	return 100
++}
++
++func (c *char) etchLimit() int {
++	if c.Base.Cons >= 6 {
++		return 4
++	}
++	return 3
++}
++
++// skillLvl: High Spirits raises his Skill talent by 1
++func (c *char) skillLvl() int {
++	lv := c.TalentLvlSkill()
++	if c.StatusIsActive(highSpiritsKey) {
++		lv++
++	}
++	return min(lv, 14)
++}
++
++// cryoDur: Masterstroke's Normal/Charged/Plunging Attacks apply Cryo at most 6 times in 5s
++func (c *char) cryoDur() float64 {
++	now := c.Core.F
++	kept := c.cryoApps[:0]
++	for _, f := range c.cryoApps {
++		if now-f < cryoWindow {
++			kept = append(kept, f)
++		}
++	}
++	c.cryoApps = kept
++	if len(c.cryoApps) >= cryoPerWindow {
++		return 0
++	}
++	c.cryoApps = append(c.cryoApps, now)
++	return 25
++}
++
++func (c *char) gainJoy(info.AttackCB) {
++	if !c.master() || c.etches >= c.etchLimit() {
++		return
++	}
++	c.joy = min(joyMax, c.joy+skill12[c.skillLvl()])
++}
++
++// ---- Normal and Charged Attacks ----
++
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter
++	mults := [][]float64{{skill0[c.skillLvl()]}, {skill1[c.skillLvl()]}, {skill2[c.skillLvl()], skill2[c.skillLvl()], skill2[c.skillLvl()]}, {skill3[c.skillLvl()]}, {skill4[c.skillLvl()], skill5[c.skillLvl()]}}
++	if !c.master() {
++		la := c.TalentLvlAttack()
++		mults = [][]float64{{auto0[la]}, {auto1[la]}, {auto2[la], auto2[la], auto2[la]}, {auto3[la]}, {auto4[la], auto5[la]}}
++	}
++	for i, hm := range attackHitmarks[n] {
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       fmt.Sprintf("Normal %v", n),
++			AttackTag:  attacks.AttackTagNormal,
++			ICDTag:     attacks.ICDTagNormalAttack,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeSpear,
++			Element:    attributes.Physical,
++			Durability: 25,
++			Mult:       mults[n][i],
++		}
++		if len(attackHitmarks[n]) > 1 {
++			ai.Abil = fmt.Sprintf("Normal %v (hit %v)", n, i+1)
++		}
++		if c.master() {
++			ai.Abil = "Masterstroke " + ai.Abil
++			c.masterHit(&ai, hm)
++			continue
++		}
++		c.Core.QueueAttack(ai, combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.5, 3.5), hm, hm)
++	}
++	defer c.AdvanceNormalIndex()
++	return action.Info{
++		Frames:          frames.NewAttackFunc(c.Character, attackFrames),
++		AnimationLength: attackFrames[n][action.InvalidAction],
++		CanQueueAfter:   attackHitmarks[n][0],
++		State:           action.NormalAttackState,
++	}, nil
++}
++
++// masterHit: a Masterstroke hit (Cryo by his own application limit, Joy on hit, C2's Evilsbane Blade)
++func (c *char) masterHit(ai *info.AttackInfo, delay int) {
++	a := *ai
++	c.Core.Tasks.Add(func() {
++		a.Element = attributes.Cryo
++		a.ICDTag = attacks.ICDTagNone
++		a.Durability = info.Durability(c.cryoDur())
++		c.Core.QueueAttack(a, combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.5, 3.5), 0, 0, c.gainJoy, c.c2CB)
++	}, delay)
++}
++
++func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
++	for i, hm := range chargeHitmarks {
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       fmt.Sprintf("Charge %v", i),
++			AttackTag:  attacks.AttackTagExtra,
++			ICDTag:     attacks.ICDTagExtraAttack,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeSpear,
++			Element:    attributes.Physical,
++			Durability: 25,
++			Mult:       auto6[c.TalentLvlAttack()],
++		}
++		if c.master() {
++			ai.Abil = "Masterstroke " + ai.Abil
++			ai.Mult = skill6[c.skillLvl()]
++			c.masterHit(&ai, hm)
++			continue
++		}
++		c.Core.QueueAttack(ai, combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.5, 4), hm, hm)
++	}
++	return action.Info{
++		Frames:          frames.NewAbilFunc(chargeFrames),
++		AnimationLength: chargeFrames[action.InvalidAction],
++		CanQueueAfter:   chargeHitmarks[0],
++		State:           action.ChargeAttackState,
++	}, nil
++}
++
++// ---- Skill: Unforeseen Strike, or Etched Into Bone and Soul at 100 Joy in Masterstroke ----
++
++func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	if a == action.ActionSkill && c.master() {
++		if c.joy >= joyMax && c.etches < c.etchLimit() {
++			return true, action.NoFailure
++		}
++		return false, action.SkillCD
++	}
++	return c.Character.ActionReady(a, p)
++}
++
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.master() {
++		return c.etch()
++	}
++	c.masterSrc = c.Core.F
++	c.AddStatus(masterKey, masterDur, true)
++	c.joy = 0
++	c.etches = 0
++	c.cryoApps = c.cryoApps[:0]
++	if !c.StatusIsActive(highSpiritsCDK) {
++		c.AddStatus(highSpiritsCDK, highSpiritsCD, true)
++		dur := highSpiritsDur
++		for _, ch := range c.Core.Player.Chars() {
++			if ch.Index() == c.Index() {
++				continue
++			}
++			if ch.TalentLvlAttack()+1 >= c.TalentLvlSkill()+1 || ch.TalentLvlSkill()+1 >= c.TalentLvlSkill()+1 || ch.TalentLvlBurst()+1 >= c.TalentLvlSkill()+1 {
++				dur += 6 * 60
++				break
++			}
++		}
++		c.AddStatus(highSpiritsKey, dur, true)
++	}
++	if c.Base.Cons >= 4 {
++		if c.Energy < c.EnergyMax {
++			c.AddEnergy("lohen-c4", 15)
++		}
++	}
++	c.Core.Log.NewEvent("lohen masterstroke", glog.LogCharacterEvent, c.Index())
++	c.Core.QueueParticle(c.Base.Key.String(), 5, attributes.Cryo, 30+c.ParticleDelay)
++	c.SetCDWithDelay(action.ActionSkill, 18*60, 0)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillFrames),
++		AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter:   skillFrames[action.ActionAttack],
++		State:           action.SkillState,
++	}, nil
++}
++
++// consumeWill: the Will to Win an Etched or the Burst consumes (C6: none), logged for the site
++func (c *char) consumeWill(src string) float64 {
++	w := c.will
++	if c.Base.Cons < 6 {
++		c.will = 0
++	}
++	c.Core.Log.NewEvent("lohen will consumed", glog.LogCharacterEvent, c.Index()).Write("will", w).Write("src", src)
++	return w
++}
++
++func (c *char) etch() (action.Info, error) {
++	c.joy = 0
++	c.etches++
++	willAt := c.will
++	w := c.consumeWill("etch")
++	mult := skill16[c.skillLvl()] * (1 + skill17[c.skillLvl()]*w)
++	for i, hm := range etchHitmarks {
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       "Etched Into Bone and Soul",
++			AttackTag:  attacks.AttackTagElementalArt,
++			ICDTag:     attacks.ICDTagElementalArt,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeSpear,
++			Element:    attributes.Cryo,
++			Durability: 25,
++			Mult:       mult,
++		}
++		var cb info.AttackCBFunc
++		if i == 0 {
++			cb = func(info.AttackCB) { c.onEtchOrBurst(willAt) }
++		}
++		c.Core.QueueAttack(ai, combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 2.5, 6), hm, hm, cb)
++	}
++	return action.Info{
++		Frames:          frames.NewAbilFunc(etchFrames),
++		AnimationLength: etchFrames[action.InvalidAction],
++		CanQueueAfter:   etchFrames[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++// onEtchOrBurst: Hexerei Secret Rite (Will at half its limit or more), C2's Evilsbane Blade, C6's extension
++func (c *char) onEtchOrBurst(willAt float64) {
++	if c.IsHexerei && c.Core.Player.GetHexereiCount() >= 2 && willAt >= 0.5*c.willMax() {
++		c.AddStatus(hexKey, hexDur, true)
++	}
++	if c.Base.Cons >= 2 && c.master() {
++		c.AddStatus(c2Key, 4*60, true)
++	}
++	if c.Base.Cons >= 6 && c.master() && !c.StatusIsActive(c6ICDKey) {
++		c.AddStatus(c6ICDKey, 7*60, true)
++		c.ExtendStatus(masterKey, c6Extend)
++	}
++}
++
++// ---- Burst: Manifest Judgment ----
++
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	if c.Base.Cons >= 4 && c.master() {
++		c.will = c.willMax()
++	}
++	willAt := c.will
++	w := c.consumeWill("burst")
++	mult := burst0[c.TalentLvlBurst()] * (1 + burst1[c.TalentLvlBurst()]*w)
++	for _, hm := range burstHitmarks {
++		ai := info.AttackInfo{
++			ActorIndex: c.Index(),
++			Abil:       "Manifest Judgment",
++			AttackTag:  attacks.AttackTagElementalBurst,
++			ICDTag:     attacks.ICDTagElementalBurst,
++			ICDGroup:   attacks.ICDGroupDefault,
++			StrikeType: attacks.StrikeTypeSpear,
++			Element:    attributes.Cryo,
++			Durability: 25,
++			Mult:       mult,
++		}
++		c.Core.QueueAttack(ai, combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 3, 7), hm, hm)
++	}
++	c.onEtchOrBurst(willAt)
++	if c.master() {
++		c.ExtendStatus(masterKey, burstExtend)
++	}
++	c.ConsumeEnergy(8)
++	c.SetCD(action.ActionBurst, 15*60)
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap],
++		State:           action.BurstState,
++	}, nil
++}
++
++// ---- Will to Win: teammates' damage while in Masterstroke ----
++
++func (c *char) willInit() {
++	c.Core.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		dmg := args[2].(float64)
++		if atk.Info.ActorIndex == c.Index() || !c.master() {
++			return
++		}
++		base := c.Stat(attributes.BaseATK)
++		if dmg < skill14[c.skillLvl()]*base {
++			return
++		}
++		gain := skill15[c.skillLvl()]
++		if c.Base.Ascension >= 1 && dmg >= 30*base {
++			gain += 60
++		}
++		if c.Base.Cons >= 1 {
++			gain *= 5
++		}
++		c.will = min(c.willMax(), c.will+gain)
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("lohen will to win", glog.LogCharacterEvent, c.Index()).Write("gain", gain).Write("will", c.will).Write("from", atk.Info.Abil)
++		}
++	}, "lohen-will")
++}
++
++// ---- A4 Flippant Masterpiece: another member's Cryo reaction in Masterstroke: its ATK and his +15% for 8s ----
++
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++	c.a4Buff = make([]float64, attributes.EndStatType)
++	c.a4Buff[attributes.ATKP] = 0.15
++	for _, ch := range c.Core.Player.Chars() {
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(a4Key+"-atk", -1), // (not the status's own key: a permanent modifier reads as up)
++			AffectedStat: attributes.ATKP,
++			Amount: func() []float64 {
++				if !ch.StatusIsActive(a4Key) {
++					return nil
++				}
++				return c.a4Buff
++			},
++		})
++	}
++	f := func(args ...any) {
++		atk, ok := args[1].(*info.AttackEvent)
++		if !ok || atk.Info.ActorIndex == c.Index() || !c.master() {
++			return
++		}
++		c.Core.Player.ByIndex(atk.Info.ActorIndex).AddStatus(a4Key, a4Dur, true)
++		c.AddStatus(a4Key, a4Dur, true)
++	}
++	for _, e := range []event.Event{event.OnMelt, event.OnFrozen, event.OnSuperconduct, event.OnSwirlCryo, event.OnCrystallizeCryo} {
++		c.Core.Events.Subscribe(e, f, fmt.Sprintf("lohen-a4-%v", e))
++	}
++}
++
++// ---- Hexerei: Normal/Charged DMG +40% for 6s ----
++
++func (c *char) hexInit() {
++	c.hexBuff = make([]float64, attributes.EndStatType)
++	c.hexBuff[attributes.DmgP] = 0.4
++	c.AddAttackMod(character.AttackMod{
++		Base: modifier.NewBase(hexKey+"-dmg", -1),
++		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++			if !c.StatusIsActive(hexKey) {
++				return nil
++			}
++			if atk.Info.AttackTag != attacks.AttackTagNormal && atk.Info.AttackTag != attacks.AttackTagExtra {
++				return nil
++			}
++			return c.hexBuff
++		},
++	})
++}
++
++// ---- C2 In Flight, I Strike Whatever Flies ----
++
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++	c.c2EMBuff = make([]float64, attributes.EndStatType)
++	c.c2EMBuff[attributes.EM] = 200
++	for _, ch := range c.Core.Player.Chars() {
++		if ch.Index() == c.Index() {
++			continue
++		}
++		ch.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase(c2EMKey+"-buff", -1),
++			AffectedStat: attributes.EM,
++			Amount: func() []float64 {
++				if !c.StatusIsActive(c2EMKey) {
++					return nil
++				}
++				return c.c2EMBuff
++			},
++		})
++	}
++}
++
++func (c *char) c2CB(a info.AttackCB) {
++	if c.Base.Cons < 2 || !c.StatusIsActive(c2Key) || c.StatusIsActive(c2ICDKey) || !c.master() {
++		return
++	}
++	c.DeleteStatus(c2Key)
++	c.AddStatus(c2ICDKey, 4*60, true)
++	c.AddStatus(c2EMKey, 8*60, true)
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Evilsbane Blade (C2)",
++		AttackTag:  attacks.AttackTagNone,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Cryo,
++		Durability: 25,
++		Mult:       5,
++	}
++	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(a.Target, nil, 3), 0, 6)
++}
++
++// C6: Etched and the Burst CRIT DMG +175%
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.CD] = 1.75
++	c.AddAttackMod(character.AttackMod{
++		Base: modifier.NewBase("lohen-c6", -1),
++		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++			if atk.Info.Abil != "Etched Into Bone and Soul" && atk.Info.Abil != "Manifest Judgment" {
++				return nil
++			}
++			return m
++		},
++	})
++}
+diff --git a/internal/services/assets/character.dm.go b/internal/services/assets/character.dm.go
+index a28c452c4..908b7a10f 100644
+--- a/internal/services/assets/character.dm.go
++++ b/internal/services/assets/character.dm.go
+@@ -135,4 +135,5 @@ var avatarMap = map[string]string{
+ 	"zhongli":           "UI_AvatarIcon_Zhongli",
+ 	"zibai":             "UI_AvatarIcon_Zibai",
+ 	"vesna":             "UI_AvatarIcon_Vesna",
++	"lohen":             "UI_AvatarIcon_Lohen",
+ }
+diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
+index fa7c5065e..9f35a30c1 100644
+--- a/pkg/catalog/character.dm.go
++++ b/pkg/catalog/character.dm.go
+@@ -20529,4 +20529,156 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 60.0,
+ 		},
+ 	},
++	keys.Lohen: {
++		Id:          10000129,
++		SubId:       12901,
++		Key:         "lohen",
++		Rarity:      model.QualityType_QUALITY_ORANGE,
++		Body:        model.BodyType_BODY_BOY,
++		Region:      model.AssocType_ASSOC_TYPE_MONDSTADT,
++		Element:     model.ElementType_Ice,
++		WeaponClass: model.WeaponType_WEAPON_POLE,
++		IconName:    "UI_AvatarIcon_Lohen",
++		Stats: &model.AvatarStatsData{
++			BaseHp:   1000.986,
++			BaseAtk:  26.8128,
++			BaseDef:  61.0266,
++			HpCurve:  model.GrowCurveType_GROW_CURVE_HP_S5,
++			AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5,
++			DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    858.255,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    52.326,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    22.987871,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1468.0677,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    89.505,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    39.32136,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2281.1514,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    139.077,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    61.099342,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.192,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2890.964,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    176.256,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    77.43283,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.192,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3500.7769,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    213.435,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    93.76632,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.288,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    4110.59,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    250.614,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    110.09981,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL_HURT,
++							Value:    0.384,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11292,
++			Burst:           11295,
++			Attack:          11291,
++			BurstEnergyCost: 60.0,
++		},
++	},
+ }
+diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
+index 108c187d7..5a936dfa3 100644
+--- a/pkg/core/keys/character.dm.go
++++ b/pkg/core/keys/character.dm.go
+@@ -178,6 +178,7 @@ const (
+ 	Mitya                         // mitya (nukvah patch: not in upstream gcsim)
+ 	Valeriy                       // valeriy (nukvah patch: not in upstream gcsim)
+ 	Vesna                         // vesna (nukvah patch: not in upstream gcsim)
++	Lohen                         // lohen (nukvah patch: not in upstream gcsim)
+ 	InvalidChar                   // invalidchar
+ )
+ 
+@@ -318,6 +319,7 @@ var _CharNames = [...]string{
+ 	"mitya",
+ 	"valeriy",
+ 	"vesna",
++	"lohen",
+ 	"invalidchar",
+ }
+ 
+@@ -458,5 +460,6 @@ var _CharValues = [...]Char{
+ 	Mitya,
+ 	Valeriy,
+ 	Vesna,
++	Lohen,
+ 	InvalidChar,
+ }
+diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
+index bc1dbf4f7..4ddf9bb39 100644
+--- a/pkg/shortcut/character.dm.go
++++ b/pkg/shortcut/character.dm.go
+@@ -205,4 +205,5 @@ var CharNameToKey = map[string]keys.Char{
+ 	"mitya":             keys.Mitya,
+ 	"valeriy":           keys.Valeriy,
+ 	"vesna":             keys.Vesna,
++	"lohen":             keys.Lohen,
+ }
+diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
+index 835104553..88ee10642 100644
+--- a/pkg/simulation/imports.character.dm.go
++++ b/pkg/simulation/imports.character.dm.go
+@@ -68,6 +68,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/layla"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/linnea"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lisa"
++	_ "github.com/genshinsim/gcsim/internal/characters/lohen"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lynette"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lyney"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/mavuika"

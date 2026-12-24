@@ -1,0 +1,295 @@
+diff --git a/internal/characters/kachina/asc.go b/internal/characters/kachina/asc.go
+index 760680a76..4443c0f2e 100644
+--- a/internal/characters/kachina/asc.go
++++ b/internal/characters/kachina/asc.go
+@@ -17,20 +17,19 @@ func (c *char) initA1() {
+ 
+ 	bonus := make([]float64, attributes.EndStatType)
+ 	bonus[attributes.DmgP] = 0.20
+-	for _, target := range c.Core.Player.Chars() {
+-		char := target
+-		char.AddAttackMod(playercharacter.AttackMod{
+-			Base: modifier.NewBase(a1Key+"-"+char.Base.Key.String(), -1),
+-			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+-				if atk.Info.Element != attributes.Geo || !char.StatusIsActive(a1Key) {
+-					return nil
+-				}
+-				return bonus
+-			},
+-		})
+-	}
++	// nukvah: "After nearby party members trigger a Nightsoul Burst, Kachina's Geo DMG Bonus increases by 20% for 12s"
++	// (game text): her own bonus, not the active character's
++	c.AddAttackMod(playercharacter.AttackMod{
++		Base: modifier.NewBase(a1Key+"-"+c.Base.Key.String(), -1),
++		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++			if atk.Info.Element != attributes.Geo || !c.StatusIsActive(a1Key) {
++				return nil
++			}
++			return bonus
++		},
++	})
+ 
+ 	c.Core.Events.Subscribe(event.OnNightsoulBurst, func(_ ...any) {
+-		c.Core.Player.ActiveChar().AddStatus(a1Key, 12*60, true)
++		c.AddStatus(a1Key, 12*60, true)
+ 	}, a1Key+"-event")
+ }
+diff --git a/internal/characters/linnea/cons.go b/internal/characters/linnea/cons.go
+index d61a81ac4..d1f76efdd 100644
+--- a/internal/characters/linnea/cons.go
++++ b/internal/characters/linnea/cons.go
+@@ -58,7 +58,7 @@ func (c *char) c1Init() {
+ 		amt := c.TotalDef(false) * scaling * float64(consumedStacks)
+ 		if c.Core.Flags.LogDebug {
+ 			c.Core.Log.NewEvent("Linnea C1 proc dmg add", glog.LogPreDamageMod, atk.Info.ActorIndex).
+-				Write("stacks left", c.c1Stacks)
++				Write("stacks left", c.c1Stacks).Write("before", atk.Info.FlatDmg).Write("addition", amt) // nukvah: the amount
+ 		}
+ 		atk.Info.FlatDmg += amt
+ 	}
+@@ -140,7 +140,8 @@ func (c *char) c2Init() {
+ 			case attributes.Geo:
+ 			case attributes.Hydro:
+ 			default:
+-				return
++				// nukvah: the next member may still be Hydro or Geo
++				continue
+ 			}
+ 			char.AddStatMod(character.StatMod{
+ 				Base:         modifier.NewBaseWithHitlag(c2Key, 8*60),
+diff --git a/internal/characters/nefer/burst.go b/internal/characters/nefer/burst.go
+index ad61207e4..b047e2ba2 100644
+--- a/internal/characters/nefer/burst.go
++++ b/internal/characters/nefer/burst.go
+@@ -1,6 +1,8 @@
+ package nefer
+ 
+ import (
++	"fmt"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -30,6 +32,8 @@ func init() {
+ 
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	stacks := c.consumeVeilStacks()
++	// nukvah: how many Veils this Burst absorbed, for the site
++	c.AddStatus(fmt.Sprintf("nefer-burst-veils-%d", stacks), 10*60, true)
+ 	bonus := 0.0
+ 	if stacks > 0 {
+ 		bonus = float64(stacks) * veil_bonus[c.TalentLvlBurst()]
+diff --git a/internal/characters/nefer/charge.go b/internal/characters/nefer/charge.go
+index b04a803ed..7ecf7f273 100644
+--- a/internal/characters/nefer/charge.go
++++ b/internal/characters/nefer/charge.go
+@@ -433,8 +433,18 @@ func (c *char) queuePhantasmPerformance(src int) {
+ 
+ 	phantasmHits := []*info.AttackInfo{&neferHit1, &shadeHit1, &shadeHit2, &neferHit2, &shadeHit3}
+ 
++	// nukvah: the EM parts with her EM as each hit lands (as the ATK and Shade parts are), not as the Charged Attack
++	// began: Veils absorbed during it raise her EM by 100/200 at once
++	emAtQueue := c.Stat(attributes.EM)
+ 	for i, ai := range phantasmHits {
++		emShare := 0.0
++		if emAtQueue > 0 {
++			emShare = ai.FlatDmg / emAtQueue
++		}
+ 		c.Core.Tasks.Add(func() {
++			if emAtQueue > 0 {
++				ai.FlatDmg = emShare * c.Stat(attributes.EM)
++			}
+ 			ai.Mult *= c.phantasmVeilBonus()
+ 			ai.FlatDmg *= c.phantasmVeilBonus()
+ 			offset := info.Point{X: phantasmOffsets[i][0], Y: phantasmOffsets[i][1]}
+diff --git a/internal/characters/nefer/cons.go b/internal/characters/nefer/cons.go
+index 0acccd40b..4855e9318 100644
+--- a/internal/characters/nefer/cons.go
++++ b/internal/characters/nefer/cons.go
+@@ -130,6 +130,8 @@ func (c *char) c6Charge(ai *info.AttackInfo) {
+ 	}
+ 
+ 	hook := func() {
++		// nukvah: C1's part with her EM at the hit, and boosted by the Veils as the other Phantasm hits' are
++		c6EndHit.FlatDmg = c.Stat(attributes.EM) * c.c1ShadeScaleBonus() * c.phantasmVeilBonus()
+ 		c6EndHit.Mult *= c.phantasmVeilBonus()
+ 		ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 3.15}, 4.5)
+ 		c.Core.QueueAttack(c6EndHit, ap, 1, 1)
+diff --git a/internal/characters/nefer/nefer.go b/internal/characters/nefer/nefer.go
+index aa5dae4a8..8cd918c5e 100644
+--- a/internal/characters/nefer/nefer.go
++++ b/internal/characters/nefer/nefer.go
+@@ -1,6 +1,8 @@
+ package nefer
+ 
+ import (
++	"fmt"
++
+ 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+@@ -28,6 +30,7 @@ type char struct {
+ 	a4BuffSrc       int
+ 	a4BuffAmt       float64
+ 	chargeRoute     chargeRouteState
++	veilAt          [5]int // nukvah: when each Veil slot was last filled (mirrors veilTracker as statuses)
+ }
+ 
+ type chargeRouteState struct {
+@@ -136,14 +139,38 @@ func (c *char) addVeilStacks(count int) {
+ 		return
+ 	}
+ 	for range count {
++		c.veilStatusAdd(9*60 + c.c2VeilDurationBonus())
+ 		c.veilTracker.Add(9*60 + c.c2VeilDurationBonus())
+ 		c.applyVeilThresholdBuff(c.currentVeilStacks())
+ 	}
+ }
+ 
++// nukvah: each Veil of Falsehood as a status "nefer-veil-<slot>", filled as veilTracker fills its slots, so the site
++// can count them at a hit
++func (c *char) veilStatusAdd(dur int) {
++	idx := 0
++	for i := 0; i < c.maxVeilStacks && i < len(c.veilAt); i++ {
++		if !c.StatusIsActive(fmt.Sprintf("nefer-veil-%d", i)) {
++			idx = i
++			break
++		}
++		if c.veilAt[i] < c.veilAt[idx] {
++			idx = i
++		}
++	}
++	c.veilAt[idx] = c.Core.F
++	c.AddStatus(fmt.Sprintf("nefer-veil-%d", idx), dur, true)
++}
++
+ func (c *char) consumeVeilStacks() int {
+ 	count := c.currentVeilStacks()
+ 	c.initVeilTracker()
++	// (ended by a refresh to this frame, not deleted: the log shows a refresh, a deletion it does not)
++	for i := range c.veilAt {
++		if k := fmt.Sprintf("nefer-veil-%d", i); c.StatusIsActive(k) {
++			c.AddStatus(k, 0, false)
++		}
++	}
+ 	return count
+ }
+ 
+diff --git a/internal/characters/vodyanitsa/asc.go b/internal/characters/vodyanitsa/asc.go
+index 2f12cabb1..289d2ec28 100644
+--- a/internal/characters/vodyanitsa/asc.go
++++ b/internal/characters/vodyanitsa/asc.go
+@@ -5,6 +5,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+ 	"github.com/genshinsim/gcsim/pkg/core/combat"
+ 	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ 	"github.com/genshinsim/gcsim/pkg/enemy"
+ 	"github.com/genshinsim/gcsim/pkg/gadget"
+@@ -60,6 +61,10 @@ func (c *char) recentWandering() bool {
+ 	}
+ 
+ 	for _, g := range c.Core.Combat.Gadgets() {
++		// nukvah: the gadget list keeps nil holes after a removal
++		if g == nil {
++			continue
++		}
+ 		if g.GadgetTyp() == info.GadgetTypWanderingVortex {
+ 			return true
+ 		}
+@@ -99,6 +104,9 @@ func (c *char) a1OnSkill(src int) {
+ 
+ 		// we assume the last ssw vortex is this one, since there should only be
+ 		// 1 on the field at a time
++		if c.a1LastSswVortex == nil {
++			continue
++		}
+ 		c.a1LastSswVortex.SetGadgetTyp(info.GadgetTypWanderingVortex)
+ 		c.a1ApplyShred()
+ 	}
+@@ -165,6 +173,7 @@ func (c *char) a4Init() {
+ 		}
+ 
+ 		amt = max(min((c.MaxHP()-40000)*260/1000, 6500), 0)
++		c.a4Log(ae, owner, amt)
+ 		ae.Info.FlatDmg += amt
+ 
+ 		if owner == c.Core.Player.Active() {
+@@ -221,11 +230,25 @@ func (c *char) a4Init() {
+ 			return
+ 		}
+ 
++		c.a4Log(ae, ae.Info.ActorIndex, amt)
+ 		c.a4StacksRemove(ae.Info.ActorIndex)
+ 		ae.Info.FlatDmg += amt
+ 	}, a4Key)
+ }
+ 
++// nukvah: which hits took a Lead Vocal or Chorus stack (the site reads "<name> proc dmg add")
++func (c *char) a4Log(ae *info.AttackEvent, actor int, amt float64) {
++	if !c.Core.Flags.LogDebug || amt <= 0 {
++		return
++	}
++	name := "Vodyanitsa Chorus proc dmg add"
++	if actor == c.Core.Player.Active() {
++		name = "Vodyanitsa Lead Vocal proc dmg add"
++	}
++	c.Core.Log.NewEvent(name, glog.LogPreDamageMod, ae.Info.ActorIndex).
++		Write("before", ae.Info.FlatDmg).Write("addition", amt).Write("lead", c.leadVocal).Write("chorus", c.chorus)
++}
++
+ func (c *char) a4StacksCheck(actor int) bool {
+ 	if actor == c.Core.Player.Active() {
+ 		return c.leadVocal > 0
+diff --git a/internal/characters/vodyanitsa/burst.go b/internal/characters/vodyanitsa/burst.go
+index 9fdb69cdc..4e3f5db95 100644
+--- a/internal/characters/vodyanitsa/burst.go
++++ b/internal/characters/vodyanitsa/burst.go
+@@ -31,7 +31,9 @@ func init() {
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	mult := burst[c.TalentLvlBurst()]
+ 	if c.StatusIsActive(skillKey) {
+-		mult += burstBonus[c.TalentLvlBurst()]
++		// nukvah: "Song of Ages Past DMG Bonus" is a percentage without "Max HP" in the talent table: a multiplier on
++		// the hit (as Genshin Optimizer's sheet has it), not Max HP added to the multiplier
++		mult *= 1 + burstBonus[c.TalentLvlBurst()]
+ 	}
+ 
+ 	ai := info.AttackInfo{
+diff --git a/internal/characters/vodyanitsa/cons.go b/internal/characters/vodyanitsa/cons.go
+index 1793638bd..d18800cda 100644
+--- a/internal/characters/vodyanitsa/cons.go
++++ b/internal/characters/vodyanitsa/cons.go
+@@ -1,6 +1,8 @@
+ package vodyanitsa
+ 
+ import (
++	"fmt"
++
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+ 	"github.com/genshinsim/gcsim/pkg/core/event"
+@@ -146,6 +148,9 @@ func (c *char) c4BeforeHeal() float64 {
+ 
+ 	c.c4Stacks++
+ 	c.QueueCharTask(func() { c.c4Stacks-- }, 6*60)
++	// nukvah: each stack as a status of its own (the site counts them, as it counts Neuvillette's A1 stacks)
++	c.c4Seq = (c.c4Seq + 1) % 3
++	c.AddStatus(fmt.Sprintf("vodyanitsa-c4-stack-%d", c.c4Seq), 6*60, true)
+ 
+ 	c.AddStatMod(character.StatMod{
+ 		Base:         modifier.NewBaseWithHitlag(c4Key, c4Dur),
+diff --git a/internal/characters/vodyanitsa/vodyanitsa.go b/internal/characters/vodyanitsa/vodyanitsa.go
+index 0bbffba3f..b094db218 100644
+--- a/internal/characters/vodyanitsa/vodyanitsa.go
++++ b/internal/characters/vodyanitsa/vodyanitsa.go
+@@ -23,6 +23,7 @@ type char struct {
+ 	c4Buff   []float64
+ 	c6Buff   []float64
+ 	c4Stacks int
++	c4Seq    int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {

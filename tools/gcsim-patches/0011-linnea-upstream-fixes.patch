@@ -1,0 +1,37 @@
+diff --git a/internal/characters/linnea/burst.go b/internal/characters/linnea/burst.go
+index 5c717a79..3a413c93 100644
+--- a/internal/characters/linnea/burst.go
++++ b/internal/characters/linnea/burst.go
+@@ -33,7 +33,8 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 
+ 	// initial heal
+ 	c.QueueCharTask(func() {
+-		heal := burstInitialFlat[c.TalentLvlBurst()] + burstInitialDef[c.TalentLvlBurst()]*c.TotalDef(false)
++		// nukvah: the generated tables are swapped (the % DEF part is in *Flat, the flat part in *Def), as upstream PR #2596 3e19d17
++		heal := burstInitialDef[c.TalentLvlBurst()] + burstInitialFlat[c.TalentLvlBurst()]*c.TotalDef(false)
+ 		c.Core.Player.Heal(info.HealInfo{
+ 			Caller:  c.Index(),
+ 			Target:  -1,
+@@ -45,7 +46,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 
+ 	for i := range 12 {
+ 		c.QueueCharTask(func() {
+-			heal := burstTickFlat[c.TalentLvlBurst()] + burstTickDef[c.TalentLvlBurst()]*c.TotalDef(false)
++			heal := burstTickDef[c.TalentLvlBurst()] + burstTickFlat[c.TalentLvlBurst()]*c.TotalDef(false)
+ 			c.Core.Player.Heal(info.HealInfo{
+ 				Caller:  c.Index(),
+ 				Target:  c.Core.Player.Active(),
+diff --git a/internal/characters/linnea/cons.go b/internal/characters/linnea/cons.go
+index d1f76efd..1613f1e8 100644
+--- a/internal/characters/linnea/cons.go
++++ b/internal/characters/linnea/cons.go
+@@ -119,7 +119,8 @@ func (c *char) c1OnSkill() {
+ 		c.c1Stacks = 0
+ 	}
+ 	c.AddStatus(c1Key, 10*60, true)
+-	c.c1Stacks = min(c.c1Stacks+6, 18)
++	// nukvah: C6 gives the maximum stacks on the Skill too (game text; upstream PR #2596 3043250)
++	c.c1Stacks = min(c.c1Stacks+c.c6C1Stacks(), 18)
+ }
+ 
+ func (c *char) c2Init() {

@@ -1,0 +1,20 @@
+diff --git a/internal/characters/lohen/lohen.go b/internal/characters/lohen/lohen.go
+index fb91a08fa..44ff3804d 100644
+--- a/internal/characters/lohen/lohen.go
++++ b/internal/characters/lohen/lohen.go
+@@ -161,6 +161,15 @@ func (c *char) Condition(fields []string) (any, error) {
+ 
+ func (c *char) master() bool { return c.StatusIsActive(masterKey) }
+ 
++// ActionStam: in Masterstroke his Charged Attack costs 10 Stamina (the Skill's table, row "Charged Attack Stamina
++// Cost"), outside it the polearm's 25
++func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
++	if a == action.ActionCharge && c.master() {
++		return skill7[c.skillLvl()]
++	}
++	return c.Character.ActionStam(a, p)
++}
++
+ func (c *char) willMax() float64 {
+ 	if c.Base.Cons >= 1 {
+ 		return 300

@@ -1,0 +1,314 @@
+diff --git a/internal/services/assets/weapon.dm.go b/internal/services/assets/weapon.dm.go
+index 58e97d61b..a17a29541 100644
+--- a/internal/services/assets/weapon.dm.go
++++ b/internal/services/assets/weapon.dm.go
+@@ -207,6 +207,7 @@ var weaponMap = map[string]string{
+ 	"staffofthescarletsands":          "UI_EquipIcon_Pole_Deshret_Awaken",
+ 	"starcallerswatch":                "UI_EquipIcon_Catalyst_Figurines_Awaken",
+ 	"starsealededict":                 "UI_EquipIcon_Catalyst_Chernaya_Awaken",
++	"hymnofthemaelstrom":              "UI_EquipIcon_Catalyst_Vodyanitsa_Awaken",
+ 	"sturdybone":                      "UI_EquipIcon_Sword_Umpakati_Awaken",
+ 	"summitshaper":                    "UI_EquipIcon_Sword_Kunwu_Awaken",
+ 	"sunnymorningsleepin":             "UI_EquipIcon_Catalyst_SakuraFan_Awaken",
+diff --git a/internal/weapons/catalyst/hymnofthemaelstrom/config.yml b/internal/weapons/catalyst/hymnofthemaelstrom/config.yml
+new file mode 100644
+index 000000000..f1a9631e1
+--- /dev/null
++++ b/internal/weapons/catalyst/hymnofthemaelstrom/config.yml
+@@ -0,0 +1,3 @@
++use: pipeline
++kind: weapon
++name: hymnofthemaelstrom
+diff --git a/internal/weapons/catalyst/hymnofthemaelstrom/hymnofthemaelstrom.go b/internal/weapons/catalyst/hymnofthemaelstrom/hymnofthemaelstrom.go
+new file mode 100644
+index 000000000..a05ede418
+--- /dev/null
++++ b/internal/weapons/catalyst/hymnofthemaelstrom/hymnofthemaelstrom.go
+@@ -0,0 +1,145 @@
++// Package hymnofthemaelstrom is Hymn of the Maelstrom (Vodyanitsa's signature catalyst) for nukvah's build of gcsim
++// (not in upstream gcsim at cc50429). Passive as the game text gives it:
++//
++//	Increases Healing Bonus by 4/5/6/7/8%.
++//	When performing healing, the equipping character gains the "Vatsamonga's Vatic Vintage" effect, which increases
++//	Max HP by 4/5/6/7/8% as well as increases the currently active party member's ATK by 0.4/0.5/0.6/0.7/0.8% for
++//	every 1,000 Max HP the equipping character has over 40,000. A maximum of 8/10/12/14/16% ATK can be gained in this
++//	way. This effect lasts 10s, max 3 stacks.
++//	When a nearby party member triggers a Frozen or Stellar Swirl reaction, the aforementioned Max HP and ATK boosts
++//	will be further increased by 75% for the next 5s.
++//	The aforementioned effects can still trigger even when the equipping character is not on the field.
++//
++// Each stack lasts 10s on its own (the oldest is the one refreshed); the ATK per stack reads her Max HP as it is.
++package hymnofthemaelstrom
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() {
++	core.RegisterWeaponFunc(keys.HymnOfTheMaelstrom, NewWeapon)
++}
++
++const (
++	stackDur = 10 * 60
++	boostDur = 5 * 60
++	boostKey = "hymnofthemaelstrom-boost"
++)
++
++type Weapon struct {
++	Index  int
++	core   *core.Core
++	char   *character.CharWrapper
++	refine float64
++	expiry [3]int
++}
++
++func (w *Weapon) SetIndex(idx int) { w.Index = idx }
++
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	w := &Weapon{core: c, char: char, refine: float64(p.Refine)}
++
++	heal := make([]float64, attributes.EndStatType)
++	heal[attributes.Heal] = 0.03 + 0.01*w.refine
++	char.AddStatMod(character.StatMod{
++		Base:         modifier.NewBase("hymnofthemaelstrom-heal", -1),
++		AffectedStat: attributes.Heal,
++		Amount:       func() []float64 { return heal },
++	})
++
++	hp := make([]float64, attributes.EndStatType)
++	char.AddStatMod(character.StatMod{
++		Base:         modifier.NewBase("hymnofthemaelstrom-hp", -1),
++		AffectedStat: attributes.HPP,
++		Amount: func() []float64 {
++			n := w.stacks()
++			if n == 0 {
++				return nil
++			}
++			hp[attributes.HPP] = float64(n) * (0.03 + 0.01*w.refine) * w.boost()
++			return hp
++		},
++	})
++
++	c.Events.Subscribe(event.OnHeal, func(args ...any) {
++		src := args[0].(*info.HealInfo)
++		if src.Caller != char.Index() {
++			return
++		}
++		w.addStack()
++	}, fmt.Sprintf("hymnofthemaelstrom-heal-%v", char.Base.Key.String()))
++
++	onReaction := func(args ...any) {
++		atk, ok := args[1].(*info.AttackEvent)
++		if !ok || atk.Info.ActorIndex < 0 {
++			return
++		}
++		char.AddStatus(boostKey, boostDur, true)
++	}
++	c.Events.Subscribe(event.OnFrozen, onReaction, fmt.Sprintf("hymnofthemaelstrom-frozen-%v", char.Base.Key.String()))
++	c.Events.Subscribe(event.OnStellarSwirl, onReaction, fmt.Sprintf("hymnofthemaelstrom-ssw-%v", char.Base.Key.String()))
++	return w, nil
++}
++
++// Init: the ATK for whoever is on the field (every party member is known by now)
++func (w *Weapon) Init() error {
++	for _, other := range w.core.Player.Chars() {
++		o := other
++		atk := make([]float64, attributes.EndStatType)
++		o.AddStatMod(character.StatMod{
++			Base:         modifier.NewBase("hymnofthemaelstrom-atk", -1),
++			AffectedStat: attributes.ATKP,
++			Amount: func() []float64 {
++				if w.core.Player.Active() != o.Index() {
++					return nil
++				}
++				n := w.stacks()
++				if n == 0 {
++					return nil
++				}
++				per := min(max((w.char.MaxHP()-40000)/1000*(0.003+0.001*w.refine), 0), 0.06+0.02*w.refine)
++				atk[attributes.ATKP] = float64(n) * per * w.boost()
++				return atk
++			},
++		})
++	}
++	return nil
++}
++
++func (w *Weapon) stacks() int {
++	n := 0
++	for _, x := range w.expiry {
++		if x > w.core.F {
++			n++
++		}
++	}
++	return n
++}
++
++func (w *Weapon) boost() float64 {
++	if w.char.StatusIsActive(boostKey) {
++		return 1.75
++	}
++	return 1
++}
++
++func (w *Weapon) addStack() {
++	idx := 0
++	for i, x := range w.expiry {
++		if x < w.expiry[idx] {
++			idx = i
++		}
++	}
++	w.expiry[idx] = w.core.F + stackDur
++	w.core.Log.NewEvent("hymnofthemaelstrom stack", glog.LogWeaponEvent, w.char.Index()).Write("stacks", w.stacks())
++}
+diff --git a/pkg/catalog/weapon.dm.go b/pkg/catalog/weapon.dm.go
+index 9f81fe226..446b1207f 100644
+--- a/pkg/catalog/weapon.dm.go
++++ b/pkg/catalog/weapon.dm.go
+@@ -16121,6 +16121,86 @@ var WeaponMap = map[keys.Weapon]*model.WeaponData{
+ 			},
+ 		},
+ 	},
++	keys.HymnOfTheMaelstrom: {
++		Id:          14524,
++		Key:         "hymnofthemaelstrom",
++		Rarity:      5,
++		WeaponClass: model.WeaponType_WEAPON_CATALYST,
++		ImageName:   "UI_EquipIcon_Catalyst_Vodyanitsa_Awaken",
++		BaseStats: &model.WeaponStatsData{
++			BaseProps: []*model.WeaponProp{
++				{
++					PropType:     model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++					InitialValue: 44.3358,
++					Curve:        model.GrowCurveType_GROW_CURVE_ATTACK_304,
++				},
++				{
++					PropType:     model.FightPropType_FIGHT_PROP_HP_PERCENT,
++					InitialValue: 0.144,
++					Curve:        model.GrowCurveType_GROW_CURVE_CRITICAL_301,
++				},
++			},
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    31.1,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    62.2,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    93.4,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    124.5,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    155.6,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    186.7,
++						},
++					},
++				},
++			},
++		},
++	},
+ 	keys.SturdyBone: {
+ 		Id:          11430,
+ 		Key:         "sturdybone",
+diff --git a/pkg/core/keys/weapon.dm.go b/pkg/core/keys/weapon.dm.go
+index b6e67cbde..732812ecc 100644
+--- a/pkg/core/keys/weapon.dm.go
++++ b/pkg/core/keys/weapon.dm.go
+@@ -295,6 +295,7 @@ const (
+ 	WolfFang                                      // wolffang
+ 	WolfsGravestone                               // wolfsgravestone
+ 	XiphosMoonlight                               // xiphosmoonlight
++	HymnOfTheMaelstrom                            // hymnofthemaelstrom
+ 	InvalidWeapon                                 // invalidweapon
+ )
+ 
+@@ -552,6 +553,7 @@ var _WeaponNames = [...]string{
+ 	"wolffang",
+ 	"wolfsgravestone",
+ 	"xiphosmoonlight",
++	"hymnofthemaelstrom",
+ 	"invalidweapon",
+ }
+ 
+@@ -809,5 +811,6 @@ var _WeaponValues = [...]Weapon{
+ 	WolfFang,
+ 	WolfsGravestone,
+ 	XiphosMoonlight,
++	HymnOfTheMaelstrom,
+ 	InvalidWeapon,
+ }
+diff --git a/pkg/shortcut/weapon.dm.go b/pkg/shortcut/weapon.dm.go
+index 10e30abd6..980c620f0 100644
+--- a/pkg/shortcut/weapon.dm.go
++++ b/pkg/shortcut/weapon.dm.go
+@@ -363,6 +363,7 @@ var WeaponNameToKey = map[string]keys.Weapon{
+ 	"starcallerswatch":                keys.StarcallersWatch,
+ 	"scw":                             keys.StarcallersWatch,
+ 	"starsealededict":                 keys.StarsealedEdict,
++	"hymnofthemaelstrom":              keys.HymnOfTheMaelstrom,
+ 	"edict":                           keys.StarsealedEdict,
+ 	"starsealed":                      keys.StarsealedEdict,
+ 	"sturdybone":                      keys.SturdyBone,
+diff --git a/pkg/simulation/imports.weapon.dm.go b/pkg/simulation/imports.weapon.dm.go
+index fc66564f9..7fe7bd411 100644
+--- a/pkg/simulation/imports.weapon.dm.go
++++ b/pkg/simulation/imports.weapon.dm.go
+@@ -74,6 +74,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/frostbearer"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/fruitoffulfillment"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/hakushin"
++	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/hymnofthemaelstrom"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/jadefallssplendor"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/kagura"
+ 	_ "github.com/genshinsim/gcsim/internal/weapons/catalyst/magicguide"

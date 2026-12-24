@@ -1,0 +1,3367 @@
+diff --git a/internal/characters/linnea/aimed.go b/internal/characters/linnea/aimed.go
+new file mode 100644
+index 000000000..b0d10422b
+--- /dev/null
++++ b/internal/characters/linnea/aimed.go
+@@ -0,0 +1,91 @@
++package linnea
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// TODO: implement frames
++var aimedFrames [][]int
++
++var aimedHitmarks = []int{15, 86}
++
++func init() {
++	aimedFrames = make([][]int, 2)
++
++	// Aimed Shot
++	aimedFrames[0] = frames.InitAbilSlice(23)
++	aimedFrames[0][action.ActionDash] = aimedHitmarks[0]
++	aimedFrames[0][action.ActionJump] = aimedHitmarks[0]
++
++	// Fully-Charged Aimed Shot
++	aimedFrames[1] = frames.InitAbilSlice(94)
++	aimedFrames[1][action.ActionDash] = aimedHitmarks[1]
++	aimedFrames[1][action.ActionJump] = aimedHitmarks[1]
++}
++
++// Aimed charge attack damage queue generator
++func (c *char) Aimed(p map[string]int) (action.Info, error) {
++	hold, ok := p["hold"]
++	if !ok {
++		hold = attacks.AimParamLv1
++	}
++	switch hold {
++	case attacks.AimParamPhys:
++	case attacks.AimParamLv1:
++	default:
++		return action.Info{}, fmt.Errorf("invalid hold param supplied, got %v", hold)
++	}
++	travel, ok := p["travel"]
++	if !ok {
++		travel = 10
++	}
++	weakspot := p["weakspot"]
++
++	ai := info.AttackInfo{
++		ActorIndex:           c.Index(),
++		Abil:                 "Fully-Charged Aimed Shot",
++		AttackTag:            attacks.AttackTagExtra,
++		ICDTag:               attacks.ICDTagNone,
++		ICDGroup:             attacks.ICDGroupDefault,
++		StrikeType:           attacks.StrikeTypePierce,
++		Element:              attributes.Geo,
++		Durability:           25,
++		Mult:                 fullaim[c.TalentLvlAttack()],
++		HitWeakPoint:         weakspot == 1,
++		HitlagHaltFrames:     .12 * 60,
++		HitlagOnHeadshotOnly: true,
++		IsDeployable:         true,
++	}
++	if hold < attacks.AimParamLv1 {
++		ai.Abil = "Aimed Shot"
++		ai.Element = attributes.Physical
++		ai.Mult = aim[c.TalentLvlAttack()]
++	}
++
++	c.Core.QueueAttack(
++		ai,
++		combat.NewBoxHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			info.Point{Y: -0.5},
++			0.1,
++			1,
++		),
++		aimedHitmarks[hold],
++		aimedHitmarks[hold]+travel,
++	)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(aimedFrames[hold]),
++		AnimationLength: aimedFrames[hold][action.InvalidAction],
++		CanQueueAfter:   aimedHitmarks[hold],
++		State:           action.AimState,
++	}, nil
++}
+diff --git a/internal/characters/linnea/asc.go b/internal/characters/linnea/asc.go
+new file mode 100644
+index 000000000..3efec0fff
+--- /dev/null
++++ b/internal/characters/linnea/asc.go
+@@ -0,0 +1,129 @@
++package linnea
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++const (
++	a1Key                    = "linnea-a1"
++	a4Key                    = "linnea-a4"
++	lunarcrystallizeBonusKey = "linnea-lcr-bonus"
++)
++
++func (c *char) a1OnLumi(src int) {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	c.a1Ticker(src)
++}
++
++func (c *char) a1Ticker(src int) {
++	if c.skillSrc != src {
++		return
++	}
++	if !c.StatusIsActive(skillStandardPower) && !c.StatusIsActive(skillSuperPower) {
++		return
++	}
++	shred := 0.15
++	if c.Core.Player.GetMoonsignLevel() >= 2 {
++		shred += 0.15
++	}
++	for _, e := range c.Core.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(c.LumiPos(), nil, 10), nil) {
++		e.AddResistMod(info.ResistMod{
++			Base:  modifier.NewBaseWithHitlag(a1Key, 1.5*60),
++			Ele:   attributes.Geo,
++			Value: -shred,
++		})
++	}
++	c.Core.Tasks.Add(func() { c.a1Ticker(src) }, 60)
++}
++
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++
++	// only give buff to other moonsign chars
++	for _, char := range c.Core.Player.Chars() {
++		if char.Moonsign == 0 {
++			continue
++		}
++		if char.Index() == c.Index() {
++			continue
++		}
++		char.AddStatMod(character.StatMod{
++			Base:         modifier.NewBaseWithHitlag(a4Key, -1),
++			AffectedStat: attributes.EM,
++			Amount: func() []float64 {
++				if c.Core.Player.Active() != char.Index() {
++					return nil
++				}
++
++				m[attributes.EM] = c.TotalDef(true) * 0.05
++				return m
++			},
++		})
++	}
++
++	// give buff to self
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBaseWithHitlag(a4Key, -1),
++		AffectedStat: attributes.EM,
++		Amount: func() []float64 {
++			m[attributes.EM] = c.TotalDef(true) * 0.05
++			if c.Core.Player.ActiveChar().Moonsign == 0 {
++				return m
++			}
++			if c.Core.Player.Active() == c.Index() {
++				return m
++			}
++
++			return nil
++		},
++	})
++}
++
++func (c *char) moonsignInit() {
++	c.Core.Flags.Custom[reactable.LunarCrystallizeEnableKey] = 1
++
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++
++		if atk.Info.AttackTag != attacks.AttackTagDirectLunarCrystallize {
++			return
++		}
++
++		bonus := min(c.TotalDef(false)/100.0*0.007, 0.14)
++
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("linnea adding lunar crystallize base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", bonus)
++		}
++
++		atk.Info.BaseDmgBonus += bonus
++	}, lunarcrystallizeBonusKey)
++
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++
++		if atk.Info.AttackTag != attacks.AttackTagReactionLunarCrystallize {
++			return
++		}
++
++		bonus := min(c.TotalDef(false)/100.0*0.007, 0.14)
++
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("linnea adding lunar crystallize base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", bonus)
++		}
++
++		atk.Info.BaseDmgBonus += bonus
++	}, lunarcrystallizeBonusKey+"reaction")
++}
+diff --git a/internal/characters/linnea/attack.go b/internal/characters/linnea/attack.go
+new file mode 100644
+index 000000000..0f3590ee1
+--- /dev/null
++++ b/internal/characters/linnea/attack.go
+@@ -0,0 +1,72 @@
++package linnea
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// TODO: implement frames
++var (
++	attackFrames   [][]int
++	attackHitmarks = []int{15, 12, 47}
++)
++
++const normalHitNum = 3
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++
++	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0], 21) // N1 -> N2
++	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1], 26) // N2 -> N3
++	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2], 47) // N3 -> N1
++}
++
++// Normal attack damage queue generator
++// relatively standard with no major differences versus other bow characters
++// Has "travel" parameter, used to set the number of frames that the arrow is in the air (default = 10)
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	travel, ok := p["travel"]
++	if !ok {
++		travel = 10
++	}
++
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       fmt.Sprintf("Normal %v", c.NormalCounter),
++		AttackTag:  attacks.AttackTagNormal,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypePierce,
++		Element:    attributes.Physical,
++		Durability: 25,
++		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
++	}
++
++	c.Core.QueueAttack(
++		ai,
++		combat.NewBoxHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			info.Point{Y: -0.5},
++			0.1,
++			1,
++		),
++		attackHitmarks[c.NormalCounter],
++		attackHitmarks[c.NormalCounter]+travel,
++	)
++
++	defer c.AdvanceNormalIndex()
++
++	return action.Info{
++		Frames:          frames.NewAttackFunc(c.Character, attackFrames),
++		AnimationLength: attackFrames[c.NormalCounter][action.InvalidAction],
++		CanQueueAfter:   attackHitmarks[c.NormalCounter],
++		State:           action.NormalAttackState,
++	}, nil
++}
+diff --git a/internal/characters/linnea/burst.go b/internal/characters/linnea/burst.go
+new file mode 100644
+index 000000000..5c717a79d
+--- /dev/null
++++ b/internal/characters/linnea/burst.go
+@@ -0,0 +1,68 @@
++package linnea
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++var burstFrames []int
++
++const (
++	initialHeal        = 96
++	energyDrainDelay   = 4
++	firstSkillHitDelay = 96
++)
++
++func init() {
++	burstFrames = frames.InitAbilSlice(96)
++	burstFrames[action.ActionSkill] = 96
++	burstFrames[action.ActionSwap] = 96
++}
++
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	src := c.Core.F
++	c.skillSrc = src
++	// Doesn't behave as explained in the ability description. It will always re-summon Lumi, not refresh the duration.
++	if c.StatusIsActive(skillStandardPower) {
++		c.Core.Tasks.Add(func() { c.summonLumiStandard(src) }, firstSkillHitDelay)
++	} else {
++		c.Core.Tasks.Add(func() { c.summonLumiSuper(src) }, firstSkillHitDelay)
++	}
++
++	// initial heal
++	c.QueueCharTask(func() {
++		heal := burstInitialFlat[c.TalentLvlBurst()] + burstInitialDef[c.TalentLvlBurst()]*c.TotalDef(false)
++		c.Core.Player.Heal(info.HealInfo{
++			Caller:  c.Index(),
++			Target:  -1,
++			Message: "Memo: Survival Guide in Extreme Conditions (Initial)",
++			Src:     heal,
++			Bonus:   c.Stat(attributes.Heal),
++		})
++	}, initialHeal)
++
++	for i := range 12 {
++		c.QueueCharTask(func() {
++			heal := burstTickFlat[c.TalentLvlBurst()] + burstTickDef[c.TalentLvlBurst()]*c.TotalDef(false)
++			c.Core.Player.Heal(info.HealInfo{
++				Caller:  c.Index(),
++				Target:  c.Core.Player.Active(),
++				Message: "Memo: Survival Guide in Extreme Conditions (Tick)",
++				Src:     heal,
++				Bonus:   c.Stat(attributes.Heal),
++			})
++		}, initialHeal+i*60+60)
++	}
++
++	c.SetCD(action.ActionBurst, 15*60)
++	c.ConsumeEnergy(energyDrainDelay)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap], // earliest cancel
++		State:           action.BurstState,
++	}, nil
++}
+diff --git a/internal/characters/linnea/config.yml b/internal/characters/linnea/config.yml
+new file mode 100644
+index 000000000..e1345fd79
+--- /dev/null
++++ b/internal/characters/linnea/config.yml
+@@ -0,0 +1,49 @@
++use: pipeline
++kind: character
++name: linnea
++
++talents:
++  - attack:
++    - attack(1-Hit DMG)
++    - attack(2-Hit DMG)
++    - attack(3-Hit DMG)
++  - aim: attack(Aimed Shot)
++  - fullaim: attack(Fully-Charged Aimed Shot)
++  - collision: attack(Plunge DMG)
++  - lowPlunge: attack(Low/High Plunge DMG)
++  - highPlunge: attack(Low/High Plunge DMG|1)
++
++  - skillPound: skill(Lumi Pound-Pound Pummeler DMG)
++  - skillHeavy: skill(Lumi Heavy Overdrive Hammer DMG)
++  - skillMillion: skill(Lumi Million Ton Crush DMG)
++
++  - burstInitialFlat: burst(Initial Healing Amount)
++  - burstInitialDef: burst(Initial Healing Amount|1)
++  - burstTickFlat: burst(Continuous Healing)
++  - burstTickDef: burst(Continuous Healing|1)
++
++docs:
++  frames:
++    - count: https://docs.google.com/spreadsheets/d/1JBfw7ObsV8QXKiOEsrkeTcc36yChs9azBST5514U5uI/
++      count_credit: caramielle.
++      video: https://youtu.be/EczNMc6Q3R4
++      video_credit: caramielle.
++    - count: https://docs.google.com/spreadsheets/d/1JBfw7ObsV8QXKiOEsrkeTcc36yChs9azBST5514U5uI/
++      count_credit: caramielle.
++      video: https://youtu.be/CdDFKsKmRz0
++      video_credit: caramielle.
++
++abilities:
++  - name: attack
++    params:
++      travel: Projectile travel time. Default 10 frames.
++
++  - name: aim
++    params:
++      hold: 0 for Physical Aimed Shot, 1 for Fully-Charged Aimed Shot.
++      travel: Projectile travel time. Default 10 frames.
++      weakspot: Hit the weakspot with the aimed shot. Default 0 (false), 1 for true.
++
++  - name: skill
++    params:
++      recast: Recast the skill while its recast window is active.
+diff --git a/internal/characters/linnea/cons.go b/internal/characters/linnea/cons.go
+new file mode 100644
+index 000000000..d61a81ac4
+--- /dev/null
++++ b/internal/characters/linnea/cons.go
+@@ -0,0 +1,256 @@
++package linnea
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++const (
++	c1Key     = "linnea-c1"
++	c2Key     = "linnea-c2"
++	c4Key     = "linnea-c4"
++	c4KeySelf = "linnea-c4-self"
++	c6Key     = "linnea-c6"
++)
++
++func (c *char) c1Init() {
++	if c.Base.Cons < 1 {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnMoondriftHarmony, func(args ...any) {
++		if _, ok := args[0].(info.Target); !ok {
++			return
++		}
++		if !c.StatusIsActive(c1Key) {
++			c.c1Stacks = 0
++		}
++		c.AddStatus(c1Key, 10*60, true)
++		stacks := c.c6C1Stacks()
++		c.c1Stacks = min(c.c1Stacks+stacks, 18)
++	}, c1Key)
++
++	applyStacks := func(atk *info.AttackEvent) {
++		if c.c1Stacks <= 0 {
++			return
++		}
++		if !c.StatusIsActive(c1Key) {
++			return
++		}
++
++		maxAppliedStacks := 1
++		scaling := 0.75
++		if atk.Info.ActorIndex == c.Index() && atk.Info.Abil == skillMillionAbil {
++			maxAppliedStacks = 5
++			scaling = 1.5
++		}
++
++		c6stacks, c6scale := c.c6C1Mult()
++		maxAppliedStacks *= c6stacks
++		scaling *= c6scale
++
++		consumedStacks := min(c.c1Stacks, maxAppliedStacks)
++		amt := c.TotalDef(false) * scaling * float64(consumedStacks)
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("Linnea C1 proc dmg add", glog.LogPreDamageMod, atk.Info.ActorIndex).
++				Write("stacks left", c.c1Stacks)
++		}
++		atk.Info.FlatDmg += amt
++	}
++
++	consumeStacks := func(atk *info.AttackEvent) {
++		if c.c1Stacks <= 0 {
++			return
++		}
++		if !c.StatusIsActive(c1Key) {
++			return
++		}
++
++		maxConsumedStacks := 1
++		if atk.Info.ActorIndex == c.Index() && atk.Info.Abil == skillMillionAbil {
++			maxConsumedStacks = 5
++		}
++
++		c6stacks, _ := c.c6C1Mult()
++		maxConsumedStacks *= c6stacks
++
++		consumedStacks := min(c.c1Stacks, maxConsumedStacks)
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("Linnea C1 stack conumed", glog.LogPreDamageMod, atk.Info.ActorIndex).
++				Write("stacks left", c.c1Stacks)
++		}
++		c.c1Stacks -= consumedStacks
++	}
++
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagDirectLunarCrystallize {
++			return
++		}
++		applyStacks(atk)
++		consumeStacks(atk)
++	}, c1Key)
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagReactionLunarCrystallize {
++			return
++		}
++		applyStacks(atk)
++	}, c1Key)
++	c.Core.Events.Subscribe(event.OnMoondriftHarmony, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag != attacks.AttackTagReactionLunarCrystallize {
++			return
++		}
++		consumeStacks(atk)
++	}, c1Key)
++}
++
++func (c *char) c1OnSkill() {
++	if c.Base.Cons < 1 {
++		return
++	}
++	if !c.StatusIsActive(c1Key) {
++		c.c1Stacks = 0
++	}
++	c.AddStatus(c1Key, 10*60, true)
++	c.c1Stacks = min(c.c1Stacks+6, 18)
++}
++
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.CD] = 0.4
++	c.Core.Events.Subscribe(event.OnMoondriftHarmony, func(args ...any) {
++		if _, ok := args[0].(info.Target); !ok {
++			return
++		}
++		if !c.StatusIsActive(c1Key) {
++			c.c1Stacks = 0
++		}
++		for _, char := range c.Core.Player.Chars() {
++			switch char.Base.Element {
++			case attributes.Geo:
++			case attributes.Hydro:
++			default:
++				return
++			}
++			char.AddStatMod(character.StatMod{
++				Base:         modifier.NewBaseWithHitlag(c2Key, 8*60),
++				AffectedStat: attributes.CD,
++				Amount: func() []float64 {
++					return m
++				},
++			})
++		}
++	}, c2Key)
++}
++
++func (c *char) c2MillionTonCDBonus(snap *info.Snapshot) {
++	if c.Base.Cons < 2 {
++		return
++	}
++	snap.Stats[attributes.CD] += 1.5
++}
++
++func (c *char) c2TriggerMoonDrift(ae *info.AttackEvent) {
++	if c.Base.Cons < 2 {
++		return
++	}
++	if c.Core.Player.GetMoonsignLevel() < 2 {
++		return
++	}
++	var contribMap [info.MaxChars]bool
++	for _, char := range c.Core.Player.Chars() {
++		switch char.Base.Element {
++		case attributes.Hydro:
++		case attributes.Geo:
++		default:
++			continue
++		}
++		contribMap[char.Index()] = true
++	}
++	target := c.Core.Combat.PrimaryTarget()
++	c.Core.Events.Emit(event.OnMoondriftHarmony, target, ae)
++	reactable.DoLCrAttackWithContrib(contribMap, target, c.Core, c.Index())
++	c.Core.Log.NewEvent("Linnea C2 Lunar Crystallize attack triggered", glog.LogElementEvent, c.Index())
++}
++
++func (c *char) c4Init() {
++	if c.Base.Cons < 4 {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.DEFP] = 0.25
++	c.Core.Events.Subscribe(event.OnMoondriftHarmony, func(args ...any) {
++		if _, ok := args[0].(info.Target); !ok {
++			return
++		}
++		for _, char := range c.Core.Player.Chars() {
++			char.AddStatMod(character.StatMod{
++				Base:         modifier.NewBaseWithHitlag(c4Key, 5*60),
++				AffectedStat: attributes.DEFP,
++				Amount: func() []float64 {
++					if c.Core.Player.Active() == char.Index() {
++						return m
++					}
++					return nil
++				},
++			})
++		}
++
++		c.AddStatMod(character.StatMod{
++			Base:         modifier.NewBaseWithHitlag(c4KeySelf, 5*60),
++			AffectedStat: attributes.DEFP,
++			Amount: func() []float64 {
++				return m
++			},
++		})
++	}, c4Key)
++}
++
++func (c *char) c6C1Stacks() int {
++	if c.Base.Cons < 6 {
++		return 6
++	}
++	return 18
++}
++
++func (c *char) c6C1Mult() (int, float64) {
++	if c.Base.Cons < 6 {
++		return 1, 1.0
++	}
++	return 2, 1.5
++}
++
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++
++	if c.Core.Player.GetMoonsignLevel() < 2 {
++		return
++	}
++
++	amt := 0.25
++	c.Core.Events.Subscribe(event.OnApplyAttack, func(args ...any) {
++		atk := args[0].(*info.AttackEvent)
++		if atk.Info.AttackTag == attacks.AttackTagDirectLunarCrystallize {
++			atk.Info.Elevation += amt
++		}
++	}, c6Key+"-direct")
++
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.AttackTag == attacks.AttackTagReactionLunarCrystallize {
++			atk.Info.Elevation += amt
++		}
++	}, c6Key+"-reaction")
++}
+diff --git a/internal/characters/linnea/linnea.go b/internal/characters/linnea/linnea.go
+new file mode 100644
+index 000000000..b6340a85f
+--- /dev/null
++++ b/internal/characters/linnea/linnea.go
+@@ -0,0 +1,62 @@
++package linnea
++
++import (
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++)
++
++type char struct {
++	*tmpl.Character
++	recastCount    int
++	skillRecastSrc int
++	skillSrc       int
++	skillHitNum    int // skill Hit num is used to track the attack sequence when in Super Power form
++	c1Stacks       int
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.SkillCon = 3
++	c.BurstCon = 5
++	c.Moonsign = 1
++
++	w.Character = &c
++
++	return nil
++}
++
++func (c *char) Init() error {
++	c.a4Init()
++	c.moonsignInit()
++	c.c1Init()
++	c.c2Init()
++	c.c4Init()
++	c.c6Init()
++	return nil
++}
++
++func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	// check if it is possible to use E (in E recast)
++	if a == action.ActionSkill && c.StatusIsActive(skillRecastKey) {
++		return true, action.NoFailure
++	}
++	return c.Character.ActionReady(a, p)
++}
++
++func (c *char) AnimationStartDelay(k info.AnimationDelayKey) int {
++	switch k {
++	case info.AnimationXingqiuN0StartDelay:
++		return 12
++	case info.AnimationYelanN0StartDelay:
++		return 5
++	default:
++		return c.Character.AnimationStartDelay(k)
++	}
++}
+diff --git a/internal/characters/linnea/skill.go b/internal/characters/linnea/skill.go
+new file mode 100644
+index 000000000..f415788ef
+--- /dev/null
++++ b/internal/characters/linnea/skill.go
+@@ -0,0 +1,320 @@
++package linnea
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/construct"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++const (
++	skillPoundAttack int = iota
++	skillHeavyAttack
++)
++
++var (
++	skillFrames        []int
++	skillRecastFrames  []int
++	skillSuperInterval = []int{62, 122, 90}
++	skillSequence      = []int{skillPoundAttack, skillPoundAttack, skillHeavyAttack}
++)
++
++const (
++	skillRecastKey  = "linnea-skill-recast"
++	skillRecastDur  = 0.6 * 60
++	skillDur        = 25 * 60
++	skillSuperPower = "linnea-super-power"
++
++	skillStandardPower       = "linnea-standard-power"
++	skillMillionTonHitmark   = 31
++	skillStandardStart       = 48
++	skillStandardInterval    = 120
++	skillPoundSecondHitDelay = 21
++	skillMillionAbil         = "Lumi Million Ton Crush"
++	skillOverdriveAbil       = "Lumi Heavy Overdrive Hammer"
++
++	skillCD      = 18 * 60
++	skillCDStart = 30
++
++	particleICDKey = "linnea-particle-icd"
++	particleICD    = 9 * 60
++	particleCount  = 3
++)
++
++func init() {
++	skillFrames = frames.InitAbilSlice(44)
++	skillFrames[action.ActionAttack] = 33
++	skillFrames[action.ActionAim] = 44
++	skillFrames[action.ActionBurst] = 15
++	skillFrames[action.ActionJump] = 14
++	skillFrames[action.ActionWalk] = 32
++	skillFrames[action.ActionDash] = 14
++	skillFrames[action.ActionSwap] = 13
++	// (the Skill again comes within its 0.6 s recast window, as the recasts do: KQM's [4E] gives Million Ton Crush)
++	skillFrames[action.ActionSkill] = 16
++
++	skillRecastFrames = make([]int, len(skillFrames))
++	copy(skillRecastFrames, skillFrames)
++	skillRecastFrames[action.ActionSkill] = 16
++}
++
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.StatusIsActive(skillRecastKey) {
++		return c.skillRecast(), nil
++	}
++	c.recastCount = 0
++	c.DeleteStatus(skillStandardPower)
++	c.DeleteStatus(skillSuperPower)
++
++	src := c.Core.F
++	c.skillRecastSrc = src
++	c.QueueCharTask(func() {
++		if c.skillRecastSrc != src {
++			return
++		}
++		c.summonLumiSuper(src)
++	}, skillRecastDur)
++
++	c.c1OnSkill()
++	c.SetCDWithDelay(action.ActionSkill, skillCD, skillCDStart)
++	// the Skill pressed again within 0.6 s is its recast (four presses: Million Ton Crush)
++	c.AddStatus(skillRecastKey, skillRecastDur, true)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillFrames),
++		AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter:   skillFrames[action.ActionSwap],
++		State:           action.SkillState,
++	}, nil
++}
++
++func (c *char) skillRecast() action.Info {
++	c.recastCount++
++	src := c.Core.F
++	c.skillRecastSrc = src
++
++	if c.recastCount == 3 {
++		c.DeleteStatus(skillRecastKey)
++		c.summonLumiUltimate(src)
++		// (the cooldown runs from the first press, which set it)
++	} else {
++		c.AddStatus(skillRecastKey, skillRecastDur, true)
++		c.QueueCharTask(func() {
++			if c.skillRecastSrc != src {
++				return
++			}
++			c.summonLumiSuper(src)
++		}, skillRecastDur)
++	}
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillRecastFrames),
++		AnimationLength: skillRecastFrames[action.InvalidAction],
++		CanQueueAfter:   skillRecastFrames[action.ActionSkill],
++		State:           action.SkillState,
++	}
++}
++
++func (c *char) lumiAttackStandard(src int) {
++	if c.skillSrc != src {
++		return
++	}
++	if !c.StatusIsActive(skillStandardPower) {
++		return
++	}
++	c.poundPoundHammer(src)
++	c.Core.Tasks.Add(func() { c.lumiAttackStandard(src) }, skillStandardInterval)
++}
++
++func (c *char) lumiAttackSuper(src int) {
++	if c.skillSrc != src {
++		return
++	}
++	if !c.StatusIsActive(skillSuperPower) {
++		return
++	}
++
++	attack := skillPoundAttack
++
++	moondrifts, _ := c.Core.Constructs.ConstructsByType(construct.GeoConstructLunarCrystallize)
++	moondriftnearby := false
++	playerPos := c.Core.Combat.Player().Pos()
++	for _, moondrift := range moondrifts {
++		if playerPos.Distance(moondrift.Pos()) < 16 {
++			moondriftnearby = true
++			break
++		}
++	}
++	if skillSequence[c.skillHitNum] == skillHeavyAttack && moondriftnearby {
++		attack = skillHeavyAttack
++	}
++
++	switch attack {
++	case skillPoundAttack:
++		c.poundPoundHammer(src)
++	case skillHeavyAttack:
++		c.heavyOverdriveHammer()
++	}
++
++	c.advanceSkillIndex()
++	c.Core.Tasks.Add(func() { c.lumiAttackSuper(src) }, skillSuperInterval[c.skillHitNum])
++}
++
++func (c *char) advanceSkillIndex() {
++	moondrifts, _ := c.Core.Constructs.ConstructsByType(construct.GeoConstructLunarCrystallize)
++	moondriftnearby := false
++	playerPos := c.Core.Combat.Player().Pos()
++	for _, moondrift := range moondrifts {
++		if playerPos.Distance(moondrift.Pos()) < 16 {
++			moondriftnearby = true
++			break
++		}
++	}
++
++	if !moondriftnearby {
++		return
++	}
++
++	c.skillHitNum++
++	if c.skillHitNum >= 3 {
++		c.skillHitNum = 0
++	}
++}
++
++func (c *char) summonLumiStandard(src int) {
++	c.DeleteStatus(skillStandardPower)
++	c.DeleteStatus(skillSuperPower)
++	c.AddStatus(skillStandardPower, skillDur, false)
++	c.skillHitNum = 0
++	c.skillSrc = src
++	c.a1OnLumi(src)
++	c.Core.Tasks.Add(func() { c.lumiAttackStandard(src) }, skillStandardStart)
++}
++
++func (c *char) summonLumiSuper(src int) {
++	c.DeleteStatus(skillStandardPower)
++	c.DeleteStatus(skillSuperPower)
++	c.AddStatus(skillSuperPower, skillDur, false)
++	// attempts to use millionTonHammer right after summoning in super form if there are moondrifts nearby
++	c.skillHitNum = 1
++	c.advanceSkillIndex()
++	c.skillSrc = src
++	c.a1OnLumi(src)
++	c.Core.Tasks.Add(func() { c.lumiAttackSuper(src) }, skillSuperInterval[1])
++}
++
++func (c *char) summonLumiUltimate(src int) {
++	c.DeleteStatus(skillStandardPower)
++	c.DeleteStatus(skillSuperPower)
++	c.AddStatus(skillStandardPower, skillDur, false)
++	c.skillHitNum = 0
++	c.skillSrc = src
++	c.a1OnLumi(src)
++	c.Core.Tasks.Add(func() {
++		c.millionTonHammer()
++	}, skillMillionTonHitmark)
++	c.Core.Tasks.Add(func() { c.lumiAttackStandard(src) }, skillMillionTonHitmark+skillStandardStart)
++}
++
++func (c *char) millionTonHammer() {
++	ai := info.AttackInfo{
++		Abil:             skillMillionAbil,
++		ActorIndex:       c.Index(),
++		AttackTag:        attacks.AttackTagDirectLunarCrystallize,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeBlunt,
++		PoiseDMG:         150,
++		Element:          attributes.Geo,
++		Mult:             skillMillion[c.TalentLvlSkill()],
++		UseDef:           true,
++		IgnoreDefPercent: 1,
++	}
++	snap := c.Snapshot(&ai)
++	c.c2MillionTonCDBonus(&snap)
++	ap := combat.NewCircleHitOnTarget(c.LumiPos(), nil, 5)
++
++	ae := info.AttackEvent{
++		Info:        ai,
++		Pattern:     ap,
++		Snapshot:    snap,
++		SourceFrame: c.Core.F,
++	}
++
++	ae.Callbacks = append(ae.Callbacks, c.particleCB)
++	c.Core.QueueAttackEvent(&ae, 0)
++	c.c2TriggerMoonDrift(&ae)
++}
++
++func (c *char) poundPoundHammer(src int) {
++	ai := info.AttackInfo{
++		Abil:       "Lumi Pound-Pound Pummeler 1",
++		ActorIndex: c.Index(),
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		PoiseDMG:   35,
++		Element:    attributes.Geo,
++		Durability: 25,
++		Mult:       skillPound[c.TalentLvlSkill()],
++		UseDef:     true,
++	}
++	ap := combat.NewCircleHitOnTarget(c.LumiPos(), nil, 3)
++	c.Core.QueueAttack(ai, ap, 0, 0, c.particleCB)
++	c.Core.Tasks.Add(func() {
++		if c.skillSrc != src {
++			return
++		}
++		ai.Abil = "Lumi Pound-Pound Pummeler 2"
++		c.Core.QueueAttack(ai, ap, 0, 0, c.particleCB)
++	}, skillPoundSecondHitDelay)
++}
++
++func (c *char) heavyOverdriveHammer() {
++	ai := info.AttackInfo{
++		Abil:             skillOverdriveAbil,
++		ActorIndex:       c.Index(),
++		AttackTag:        attacks.AttackTagDirectLunarCrystallize,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeBlunt,
++		PoiseDMG:         75,
++		Element:          attributes.Geo,
++		Mult:             skillHeavy[c.TalentLvlSkill()],
++		UseDef:           true,
++		IgnoreDefPercent: 1,
++	}
++	snap := c.Snapshot(&ai)
++	ap := combat.NewCircleHitOnTarget(c.LumiPos(), nil, 4)
++
++	ae := info.AttackEvent{
++		Info:        ai,
++		Pattern:     ap,
++		Snapshot:    snap,
++		SourceFrame: c.Core.F,
++	}
++	ae.Callbacks = append(ae.Callbacks, c.particleCB)
++	c.Core.QueueAttackEvent(&ae, 0)
++	c.c2TriggerMoonDrift(&ae)
++}
++
++func (c *char) particleCB(a info.AttackCB) {
++	if a.Target.Type() != info.TargettableEnemy {
++		return
++	}
++	if c.StatusIsActive(particleICDKey) {
++		return
++	}
++	c.AddStatus(particleICDKey, particleICD, true)
++
++	c.Core.QueueParticle(c.Base.Key.String(), particleCount, attributes.Geo, c.ParticleDelay)
++}
++
++// NOTE: Lumi is not a Target in this implementation
++func (c *char) LumiPos() info.Point {
++	return c.Core.Combat.PrimaryTarget().Pos()
++}
+diff --git a/internal/characters/linnea/zz_linnea.dm.go b/internal/characters/linnea/zz_linnea.dm.go
+new file mode 100644
+index 000000000..bc8055bc8
+--- /dev/null
++++ b/internal/characters/linnea/zz_linnea.dm.go
+@@ -0,0 +1,306 @@
++// Code generated by "pipeline"; DO NOT EDIT.
++
++package linnea
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/gcs/validation"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Linnea, NewChar)
++	paramsFor := map[action.Action][]string{
++		action.ActionAttack: {"travel"},
++		action.ActionAim:    {"hold", "travel", "weakspot"},
++		action.ActionSkill:  {"recast"},
++	}
++	validation.RegisterCharParamValidationFunc(keys.Linnea, func(a action.Action, keys []string) error {
++		valid, ok := paramsFor[a]
++		if !ok {
++			return nil
++		}
++		for _, v := range keys {
++			if !slices.Contains(valid, v) {
++				return fmt.Errorf("key %v is invalid for action %v", v, a)
++			}
++		}
++		return nil
++	})
++}
++
++var (
++	attack = [][]float64{
++		{ // attack: CaptureProtocol - 1-Hit DMG: {0}
++			0.589969,
++			0.637989,
++			0.68601,
++			0.754611,
++			0.802632,
++			0.857513,
++			0.932974,
++			1.008435,
++			1.083896,
++			1.166217,
++			1.248538,
++			1.330859,
++			1.413181,
++			1.495502,
++			1.577823,
++		},
++		{ // attack: CaptureProtocol - 2-Hit DMG: {1}
++			0.511519,
++			0.553155,
++			0.59479,
++			0.654269,
++			0.695904,
++			0.743488,
++			0.808914,
++			0.874341,
++			0.939768,
++			1.011143,
++			1.082518,
++			1.153893,
++			1.225267,
++			1.296642,
++			1.368017,
++		},
++		{ // attack: CaptureProtocol - 3-Hit DMG: {2}
++			0.816312,
++			0.882756,
++			0.9492,
++			1.04412,
++			1.110564,
++			1.1865,
++			1.290912,
++			1.395324,
++			1.499736,
++			1.61364,
++			1.727544,
++			1.841448,
++			1.955352,
++			2.069256,
++			2.18316,
++		},
++	}
++	// attack: CaptureProtocol - Aimed Shot: {3}
++	aim = []float64{
++		0.4386,
++		0.4743,
++		0.51,
++		0.561,
++		0.5967,
++		0.6375,
++		0.6936,
++		0.7497,
++		0.8058,
++		0.867,
++		0.9282,
++		0.9894,
++		1.0506,
++		1.1118,
++		1.173,
++	}
++	// attack: CaptureProtocol - Fully-Charged Aimed Shot: {4}
++	fullaim = []float64{
++		1.24,
++		1.333,
++		1.426,
++		1.55,
++		1.643,
++		1.736,
++		1.86,
++		1.984,
++		2.108,
++		2.232,
++		2.356,
++		2.48,
++		2.635,
++		2.79,
++		2.945,
++	}
++	// attack: CaptureProtocol - Plunge DMG: {5}
++	collision = []float64{
++		0.568288,
++		0.614544,
++		0.6608,
++		0.72688,
++		0.773136,
++		0.826,
++		0.898688,
++		0.971376,
++		1.044064,
++		1.12336,
++		1.202656,
++		1.281952,
++		1.361248,
++		1.440544,
++		1.51984,
++	}
++	// attack: CaptureProtocol - Low/High Plunge DMG: {6}/{7}
++	lowPlunge = []float64{
++		1.136335,
++		1.228828,
++		1.32132,
++		1.453452,
++		1.545944,
++		1.65165,
++		1.796995,
++		1.94234,
++		2.087686,
++		2.246244,
++		2.404802,
++		2.563361,
++		2.721919,
++		2.880478,
++		3.039036,
++	}
++	// attack: CaptureProtocol - Low/High Plunge DMG: {6}/{7}
++	highPlunge = []float64{
++		1.419344,
++		1.534872,
++		1.6504,
++		1.81544,
++		1.930968,
++		2.063,
++		2.244544,
++		2.426088,
++		2.607632,
++		2.80568,
++		3.003728,
++		3.201776,
++		3.399824,
++		3.597872,
++		3.79592,
++	}
++	// skill: CountermeasureLumisBattleCry - Lumi Pound-Pound Pummeler DMG: {0} DEF ×2
++	skillPound = []float64{
++		0.96,
++		1.032,
++		1.104,
++		1.2,
++		1.272,
++		1.344,
++		1.44,
++		1.536,
++		1.632,
++		1.728,
++		1.824,
++		1.92,
++		2.04,
++		2.16,
++		2.28,
++	}
++	// skill: CountermeasureLumisBattleCry - Lumi Heavy Overdrive Hammer DMG: {1} DEF
++	skillHeavy = []float64{
++		1.0,
++		1.075,
++		1.15,
++		1.25,
++		1.325,
++		1.4,
++		1.5,
++		1.6,
++		1.7,
++		1.8,
++		1.9,
++		2.0,
++		2.125,
++		2.25,
++		2.375,
++	}
++	// skill: CountermeasureLumisBattleCry - Lumi Million Ton Crush DMG: {2} DEF
++	skillMillion = []float64{
++		4.0,
++		4.3,
++		4.6,
++		5.0,
++		5.3,
++		5.6,
++		6.0,
++		6.4,
++		6.8,
++		7.2,
++		7.6,
++		8.0,
++		8.5,
++		9.0,
++		9.5,
++	}
++	// burst: MemoSurvivalGuideInExtremeConditions - Initial Healing Amount: {1} DEF+{0}
++	burstInitialFlat = []float64{
++		1.6,
++		1.72,
++		1.84,
++		2.0,
++		2.12,
++		2.24,
++		2.4,
++		2.56,
++		2.72,
++		2.88,
++		3.04,
++		3.2,
++		3.4,
++		3.6,
++		3.8,
++	}
++	// burst: MemoSurvivalGuideInExtremeConditions - Initial Healing Amount: {1} DEF+{0}
++	burstInitialDef = []float64{
++		770.3755,
++		847.42377,
++		930.8927,
++		1020.78235,
++		1117.0927,
++		1219.8236,
++		1328.9753,
++		1444.5477,
++		1566.5408,
++		1694.9546,
++		1829.7891,
++		1971.0442,
++		2118.72,
++		2272.8164,
++		2433.3337,
++	}
++	// burst: MemoSurvivalGuideInExtremeConditions - Continuous Healing: {3} DEF+{2}
++	burstTickFlat = []float64{
++		0.32,
++		0.344,
++		0.368,
++		0.4,
++		0.424,
++		0.448,
++		0.48,
++		0.512,
++		0.544,
++		0.576,
++		0.608,
++		0.64,
++		0.68,
++		0.72,
++		0.76,
++	}
++	// burst: MemoSurvivalGuideInExtremeConditions - Continuous Healing: {3} DEF+{2}
++	burstTickDef = []float64{
++		154.0751,
++		169.48476,
++		186.17854,
++		204.15646,
++		223.41853,
++		243.96474,
++		265.79507,
++		288.90955,
++		313.30817,
++		338.9909,
++		365.9578,
++		394.20883,
++		423.744,
++		454.5633,
++		486.66675,
++	}
++)
+diff --git a/internal/characters/vodyanitsa/asc.go b/internal/characters/vodyanitsa/asc.go
+new file mode 100644
+index 000000000..2f12cabb1
+--- /dev/null
++++ b/internal/characters/vodyanitsa/asc.go
+@@ -0,0 +1,261 @@
++package vodyanitsa
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/gadget"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++	"github.com/genshinsim/gcsim/pkg/reactable"
++)
++
++const (
++	a1Key = "vodyanitsa-a1"
++	a4Key = "vodyanitsa-a4"
++)
++
++// When the Elemental Skill Rechitativ: Sonorous Dawn is used, any Stellar Vortex on the field will
++// turn into a Wandering Vortex instead. While the Song of Ages Past effect is active, nearby party
++// members' Stellar Swirl reactions will generate Wandering Vortex instead.
++// Generating or detonating a Wandering Vortex will also reduce nearby opponents' Anemo RES by 35%
++// for 6s.
++// Additionally, nearby party members who enter the Radiance: Stellar Swirl state while Song of Ages
++// Past is in effect will have the Radiance: Stellar Swirl state extended by 4s.
++func (c *char) a1Init() {
++	if c.Base.Ascension < 1 {
++		return
++	}
++	c.nearbyWanderingVortexExp = -1
++
++	c.Core.Events.Subscribe(event.OnStellarVortex, func(args ...any) {
++		g := args[0].(*gadget.Gadget)
++
++		if c.StatusIsActive(skillKey) {
++			g.SetGadgetTyp(info.GadgetTypWanderingVortex)
++			c.a1ApplyShred()
++			return
++		}
++		if g.GadgetTyp() == info.GadgetTypStellarVortex {
++			c.a1LastSswVortex = g
++		}
++	}, a1Key)
++
++	c.Core.Events.Subscribe(event.OnStellarVortexDetonate, func(args ...any) {
++		g := args[3].(*gadget.Gadget)
++		if g.GadgetTyp() != info.GadgetTypWanderingVortex {
++			return
++		}
++
++		c.nearbyWanderingVortexExp = c.Core.F + 5*60
++		c.a1ApplyShred()
++	}, "vodyanitsa-ssw")
++}
++
++func (c *char) recentWandering() bool {
++	if c.Core.F < c.nearbyWanderingVortexExp {
++		return true
++	}
++
++	for _, g := range c.Core.Combat.Gadgets() {
++		if g.GadgetTyp() == info.GadgetTypWanderingVortex {
++			return true
++		}
++	}
++
++	return false
++}
++
++func (c *char) a1ApplyShred() {
++	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5)
++	for _, e := range c.Core.Combat.EnemiesWithinArea(ap, nil) {
++		e, ok := e.(*enemy.Enemy)
++		if !ok {
++			continue
++		}
++		e.AddResistMod(info.ResistMod{
++			Base:  modifier.NewBaseWithHitlag(a1Key, 6*60),
++			Ele:   attributes.Anemo,
++			Value: -0.35,
++		})
++	}
++}
++
++func (c *char) a1OnSkill(src int) {
++	if c.Base.Ascension < 1 {
++		return
++	}
++
++	for _, g := range c.Core.Combat.Gadgets() {
++		if g == nil {
++			continue
++		}
++
++		if g.GadgetTyp() != info.GadgetTypStellarVortex {
++			continue
++		}
++
++		// we assume the last ssw vortex is this one, since there should only be
++		// 1 on the field at a time
++		c.a1LastSswVortex.SetGadgetTyp(info.GadgetTypWanderingVortex)
++		c.a1ApplyShred()
++	}
++
++	c.Core.Flags.Custom[reactable.RadianceSwirlBonusDurKey] = 4 * 60
++	c.Core.Tasks.Add(func() {
++		if c.skillSrc != src {
++			return
++		}
++		// assumes no one else uses this flag
++		c.Core.Flags.Custom[reactable.RadianceSwirlBonusDurKey] = 0
++	}, skillDur+c.c2SkillDurBonus())
++}
++
++// When the Elemental Skill Rechitativ: Sonorous Dawn is used, Vodyanitsa will also gain 25 stacks
++// of Lead Vocal as well as 10 stacks of Chorus.
++// The two effects above last 30s each, and the stack count is refreshed when the Elemental Skill is
++// used.
++//
++// Lead Vocal:
++// When the party's currently active character deals Hydro DMG or Cryo DMG with a Normal Attack,
++// Charged Attack, Plunging Attack, Elemental Skill, or Elemental Burst, 1 stack of "Lead Vocal" is
++// consumed. This in turn increases the DMG dealt. However, if a Wandering Vortex is present on the
++// field or during the 5s following a Wandering Vortex explosion, this effect will only trigger when
++// the character deals Stellar Swirl reaction DMG.
++// Every 1000 Max HP Vodyanitsa has in excess of 40000 will increase the Stellar Swirl reaction DMG
++// from the above effect by 260, as well as increase Hydro DMG and Cryo DMG dealt by 140. Stellar
++// Swirl reaction DMG dealt can be increased by a maximum of 6500, while Hydro DMG and Cryo DMG can
++// be increased by a maximum of 3500 in this way.
++//
++// Chorus:
++// Triggered by off-field party members or other nearby party members (and not your currently active
++// party member). Effects are the same as those of "Lead Vocal."
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++
++	activeContrib := false
++	offFieldContrib := false
++
++	// this is emitted up to 4 times per attack, but we should only consume 1 stack each of
++	// Lead Vocal and Chorus per "attack" so we only add damage in OnSpecialReactionAttack, but we
++	// will consume in OnEnemyHit. This relies on OnSpecialReactionAttack to be emitted before the
++	// corresponding OnEnemyHit, even in AoE.
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		ae := args[1].(*info.AttackEvent)
++		owner := ae.Info.ActorIndex
++		if !c.StatusIsActive(a4Key) {
++			return
++		}
++
++		var amt float64
++		if ae.Info.AttackTag != attacks.AttackTagReactionStellarSwirl {
++			return
++		}
++
++		if !c.a4StacksCheck(owner) {
++			return
++		}
++
++		if !c.recentWandering() {
++			return
++		}
++
++		amt = max(min((c.MaxHP()-40000)*260/1000, 6500), 0)
++		ae.Info.FlatDmg += amt
++
++		if owner == c.Core.Player.Active() {
++			activeContrib = true
++		} else {
++			offFieldContrib = true
++		}
++	}, a4Key)
++
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		ae := args[1].(*info.AttackEvent)
++
++		if !c.StatusIsActive(a4Key) {
++			return
++		}
++
++		var amt float64
++		switch ae.Info.AttackTag {
++		case attacks.AttackTagNormal,
++			attacks.AttackTagExtra, attacks.AttackTagPlunge,
++			attacks.AttackTagElementalArt,
++			attacks.AttackTagElementalArtHold,
++			attacks.AttackTagElementalBurst:
++			if ae.Info.Element != attributes.Cryo && ae.Info.Element != attributes.Hydro {
++				return
++			}
++			if c.recentWandering() {
++				return
++			}
++			if !c.a4StacksCheck(ae.Info.ActorIndex) {
++				return
++			}
++			amt = max(min((c.MaxHP()-40000)*140/1000, 3500), 0)
++		case attacks.AttackTagDirectStellarSwirl:
++			if !c.recentWandering() {
++				return
++			}
++			if !c.a4StacksCheck(ae.Info.ActorIndex) {
++				return
++			}
++			amt = max(min((c.MaxHP()-40000)*260/1000, 6500), 0)
++		case attacks.AttackTagReactionStellarSwirl:
++			if !c.recentWandering() {
++				return
++			}
++
++			// Based on testing, even if there are multiple off field contributors, only 1 stack
++			// of Chorus is consumed per reaction attack
++			c.a4StacksRemoveReaction(activeContrib, offFieldContrib)
++			activeContrib = false
++			offFieldContrib = false
++			return
++		default:
++			return
++		}
++
++		c.a4StacksRemove(ae.Info.ActorIndex)
++		ae.Info.FlatDmg += amt
++	}, a4Key)
++}
++
++func (c *char) a4StacksCheck(actor int) bool {
++	if actor == c.Core.Player.Active() {
++		return c.leadVocal > 0
++	}
++	return c.chorus > 0
++}
++
++func (c *char) a4StacksRemove(actor int) {
++	if actor == c.Core.Player.Active() {
++		c.leadVocal = max(c.leadVocal-1, 0)
++	} else {
++		c.chorus = max(c.chorus-1, 0)
++	}
++}
++
++func (c *char) a4StacksRemoveReaction(lead, chorus bool) {
++	if lead {
++		c.leadVocal = max(c.leadVocal-1, 0)
++	}
++	if chorus {
++		c.chorus = max(c.chorus-1, 0)
++	}
++}
++
++func (c *char) a4OnSkill() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++
++	c.leadVocal = 25
++	c.chorus = 10
++	c.AddStatus(a4Key, 30*60, true)
++}
+diff --git a/internal/characters/vodyanitsa/attack.go b/internal/characters/vodyanitsa/attack.go
+new file mode 100644
+index 000000000..cfc3f1f35
+--- /dev/null
++++ b/internal/characters/vodyanitsa/attack.go
+@@ -0,0 +1,105 @@
++package vodyanitsa
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++var (
++	attackFrames   [][]int
++	attackHitmarks = []int{13, 13, 23, 34}
++	attackSize     = [][]float64{{0.7}, {0.7}, {0.7}, {2, 10}}
++)
++
++const normalHitNum = 4
++
++func init() {
++	attackFrames = make([][]int, normalHitNum)
++
++	// N1 -> x
++	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0], 26)
++	attackFrames[0][action.ActionAttack] = 20
++	attackFrames[0][action.ActionWalk] = 24
++
++	// N2 -> x
++	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1], 34)
++	attackFrames[1][action.ActionAttack] = 30
++	attackFrames[1][action.ActionCharge] = 28
++
++	// N3 -> x
++	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2], 48)
++	attackFrames[2][action.ActionAttack] = 37
++	attackFrames[2][action.ActionCharge] = 36
++
++	// N4 -> x
++	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3], 105)
++	attackFrames[3][action.ActionAttack] = 67
++	attackFrames[3][action.ActionWalk] = 99
++}
++
++func (c *char) Attack(p map[string]int) (action.Info, error) {
++	travel, ok := p["travel"]
++	if !ok {
++		travel = 10
++	}
++
++	windup := 0
++	if c.NormalCounter == 0 {
++		switch c.Core.Player.CurrentState() {
++		case action.ChargeAttackState, action.NormalAttackState, action.SkillState:
++			windup = 9
++		case action.BurstState:
++			windup = 2
++		}
++	}
++
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       fmt.Sprintf("Normal %v", c.NormalCounter),
++		AttackTag:  attacks.AttackTagNormal,
++		ICDTag:     attacks.ICDTagNormalAttack,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Hydro,
++		Durability: 25,
++		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
++	}
++	ap := combat.NewCircleHit(
++		c.Core.Combat.Player(),
++		c.Core.Combat.PrimaryTarget(),
++		nil,
++		attackSize[c.NormalCounter][0],
++	)
++
++	if c.NormalCounter == 3 {
++		ap = combat.NewBoxHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			nil,
++			attackSize[c.NormalCounter][0],
++			attackSize[c.NormalCounter][1],
++		)
++	}
++
++	c.Core.QueueAttack(
++		ai,
++		ap,
++		attackHitmarks[c.NormalCounter]+windup,
++		attackHitmarks[c.NormalCounter]+windup+travel,
++	)
++
++	defer c.AdvanceNormalIndex()
++
++	return action.Info{
++		Frames:          frames.NewAttackFuncWithOffset(c.Character, attackFrames, windup),
++		AnimationLength: attackFrames[c.NormalCounter][action.InvalidAction] + windup,
++		CanQueueAfter:   attackHitmarks[c.NormalCounter] + windup,
++		State:           action.NormalAttackState,
++	}, nil
++}
+diff --git a/internal/characters/vodyanitsa/burst.go b/internal/characters/vodyanitsa/burst.go
+new file mode 100644
+index 000000000..9fdb69cdc
+--- /dev/null
++++ b/internal/characters/vodyanitsa/burst.go
+@@ -0,0 +1,66 @@
++package vodyanitsa
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++var burstFrames []int
++
++const (
++	burstHitmark = 95
++)
++
++func init() {
++	burstFrames = frames.InitAbilSlice(102)
++	burstFrames[action.ActionAttack] = 101
++	burstFrames[action.ActionCharge] = 114 - burstWindup
++	burstFrames[action.ActionDash] = 101
++	burstFrames[action.ActionJump] = 101
++	burstFrames[action.ActionWalk] = 100
++	burstFrames[action.ActionSwap] = 99
++}
++
++// Leads a song of the Water Imps which lures its listeners to their doom. This deals AoE Hydro DMG
++// to the opponent.
++// When in the Song of Ages Past state, DMG dealt is further increased.
++func (c *char) Burst(p map[string]int) (action.Info, error) {
++	mult := burst[c.TalentLvlBurst()]
++	if c.StatusIsActive(skillKey) {
++		mult += burstBonus[c.TalentLvlBurst()]
++	}
++
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Sink With Thee",
++		AttackTag:  attacks.AttackTagElementalBurst,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Hydro,
++		Durability: 50,
++		Mult:       mult,
++		UseHP:      true,
++	}
++
++	c.Core.QueueAttack(
++		ai,
++		combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5),
++		burstHitmark,
++		burstHitmark,
++	)
++
++	c.ConsumeEnergy(8)
++	c.SetCD(action.ActionBurst, 15*60)
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(burstFrames),
++		AnimationLength: burstFrames[action.InvalidAction],
++		CanQueueAfter:   burstFrames[action.ActionSwap], // earliest cancel
++		State:           action.BurstState,
++	}, nil
++}
+diff --git a/internal/characters/vodyanitsa/charge.go b/internal/characters/vodyanitsa/charge.go
+new file mode 100644
+index 000000000..505c55a18
+--- /dev/null
++++ b/internal/characters/vodyanitsa/charge.go
+@@ -0,0 +1,74 @@
++package vodyanitsa
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++var chargeFrames []int
++
++const (
++	idleWindup    = 15
++	burstWindup   = idleWindup
++	chargeHitmark = 52 - idleWindup
++)
++
++func init() {
++	chargeFrames = frames.InitAbilSlice(75 - idleWindup)
++	chargeFrames[action.ActionCharge] = 78 - 32
++	chargeFrames[action.ActionSkill] = 56 - idleWindup
++	chargeFrames[action.ActionBurst] = 54 - idleWindup
++	chargeFrames[action.ActionDash] = chargeHitmark
++	chargeFrames[action.ActionJump] = chargeHitmark
++	chargeFrames[action.ActionWalk] = 68 - idleWindup
++	chargeFrames[action.ActionSwap] = 45
++}
++
++func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
++	travel, ok := p["travel"]
++	if !ok {
++		travel = 10
++	}
++
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Charge Attack",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Hydro,
++		Durability: 25,
++		Mult:       charge[c.TalentLvlAttack()],
++	}
++
++	windup := 0
++	switch c.Core.Player.CurrentState() {
++	case action.Idle:
++		windup = idleWindup
++	case action.BurstState:
++		windup = burstWindup
++	case action.SkillState:
++		windup = 17
++	case action.ChargeAttackState:
++		windup = 32
++	}
++
++	c.Core.QueueAttack(
++		ai,
++		combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 2),
++		chargeHitmark+windup,
++		chargeHitmark+windup+travel,
++	)
++
++	return action.Info{
++		Frames:          func(next action.Action) int { return chargeFrames[next] + windup },
++		AnimationLength: chargeFrames[action.InvalidAction] + windup,
++		CanQueueAfter:   chargeHitmark + windup,
++		State:           action.ChargeAttackState,
++	}, nil
++}
+diff --git a/internal/characters/vodyanitsa/config.yml b/internal/characters/vodyanitsa/config.yml
+new file mode 100644
+index 000000000..38aae6da0
+--- /dev/null
++++ b/internal/characters/vodyanitsa/config.yml
+@@ -0,0 +1,86 @@
++use: pipeline
++kind: character
++name: vodyanitsa
++
++shortcuts:
++    - vody
++
++talents:
++    - attack:
++          - attack(1-Hit DMG)
++          - attack(2-Hit DMG)
++          - attack(3-Hit DMG)
++          - attack(4-Hit DMG)
++    - charge: attack(Charged Attack DMG)
++
++    - skill: skill(Skill DMG)
++    - skillDot: skill(Horn of Spring's Call DMG)
++    - skillHealFlat: skill(Song of Ages Past Healing) # {} + {} Max HP
++    - skillHealRatio: skill(Song of Ages Past Healing|1) # {} + {} Max HP
++    - skillShred: skill(Hydro/Cryo RES Reduction)
++
++    - burst: burst(Skill DMG)
++    - burstBonus: burst(Song of Ages Past DMG Bonus)
++
++docs:
++    fields:
++        .vodyanitsa.lead-vocal: Number of Lead Vocal stacks that Vodyanitsa has.
++        .vodyanitsa.chorus: Number of Chorus stacks that Vodyanitsa has.
++    frames:
++        - count: https://docs.google.com/spreadsheets/d/1l-rgH3cR58AQ55MbxoUK-yTPeN-QriJUDSho1E6rIPc/edit?usp=sharing
++          count_credit: caramielle.
++          video: https://youtu.be/n2-Kmdb2H8Y
++          video_credit: caramielle.
++        - count: https://docs.google.com/spreadsheets/d/1l-rgH3cR58AQ55MbxoUK-yTPeN-QriJUDSho1E6rIPc/edit?usp=sharing
++          count_credit: caramielle.
++          video: https://youtu.be/vGzXHpPYsoY
++          video_credit: caramielle.
++
++abilities:
++    - name: attack
++      params:
++          travel: Projectile travel time. Default 10 frames.
++      hitbox:
++          - name: N1
++            shape: Circle
++            center: PrimaryTarget
++            radius: 0.7
++
++          - name: N2
++            shape: Circle
++            center: PrimaryTarget
++            radius: 0.7
++
++          - name: N3
++            shape: Circle
++            center: PrimaryTarget
++            radius: 0.7
++
++          - name: N4
++            shape: Box
++            center: PrimaryTarget
++            box: [2, 10]
++    - name: charge
++      params:
++          travel: Projectile travel time. Default 10 frames.
++      hitbox:
++          - name: CA
++            shape: Circle
++            center: PrimaryTarget
++            radius: 2
++    - name: skill
++      hitbox:
++          - name: E-Initial
++            shape: Circle
++            center: Player
++            radius: 5.5
++          - name: E-DoT
++            shape: Circle
++            center: PrimaryTarget
++            radius: 3
++    - name: burst
++      hitbox:
++          - name: Q
++            shape: Circle
++            center: Player
++            radius: 5
+diff --git a/internal/characters/vodyanitsa/cons.go b/internal/characters/vodyanitsa/cons.go
+new file mode 100644
+index 000000000..1793638bd
+--- /dev/null
++++ b/internal/characters/vodyanitsa/cons.go
+@@ -0,0 +1,216 @@
++package vodyanitsa
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++const (
++	c1Key = "vodyanitsa-c1"
++	c2Key = "vodyanitsa-c2"
++	c4Key = "vodyanitsa-c4"
++	c6Key = "vodyanitsa-c6"
++	c4Dur = 6 * 60
++)
++
++// Each time Vodyanitsa triggers the healing effect of Song of Ages Past, it also increases the ATK
++// of all nearby party members by 0.8% of her Max HP for 5s.
++func (c *char) c1Init() {
++	if c.Base.Cons < 1 {
++		return
++	}
++
++	c.c1Buff = make([]float64, attributes.EndStatType)
++}
++
++func (c *char) c1OnHeal() {
++	if c.Base.Cons < 1 {
++		return
++	}
++
++	// This buff is NOT an Extra buff
++	for _, char := range c.Core.Player.Chars() {
++		char.AddStatMod(character.StatMod{
++			Base:         modifier.NewBaseWithHitlag(c1Key, 5*60),
++			AffectedStat: attributes.ATK,
++			Amount: func() []float64 {
++				c.c1Buff[attributes.ATK] = c.MaxHP() * 0.008
++				return c.c1Buff
++			},
++		})
++	}
++}
++
++// When the Horn of Spring's Call from the Elemental Skill Rechitativ: Sonorous Dawn attacks the
++// opponent, Vodyanitsa gains the "Two Voices in Black and White" effect which increases the CRIT
++// DMG from Hydro DMG and Cryo DMG dealt by your own currently active party member by 50% for 5s.
++// If there is a Wandering Vortex present on the field or in the 5s after a Wandering Vortex
++// explodes, the effect changes to: increases the CRIT DMG from Stellar Swirl reaction DMG caused by
++// your own currently active party member by 60% for 5s.
++// Additionally, the Elemental Skill Rechitativ: Sonorous Dawn is enhanced as follows: the duration
++// of the Song of Ages Past effect is extended by 9s.
++func (c *char) c2Init() {
++	if c.Base.Cons < 2 {
++		return
++	}
++
++	c.c2Buff = make([]float64, attributes.EndStatType)
++
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk, ok := args[1].(*info.AttackEvent)
++		if !ok {
++			return
++		}
++
++		if c.c6c2CheckActive() && atk.Info.ActorIndex != c.Core.Player.Active() {
++			return
++		}
++
++		if atk.Info.AttackTag != attacks.AttackTagReactionStellarSwirl {
++			return
++		}
++
++		char := c.Core.Player.Chars()[atk.Info.ActorIndex]
++		if !char.StatusIsActive(c2Key) {
++			return
++		}
++
++		if !c.recentWandering() {
++			return
++		}
++
++		atk.Snapshot.Stats[attributes.CD] += 0.6
++	}, c2Key)
++}
++
++func (c *char) c2OnSkillAttack() {
++	if c.Base.Cons < 2 {
++		return
++	}
++
++	for _, char := range c.Core.Player.Chars() {
++		char.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBase(c2Key, 5*60),
++			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++				if c.c6c2CheckActive() && atk.Info.ActorIndex != c.Core.Player.Active() {
++					return nil
++				}
++				if c.recentWandering() {
++					if atk.Info.AttackTag == attacks.AttackTagDirectStellarSwirl {
++						c.c2Buff[attributes.CD] = 0.6
++						return c.c2Buff
++					}
++				} else {
++					if atk.Info.Element == attributes.Cryo || atk.Info.Element == attributes.Hydro {
++						c.c2Buff[attributes.CD] = 0.5
++						return c.c2Buff
++					}
++				}
++				return nil
++			},
++		})
++	}
++}
++
++func (c *char) c2SkillDurBonus() int {
++	if c.Base.Cons < 2 {
++		return 0
++	}
++	return 9 * 60
++}
++
++// When Vodyanitsa triggers the healing effect of Song of Ages Past, an additional effect will be
++// triggered based on the healed character's HP.
++// · If the character's HP is below 40%: The healing is increased by 50%; and
++// · If the character's HP is 40% or above: Vodyanitsa's Max HP is increased by 20% for 6s. Max 3
++// stacks, and each stack's duration is counted independently.
++func (c *char) c4Init() {
++	if c.Base.Cons < 4 {
++		return
++	}
++	c.c4Buff = make([]float64, attributes.EndStatType)
++}
++
++func (c *char) c4BeforeHeal() float64 {
++	if c.Base.Cons < 4 {
++		return 0
++	}
++
++	if c.Core.Player.ActiveChar().CurrentHPRatio() < 0.4 {
++		return 0.5
++	}
++
++	c.c4Stacks++
++	c.QueueCharTask(func() { c.c4Stacks-- }, 6*60)
++
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBaseWithHitlag(c4Key, c4Dur),
++		AffectedStat: attributes.HPP,
++		Amount: func() []float64 {
++			c.c4Buff[attributes.HPP] = min(float64(c.c4Stacks), 3) * 0.2
++			return c.c4Buff
++		},
++	})
++
++	return 0
++}
++
++// The Constellation Echoes That Pierce the Snow is enhanced: "Two Voices in Black and White" now
++// applies to all nearby party members.
++// Additionally, while the Song of Ages Past effect is active, Stellar Swirl reaction DMG dealt by
++// nearby party members is elevated by 25% while Hydro DMG and Cryo DMG dealt are increased by 60%.
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++
++	c.c6Buff = make([]float64, attributes.EndStatType)
++	c.c6Buff[attributes.CryoP] = 0.6
++	c.c6Buff[attributes.HydroP] = 0.6
++
++	c.Core.Events.Subscribe(event.OnApplyAttack, func(args ...any) {
++		atk := args[0].(*info.AttackEvent)
++
++		if !c.StatusIsActive(skillKey) {
++			return
++		}
++		// do not apply elevation to Reaction damage here because the elevation is already applied at the contributor level
++		if atk.Info.AttackTag == attacks.AttackTagDirectStellarSwirl {
++			atk.Info.Elevation += 0.25
++		}
++	}, c6Key)
++
++	c.Core.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++
++		if !c.StatusIsActive(skillKey) {
++			return
++		}
++		if atk.Info.AttackTag == attacks.AttackTagReactionStellarSwirl {
++			atk.Info.Elevation += 0.25
++		}
++	}, c6Key)
++}
++
++func (c *char) c6c2CheckActive() bool {
++	return c.Base.Cons < 6
++}
++
++func (c *char) c6OnSkill() {
++	if c.Base.Cons < 6 {
++		return
++	}
++
++	for _, char := range c.Core.Player.Chars() {
++		char.AddStatMod(character.StatMod{
++			Base: modifier.NewBase(c6Key, skillDur+c.c2SkillDurBonus()),
++			Amount: func() []float64 {
++				return c.c6Buff
++			},
++		})
++	}
++}
+diff --git a/internal/characters/vodyanitsa/skill.go b/internal/characters/vodyanitsa/skill.go
+new file mode 100644
+index 000000000..8b4aa9267
+--- /dev/null
++++ b/internal/characters/vodyanitsa/skill.go
+@@ -0,0 +1,170 @@
++package vodyanitsa
++
++import (
++	"github.com/genshinsim/gcsim/internal/frames"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++var skillFrames []int
++
++const (
++	skillHitmark   = 34
++	skillFirstTick = 190
++	skillFirstHeal = 139
++	skillDur       = 1042
++	particleICDKey = "vodyanitsa-particle-icd"
++	skillKey       = "vodyanitsa-skill"
++)
++
++func init() {
++	skillFrames = frames.InitAbilSlice(59)
++	skillFrames[action.ActionAttack] = 57
++	skillFrames[action.ActionCharge] = 57
++	skillFrames[action.ActionSkill] = 58
++	skillFrames[action.ActionBurst] = 58
++	skillFrames[action.ActionDash] = 57
++	skillFrames[action.ActionWalk] = 57
++	skillFrames[action.ActionSwap] = 57
++}
++
++// Reveals her true Water Imp form, dealing AoE Hydro DMG and gaining the Song of Ages Past effect:
++// While this effect is active, Vodyanitsa summons the ancient Horn of Spring's Call, periodically
++// moving closer to an opponent in a swift movement to attack them, dealing Hydro DMG.
++// The above two types of attacks will also decrease the Hydro RES and Cryo RES of opponents hit.
++// Additionally, while the Song of Ages Past effect is active, your active character gains increased
++// resistance to interruption and periodically regenerates HP based on Vodyanitsa's Max HP.
++func (c *char) Skill(p map[string]int) (action.Info, error) {
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Rechitativ: Sonorous Dawn",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Hydro,
++		Durability: 25,
++		Mult:       skill[c.TalentLvlSkill()],
++		UseHP:      true,
++	}
++
++	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5.5)
++
++	c.Core.QueueAttack(ai, ap, skillHitmark, skillHitmark, c.particleCB, c.skillShredCB)
++
++	src := c.Core.F
++	c.skillSrc = src
++	c.Core.Tasks.Add(func() { c.skillHealTask(src) }, skillFirstHeal)
++	c.Core.Tasks.Add(func() { c.skillAttackTask(src) }, skillHitmark+skillFirstTick)
++
++	c.AddStatus(skillKey, skillDur+c.c2SkillDurBonus(), false)
++
++	c.SetCD(action.ActionSkill, 16*60)
++
++	c.a1OnSkill(src)
++	c.a4OnSkill()
++	c.c6OnSkill()
++
++	return action.Info{
++		Frames:          frames.NewAbilFunc(skillFrames),
++		AnimationLength: skillFrames[action.InvalidAction],
++		CanQueueAfter:   skillHitmark,
++		State:           action.SkillState,
++	}, nil
++}
++
++func (c *char) skillAttackTask(src int) {
++	if !c.StatusIsActive(skillKey) {
++		return
++	}
++
++	if c.skillSrc != src {
++		return
++	}
++
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Horn of Spring's Call",
++		AttackTag:  attacks.AttackTagElementalArt,
++		ICDTag:     attacks.ICDTagElementalArt,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    attributes.Hydro,
++		Durability: 25,
++		Mult:       skill[c.TalentLvlSkill()],
++		UseHP:      true,
++	}
++
++	ap := combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 3)
++
++	c.Core.QueueAttack(ai, ap, 0, 0, c.particleCB, c.skillShredCB)
++
++	c.c2OnSkillAttack()
++	c.Core.Tasks.Add(func() { c.skillAttackTask(src) }, 176)
++}
++
++func (c *char) skillHealTask(src int) {
++	if !c.StatusIsActive(skillKey) {
++		return
++	}
++
++	if c.skillSrc != src {
++		return
++	}
++
++	maxhp := c.MaxHP()
++
++	healBonus := c.c4BeforeHeal()
++
++	c.Core.Player.Heal(info.HealInfo{
++		Caller:  c.Index(),
++		Target:  c.Core.Player.Active(),
++		Message: "Song of Ages Past",
++		Src:     skillHealRatio[c.TalentLvlSkill()]*maxhp + skillHealFlat[c.TalentLvlSkill()],
++		Bonus:   c.Stat(attributes.Heal) + healBonus,
++	})
++	c.c1OnHeal()
++
++	c.Core.Tasks.Add(func() { c.skillHealTask(src) }, 88)
++}
++
++func (c *char) skillShredCB(ac info.AttackCB) {
++	if ac.Target.Type() != info.TargettableEnemy {
++		return
++	}
++
++	e, ok := ac.Target.(*enemy.Enemy)
++	if !ok {
++		return
++	}
++
++	e.AddResistMod(info.ResistMod{
++		Base:  modifier.NewBaseWithHitlag(skillKey+"-hydro", 6*60),
++		Ele:   attributes.Hydro,
++		Value: -skillShred[c.TalentLvlSkill()],
++	})
++
++	e.AddResistMod(info.ResistMod{
++		Base:  modifier.NewBaseWithHitlag(skillKey+"-cryo", 6*60),
++		Ele:   attributes.Cryo,
++		Value: -skillShred[c.TalentLvlSkill()],
++	})
++}
++
++func (c *char) particleCB(ac info.AttackCB) {
++	if ac.Target.Type() != info.TargettableEnemy {
++		return
++	}
++
++	if c.StatusIsActive(particleICDKey) {
++		return
++	}
++
++	c.AddStatus(particleICDKey, 0.2*60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 1, attributes.Hydro, c.ParticleDelay)
++}
+diff --git a/internal/characters/vodyanitsa/vodyanitsa.go b/internal/characters/vodyanitsa/vodyanitsa.go
+new file mode 100644
+index 000000000..0bbffba3f
+--- /dev/null
++++ b/internal/characters/vodyanitsa/vodyanitsa.go
+@@ -0,0 +1,78 @@
++package vodyanitsa
++
++import (
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/gadget"
++)
++
++type char struct {
++	*tmpl.Character
++
++	skillSrc int
++
++	a1LastSswVortex          *gadget.Gadget
++	nearbyWanderingVortexExp int
++	leadVocal                int
++	chorus                   int
++
++	c1Buff   []float64
++	c2Buff   []float64
++	c4Buff   []float64
++	c6Buff   []float64
++	c4Stacks int
++}
++
++func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++	c := char{}
++	c.Character = tmpl.NewWithWrapper(s, w)
++
++	c.EnergyMax = 60
++	c.NormalHitNum = normalHitNum
++	c.BurstCon = 5
++	c.SkillCon = 3
++
++	w.Character = &c
++
++	return nil
++}
++
++func (c *char) Init() error {
++	c.a1Init()
++	c.a4Init()
++
++	c.c1Init()
++	c.c2Init()
++	c.c4Init()
++	c.c6Init()
++	return nil
++}
++
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "lead-vocal":
++		if !c.StatusIsActive(a4Key) {
++			return 0, nil
++		}
++		return c.leadVocal, nil
++	case "chorus":
++		if !c.StatusIsActive(a4Key) {
++			return 0, nil
++		}
++		return c.chorus, nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
++func (c *char) AnimationStartDelay(k info.AnimationDelayKey) int {
++	switch k {
++	case info.AnimationXingqiuN0StartDelay:
++		return 5
++	case info.AnimationYelanN0StartDelay:
++		return 5
++	}
++	return c.Character.AnimationStartDelay(k)
++}
+diff --git a/internal/characters/vodyanitsa/zz_vodyanitsa.dm.go b/internal/characters/vodyanitsa/zz_vodyanitsa.dm.go
+new file mode 100644
+index 000000000..89fe2618c
+--- /dev/null
++++ b/internal/characters/vodyanitsa/zz_vodyanitsa.dm.go
+@@ -0,0 +1,250 @@
++// Code generated by "pipeline"; DO NOT EDIT.
++
++package vodyanitsa
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/gcs/validation"
++)
++
++func init() {
++	core.RegisterCharFunc(keys.Vodyanitsa, NewChar)
++	paramsFor := map[action.Action][]string{
++		action.ActionAttack: {"travel"},
++		action.ActionCharge: {"travel"},
++	}
++	validation.RegisterCharParamValidationFunc(keys.Vodyanitsa, func(a action.Action, keys []string) error {
++		valid, ok := paramsFor[a]
++		if !ok {
++			return nil
++		}
++		for _, v := range keys {
++			if !slices.Contains(valid, v) {
++				return fmt.Errorf("key %v is invalid for action %v", v, a)
++			}
++		}
++		return nil
++	})
++}
++
++var (
++	attack = [][]float64{
++		{ // attack: PsyshkhweArietta - 1-Hit DMG: {0}
++			0.433848,
++			0.466387,
++			0.498925,
++			0.54231,
++			0.574849,
++			0.607387,
++			0.650772,
++			0.694157,
++			0.737542,
++			0.780926,
++			0.824311,
++			0.867696,
++			0.921927,
++			0.976158,
++			1.030389,
++		},
++		{ // attack: PsyshkhweArietta - 2-Hit DMG: {1}
++			0.40232,
++			0.432494,
++			0.462668,
++			0.5029,
++			0.533074,
++			0.563248,
++			0.60348,
++			0.643712,
++			0.683944,
++			0.724176,
++			0.764408,
++			0.80464,
++			0.85493,
++			0.90522,
++			0.95551,
++		},
++		{ // attack: PsyshkhweArietta - 3-Hit DMG: {2}
++			0.493016,
++			0.529992,
++			0.566968,
++			0.61627,
++			0.653246,
++			0.690222,
++			0.739524,
++			0.788826,
++			0.838127,
++			0.887429,
++			0.93673,
++			0.986032,
++			1.047659,
++			1.109286,
++			1.170913,
++		},
++		{ // attack: PsyshkhweArietta - 4-Hit DMG: {3}
++			0.655632,
++			0.704804,
++			0.753977,
++			0.81954,
++			0.868712,
++			0.917885,
++			0.983448,
++			1.049011,
++			1.114574,
++			1.180138,
++			1.245701,
++			1.311264,
++			1.393218,
++			1.475172,
++			1.557126,
++		},
++	}
++	// attack: PsyshkhweArietta - Charged Attack DMG: {4}
++	charge = []float64{
++		1.2376,
++		1.33042,
++		1.42324,
++		1.547,
++		1.63982,
++		1.73264,
++		1.8564,
++		1.98016,
++		2.10392,
++		2.22768,
++		2.35144,
++		2.4752,
++		2.6299,
++		2.7846,
++		2.9393,
++	}
++	// skill: RechitativSonorousDawn - Skill DMG: {0} Max HP
++	skill = []float64{
++		0.03272,
++		0.035174,
++		0.037628,
++		0.0409,
++		0.043354,
++		0.045808,
++		0.04908,
++		0.052352,
++		0.055624,
++		0.058896,
++		0.062168,
++		0.06544,
++		0.06953,
++		0.07362,
++		0.07771,
++	}
++	// skill: RechitativSonorousDawn - Horn of Spring's Call DMG: {3} Max HP
++	skillDot = []float64{
++		0.03272,
++		0.035174,
++		0.037628,
++		0.0409,
++		0.043354,
++		0.045808,
++		0.04908,
++		0.052352,
++		0.055624,
++		0.058896,
++		0.062168,
++		0.06544,
++		0.06953,
++		0.07362,
++		0.07771,
++	}
++	// skill: RechitativSonorousDawn - Song of Ages Past Healing: {4} + {5} Max HP
++	skillHealFlat = []float64{
++		269.62854,
++		296.59515,
++		325.80896,
++		357.27,
++		390.97824,
++		426.93372,
++		465.1364,
++		505.5863,
++		548.28345,
++		593.2278,
++		640.4193,
++		689.8581,
++		741.54407,
++		795.4773,
++		851.6577,
++	}
++	// skill: RechitativSonorousDawn - Song of Ages Past Healing: {4} + {5} Max HP
++	skillHealRatio = []float64{
++		0.028,
++		0.0301,
++		0.0322,
++		0.035,
++		0.0371,
++		0.0392,
++		0.042,
++		0.0448,
++		0.0476,
++		0.0504,
++		0.0532,
++		0.056,
++		0.0595,
++		0.063,
++		0.0665,
++	}
++	// skill: RechitativSonorousDawn - Hydro/Cryo RES Reduction: {7}
++	skillShred = []float64{
++		0.165,
++		0.18,
++		0.195,
++		0.21,
++		0.225,
++		0.24,
++		0.255,
++		0.27,
++		0.285,
++		0.3,
++		0.318,
++		0.336,
++		0.354,
++		0.372,
++		0.39,
++	}
++	// burst: KodaSinkWithThee - Skill DMG: {0} Max HP
++	burst = []float64{
++		0.456768,
++		0.491026,
++		0.525283,
++		0.57096,
++		0.605218,
++		0.639475,
++		0.685152,
++		0.730829,
++		0.776506,
++		0.822182,
++		0.867859,
++		0.913536,
++		0.970632,
++		1.027728,
++		1.084824,
++	}
++	// burst: KodaSinkWithThee - Song of Ages Past DMG Bonus: {1}
++	burstBonus = []float64{
++		0.48,
++		0.516,
++		0.552,
++		0.6,
++		0.636,
++		0.672,
++		0.72,
++		0.768,
++		0.816,
++		0.864,
++		0.912,
++		0.96,
++		1.02,
++		1.08,
++		1.14,
++	}
++)
+diff --git a/internal/services/assets/character.dm.go b/internal/services/assets/character.dm.go
+index 05084b9b8..8b9e3623d 100644
+--- a/internal/services/assets/character.dm.go
++++ b/internal/services/assets/character.dm.go
+@@ -71,6 +71,7 @@ var avatarMap = map[string]string{
+ 	"lanyan":            "UI_AvatarIcon_Lanyan",
+ 	"lauma":             "UI_AvatarIcon_Lauma",
+ 	"layla":             "UI_AvatarIcon_Layla",
++	"linnea":            "UI_AvatarIcon_Linnea",
+ 	"lisa":              "UI_AvatarIcon_Lisa",
+ 	"lumineanemo":       "UI_AvatarIcon_PlayerGirl",
+ 	"luminecryo":        "UI_AvatarIcon_PlayerGirl",
+@@ -114,6 +115,7 @@ var avatarMap = map[string]string{
+ 	"varesa":            "UI_AvatarIcon_Varesa",
+ 	"varka":             "UI_AvatarIcon_Varka",
+ 	"venti":             "UI_AvatarIcon_Venti",
++	"vodyanitsa":        "UI_AvatarIcon_Vodyanitsa",
+ 	"wanderer":          "UI_AvatarIcon_Wanderer",
+ 	"wriothesley":       "UI_AvatarIcon_Wriothesley",
+ 	"xiangling":         "UI_AvatarIcon_Xiangling",
+diff --git a/pkg/catalog/character.dm.go b/pkg/catalog/character.dm.go
+index 3f6c8b027..9ff779b12 100644
+--- a/pkg/catalog/character.dm.go
++++ b/pkg/catalog/character.dm.go
+@@ -10345,6 +10345,158 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 40.0,
+ 		},
+ 	},
++	keys.Linnea: {
++		Id:          10000130,
++		SubId:       13001,
++		Key:         "linnea",
++		Rarity:      model.QualityType_QUALITY_ORANGE,
++		Body:        model.BodyType_BODY_GIRL,
++		Region:      model.AssocType_ASSOC_TYPE_NODKRAI,
++		Element:     model.ElementType_Rock,
++		WeaponClass: model.WeaponType_WEAPON_BOW,
++		IconName:    "UI_AvatarIcon_Linnea",
++		Stats: &model.AvatarStatsData{
++			BaseHp:   770.28253,
++			BaseAtk:  11.172,
++			BaseDef:  70.5994,
++			HpCurve:  model.GrowCurveType_GROW_CURVE_HP_S5,
++			AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5,
++			DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    660.44763,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    60.534,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    9.57828,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1129.7131,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    103.545,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    16.3839,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.048,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1755.4003,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    160.893,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    25.45806,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2224.6658,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    203.904,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    32.26368,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.096,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2693.9312,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    246.915,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    39.0693,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.144,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3163.1965,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    289.926,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    45.87492,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_CRITICAL,
++							Value:    0.192,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11302,
++			Burst:           11305,
++			Attack:          11301,
++			BurstEnergyCost: 60.0,
++		},
++	},
+ 	keys.Lisa: {
+ 		Id:          10000006,
+ 		SubId:       601,
+@@ -16879,6 +17031,158 @@ var CharacterMap = map[keys.Char]*model.AvatarData{
+ 			BurstEnergyCost: 60.0,
+ 		},
+ 	},
++	keys.Vodyanitsa: {
++		Id:          10000140,
++		SubId:       14001,
++		Key:         "vodyanitsa",
++		Rarity:      model.QualityType_QUALITY_ORANGE,
++		Body:        model.BodyType_BODY_GIRL,
++		Region:      model.AssocType_ASSOC_TYPE_SNEZHNAYA,
++		Element:     model.ElementType_Water,
++		WeaponClass: model.WeaponType_WEAPON_CATALYST,
++		IconName:    "UI_AvatarIcon_Vodyanitsa",
++		Stats: &model.AvatarStatsData{
++			BaseHp:   1153.5172,
++			BaseAtk:  8.379,
++			BaseDef:  37.6929,
++			HpCurve:  model.GrowCurveType_GROW_CURVE_HP_S5,
++			AtkCurve: model.GrowCurveType_GROW_CURVE_ATTACK_S5,
++			DefCruve: model.GrowCurveType_GROW_CURVE_HP_S5,
++			PromoData: []*model.PromotionData{
++				{
++					MaxLevel: 20,
++				},
++				{
++					MaxLevel: 40,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    989.0367,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    32.319,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    7.18371,
++						},
++					},
++				},
++				{
++					MaxLevel: 50,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    1691.7733,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    55.2825,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    12.287925,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_HP_PERCENT,
++							Value:    0.072,
++						},
++					},
++				},
++				{
++					MaxLevel: 60,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    2628.7554,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    85.9005,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    19.093546,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_HP_PERCENT,
++							Value:    0.144,
++						},
++					},
++				},
++				{
++					MaxLevel: 70,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    3331.492,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    108.864,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    24.19776,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_HP_PERCENT,
++							Value:    0.144,
++						},
++					},
++				},
++				{
++					MaxLevel: 80,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    4034.2285,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    131.8275,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    29.301975,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_HP_PERCENT,
++							Value:    0.216,
++						},
++					},
++				},
++				{
++					MaxLevel: 90,
++					AddProps: []*model.PromotionAddProp{
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_HP,
++							Value:    4736.9653,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_DEFENSE,
++							Value:    154.791,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_BASE_ATTACK,
++							Value:    34.40619,
++						},
++						{
++							PropType: model.FightPropType_FIGHT_PROP_HP_PERCENT,
++							Value:    0.288,
++						},
++					},
++				},
++			},
++		},
++		SkillDetails: &model.AvatarSkillsData{
++			Skill:           11402,
++			Burst:           11405,
++			Attack:          11401,
++			BurstEnergyCost: 60.0,
++		},
++	},
+ 	keys.Wanderer: {
+ 		Id:          10000075,
+ 		SubId:       7501,
+diff --git a/pkg/core/event/event.go b/pkg/core/event/event.go
+index c09f0497f..05bfb2b13 100644
+--- a/pkg/core/event/event.go
++++ b/pkg/core/event/event.go
+@@ -46,7 +46,8 @@ const (
+ 	OnStellarSwirl       // target, AttackEvent
+ 	OnShatter            // target, AttackEvent; at the end to simplify all reaction event subs since it's normally not considered as an elemental reaction
+ 	ReactionEventEndDelim
+-	OnDendroCore // Gadget
++	OnDendroCore    // Gadget
++	OnStellarVortex // Gadget
+ 	// other stuff
+ 	OnStamUse           // abil
+ 	OnShielded          // shield
+@@ -79,7 +80,7 @@ const (
+ 	OnDash
+ 	OnSpecialReactionAttack // target, AttackEvent; event so predamagemods can be applied to the individual lunar/stellar contributions. Emitted once per contributor
+ 	OnMoondriftHarmony      // target, AttackEvent;
+-	OnStellarVortexDetonate // src char, contribMap, AttackPattern;
++	OnStellarVortexDetonate // src char, contribMap, AttackPattern, gadget;
+ 	// sim stuff
+ 	OnInitialize  // nil
+ 	OnStateChange // prev, next, segmented
+diff --git a/pkg/core/info/gadget.go b/pkg/core/info/gadget.go
+index ee9d8b308..2f4b281c7 100644
+--- a/pkg/core/info/gadget.go
++++ b/pkg/core/info/gadget.go
+@@ -21,6 +21,7 @@ const (
+ 	GadgetTypYumemiSnack
+ 	GadgetTypPolestarField
+ 	GadgetTypStellarVortex
++	GadgetTypWanderingVortex // From Vodyanitsa A1
+ 	GadgetTypTest
+ 	EndGadgetTyp
+ )
+diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
+index 72495b993..d861dc367 100644
+--- a/pkg/core/keys/character.dm.go
++++ b/pkg/core/keys/character.dm.go
+@@ -111,6 +111,7 @@ const (
+ 	LanYan                        // lanyan
+ 	Lauma                         // lauma
+ 	Layla                         // layla
++	Linnea                        // linnea
+ 	Lisa                          // lisa
+ 	LumineAnemo                   // lumineanemo
+ 	LumineCryo                    // luminecryo
+@@ -154,6 +155,7 @@ const (
+ 	Varesa                        // varesa
+ 	Varka                         // varka
+ 	Venti                         // venti
++	Vodyanitsa                    // vodyanitsa
+ 	Wanderer                      // wanderer
+ 	Wriothesley                   // wriothesley
+ 	Xiangling                     // xiangling
+@@ -246,6 +248,7 @@ var _CharNames = [...]string{
+ 	"lanyan",
+ 	"lauma",
+ 	"layla",
++	"linnea",
+ 	"lisa",
+ 	"lumineanemo",
+ 	"luminecryo",
+@@ -289,6 +292,7 @@ var _CharNames = [...]string{
+ 	"varesa",
+ 	"varka",
+ 	"venti",
++	"vodyanitsa",
+ 	"wanderer",
+ 	"wriothesley",
+ 	"xiangling",
+@@ -381,6 +385,7 @@ var _CharValues = [...]Char{
+ 	LanYan,
+ 	Lauma,
+ 	Layla,
++	Linnea,
+ 	Lisa,
+ 	LumineAnemo,
+ 	LumineCryo,
+@@ -424,6 +429,7 @@ var _CharValues = [...]Char{
+ 	Varesa,
+ 	Varka,
+ 	Venti,
++	Vodyanitsa,
+ 	Wanderer,
+ 	Wriothesley,
+ 	Xiangling,
+diff --git a/pkg/gadget/gadget.go b/pkg/gadget/gadget.go
+index 9b813ef71..0ebad8384 100644
+--- a/pkg/gadget/gadget.go
++++ b/pkg/gadget/gadget.go
+@@ -41,9 +41,10 @@ func (g *Gadget) Kill() {
+ 	g.core.Combat.RemoveGadget(g.Key())
+ }
+ 
+-func (g *Gadget) Type() info.TargettableType { return info.TargettableGadget }
+-func (g *Gadget) Src() int                   { return g.src }
+-func (g *Gadget) GadgetTyp() info.GadgetTyp  { return g.gadgetTyp }
++func (g *Gadget) Type() info.TargettableType      { return info.TargettableGadget }
++func (g *Gadget) Src() int                        { return g.src }
++func (g *Gadget) GadgetTyp() info.GadgetTyp       { return g.gadgetTyp }
++func (g *Gadget) SetGadgetTyp(typ info.GadgetTyp) { g.gadgetTyp = typ }
+ 
+ func (g *Gadget) Tick() {
+ 	if g.OnThinkInterval != nil && g.ThinkInterval > 0 {
+diff --git a/pkg/reactable/lunarcrystallize.go b/pkg/reactable/lunarcrystallize.go
+index 2a1d55b6c..01fa6dd12 100644
+--- a/pkg/reactable/lunarcrystallize.go
++++ b/pkg/reactable/lunarcrystallize.go
+@@ -60,7 +60,7 @@ func (r *Reactable) TryAddLCr(a *info.AttackEvent) bool {
+ 	} else if r.core.Flags.Custom[lcrCountKey] >= 3 && r.core.Status.Duration(moondriftHarmonyICDKey) == 0 {
+ 		// trigger three attacks
+ 		r.core.Flags.Custom[lcrCountKey] -= 3
+-		r.core.Events.Emit(event.OnMoondriftHarmony, r.self, &a)
++		r.core.Events.Emit(event.OnMoondriftHarmony, r.self, a)
+ 		r.core.Log.NewEvent("Moondrift Harmony triggered", glog.LogElementEvent, a.Info.ActorIndex)
+ 		r.core.Status.Add(moondriftHarmonyICDKey, lcrHitmarks[len(lcrHitmarks)-1])
+ 		r.DoLCrAttack(a.Info.ActorIndex)
+diff --git a/pkg/reactable/stellarswirl.go b/pkg/reactable/stellarswirl.go
+index aa5db394a..db77f39c3 100644
+--- a/pkg/reactable/stellarswirl.go
++++ b/pkg/reactable/stellarswirl.go
+@@ -15,12 +15,13 @@ import (
+ var sswContributorMult = []float64{0.6, 0.3, 0.05, 0.05}
+ 
+ const (
+-	StellarSwirlKey    = "stellar-swirl"
+-	sswStackKey        = StellarSwirlKey + "-stacks"
+-	sswMaxStacks       = 6
+-	sswContributionKey = "stellar-swirl-contribution"
+-	sswOwnerKey        = "stellar-swirl-owner"
+-	RadianceSwirlKey   = "radiance-stellar-swirl"
++	StellarSwirlKey          = "stellar-swirl"
++	sswStackKey              = StellarSwirlKey + "-stacks"
++	sswMaxStacks             = 6
++	sswContributionKey       = "stellar-swirl-contribution"
++	sswOwnerKey              = "stellar-swirl-owner"
++	RadianceSwirlKey         = "radiance-stellar-swirl"
++	RadianceSwirlBonusDurKey = "radiance-stellar-swirl-bonus-dur"
+ )
+ 
+ type sswContribution = struct {
+@@ -31,8 +32,9 @@ type sswContribution = struct {
+ }
+ 
+ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
++	bonusDur := int(r.core.Flags.Custom[RadianceSwirlBonusDurKey])
+ 	for _, c := range r.core.Player.Chars() {
+-		c.AddStatus(RadianceSwirlKey, 8*60, false)
++		c.AddStatus(RadianceSwirlKey, 8*60+bonusDur, false)
+ 	}
+ 
+ 	// stellar swirl triggers an aoe attack
+@@ -63,9 +65,11 @@ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
+ 		if willHit, _ := e.AttackWillLand(ap); !willHit {
+ 			continue
+ 		}
+-		ai, snap := r.calcStellarSwirlDmg(e, ai, ap, contribMap, 0.75)
+-		ai.ActorIndex = charIndex
+-		r.core.QueueAttackWithSnap(ai, snap, combat.NewSingleTargetHit(e.Key()), 3)
++		r.core.Tasks.Add(func() {
++			ai, snap := r.calcStellarSwirlDmg(e, ai, ap, contribMap, 0.75)
++			ai.ActorIndex = charIndex
++			r.core.QueueAttackWithSnap(ai, snap, combat.NewSingleTargetHit(e.Key()), 0)
++		}, 3)
+ 	}
+ 
+ 	r.addSSwContributor(contribMap)
+@@ -85,7 +89,14 @@ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
+ 
+ func (r *Reactable) nearbySSwVortex() info.Gadget {
+ 	for _, g := range r.core.Combat.Gadgets() {
+-		if g != nil && g.GadgetTyp() == info.GadgetTypStellarVortex {
++		if g == nil {
++			continue
++		}
++		if g.GadgetTyp() == info.GadgetTypStellarVortex {
++			return g
++		}
++		// this is also considered a stellar swirl vortex
++		if g.GadgetTyp() == info.GadgetTypWanderingVortex {
+ 			return g
+ 		}
+ 	}
+diff --git a/pkg/reactable/stellarswirl_gadget.go b/pkg/reactable/stellarswirl_gadget.go
+index 39bbd5f68..3dfb24e69 100644
+--- a/pkg/reactable/stellarswirl_gadget.go
++++ b/pkg/reactable/stellarswirl_gadget.go
+@@ -34,6 +34,7 @@ func (r *Reactable) newStellarVortex() *StellarVortex {
+ 	p.OnKill = p.explode
+ 	p.OnExpiry = p.explode
+ 	r.core.Combat.AddGadget(p)
++	r.core.Events.Emit(event.OnStellarVortex, p.Gadget)
+ 	return p
+ }
+ 
+@@ -70,7 +71,7 @@ func (p *StellarVortex) explode() {
+ 
+ 	p.r.core.Status.Add(player.StellarSwirlAirborneBuff, 5*60)
+ 
+-	p.Core.Events.Emit(event.OnStellarVortexDetonate, owner, &contribMap, &ap)
++	p.Core.Events.Emit(event.OnStellarVortexDetonate, owner, &contribMap, &ap, p.Gadget)
+ }
+ 
+ func (p *StellarVortex) HandleAttack(atk *info.AttackEvent) float64 { return 0 }
+diff --git a/pkg/result/check.go b/pkg/result/check.go
+index 4468f4964..bbb19ecf3 100644
+--- a/pkg/result/check.go
++++ b/pkg/result/check.go
+@@ -10,6 +10,7 @@ import (
+ var incompleteCharacters = []keys.Char{
+ 	keys.InvalidChar,
+ 	keys.Iansan,
++	keys.Linnea,
+ }
+ 
+ func IsCharacterComplete(char keys.Char) bool {
+diff --git a/pkg/shortcut/character.dm.go b/pkg/shortcut/character.dm.go
+index ac1c94dc7..85a5fcbd1 100644
+--- a/pkg/shortcut/character.dm.go
++++ b/pkg/shortcut/character.dm.go
+@@ -98,6 +98,7 @@ var CharNameToKey = map[string]keys.Char{
+ 	"lanyan":                  keys.LanYan,
+ 	"lauma":                   keys.Lauma,
+ 	"layla":                   keys.Layla,
++	"linnea":                  keys.Linnea,
+ 	"lisa":                    keys.Lisa,
+ 	"lumineanemo":             keys.LumineAnemo,
+ 	"traveleranemo":           keys.LumineAnemo,
+@@ -164,6 +165,8 @@ var CharNameToKey = map[string]keys.Char{
+ 	"varesa":            keys.Varesa,
+ 	"varka":             keys.Varka,
+ 	"venti":             keys.Venti,
++	"vodyanitsa":        keys.Vodyanitsa,
++	"vody":              keys.Vodyanitsa,
+ 	"wanderer":          keys.Wanderer,
+ 	"kabukimono":        keys.Wanderer,
+ 	"kuni":              keys.Wanderer,
+diff --git a/pkg/simulation/imports.character.dm.go b/pkg/simulation/imports.character.dm.go
+index af009b660..7349fec2f 100644
+--- a/pkg/simulation/imports.character.dm.go
++++ b/pkg/simulation/imports.character.dm.go
+@@ -65,6 +65,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lanyan"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lauma"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/layla"
++	_ "github.com/genshinsim/gcsim/internal/characters/linnea"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lisa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lynette"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/lyney"
+@@ -117,6 +118,7 @@ import (
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varesa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/varka"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/venti"
++	_ "github.com/genshinsim/gcsim/internal/characters/vodyanitsa"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/wanderer"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/wriothesley"
+ 	_ "github.com/genshinsim/gcsim/internal/characters/xiangling"

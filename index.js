@@ -54,7 +54,6 @@ import { buildAutoRotation, actionDuration } from './model/rotations.js'
 import { buildScheduler, isScheduledBuff } from './model/buffs.js'
 import { collectTalentVals } from './model/mechanics.js'
 import { abilityZh } from './model/ability-zh.js'
-import { fmtModValue } from './model/buff-zh.js'
 import { DEFAULT_CONFIG } from './model/defaults.js'
 import { CHAR_MAP } from './model/config.js'
 import { configureRate } from './model/rate.js'
@@ -2853,7 +2852,7 @@ export class teamDamageLocal extends plugin {
         '',
         '可选参数（写在末尾）：',
         '  迭代=200        跑 200 次取分布（含 min/max/sd/分位数）',
-        '  轴长=120        指定轴长秒数，续排到时间结束（默认一轮：主C站场窗口）',
+        '  轴长=120        指定轴长秒数，续排到时间结束（默认 120 秒；轴长=0 = 自动单轮）',
         '  双口径          同时输出「期望」与「全暴击」两个口径',
         '  能量=0          开局能量（默认 gcsim 满能量开局）',
         '  忽略能量        忽略爆发能量限制（0 能量也能放 Q）',
@@ -2976,9 +2975,10 @@ export class teamDamageLocal extends plugin {
         return true
       }
       const ctx = await buildCtx(uid, loaded)
-      const calcable = ctx.members.filter(m => m.rule)
-      if (calcable.length !== loaded.length) {
-        await e.reply(`优化手法需要全队可算，缺少伤害规则：${loaded.filter(m => !m.rule).map(m => m.name).join('、')}`)
+      // gcsim 只需要面板与引擎支持，不依赖 miao 的 calc 规则（与 runAxisAuto 一致）
+      const calcable = ctx.members
+      if (!calcable.length) {
+        await e.reply('没有可计算的角色')
         return true
       }
       const perGen = Math.max(2, Math.min(8, parseInt(optMatch[1], 10) || 4))
@@ -3126,7 +3126,12 @@ export class teamDamageLocal extends plugin {
         return true
       }
       const ctx = await buildCtx(uid, loaded)
-      const calcable = ctx.members.filter(m => m.rule)
+      // gcsim 只需要面板与引擎支持，不依赖 miao 的 calc 规则（与 runAxisAuto 一致）
+      const calcable = ctx.members
+      if (!calcable.length) {
+        await e.reply('没有可计算的角色')
+        return true
+      }
 
       // ① KQM 优先：精确整队匹配 → 按本 UID 面板实跑校验
       let kqmHit = null
