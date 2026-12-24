@@ -3223,9 +3223,9 @@ export class teamDamageLocal extends plugin {
       let aiRes
       try {
         const ai = await import('./model/rotation-ai.js')
-        const { rotationOf, actionDuration } = await import('./model/rotations.js')
+        const { rotationOf, actionDuration, effectiveDpsOf } = await import('./model/rotations.js')
         const frames = loadFrames()
-        const mainZh = names.find(n => rotationOf(n).role === 'dps') || names[names.length - 1]
+        const mainZh = effectiveDpsOf(names) || names.find(n => rotationOf(n).role === 'dps') || names[names.length - 1]
         const mainRot = rotationOf(mainZh)
         const holdSec = Number(mainRot.hold) || 0
         // 主 C 一个完整循环的耗时与动作数（用 loop 整段算，不能用单动作平均：

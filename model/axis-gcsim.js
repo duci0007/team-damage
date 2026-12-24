@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runSim, runIterations, runDualCaliber, getGcsim, rewriteOptions } from './gcsim-runner.js'
 import { runEngine, canRun } from './gcsim-engine.js'
-import { buildAutoRotation, actionDuration, roleOf } from './rotations.js'
+import { buildAutoRotation, actionDuration, roleOf, isEffectiveDps } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
@@ -65,6 +65,9 @@ export function segsToGcsimScript (segs, { warnings = null } = {}) {
   // 自动拼轴里 loop='重击' 的胡桃/刻晴/绫华/菲林斯等都会踩这个坑 → 这里在
   // 需要时自动补一个 attack（不改变其他角色的动作序列）。
   const CHARGE_NEEDS_ATTACK = new Set(['sword', 'polearm'])
+  // 法器里也有要普攻才能重击的（heizou/wriothesley/prune 的 NextQueueItemIsValid 强制 N1），
+  // 以及 tarantella 类「上一动作必须是 attack」（wriothesley/tartaglia）。
+  const CHARGE_NEEDS_ATTACK_CHARS = new Set(['heizou', 'wriothesley', 'prune', 'tartaglia'])
   // 允许无前置普攻直接重击的特例（gcsim 源码里覆盖了 NextQueueItemIsValid）
   const CHARGE_FREE = new Set(['skirk', 'arlecchino', 'furina'])
   let lastAct = ''   // 当前行上一个动作关键字（用于判断 charge 前是否有 attack）
@@ -90,7 +93,7 @@ export function segsToGcsimScript (segs, { warnings = null } = {}) {
     for (const act of expanded) {
       if (act === 'charge' && lastAct !== 'attack' && !CHARGE_FREE.has(gName)) {
         const wt = weaponTypeOf(charName)
-        if (wt && CHARGE_NEEDS_ATTACK.has(wt)) {
+        if ((wt && CHARGE_NEEDS_ATTACK.has(wt)) || CHARGE_NEEDS_ATTACK_CHARS.has(gName)) {
           acts.push('attack')
           lastAct = 'attack'
         }
@@ -138,11 +141,14 @@ export function stripGlobalLines (script, { keepEnergy = true } = {}) {
 export function actionToGcsim (action) {
   const a = String(action || '').trim()
   if (!a) return null
-  const repeated = /^(E|战技|普攻|A)\s*[×xX]\s*(\d+)$/i.exec(a)
+  // 重复写法（普攻×5 / 重击×5 / E×3 / 下落×3 / Q×2 / 跳×2）：先映射基动作再按次数展开。
+  // 之前只展开 E/普攻，重击×N / 下落×N / Q×N 只得到单次动作（与 actionDuration 口径不一致）。
+  const repeated = /^(.+?)\s*[×xX]\s*(\d+)$/.exec(a)
   if (repeated) {
+    const base = repeated[1].trim()
     const count = Math.min(12, Math.max(1, Number(repeated[2])))
-    const token = /^(?:E|战技)$/i.test(repeated[1]) ? 'skill' : 'attack'
-    return Array(count).fill(token).join(', ')
+    const one = actionToGcsim(base)
+    if (one) return Array(count).fill(one).join(', ')
   }
   if (/^(E|战技)$/i.test(a)) return 'skill'
   if (/^(Q|爆发)$/i.test(a)) return 'burst'
@@ -290,14 +296,25 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
     // 解封窗口内即使长按 E 在 CD 也会返回 true，导致长 E 被跳过、Q 掉进慈爱形态（致新世界）。
     // 因此长按 E 单独看普通 E 的 CD；Q 只在荣耀加护下释放；普攻后的 E 只在解封特殊 E 可用时释放。
     const anaHonor = char === 'anastasya' && actions.some(a => /^skill\[[^\]]*hold\s*=\s*[1-9]/.test(a))
+    // 嘉明：gcsim 的特殊下落判定「上一个动作是 E」（LastAction.Type == ActionSkill），
+    // 必须 skill + low_plunge 写在同一个 if 块里；拆成两行会在 low_plunge 处报
+    // "low_plunge can only be used while airborne"。
+    const gamingPlunge = char === 'gaming'
     let pending = []
     const flush = () => {
       if (pending.length) { lines.push(`  ${char} ${pending.join(', ')};`); pending = [] }
     }
-    for (const action of actions) {
+    for (let i = 0; i < actions.length; i++) {
+      const action = actions[i]
       const isBurst = /^burst(?:\[[^\]]*\])?$/i.test(action)
       const isSkill = /^skill(?:\[[^\]]*\])?(?::\d+)?$/i.test(action)
       const isHoldSkill = /^skill\[[^\]]*hold\s*=\s*[1-9]/i.test(action)
+      if (gamingPlunge && isSkill && i + 1 < actions.length && /^(low_plunge|high_plunge)$/i.test(actions[i + 1])) {
+        flush()
+        lines.push('  if .gaming.skill.ready {', `    gaming ${action}, ${actions[i + 1]};`, '  }')
+        i++
+        continue
+      }
       let cond = null
       if (anaHonor) {
         if (isBurst) cond = '.anastasya.burst.ready && .anastasya.blessing == 2'
@@ -380,7 +397,8 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
     warnings.push(`默认手法未收录：${genericNames.join('、')} 使用通用 E/Q 兜底；该队仍可模拟，但结果不是已核实的最优手法。`)
   }
   // 有其他主C时达妮卡是后台副C；没有其他主C时才按前台 Cleaner 循环。
-  const danicaOffField = names.some(n => n !== '达妮卡' && rots.roleOf(n) === 'dps')
+  // 有兜底驾驶员（driver）时也按后台副C处理：队内无真主C但有站场位。
+  const danicaOffField = names.some(n => n !== '达妮卡' && (rots.roleOf(n) === 'dps' || rots.isEffectiveDps(n, names)))
   if (danicaOffField && names.includes('达妮卡')) {
     warnings.push('达妮卡：队伍有其他主C，按后台副C并首位先手——E 放锚；C2 开局护持之志/心意满后在首位 Q，让女皇第一轮就吃全队加攻；不站场锚击/荡除之志')
   }
@@ -493,8 +511,8 @@ export async function runGcsimAxis ({
     return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
   }
   const names = calcable.map(m => m.name)
-  // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环。
-  const danicaOffField = names.some(n => n !== '达妮卡' && roleOf(n) === 'dps')
+  // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环（队内有 driver 驾驶员同样按后台）。
+  const danicaOffField = names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
   const danicaC2 = (calcable.find(m => m.name === '达妮卡')?.cons || 0) >= 2
   /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
   const warnings = []

@@ -84,6 +84,20 @@ export const CHAR_ROTATIONS = {
   钟离: { role: 'sustain', open: 'E', loop: '', burst: 'none', hold: 20, note: 'E 护盾 20 秒，减抗 20' },
   迪奥娜: { role: 'sustain', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
   莱依拉: { role: 'sustain', open: 'E', loop: '', burst: 'none', hold: 12 },
+  白术: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 护盾 + Q 领域薄盾/治疗 15 秒' },
+  芭芭拉: { role: 'sustain', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'E 水环 15 秒回血挂水；Q 全队治疗' },
+  夏洛蒂: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 6, note: 'E 标记治疗；Q 范围冰伤 + 持续治疗' },
+  希格雯: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 18, note: 'E 弹跳泡泡持续治疗/水伤；Q 大范围水伤 + 治疗' },
+  琴: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 10, note: 'Q 蒲公英领域 10 秒全队治疗 + 持续回血' },
+  七七: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 鬼差 15 秒治疗/冰伤；Q 标记攻击回血 15 秒' },
+  多莉: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'Q 神灯 12 秒治疗 + 回能' },
+  早柚: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'Q 不倒貉貉 12 秒治疗/风伤' },
+  瑶瑶: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 10, note: 'E 月桂 10 秒投萝卜治疗/挂草；Q 强化回血' },
+  雅珂达: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'Q 领域 12 秒治疗 + 精通加成' },
+  塔利雅: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'Q 圣眷护盾 12 秒；普攻叠注视层数补盾' },
+  托马: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 护盾 + Q 大铠 15 秒（普攻刷新护盾）' },
+  辛焱: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'E 火盾 12 秒（按防御力生成，3 级盾持续挂火）' },
+  梦见月瑞希: { role: 'sustain', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 梦浮结界 5 秒治疗/牵引；Q 12 秒持续治疗 + 扩散增伤' },
   希诺宁: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 减抗' },
   茜特菈莉: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: '减抗（需冻结/融化）' },
   夏沃蕾: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 12 },
@@ -91,6 +105,15 @@ export const CHAR_ROTATIONS = {
   妮露: { role: 'support', open: 'E', loop: '', burst: 'none', hold: 30 },
   闲云: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 16 },
   卡齐娜: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  温迪: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 8, note: 'Q 风眼聚怪 ~8 秒，结束回全队 15 能量' },
+  杜林: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: '点 E 后直接 Q 走白龙形态：20 秒火/草反应减抗 + 增伤领域' },
+  菈乌玛: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'E 领域 15 秒挂草并降草/水抗，绽放转月绽放；Q 增伤 15 秒' },
+  沃雅妮莎: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 16, note: 'E 角笛 16 秒全队增益 + 回血；Q 降水/冰/风抗' },
+  米卡: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 攻速 12 秒；Q 领域物伤加成 + 治疗' },
+  蓝砚: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: '点 E 护盾 12.5 秒（可染色扩散），四命护盾期间全队 +60 精通' },
+  叶洛亚: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: 'Q 领域 20 秒把精通转岩伤/月结晶增伤' },
+  莉奈娅: { role: 'support', open: 'E×4,Q', loop: '', burst: 'start', hold: 25, note: 'E×4 连按打出「百万吨压碎」并召露米 25 秒，Q 治疗 + 减岩抗' },
+  坎蒂丝: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 9, note: 'Q 9 秒普攻水附魔 + 水伤加成（按生命值）' },
 
   // ── 后台副 C（挂上脱手技能）──
   香菱: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'Q 旋火轮 14 秒，锁面板' },
@@ -112,6 +135,14 @@ export const CHAR_ROTATIONS = {
   哥伦比娅: { role: 'sub', open: 'E,Q', loop: 'E', burst: 'start', hold: 25 },
   伊安珊: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
   欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
+  爱诺: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'E 后 Q 启动后台水弹 14 秒（Q 期间持续挂水）' },
+  丽莎: { role: 'sub', open: 'E长按[hold=1],Q', loop: '', burst: 'start', hold: 15, note: '长按 E 引爆导电层，Q 蔷薇雷光 15 秒脱手落雷 + 减防' },
+  琳妮特: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'Q 大黑猫 12 秒嘲讽 + 染色吹风' },
+  久岐忍: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'E 雷轮 12 秒（2命 15 秒）脱手治疗 + 挂雷' },
+  柯莱: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 6, note: 'Q 花冠草域 6 秒脱手挂草' },
+  布伦妮: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'Q 诱巫饵铃 12 秒跟随场上角色后台风伤' },
+  艾梅莉埃: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 22, note: 'E 柔灯之匣 22 秒脱手草伤（燃烧升二阶）；Q 强化匣子' },
+  安柏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 8, note: 'E 兔兔伯爵脱手嘲讽 8 秒；Q 箭雨 2 秒（蓄力瞄准流需改主C）' },
 
   // ── 站场主 C ──
   安娜丝塔夏: {
@@ -162,6 +193,30 @@ export const CHAR_ROTATIONS = {
   达达利亚: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
   娜维娅: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 0 },
   丝柯克: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
+  艾尔海森: { role: 'dps', open: 'Q,E', loop: '重击', burst: 'start', hold: 10, note: 'Q 补光镜 → E 突进 → 重击站场 10 秒（镜数提升追击伤害）' },
+  神里绫人: { role: 'dps', open: 'Q,E', loop: '普攻', burst: 'start', hold: 6, note: 'E 瞬水剑 6 秒普攻连斩；Q 水阵 18 秒' },
+  可莉: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 10, note: 'E 炸弹 → Q 轰轰火花 10 秒 → 重击站场' },
+  林尼: { role: 'dps', open: 'E,Q', loop: '瞄准', burst: 'start', hold: 0, note: '蓄力瞄准射击叠层；E 引爆怪猫' },
+  荒泷一斗: { role: 'dps', open: 'E,普攻,重击', loop: '普攻,重击', burst: 'start', hold: 11, note: 'Q 鬼王 11 秒；重击需普攻交替（gcsim 禁止连打 Saichi Slash）' },
+  烟绯: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 15, note: 'E/Q 产丹火印 → 重击消耗站场 15 秒' },
+  凝光: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0, note: 'E 璇玑屏 → Q 宝石 → 重击站场' },
+  雷泽: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'Q 雷狼 15 秒普攻雷伤' },
+  赛索斯: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 8, note: 'E 强化蓄力 → Q 8 秒普攻；Q 状态内禁止瞄准（gcsim），故用普攻' },
+  法尔伽: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 12, note: 'E 狂飙突进 12 秒站场普攻（强化战技/重击穿插）；Q 苍噬' },
+  洛恩: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 13, note: 'E 奇谋 13 秒冰附魔普攻（每 4 次普攻触发特殊战技）' },
+  薇斯纳: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 巡风列装 15 秒风伤普攻 + 剑气翔风剑' },
+  奈芙尔: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 9, note: 'E 影舞 9 秒，持草露重击转幻戏' },
+  兹白: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 附魔 15 秒普攻（浮光≥70 再按 E 灵驹飞踏）；Q 补伤' },
+  菲米尼: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 10, note: 'E 叠层 → 普攻叠 4 层后 E 引爆；Q 10 秒加快叠层' },
+  鹿野院平藏: { role: 'dps', open: 'E长按[hold=1],Q', loop: '普攻,重击', burst: 'start', hold: 0, note: '长按 E 满层勠心拳；重击需先普攻（gcsim 平藏重击限制）' },
+  嘉明: { role: 'dps', open: 'E,Q', loop: 'E,下落', burst: 'start', hold: 12, note: 'Q 12 秒龙舞；每轮 E 后接下落（gcsim 必须 skill 紧接 low_plunge 同块）' },
+  卡维: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 12, note: 'Q 领域 12 秒普攻草伤（gcsim 卡维无重击）' },
+  诺艾尔: { role: 'sustain', driver: true, open: 'E,Q', loop: '重击', burst: 'start', hold: 15, note: 'E 护盾 + Q 15 秒岩附魔；队内无主 C 时六命站场重击输出，有主 C 时当盾奶' },
+  珊瑚宫心海: { role: 'sustain', driver: true, open: 'E,Q', loop: '普攻', burst: 'start', hold: 10, note: 'E 水母挂水治疗；Q 10 秒站场普攻；队内无主 C 时当驾驶员' },
+  埃洛伊: { role: 'sub', driver: true, open: 'E,Q', loop: '普攻', burst: 'start', hold: 10, note: 'E 冰炸弹进 coil → 普攻速射；队内无主 C 时站场驾驶员' },
+  安柏: { role: 'sub', driver: true, open: 'E,Q', loop: '瞄准', burst: 'start', hold: 0, note: 'E 兔兔伯爵脱手嘲讽；Q 箭雨；队内无主 C 时瞄准站场' },
+  伊法: { role: 'sustain', open: 'E,普攻×3,Q', burst: 'start', hold: 10, note: 'E 升空进入夜魂状态 → 普攻转化疗弹；Q 镇静域' },
+  绮良良: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'E 草盾 12 秒；六命护盾期间全队 12% 元素增伤' },
 }
 
 /** 通用兜底手法（未收录角色） */
@@ -180,6 +235,29 @@ export function rotationOf (charName) {
 /** 角色的定位（用于排轴顺序） */
 export function roleOf (charName) {
   return rotationOf(charName).role || 'sub'
+}
+
+/**
+ * 队伍里实际站场的主 C（含「驾驶员」兜底）。
+ *
+ * 正常情况取 role=dps 的唯一成员；整支队伍没有主 C 时，挑一个带 `driver: true`
+ * 的角色当驾驶员（如诺艾尔/心海/埃洛伊/安柏——他们平时是盾奶/后台位，
+ * 但队里没有主 C 时必须有人站场打循环，否则整队几乎 0 输出）。
+ * 都拼凑不出时返回 null。
+ *
+ * @param {string[]} teamNames
+ * @returns {string|null}
+ */
+export function effectiveDpsOf (teamNames) {
+  const dps = (teamNames || []).find(n => roleOf(n) === 'dps')
+  if (dps) return dps
+  const driver = (teamNames || []).find(n => rotationOf(n).driver)
+  return driver || null
+}
+
+/** 该角色在队伍里是否按站场主 C 处理（真主 C 或兜底驾驶员） */
+export function isEffectiveDps (charName, teamNames) {
+  return effectiveDpsOf(teamNames) === charName
 }
 
 /**
@@ -229,7 +307,7 @@ export function actionDuration (frames, charName, action, fallback = FALLBACK_AC
   return val >= MIN_ACTION_SEC ? val : fallback
 }
 
-export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, actionDuration, buildAutoRotation, enumerateOrders }
+export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, effectiveDpsOf, isEffectiveDps, actionDuration, buildAutoRotation, enumerateOrders }
 
 /* ============================ 自动拼轴 ============================ */
 
@@ -250,16 +328,19 @@ function splitActions (s) {
  */
 export function enumerateOrders (teamNames) {
   const names = [...teamNames]
-  const roles = names.map(n => roleOf(n))
-  const dpsIdx = roles.map((r, i) => r === 'dps' ? i : -1).filter(i => i >= 0)
-  // 没有识别出主C，或主C多于一个 → 无法固定末位，不搜索
-  if (dpsIdx.length !== 1) return null
+  const realDps = names.filter(n => roleOf(n) === 'dps')
+  // 真主C 多于 1 个时无法判定谁是主C → 不搜索（沿用旧行为）；0 个时看是否有兜底驾驶员
+  if (realDps.length > 1) return null
+  const dpsName = realDps.length === 1 ? realDps[0] : effectiveDpsOf(names)
+  // 没有识别出主C → 不搜索
+  if (!dpsName) return null
+  const dpsIdx = [names.indexOf(dpsName)]
   const rest = names.filter((_, i) => i !== dpsIdx[0])
   const out = []
   // 首个候选 = 启发式默认序（sort 稳定可复现），失败时直接用
   const defaultOrder = names.slice().sort((a, b) => {
-    const ra = ROLE_ORDER[roleOf(a)] ?? 2
-    const rb = ROLE_ORDER[roleOf(b)] ?? 2
+    const ra = a === dpsName && roleOf(a) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(a)] ?? 2)
+    const rb = b === dpsName && roleOf(b) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(b)] ?? 2)
     if (ra !== rb) return ra - rb
     const ta = ROLE_TIEBREAK[a]
     const tb = ROLE_TIEBREAK[b]
@@ -321,11 +402,13 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
 
   // 排列搜索（自动排手法）：外部指定角色出场序（如全排列枚举后的胜者），
   // 直接按给定顺序拼轴 —— 手法内容（每个角色的 open/loop/Q）不变，只变位置。
+  const effDps = effectiveDpsOf(teamNames)
   const ordered = Array.isArray(opts.order) && opts.order.length === teamNames.length
     ? [...opts.order]
     : [...teamNames].sort((a, b) => {
-      const ra = ROLE_ORDER[roleOf(a)] ?? 2
-      const rb = ROLE_ORDER[roleOf(b)] ?? 2
+      // 队内无主 C 时，兜底驾驶员（driver）按主 C 排最后（同样最后站场输出）
+      const ra = a === effDps && roleOf(a) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(a)] ?? 2)
+      const rb = b === effDps && roleOf(b) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(b)] ?? 2)
       if (ra !== rb) return ra - rb
       // 同 role：显式 order 优先，其次 hold 长的先上（后台技能覆盖更久），
       // 最后按名字兜底，保证「同队伍不同输入顺序」结果完全一致
@@ -384,7 +467,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
     if (burstAtStart && !openHasQ) {
       if (!push(name, 'Q')) break
     }
-    if (r.loop && roleOf(name) === 'dps') {
+    if (r.loop && (roleOf(name) === 'dps' || name === effDps)) {
       // 主C站场：严格填满 hold（输出技能窗口）
       //
       // 用户要求：「站场轮数应该持续到主C输出技能结束」
