@@ -108,3 +108,17 @@ test('米提亚先手长E（Q 留到队友上完 buff 后），收尾重击→Q�
   assert.equal(valeriy.open, 'E,普攻,Q')
   assert.match(valeriy.note, /臼炮直射/)
 })
+
+test('星/月反应队里砂糖自动只 E 不开 Q（星反应直伤不吃元素增伤）；普通队保留 Q', async () => {
+  const { isStarReactionTeam } = await import('../model/rotations.js')
+  const starTeam = ['米提亚', '奥黛塔', '瓦列里', '砂糖']
+  const normalTeam = ['胡桃', '夜兰', '行秋', '砂糖']
+  assert.equal(isStarReactionTeam(starTeam), true)
+  assert.equal(isStarReactionTeam(normalTeam), false)
+  const inStar = rotationOf('砂糖', starTeam)
+  assert.equal(inStar.open, 'E')
+  assert.equal(inStar.burst, 'none')
+  const inNormal = rotationOf('砂糖', normalTeam)
+  assert.equal(inNormal.open, 'E,Q')
+  assert.equal(inNormal.burst, 'start')
+})

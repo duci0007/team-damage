@@ -60,11 +60,11 @@ export const ROLE_TIEBREAK = {
 export const CHAR_ROTATIONS = {
   // ── 攻击拐（先手上 buff）──
   达妮卡: {
-    role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 25,
+    role: 'sub', starReaction: true, open: 'E,Q', loop: '', burst: 'start', hold: 25,
     note: '后台副C：E 放锚点 → Q，不站场打锚击/荡除之志。锚点由前台角色冰/雷命中触发协同攻击并积攒涤尘的心意；满 100 后切她入场触发护持之志（皇家护卫）再放 Q，提供全队攻击加成。若队内没有其他主C，长轴仍保留前台锚击→荡除之志循环。',
   },
   米提亚: {
-    role: 'dps', pre: true, preOpen: 'E长按[hold=1]', open: '重击,Q,重击', loop: '', burst: 'none', hold: 12,
+    role: 'dps', starReaction: true, pre: true, preOpen: 'E长按[hold=1]', open: '重击,Q,重击', loop: '', burst: 'none', hold: 12,
     note: '先手长按 E 开过载炉心（25 秒，全队星超导反应每 1.5 秒生成递变信标）→ 队友上 buff 顺便攒信标 → 米提亚入场重击（递变聚爆消耗信标）→ Q（补 3 枚信标）→ 重击。不是普通 E/Q，必须打特殊重击。',
   },
   瓦列里: {
@@ -77,7 +77,7 @@ export const CHAR_ROTATIONS = {
   云堇: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
   五郎: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 10 },
   珐露珊: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
-  砂糖: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 8, note: 'E 给全队精通 8 秒；Q 6 秒风场' },
+  砂糖: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 8, skipBurstInStarTeam: true, note: 'E 给全队精通 8 秒；Q 6 秒风场。星/月反应队里星反应直伤不吃元素增伤（Q 的 6 命增伤无效），自动改为只 E 不开 Q' },
   枫原万叶: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 8 },
   莫娜: { role: 'support', open: 'Q,E', loop: '', burst: 'start', hold: 5, note: 'Q 星异 5 秒（泡影 8 秒）' },
   纳西妲: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
@@ -107,12 +107,12 @@ export const CHAR_ROTATIONS = {
   卡齐娜: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
   温迪: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 8, note: 'Q 风眼聚怪 ~8 秒，结束回全队 15 能量' },
   杜林: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: '点 E 后直接 Q 走白龙形态：20 秒火/草反应减抗 + 增伤领域' },
-  菈乌玛: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'E 领域 15 秒挂草并降草/水抗，绽放转月绽放；Q 增伤 15 秒' },
+  菈乌玛: { role: 'support', starReaction: true, open: 'E,Q', loop: '', burst: 'start', hold: 15, note: 'E 领域 15 秒挂草并降草/水抗，绽放转月绽放；Q 增伤 15 秒' },
   沃雅妮莎: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 16, note: 'E 角笛 16 秒全队增益 + 回血；Q 降水/冰/风抗' },
   米卡: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 攻速 12 秒；Q 领域物伤加成 + 治疗' },
   蓝砚: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: '点 E 护盾 12.5 秒（可染色扩散），四命护盾期间全队 +60 精通' },
   叶洛亚: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 20, note: 'Q 领域 20 秒把精通转岩伤/月结晶增伤' },
-  莉奈娅: { role: 'support', open: 'E×4,Q', loop: '', burst: 'start', hold: 25, note: 'E×4 连按打出「百万吨压碎」并召露米 25 秒，Q 治疗 + 减岩抗' },
+  莉奈娅: { role: 'support', starReaction: true, open: 'E×4,Q', loop: '', burst: 'start', hold: 25, note: 'E×4 连按打出「百万吨压碎」并召露米 25 秒，Q 治疗 + 减岩抗' },
   坎蒂丝: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 9, note: 'Q 9 秒普攻水附魔 + 水伤加成（按生命值）' },
 
   // ── 后台副 C（挂上脱手技能）──
@@ -131,8 +131,8 @@ export const CHAR_ROTATIONS = {
   阿贝多: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 30 },
   千织: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 17 },
   爱可菲: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 20 },
-  伊涅芙: { role: 'sub', open: 'E,Q', loop: 'E', burst: 'start', hold: 20 },
-  哥伦比娅: { role: 'sub', open: 'E,Q', loop: 'E', burst: 'start', hold: 25 },
+  伊涅芙: { role: 'sub', starReaction: true, open: 'E,Q', loop: 'E', burst: 'start', hold: 20 },
+  哥伦比娅: { role: 'sub', starReaction: true, open: 'E,Q', loop: 'E', burst: 'start', hold: 25 },
   伊安珊: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
   欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
   爱诺: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'E 后 Q 启动后台水弹 14 秒（Q 期间持续挂水）' },
@@ -146,11 +146,11 @@ export const CHAR_ROTATIONS = {
 
   // ── 站场主 C ──
   安娜丝塔夏: {
-    role: 'dps', open: 'E长按[hold=1],普攻×5,Q,普攻×5,E×3', loop: '', burst: 'none', hold: 0,
+    role: 'dps', starReaction: true, open: 'E长按[hold=1],普攻×5,Q,普攻×5,E×3', loop: '', burst: 'none', hold: 0,
     note: '7.3 星超导站场起手参考；长按 E 进入荣耀→普攻×5→Q（永夜将明）→普攻×5→裁灭×3。长轴按技能CD/加护/特殊E状态条件释放，避免长E被跳过时误放慈爱Q。',
   },
-  桑多涅: { role: 'dps', open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '重击须带 frames=181 退出 CA（KQM 手法）；不带参数会蓄满 3 beams 后 decode 过载报错' },
-  奥黛塔: { role: 'sub', open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
+  桑多涅: { role: 'dps', starReaction: true, open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '重击须带 frames=181 退出 CA（KQM 手法）；不带参数会蓄满 3 beams 后 decode 过载报错' },
+  奥黛塔: { role: 'sub', starReaction: true, open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
   阿罗夏: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14 },
   尼可: { role: 'support', open: 'E', loop: '', burst: 'none', hold: 20, note: 'E 虚己之赐 20 秒；不开 Q' },
   胡桃: { role: 'dps', open: 'E', loop: '重击,跳', burst: 'end', hold: 9, note: 'E 后 A重跳循环 9 秒（跳打断重击后摇；重击前 attack 由翻译层自动补）' },
@@ -169,7 +169,7 @@ export const CHAR_ROTATIONS = {
   },
   神里绫华: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 0 },
   甘雨主C: null,
-  菲林斯: { role: 'dps', open: 'E,E,Q', loop: '重击', burst: 'start', hold: 10, note: 'E 进状态 → E 枪暴 → Q 雷震交响' },
+  菲林斯: { role: 'dps', starReaction: true, open: 'E,E,Q', loop: '重击', burst: 'start', hold: 10, note: 'E 进状态 → E 枪暴 → Q 雷震交响' },
   莱欧斯利: { role: 'dps', open: 'E', loop: '重击', burst: 'start', hold: 0 },
   克洛琳德: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
   阿蕾奇诺: { role: 'dps', open: 'E', loop: '普攻', burst: 'end', hold: 0 },
@@ -204,9 +204,9 @@ export const CHAR_ROTATIONS = {
   赛索斯: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 8, note: 'E 强化蓄力 → Q 8 秒普攻；Q 状态内禁止瞄准（gcsim），故用普攻' },
   法尔伽: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 12, note: 'E 狂飙突进 12 秒站场普攻（强化战技/重击穿插）；Q 苍噬' },
   洛恩: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 13, note: 'E 奇谋 13 秒冰附魔普攻（每 4 次普攻触发特殊战技）' },
-  薇斯纳: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 巡风列装 15 秒风伤普攻 + 剑气翔风剑' },
-  奈芙尔: { role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 9, note: 'E 影舞 9 秒，持草露重击转幻戏' },
-  兹白: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 附魔 15 秒普攻（浮光≥70 再按 E 灵驹飞踏）；Q 补伤' },
+  薇斯纳: { role: 'dps', starReaction: true, open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 巡风列装 15 秒风伤普攻 + 剑气翔风剑' },
+  奈芙尔: { role: 'dps', starReaction: true, open: 'E,Q', loop: '重击', burst: 'start', hold: 9, note: 'E 影舞 9 秒，持草露重击转幻戏' },
+  兹白: { role: 'dps', starReaction: true, open: 'E,Q', loop: '普攻', burst: 'start', hold: 15, note: 'E 附魔 15 秒普攻（浮光≥70 再按 E 灵驹飞踏）；Q 补伤' },
   菲米尼: { role: 'dps', open: 'E,Q', loop: '普攻', burst: 'start', hold: 10, note: 'E 叠层 → 普攻叠 4 层后 E 引爆；Q 10 秒加快叠层' },
   鹿野院平藏: { role: 'dps', open: 'E长按[hold=1],Q', loop: '普攻,重击', burst: 'start', hold: 0, note: '长按 E 满层勠心拳；重击需先普攻（gcsim 平藏重击限制）' },
   嘉明: { role: 'dps', open: 'E,Q', loop: 'E,下落', burst: 'start', hold: 12, note: 'Q 12 秒龙舞；每轮 E 后接下落（gcsim 必须 skill 紧接 low_plunge 同块）' },
@@ -227,9 +227,27 @@ export const MIN_ACTION_SEC = 0.4
 /** 动作时长兜底（秒）：帧数据缺失时按 0.8s 估 */
 export const FALLBACK_ACTION_SEC = 0.8
 
-/** 取角色默认手法（未收录则用兜底） */
-export function rotationOf (charName) {
-  return CHAR_ROTATIONS[charName] || GENERIC_ROTATION
+/**
+ * 是否「星/月反应队」：队内有能让超导/扩散/绽放转成星超导、星扩散、月反应的角色。
+ * 这类队伍里星反应直伤占大头，而元素增伤对星反应直伤无效（gcsim `calcDirectReaction`
+ * 明确 no DMG%，插件 dmg-core 也走 astralDirectHit 独立公式），所以纯增伤型大招
+ * （如砂糖 6 命 Q 的 20% 雷伤）可以省掉、只保留功能性 E。
+ */
+export function isStarReactionTeam (teamNames) {
+  return (teamNames || []).some(n => !!rotationOf(n).starReaction)
+}
+
+/**
+ * 取角色默认手法（未收录则用兜底）。
+ * 传入团队名列表时支持按队伍条件调整（如星反应队里砂糖只 E 不开 Q）。
+ */
+export function rotationOf (charName, teamNames = null) {
+  const base = CHAR_ROTATIONS[charName] || GENERIC_ROTATION
+  if (teamNames && base.skipBurstInStarTeam && isStarReactionTeam(teamNames)) {
+    const open = String(base.open || '').split(/[,，+]/).map(a => a.trim()).filter(a => a && !/^Q$/i.test(a)).join(',')
+    return { ...base, open, burst: 'none' }
+  }
+  return base
 }
 
 /** 角色的定位（用于排轴顺序） */
@@ -307,7 +325,7 @@ export function actionDuration (frames, charName, action, fallback = FALLBACK_AC
   return val >= MIN_ACTION_SEC ? val : fallback
 }
 
-export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, effectiveDpsOf, isEffectiveDps, actionDuration, buildAutoRotation, enumerateOrders }
+export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, effectiveDpsOf, isEffectiveDps, isStarReactionTeam, actionDuration, buildAutoRotation, enumerateOrders }
 
 /* ============================ 自动拼轴 ============================ */
 
@@ -399,6 +417,8 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   const mainLoopTimes = opts.mainLoopTimes ?? 6
   const maxDuration = opts.maxDuration ?? 30
   const notes = []
+  // 团队感知的手法：星反应队里砂糖这类「纯增伤大招」自动改为只 E（见 rotationOf）
+  const rot = (n) => rotationOf(n, teamNames)
 
   // 排列搜索（自动排手法）：外部指定角色出场序（如全排列枚举后的胜者），
   // 直接按给定顺序拼轴 —— 手法内容（每个角色的 open/loop/Q）不变，只变位置。
@@ -415,8 +435,8 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
       const ta = ROLE_TIEBREAK[a]
       const tb = ROLE_TIEBREAK[b]
       if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
-      const ha = Number(rotationOf(a).hold) || 0
-      const hb = Number(rotationOf(b).hold) || 0
+      const ha = Number(rot(a).hold) || 0
+      const hb = Number(rot(b).hold) || 0
       if (ha !== hb) return hb - ha
       return String(a).localeCompare(String(b), 'zh')
     })
@@ -433,7 +453,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
     timeline.push({ char: name, action, at: Number(at.toFixed(2)), dur: Number(dur.toFixed(2)) })
     // Q/E 可能产生脱手效果：按其 hold 记结束时刻
     if (/^Q$|^Q/i.test(action) || /^E$|^E/i.test(action)) {
-      const hold = Number(rotationOf(name).hold) || 0
+      const hold = Number(rot(name).hold) || 0
       if (hold > 0) pending.push({ char: name, action, at, endsAt: at + hold })
     }
     t += dur
@@ -444,7 +464,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   // 在所有人之前放「覆盖整场的脱手技能」（如雷神 E：25 秒全队 Q 增伤 + 挂雷协同）。
   // 必须在主循环之前统一处理，否则会按 role 排序排到最后就没意义了。
   for (const name of ordered) {
-    const r = rotationOf(name)
+    const r = rot(name)
     if (!r.pre || !r.preOpen) continue
     for (const a of splitActions(r.preOpen)) {
       if (!push(name, a)) break
@@ -453,7 +473,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   }
 
   for (const name of ordered) {
-    const r = rotationOf(name)
+    const r = rot(name)
     if (t > maxDuration) { notes.push(`轴长超过 ${maxDuration}s，${name} 及之后未排入`); break }
 
     const preActs = r.pre && r.preOpen ? splitActions(r.preOpen) : []
@@ -533,7 +553,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
     }
   }
 
-  notes.push(`按角色默认手法拼轴：${ordered.map(n => `${n}(${rotationOf(n).role})`).join(' → ')}`)
+  notes.push(`按角色默认手法拼轴：${ordered.map(n => `${n}(${rot(n).role})`).join(' → ')}`)
   notes.push(`轴长 ${totalSec}s（动作时长取自 gcsim 帧数据 Swap 时机）`)
 
   return { segs, timeline, totalSec, notes, order: ordered }
