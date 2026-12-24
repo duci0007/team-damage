@@ -87,3 +87,18 @@ test('Danica sub-DPS rotation text marks opening anchor and guarded burst', () =
   // 达妮卡自己主C时仍保留前台 E→Q/锚击循环的显示顺序。
   assert.equal(formatRotationText({ timeline: [{ char: '达妮卡', action: 'E' }, { char: '达妮卡', action: 'Q' }] }), '达妮卡E → 达妮卡Q')
 })
+
+test('Mitya long axis uses skill.cd (not skill.ready) and gates special charge by beacons', () => {
+  const source = [
+    'active mitya;',
+    'mitya skill[hold=1], charge, burst, charge;',
+  ].join('\n')
+  const { scriptBody } = wrapEnergyAwareLoop(source, 120)
+  // E 用 cd == 0：.skill.ready 在切换窗口内会误报 true（ActionReady p=nil）
+  assert.match(scriptBody, /if \.mitya\.skill\.cd == 0 \{\n\s+mitya skill\[hold=1\];/)
+  // 第一次重击等 3 枚信标（过载炉心 + 递变信标≥3 才是递变聚爆），Q 后第二次清掉剩余（≥1）
+  assert.match(scriptBody, /if \.mitya\.core == 2 && \.mitya\.beacons >= 3 \{\n\s+mitya charge;/)
+  assert.match(scriptBody, /if \.mitya\.core == 2 && \.mitya\.beacons >= 1 \{\n\s+mitya charge;/)
+  // Q 仍按能量就绪判断
+  assert.match(scriptBody, /if \.mitya\.burst\.ready \{\n\s+mitya burst;/)
+})

@@ -300,6 +300,14 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
     // 必须 skill + low_plunge 写在同一个 if 块里；拆成两行会在 low_plunge 处报
     // "low_plunge can only be used while airborne"。
     const gamingPlunge = char === 'gaming'
+    // 米提亚：
+    //  · .skill.ready 在切换窗口内会误报 true（ActionReady 以 p=nil 判断 canSwitch），
+    //    实际执行 skill[hold=1] 时被 CD 卡住，整条循环停摆等 CD → 改用 .skill.cd == 0。
+    //  · charge 只有在「过载炉心(core==2) + 至少 1 枚信标」时才是特殊重击「递变聚爆」；
+    //    否则退化成普通重击（伤害低还占 1.6s）。长轴里按信标数门控：
+    //    第一次重击等 3 枚（Q 一次给 3 枚，先攒满再打），第二次清掉剩余信标（≥1）。
+    const mityaCharge = char === 'mitya'
+    let mityaChargeCount = 0
     let pending = []
     const flush = () => {
       if (pending.length) { lines.push(`  ${char} ${pending.join(', ')};`); pending = [] }
@@ -308,6 +316,7 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
       const action = actions[i]
       const isBurst = /^burst(?:\[[^\]]*\])?$/i.test(action)
       const isSkill = /^skill(?:\[[^\]]*\])?(?::\d+)?$/i.test(action)
+      const isCharge = /^charge(?:\[[^\]]*\])?$/i.test(action)
       const isHoldSkill = /^skill\[[^\]]*hold\s*=\s*[1-9]/i.test(action)
       if (gamingPlunge && isSkill && i + 1 < actions.length && /^(low_plunge|high_plunge)$/i.test(actions[i + 1])) {
         flush()
@@ -320,6 +329,14 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
         if (isBurst) cond = '.anastasya.burst.ready && .anastasya.blessing == 2'
         else if (isHoldSkill) cond = '.anastasya.skill.cd == 0 && .anastasya.edict == 0'
         else if (isSkill) cond = '.anastasya.edict != 0 && .anastasya.skill.ready'
+      } else if (mityaCharge) {
+        if (isSkill) cond = '.mitya.skill.cd == 0'
+        else if (isCharge) {
+          cond = mityaChargeCount === 0
+            ? '.mitya.core == 2 && .mitya.beacons >= 3'
+            : '.mitya.core == 2 && .mitya.beacons >= 1'
+          mityaChargeCount++
+        }
       }
       if (!cond) {
         if (isBurst) cond = `.${char}.burst.ready`
