@@ -64,8 +64,8 @@ export const CHAR_ROTATIONS = {
     note: '后台副C：E 放锚点 → Q，不站场打锚击/荡除之志。锚点由前台角色冰/雷命中触发协同攻击并积攒涤尘的心意；满 100 后切她入场触发护持之志（皇家护卫）再放 Q，提供全队攻击加成。若队内没有其他主C，长轴仍保留前台锚击→荡除之志循环。',
   },
   米提亚: {
-    role: 'dps', pre: true, preOpen: 'E长按[hold=1],Q', open: '重击', loop: '', burst: 'none', hold: 12,
-    note: '长E 开过载炉心 → Q 生成 3 枚递变信标 → 其他角色星超导反应继续生成信标 → 特殊重击「递变聚爆」逐枚消耗信标（每枚一次星超导伤害）。不是普通 E/Q，必须打特殊重击。',
+    role: 'dps', pre: true, preOpen: 'E长按[hold=1]', open: '重击,Q,重击', loop: '', burst: 'none', hold: 12,
+    note: '先手长按 E 开过载炉心（25 秒，全队星超导反应每 1.5 秒生成递变信标）→ 队友上 buff 顺便攒信标 → 米提亚入场重击（递变聚爆消耗信标）→ Q（补 3 枚信标）→ 重击。不是普通 E/Q，必须打特殊重击。',
   },
   瓦列里: {
     role: 'sub', open: 'E,普攻,Q', loop: '', burst: 'start', hold: 12,

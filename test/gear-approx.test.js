@@ -97,12 +97,12 @@ test('达妮卡默认是后台副C E→Q，不再排前台锚击/荡除循环；
   assert.match(rotationOf('安娜丝塔夏').open, /E长按\[hold=1\]/)
 })
 
-test('米提亚先手长E+Q，后置特殊重击递变聚爆；瓦列里 E→臼炮普攻→Q', () => {
+test('米提亚先手长E（Q 留到队友上完 buff 后），收尾重击→Q→重击；瓦列里 E→臼炮普攻→Q', () => {
   const mitya = rotationOf('米提亚')
   assert.equal(mitya.role, 'dps')
   assert.equal(mitya.pre, true)
-  assert.equal(mitya.preOpen, 'E长按[hold=1],Q')
-  assert.equal(mitya.open, '重击')
+  assert.equal(mitya.preOpen, 'E长按[hold=1]')
+  assert.equal(mitya.open, '重击,Q,重击')
   assert.match(mitya.note, /递变聚爆/)
   const valeriy = rotationOf('瓦列里')
   assert.equal(valeriy.open, 'E,普攻,Q')
