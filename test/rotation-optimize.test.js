@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { searchMutations } from '../model/rotation-optimize.js'
+import { searchMutations, confirmWinner } from '../model/rotation-optimize.js'
 
 const loopSeed = ['for let i=0; i<2; i=i+1 {', 'raiden attack;', '}'].join('\n')
 
@@ -40,4 +40,27 @@ test('explicit duration stays fixed and search is reproducible', async () => {
   assert.deepEqual(first.result, second.result)
   assert.equal(first.durations[0].duration, 10)
   assert.equal(first.durations[1].duration, 10)
+})
+
+test('高迭代复验变体降分或失败就保留原轴，相同脚本只复验一次', async () => {
+  const seed = { script: 'a', dps: 80, dur: 120 }
+  const best = { script: 'b', dps: 120, dur: 120 }
+  let count = 0
+  const evaluate = async (script, n, dur) => {
+    count++
+    assert.equal(n, 500)
+    assert.equal(dur, 120)
+    return { ok: true, dps: script === 'a' ? 105 : 99 }
+  }
+  const result = await confirmWinner(best, seed, evaluate, 500)
+  assert.equal(result.winner.script, 'a')
+  assert.equal(result.winner.dps, 105)
+  assert.ok(result.compared)
+  await confirmWinner({ ...seed }, seed, evaluate, 500)
+  assert.equal(count, 3)
+  const partial = await confirmWinner(best, seed, async s => ({ ok: s === 'a', dps: 123 }), 100)
+  assert.equal(partial.winner.script, 'a')
+  assert.equal(partial.compared, false)
+  const failed = await confirmWinner(best, seed, async () => ({ ok: false }), 100)
+  assert.equal(failed.winner, null)
 })

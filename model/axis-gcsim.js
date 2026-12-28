@@ -16,8 +16,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
-import { runSim, runIterations, runDualCaliber, getGcsim, rewriteOptions } from './gcsim-runner.js'
+import { runIterations, runDualCaliber, getGcsim, rewriteOptions, applyStartEnergy } from './gcsim-runner.js'
 import { runEngine, canRun } from './gcsim-engine.js'
+import { lunarPlans } from './lunar-search.js'
+import { lunarBuffAudit } from './gcsim.js'
+import { isMeltTeam, meltSample, searchMelt } from './melt-search.js'
+import { buffPlans } from './buff-plans.js'
+import { drivers, starPlans, starPool, needsField, fieldActive } from './star-search.js'
 import { buildAutoRotation, actionDuration, roleOf, isEffectiveDps } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
@@ -53,7 +58,7 @@ export async function ensureMiao () {
  * @param {{ warnings?: string[]|null }} [opts]
  * @returns {string} gcsim 脚本片段
  */
-export function segsToGcsimScript (segs, { warnings = null } = {}) {
+export function segsToGcsimScript (segs, { warnings = null, pickup = null } = {}) {
   const lines = []
   let cur = null
   let acts = []
@@ -72,7 +77,10 @@ export function segsToGcsimScript (segs, { warnings = null } = {}) {
   const CHARGE_FREE = new Set(['skirk', 'arlecchino', 'furina'])
   let lastAct = ''   // 当前行上一个动作关键字（用于判断 charge 前是否有 attack）
   const flush = () => {
-    if (cur && acts.length) lines.push(`${cur} ${acts.join(', ')};`)
+    if (cur && acts.length) {
+      lines.push(`${cur} ${acts.join(', ')};`)
+      if (pickup && cur === toGcsimChar(pickup.name)) lines.push('pick_up_crystallize("' + pickup.element + '");')
+    }
     cur = null
     acts = []
     lastAct = ''
@@ -112,6 +120,8 @@ export function segsToGcsimScript (segs, { warnings = null } = {}) {
  * options / target 由本模块统一生成：
  *   · options 里的 iteration/workers 必须由我们控制（否则多迭代失效）
  *   · target 的 pos/radius 必须统一（否则玛薇卡这类冲撞技会打空）
+ * char / add 行也会剥掉：角色等级、命座、武器、圣遗物与词条由当前 UID 面板生成，
+ * 避免保存脚本把原作者面板带进另一位玩家的计算。
  * energy 行默认保留：用户自定义的能量掉落是手法的一部分；只有调用方显式
  * 用 start_energy 覆盖时才丢弃（runGcsimAxis 会补一条标准掉落）。
  * active 是用户脚本的一部分（决定开场角色与首条指令），必须保留；
@@ -127,6 +137,8 @@ export function stripGlobalLines (script, { keepEnergy = true } = {}) {
     const t = line.trim()
     if (!t) { out.push(''); continue }
     if (/^(options|target)\b/i.test(t)) continue
+    if (/^[a-z_][a-z0-9_]*\s+char\s+lvl\s*=/i.test(t)) continue
+    if (/^[a-z_][a-z0-9_]*\s+add\s+(weapon|set|stats|options)\b/i.test(t)) continue
     if (/^energy\b/i.test(t) && !keepEnergy) continue
     out.push(line)
   }
@@ -156,7 +168,7 @@ export function actionToGcsim (action) {
   if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
   // 透传方括号参数（如 charge[frames=181] / charge[beams=2]，桑多涅 KQM 官方手法）
   const param = /\[([^\]]+)\]/.exec(a)
-  if (/长按/.test(a) && param) return `skill[${param[1]}]`
+  if ((/长按|短按/.test(a)) && param) return `skill[${param[1]}]`
   if (/重击|charge/i.test(a)) return param ? `charge[${param[1]}]` : 'charge'
   if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
   // 魈等角色：gcsim 的 plunge 需先 jump 且动作名是 low_plunge/high_plunge（裸 plunge 未实现）
@@ -181,7 +193,7 @@ export async function buildCharSections (calcable) {
   try {
     const mod = await import('./calibrate.js')
     if (typeof mod.loadCalibratedStats === 'function') {
-      calibratedStats = await mod.loadCalibratedStats(calcable)
+      calibratedStats = mod.loadCalibratedStats(calcable, { uid: calcable[0]?.uid ?? null })
     }
   } catch (_) { calibratedStats = null }
   const lines = []
@@ -395,113 +407,223 @@ export function formatRotationText (auto, { danicaOffField = false, danicaC2 = t
   }).join(' → ')
 }
 
-/**
- * 自动拼轴 + 排列搜索（「拉表式」自动排手法，零 AI 零 token）：
- * 主C 固定末位，其余角色全排列（4人队 = 6 种），每个候选序真实仿真多迭代，
- * 取期望 DPS 最高的出场序再正式产出脚本。多迭代可降低暴击随机性造成的误排序。
- * 排列失败（无主C/实跑全败）回退默认序。
- *
- * @param {string[]} names 成员中文名
- * @param {Object} frames gcsim 帧数据
- * @param {string[]} charLines 本队 char 声明段（probe 用）
- * @param {Object} o { warnings, enemyLv }
- * @returns {{ scriptBody, rotationText, totalSec } | null}
- */
-async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null, danicaC2 = true } = {}) {
+export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ignoreBurstEnergy }, engine = runEngine) {
+  // 每次排轴独享面板和环境，只缓存分数和取样摘要，不保留原始日志。
+  const cache = new Map()
+  const stats = { runs: 0, reused: 0 }
+  const energyLine0 = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
+  const evaluate = async (candidateBody, candidateDuration, count, sample = false, fieldIndex = -1) => {
+    const candidateUseDur = Number(candidateDuration) > 0 ? Number(candidateDuration) : null
+    const key = JSON.stringify([candidateBody, candidateUseDur, count, sample])
+    let score = cache.get(key)
+    if (!score) {
+      stats.runs++
+      const candidateScript = [
+        `options iteration=${count} workers=1 swap_delay=12${candidateUseDur ? ` duration=${candidateUseDur}` : ''}${ignoreBurstEnergy ? ' ignore_burst_energy=true' : ''};`, '',
+        ...charLines,
+        `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`,
+        energyLine0, '', candidateBody,
+      ].filter(x => x != null).join('\n')
+      let result
+      try { result = await engine(applyStartEnergy(candidateScript, startEnergy), { iterations: count, sample }) } catch { return null }
+      const dps = Number(result?.stats?.dps?.mean ?? result?.stats?.dps ?? result?.raw?.statistics?.dps?.mean)
+      if (result?.error || !Number.isFinite(dps) || dps <= 0) return null
+      const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
+      score = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
+      cache.set(key, score)
+    } else stats.reused++
+    if (fieldIndex >= 0 && !score.active.has(fieldIndex)) return null
+    return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample }
+  }
+  return Object.assign(evaluate, { stats })
+}
+
+export async function probeTeam (members) {
+  const { lines, unsupported } = await buildCharSections(members)
+  if (unsupported.length) return null
+  const names = members.map(m => m.name)
+  const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
+  const plans = lunarPlans(names, 120, consMap)
+  if (plans.length) {
+    const evaluate = createAxisEvaluator({ charLines: lines })
+    let best = 0
+    // 初筛使用两种相反的辅助顺序。完整比较留给正式复验。
+    for (const plan of new Set([plans[0], plans[5], ...plans.filter(p => p.probe)].filter(Boolean))) {
+      const score = await evaluate(plan.body, 120, 5)
+      if (score) best = Math.max(best, score.dps)
+    }
+    if (best) return best
+  }
+  const result = await buildAutoBest(names, await loadFrames(), lines, {
+    members, duration: 120, quick: true, consMap
+  })
+  return result?.dps || null
+}
+
+async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null, danicaC2 = true, members = [], startEnergy, ignoreBurstEnergy, consMap = {}, quick = false, evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy }) } = {}) {
   const rots = await import('./rotations.js')
   const genericNames = names.filter(name => !rots.CHAR_ROTATIONS[name])
   if (genericNames.length) {
     warnings.push(`默认手法未收录：${genericNames.join('、')} 使用通用 E/Q 兜底；该队仍可模拟，但结果不是已核实的最优手法。`)
   }
-  // 有其他主C时达妮卡是后台副C；没有其他主C时才按前台 Cleaner 循环。
-  // 有兜底驾驶员（driver）时也按后台副C处理：队内无真主C但有站场位。
-  const danicaOffField = names.some(n => n !== '达妮卡' && (rots.roleOf(n) === 'dps' || rots.isEffectiveDps(n, names)))
-  if (danicaOffField && names.includes('达妮卡')) {
-    warnings.push('达妮卡：队伍有其他主C，按后台副C并首位先手——E 放锚；C2 开局护持之志/心意满后在首位 Q，让女皇第一轮就吃全队加攻；不站场锚击/荡除之志')
-  }
-  let orders = rots.enumerateOrders(names)
-  // 达妮卡开大才给全队加攻：后台副C必须首位先手，让女皇第一轮就吃到攻击加成。
-  if (orders && danicaOffField && names.includes('达妮卡')) {
-    const first = orders.filter(o => o[0] === '达妮卡')
-    if (first.length) orders = first
-  }
-  // 无法枚举（无主C/多主C）→ 直接用默认启发式序
-  if (!orders || orders.length <= 1) {
-    const auto = rots.buildAutoRotation(names, frames, { order: orders?.[0] })
-    if (!auto.segs.length) return null
-    return {
-      scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: formatRotationText(auto, { danicaOffField, danicaC2 }),
-      totalSec: auto.totalSec,
-    }
-  }
-  // 每个候选序拼轴 → 完整脚本 → 多迭代实跑（失败者淘汰），Top 2 再高迭代复验。
-  const ORDER_PROBE_ITERATIONS = 20
+  // 双形态/多主C分配：命座高的当主C；命座相同则每个候选各跑一遍比队伍 DPS
+  const assignments = rots.flexibleDpsAssignments(names, { consMap })
+  const isDanicaOffField = (modes, mainDps) => names.some(n => n !== '达妮卡' && (rots.rotationFor(n, names, { mode: modes?.[n] || null }).role === 'dps' || n === mainDps))
+  const ORDER_PROBE_ITERATIONS = quick ? 5 : 20
   const ORDER_CONFIRM_ITERATIONS = 100
   const longDur = Number(duration) > 0 ? Number(duration) : null
-  const orderResults = []
-  const evaluateOrder = async (order, iterationCount) => {
-    const auto = rots.buildAutoRotation(names, frames, { order })
+
+  const evaluateOrder = async (order, iterationCount, { modes, mainDps, offField, plan, preOrder = null }) => {
+    const auto = rots.buildAutoRotation(names, frames, { order, modes, mainDps, preOrder, plan })
     if (!auto.segs.length) return null
-    let body = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings: [] })
+    let body = segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings: [], pickup: plan?.pickup })
     // 长轴不能只看单轮探针（短循环里角色能量/形态完全不同，实测会选错顺序）。
     // 只要请求轴长超过单轮1.5倍，候选序也用相同轴长+能量/形态条件包装来比 DPS。
     const isLong = longDur && longDur > auto.totalSec * 1.5
-    if (isLong) body = wrapEnergyAwareLoop(body, longDur, { danicaOffField }).scriptBody
-    const probeDur = isLong ? longDur : auto.totalSec
-    const probe = [
-      // 注意：当前 gcsim exe 不接受 options seed（会报 unrecognized option specified: seed），
-      // 不能为了“可复现”加该参数，否则全部候选序实跑失败后退回默认序。
-      `options iteration=${iterationCount} workers=1 swap_delay=12 duration=${probeDur};`, '',
-      ...charLines,
-      `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`, '',
-      body,
-    ].join('\n')
-    try {
-      const r = await runEngine(probe, { iterations: iterationCount })
-      const rawDps = r?.stats?.dps?.mean ?? r?.stats?.dps ?? r?.raw?.statistics?.dps?.mean
-      if (rawDps == null || rawDps === '' || !Number.isFinite(Number(rawDps)) || Number(rawDps) <= 0) return null
-      return { dps: Number(rawDps), auto, body }
-    } catch { return null }
+    if (isLong) body = wrapEnergyAwareLoop(body, longDur, { danicaOffField: offField }).scriptBody
+    const probeDur = longDur || auto.totalSec
+    const score = await evaluate(body, probeDur, iterationCount)
+    return score ? { dps: score.dps, auto, body } : null
   }
-  let best = null
-  const tried = []
-  for (const order of orders) {
-    const result = await evaluateOrder(order, ORDER_PROBE_ITERATIONS)
-    tried.push(`${order.join('→')}: ${result ? Math.round(result.dps).toLocaleString() : '失败'}`)
-    if (result) {
-      const candidate = { order, ...result }
-      orderResults.push(candidate)
+  // 先手顺序候选：多个先手角色（如米提亚长E + 达妮卡放锚）时逐一枚举先后
+  const preOrderCandidates = (modes) => {
+    const preNames = names.filter(n => {
+      const r = rots.rotationFor(n, names, { mode: modes?.[n] || null })
+      return r.pre && r.preOpen
+    })
+    if (preNames.length <= 1) return [null]
+    if (preNames.length === 2) return [[preNames[0], preNames[1]], [preNames[1], preNames[0]]]
+    const out = []
+    const perm = (arr) => {
+      if (arr.length <= 1) return [arr]
+      const res = []
+      for (let i = 0; i < arr.length; i++) {
+        const head = arr[i]
+        for (const t of perm([...arr.slice(0, i), ...arr.slice(i + 1)])) res.push([head, ...t])
+      }
+      return res
+    }
+    return perm(preNames)
+  }
+
+  const allResults = []
+  const allTried = []
+  for (const assign of assignments) {
+    const { modes, mainDps, reason } = assign
+    const offField = isDanicaOffField(modes, mainDps)
+    if (offField && names.includes('达妮卡')) {
+      warnings.push(`达妮卡：${reason} → 后台副C，E 放锚 + 心意满后切入护持之志 Q，不站场锚击`)
+    }
+    let orders = rots.enumerateOrders(names, { mainDps, modes })
+    // 达妮卡开大才给全队加攻：后台副C可首位先手（先手顺序由 preOrder 候选再比较）
+    if (orders && offField && names.includes('达妮卡')) {
+      const first = orders.filter(o => o[0] === '达妮卡')
+      if (first.length) orders = first
+    }
+    if (!orders || !orders.length) {
+      orders = [names]
+    }
+    const assignmentResults = []
+    const seen = new Set()
+    for (const preOrder of preOrderCandidates(modes)) {
+      for (const plan of buffPlans(orders, members, mainDps)) {
+        const { order } = plan
+        const result = await evaluateOrder(order, ORDER_PROBE_ITERATIONS, { modes, mainDps, offField, preOrder, plan })
+        if (quick && result) return result
+        if (result && seen.has(result.body)) continue
+        if (result) seen.add(result.body)
+        const preTxt = (plan.pre ? ' 先手' + plan.pre + 'E' : preOrder ? ` 先手${preOrder.join('→')}` : '') + (plan.open?.班尼特 ? ' 班尼特Q' : '') + (plan.open?.茜特菈莉 ? ' 茜特菈莉EQA' : '')
+        allTried.push(`${reason}${preTxt} ${order.join('→')}: ${result ? Math.round(result.dps).toLocaleString() : '失败'}`)
+        if (result) {
+          const candidate = { order, plan, modes, mainDps, offField, reason, preOrder, ...result }
+          assignmentResults.push(candidate)
+          allResults.push(candidate)
+        }
+      }
+    }
+    if (!assignmentResults.length) continue
+    // Top 2 复验，避免 20 次样本的偶然差异决定最终方案
+    const top = assignmentResults.sort((a, b) => b.dps - a.dps).slice(0, 2)
+    for (const candidate of top) {
+      const confirmed = await evaluateOrder(candidate.order, ORDER_CONFIRM_ITERATIONS, { modes, mainDps, offField, plan: candidate.plan, preOrder: candidate.preOrder })
+      if (confirmed) { candidate.dps = confirmed.dps; candidate.confirmed = true }
     }
   }
-  if (!orderResults.length) {
-    // 全排列实跑失败（如面板/动作映射问题）→ 回退默认序的拼轴结果，让后续流程报真实错误
-    const auto = rots.buildAutoRotation(names, frames)
+  if (!allResults.length) {
+    warnings.push(`排列/形态搜索全部实跑失败（试了 ${allTried.length} 个候选），回退默认序`)
+    const modes = assignments[0]?.modes || null
+    const mainDps = assignments[0]?.mainDps || null
+    const offField = isDanicaOffField(modes, mainDps)
+    const auto = rots.buildAutoRotation(names, frames, { modes, mainDps })
     if (!auto.segs.length) return null
-    warnings.push(`排列搜索全部实跑失败（试了 ${tried.length} 个候选序），回退默认序`)
     return {
       scriptBody: segsToGcsimScript(auto.segs.map(s => [s[0], s[1]]), { warnings }),
-      rotationText: formatRotationText(auto, { danicaOffField, danicaC2 }),
+      rotationText: formatRotationText(auto, { danicaOffField: offField, danicaC2 }),
       totalSec: auto.totalSec,
+      modes, mainDps, danicaOffField: offField,
     }
   }
-  // Top 2 复验，避免 20 次样本的偶然差异决定最终方案。
-  // 从首轮结果保留 top-k 候选本体，只额外复验，不重复花初筛预算。
-  const top = orderResults.sort((a, b) => b.dps - a.dps)
-  let confirmedBest = null
-  for (const candidate of top.slice(0, 2)) {
-    const confirmed = await evaluateOrder(candidate.order, ORDER_CONFIRM_ITERATIONS)
-    if (confirmed && (!confirmedBest || confirmed.dps > confirmedBest.dps)) confirmedBest = { order: candidate.order, ...confirmed }
+  // 只在「同复验预算」的结果里取最高；没复验成功的取初筛
+  const confirmed = allResults.filter(r => r.confirmed)
+  const pool = confirmed.length ? confirmed : allResults
+  const best = pool.reduce((a, b) => (b.dps > a.dps ? b : a))
+  if (best.plan.pickup) warnings.push(best.plan.pickup.name + ' 动作后尝试拾取 ' + best.plan.pickup.element + ' 晶片，增伤由模拟器判定')
+  if (assignments.length > 1) {
+    warnings.push(`双主C分配实跑（${ORDER_PROBE_ITERATIONS}→${ORDER_CONFIRM_ITERATIONS} 次）：${assignments.map(a => `${a.reason}${a.mainDps && best.mainDps === a.mainDps ? ' → ' + Math.round(best.dps).toLocaleString() + ' DPS' : ''}`).join('；')}；采用「${best.reason}」`)
   }
-  // 只比较相同复验预算的结果；复验全失败才退回首轮 top-1。
-  best = confirmedBest || top[0]
-  warnings.push(`排列搜索：${orders.length} 序初筛 ${ORDER_PROBE_ITERATIONS} 次，Top ${Math.min(2, top.length)} 复验 ${ORDER_CONFIRM_ITERATIONS} 次；最优「${best.order.join('→')}」DPS ${Math.round(best.dps).toLocaleString()}`)
-  warnings.push(...tried.map(t => `  ${t}`))
+  warnings.push(`排列搜索：${allTried.length} 个候选初筛 ${ORDER_PROBE_ITERATIONS} 次，Top ${Math.min(2, allResults.length)} 复验 ${ORDER_CONFIRM_ITERATIONS} 次；最优「${best.reason}｜${best.order.join('→')}」DPS ${Math.round(best.dps).toLocaleString()}`)
+  warnings.push(...allTried.map(t => `  ${t}`))
   return {
-    scriptBody: segsToGcsimScript(best.auto.segs.map(s => [s[0], s[1]]), { warnings }),
-    rotationText: formatRotationText(best.auto, { danicaOffField, danicaC2 }),
+    scriptBody: best.body,
+    rotationText: formatRotationText(best.auto, { danicaOffField: best.offField, danicaC2 }),
     totalSec: best.auto.totalSec,
+    modes: best.modes, mainDps: best.mainDps, danicaOffField: best.offField,
   }
+}
+
+/** 按本机同口径实跑 DPS 选出最佳候选；无效候选不会覆盖有效结果。 */
+export function chooseBestRotationCandidate (candidates) {
+  return (candidates || [])
+    .filter(c => Number.isFinite(Number(c?.dps)) && Number(c.dps) > 0)
+    .reduce((best, candidate) => !best || Number(candidate.dps) > Number(best.dps) ? candidate : best, null)
+}
+
+/** 本地脚本库：只认实际动作体；面板由当前 UID 提供。 */
+export function loadLocalRotationCandidates (names, warnings = []) {
+  const dir = path.join(PLUGIN_ROOT, 'config', 'scripts')
+  const ids = names.map(toGcsimChar)
+  if (!ids.length || ids.some(id => !id)) return []
+  let files
+  try { files = fs.readdirSync(dir, { withFileTypes: true }) } catch (err) {
+    if (err.code !== 'ENOENT') warnings.push(`本地脚本目录不可读：${err.message}`)
+    return []
+  }
+  const candidates = []
+  const seen = new Set()
+  for (const entry of files.filter(x => x.isFile()).map(x => x.name).sort()) {
+    if (!/\.txt$/i.test(entry) || /^(?:测试|KQM-)/i.test(entry)) continue
+    try {
+      const name = entry.replace(/\.txt$/i, '')
+      const raw = fs.readFileSync(path.join(dir, entry), 'utf8')
+      const body = stripGlobalLines(raw, { keepEnergy: false })
+      const code = body.replace(/"(?:\\.|[^"\\])*"|(?:#|\/\/)[^\n]*/g, ' ')
+      const actors = new Set([...code.matchAll(/(?:^|[;{}])\s*([a-z_][\w-]*)\s+(?:skill|burst|attack|charge|dash|jump|aim|low_plunge|high_plunge|walk|sprint)\b/gim)].map(m => m[1].toLowerCase()))
+      if (!body || actors.size !== ids.length || !ids.every(id => actors.has(id)) || seen.has(body)) continue
+      seen.add(body)
+      candidates.push({ source: `本地脚本 ${name}`, text: `本地手法（${name}）`, body, duration: parseScriptDuration(raw) })
+    } catch (err) { warnings.push(`跳过本地脚本 ${entry}：${err.message}`) }
+  }
+  return candidates
+}
+
+/** 本地脚本显式声明的轴长（`options ... duration=N` 或顶部 `# duration: N`），没有就 null */
+export function parseScriptDuration (raw) {
+  const s = String(raw || '')
+  const dm = /\bduration\s*=\s*([\d.]+)/i.exec(s)
+  if (dm) { const v = parseFloat(dm[1]); if (v > 0) return v }
+  const cm = /(?:^|\n)\s*#\s*duration\s*[:=]\s*([\d.]+)/i.exec(s)
+  if (cm) { const v = parseFloat(cm[1]); if (v > 0) return v }
+  return null
 }
 
 /**
@@ -521,12 +643,13 @@ async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv
 export async function runGcsimAxis ({
   calcable, rotation = null, enemyLv = 100, duration = null,
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
-  dualCaliber = false, onProgress = null,
+  dualCaliber = false, onProgress = null, useKqm = false,
 }) {
   const { lines: charLines, unsupported, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
   if (unsupported.length) {
     return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
   }
+  const evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy })
   const names = calcable.map(m => m.name)
   // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环（队内有 driver 驾驶员同样按后台）。
   const danicaOffField = names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
@@ -539,8 +662,7 @@ export async function runGcsimAxis ({
   let scriptBody = ''
   let rotationText = ''
   let autoDur = null
-  let kqmApplied = false   // KQM 手法已套用（跳过后续自动拼轴）
-  let skipWrap = false     // KQM 脚本自带 for 循环，不再包循环
+  let skipWrap = false     // 候选实跑结果直接使用，不再包循环
   if (rotation?.rawScript) {
     // 用户直接粘 gcsim 脚本（可含 fn / for / while / pick_up_crystallize 等高级语法）。
     // 只抽走 options / target 这类全局行由本函数统一重写，其余原样保留，
@@ -576,47 +698,161 @@ export async function runGcsimAxis ({
       } catch { autoDur = null }
     }
   } else {
-    // ① KQM 优先：整队精确匹配的手法直接套用（社区调好的轴 + 实测数字背书）。
-    //    静默尝试：网络不通/无匹配/实跑失败都回退到自动拼轴，不阻塞。
-    if (!rotation && names.length >= 2) {
+    // 本地优先：自动拼轴与本地整队脚本同口径实跑比较；KQM 仅在显式开启时作为额外候选。
+    const frames = await loadFrames()
+    const consMap = Object.fromEntries(calcable.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
+    const auto = await buildAutoBest(names, frames, charLines, { evaluate, warnings, enemyLv, duration, danicaC2, consMap, members: calcable, startEnergy, ignoreBurstEnergy })
+    if (!auto) return { ok: false, reason: '无法拼出手法' }
+    const danicaOffField = auto.danicaOffField ?? names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
+    const candidates = []
+    const compareIterations = Math.max(20, Math.min(100, Number(iterations) || 30))
+    const evaluateCandidate = (body, seconds, count = compareIterations, ...rest) => evaluate(body, seconds, count, ...rest)
+
+    const localCandidates = loadLocalRotationCandidates(names, warnings)
+    let hits = []
+    if (useKqm && names.length >= 2) {
       try {
         const kqm = await import('./kqm-search.js')
-        const hits = await kqm.searchKqmRotations(names.map(n => toGcsimChar(n)).filter(Boolean), { limit: 50 })
-        // 逐条实跑校验（KQM 脚本可能依赖特定命座/武器，跑不通就试下一条，最多 3 条）
-        for (const h of hits.slice(0, 3)) {
-          const body = extractRotationBody(h.config)
-          if (!body) continue
-          // probe 必须带角色声明段（KQM body 被剥掉了 char/add 行，单独发会
-          // 因角色未定义而解析失败）—— 用本队面板的 charLines 拼成完整脚本
-          const probeScript = ['target lvl=100 resist=0.1 pos=0,2.4 radius=2;', ...charLines, rewriteOptions(body, { iterations: 1, workers: 1 })].join('\n')
-          const probe = await runEngine(probeScript, { iterations: 1 })
-          if (!probe.error) {
-            scriptBody = body
-            rotationText = `KQM 手法（${h.id.slice(0, 14)}）：${h.description.slice(0, 60)}`
-            // KQM 脚本自带 for 循环轮数；轴长取 KQM 实测时长，保证跑满
-            autoDur = h.duration > 0 ? h.duration : null
-            skipWrap = true
-            warnings.push(`已套用 KQM 手法 ${h.id.slice(0, 20)}（KQM 基准 ${Math.round(h.total).toLocaleString()} / ${Math.round(h.dps).toLocaleString()} DPS）`)
-            kqmApplied = true
-            break
-          }
-          warnings.push(`KQM ${h.id.slice(0, 14)} 实跑失败，试下一条`)
-        }
+        hits = await kqm.searchKqmRotations(names.map(n => toGcsimChar(n)).filter(Boolean), { limit: 50 })
       } catch (err) {
-        warnings.push(`KQM 检索不可用（${err.message.slice(0, 60)}），回退自动拼轴`)
+        warnings.push(`KQM 检索不可用（${String(err.message || err).slice(0, 60)}），继续使用本地候选`)
       }
     }
-    // ② 自动排轴：按角色默认手法 + 排列搜索挑最优出场序（KQM 已套用时跳过）
-    if (!kqmApplied) {
-      const frames = await loadFrames()
-    const auto = await buildAutoBest(names, frames, charLines, { warnings, enemyLv, duration, danicaC2 })
-      if (!auto) return { ok: false, reason: '无法拼出手法' }
-      scriptBody = auto.scriptBody
-      rotationText = auto.rotationText
-      autoDur = auto.totalSec
+    const validHits = hits.slice(0, 3).filter(h => extractRotationBody(h.config))
+    // ⚠️ duration 可能是 null（未指定，用候选里最长的轴）或 0（显式要求「一轮」）。
+    // 不能用 Number(duration) === 0 判断：Number(null) 也是 0，会把 null 误当一轮，
+    // 导致本地脚本被截到 auto.totalSec（17.5s），120s 脚本只跑第一段。
+    const commonDuration = Number(duration) > 0
+      ? Number(duration)
+      : (duration === 0 ? auto.totalSec : (Math.max(Number(auto.totalSec) || 0, ...localCandidates.map(c => Number(c.duration) || 0), ...validHits.map(h => Number(h.duration) || 0)) || null))
+
+    // 角色机制模板：按角色自身状态/命座/武器在 gcsim 里分支，不绑定成型队伍
+    let templateCandidates = []
+    try {
+      const tpl = await import('./rotation-templates.js')
+      templateCandidates = tpl.buildTemplateCandidates({ names, durationSec: commonDuration || auto.totalSec, actionToGcsim })
+    } catch (err) {
+      warnings.push(`角色模板生成失败：${String(err.message || err).slice(0, 60)}`)
+    }
+
+    let autoBody = auto.scriptBody
+    const autoDuration = commonDuration || auto.totalSec
+    if (commonDuration > auto.totalSec * 1.5 && !/^\s*(for|while)\b/m.test(autoBody)) {
+      autoBody = wrapEnergyAwareLoop(autoBody, commonDuration, { danicaOffField }).scriptBody
+    }
+    const autoResult = await evaluateCandidate(autoBody, autoDuration)
+    if (autoResult) candidates.push({ ...autoResult, source: '自动排轴', text: auto.rotationText })
+    else warnings.push(`自动排轴候选实跑失败（${compareIterations} 次），保留可用候选继续比较`)
+
+    for (const local of localCandidates) {
+      const body = /^\s*active\s+/m.test(local.body) ? local.body : `active ${charMap[names[0]] || toGcsimChar(names[0])};\n${local.body}`
+      const result = await evaluateCandidate(body, commonDuration || auto.totalSec)
+      if (result) candidates.push({ ...result, source: local.source, text: local.text })
+      else warnings.push(`${local.source} 实跑失败，跳过该候选`)
+    }
+
+    for (const tplCand of templateCandidates) {
+      const result = await evaluateCandidate(tplCand.body, commonDuration || auto.totalSec)
+      if (result) candidates.push({ ...result, source: tplCand.source, text: tplCand.text })
+      else warnings.push(`${tplCand.source} 实跑失败，跳过该候选`)
+    }
+
+    for (const h of validHits) {
+      const body = extractRotationBody(h.config, { keepEnergy: false })
+      const result = await evaluateCandidate(body, commonDuration || auto.totalSec)
+      if (result) {
+        candidates.push({
+          ...result,
+          source: `KQM ${String(h.id || '').slice(0, 14)}`,
+          text: `KQM 手法（${String(h.id || '').slice(0, 14)}）：${String(h.description || '').slice(0, 60)}`,
+          id: h.id,
+          benchmarkDps: Number(h.dps) || 0,
+        })
+      } else {
+        warnings.push(`KQM ${String(h.id || '').slice(0, 14)} 实跑失败，跳过该候选`)
+      }
+    }
+
+    if (duration !== 0 && autoDuration >= 60) {
+      const plans = lunarPlans(names, autoDuration, consMap)
+      const trials = []
+      for (const plan of plans) {
+        const r = await evaluateCandidate(plan.body, autoDuration, 20)
+        if (r) trials.push({ ...plan, ...r })
+      }
+      for (const plan of trials.sort((a, b) => b.dps - a.dps).slice(0, 2)) {
+        const r = await evaluateCandidate(plan.body, autoDuration, compareIterations)
+        if (r) candidates.push({ ...plan, ...r })
+      }
+      if (plans.length) warnings.push(plans[0].source + '专项手法有效 ' + trials.length + '/' + plans.length)
+    }
+    if (names.includes('梦见月瑞希') && duration !== 0 && autoDuration >= 60) {
+      const { dreamPlans } = await import('./rotation-templates.js')
+      const scored = []
+      const seen = new Set()
+      const probe = async plan => {
+        if (seen.has(plan.body)) return
+        const r = await evaluateCandidate(plan.body, autoDuration, 20)
+        if (r) { seen.add(plan.body); scored.push({ ...plan, ...r }) }
+      }
+      const plans = dreamPlans(names, autoDuration, actionToGcsim)
+      for (const plan of plans) await probe(plan)
+      const valid = scored.length
+      const rank = (a,b) => b.dps - a.dps
+      const top = new Set(scored.sort(rank).slice(0, 4).map(p => p.order.join('/')))
+      const deep = iterations >= 200
+      const variants = [[6,true],[8,true],[9,true],[10,false],[6,false],[8,false],[9,false]]
+      for (const [seconds, useQ] of variants) {
+        for (const p of dreamPlans(names, autoDuration, actionToGcsim, seconds, useQ)) {
+          if (deep || (seconds === 9 && !useQ) || top.has(p.order.join('/'))) await probe(p)
+        }
+      }
+      for (const p of scored.sort(rank).slice(0, deep ? 6 : 3)) {
+        const result = await evaluateCandidate(p.body, autoDuration, compareIterations)
+        if (result) candidates.push({ ...p, ...result })
+      }
+      if (plans.length) warnings.push('梦浮留场顺序有效 ' + valid + '/' + plans.length + '，含时长和Q变体 ' + scored.length)
+    }
+    // 固定同一面板，分别比较每个可站场角色；不按命座预先淘汰其他主C。
+    if (duration !== 0 && autoDuration >= 60 && names.length === 4 && names.every(n => starPool.includes(n))) {
+      for (const main of drivers(calcable)) {
+        const trials = []
+        const fieldIndex = needsField(main) ? names.indexOf(main) : -1
+        for (const plan of starPlans(calcable, main, autoDuration, wrapEnergyAwareLoop)) {
+          const r = await evaluateCandidate(plan.body, autoDuration, 10, false, fieldIndex)
+          if (r) trials.push({ ...plan, ...r })
+        }
+        for (const plan of trials.sort((a,b) => b.dps - a.dps).slice(0, 2)) {
+          const r = await evaluateCandidate(plan.body, autoDuration, compareIterations, false, fieldIndex)
+          if (r) candidates.push({ ...plan, ...r, source: '星反应分支 ' + main })
+        }
+        warnings.push(main + '站场有效候选 ' + trials.length + (fieldIndex >= 0 ? '（要求本人星超导伤害）' : ''))
+      }
+    }
+    let best = chooseBestRotationCandidate(candidates)
+    const baseline = best
+    if (isMeltTeam(names) && autoDuration > 0 && duration !== 0) {
+      const pickup = Number(calcable.find(m => m.name === '希诺宁')?.sets?.['悠古的磐岩']) >= 4
+      best = await searchMelt({ duration: autoDuration, pickup, original: baseline, evaluate: evaluateCandidate, iterations, warnings })
+    }
+    if (!best) return { ok: false, reason: '自动排轴与其他候选均未能实跑' }
+    if (duration !== 0 && autoDuration >= 60 && iterations >= 20) {
+      const { refineTiming } = await import('./timing-search.js')
+      const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
+      best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, isMeltTeam(names) ? Math.max(100, Math.min(500, iterations)) : 100)
+    }
+    scriptBody = best.body
+    rotationText = best.text
+    autoDur = best.duration || auto.totalSec
+    skipWrap = true   // 候选已是完整动作体（含循环），不再二次包裹
+    if (baseline !== best) {
+      warnings.push(`最终采用 ${best.source}（复验 ${Math.round(best.dps)} DPS）`)
+    } else if (candidates.length > 1) {
+      warnings.push(`候选实跑（${compareIterations} 次，同一面板/轴长）：${candidates.map(c => `${c.source} ${Math.round(c.dps).toLocaleString()} DPS`).join('；')}；采用 ${best.source}`)
+    } else {
+      warnings.push(`候选实跑：采用 ${best.source}（${Math.round(best.dps).toLocaleString()} DPS）`)
     }
   }
-
   // ── 完整脚本 ──
   // target 必须带 pos + radius：玛薇卡的「燔天之火」重击是冲刺冲撞，
   // 只打自己周围一小圈；不指定目标位置时它落在默认点之外，会直接报
@@ -647,7 +883,7 @@ export async function runGcsimAxis ({
   //   ③ 脚本体内已经出现 `for let i` / `while`
   const bodyHasLoop = /^\s*(for|while)\b/m.test(scriptBody)
   skipWrap = skipWrap || !!rotation?.rawScript || bodyHasLoop
-  const useDur = duration ?? autoDur
+  const useDur = duration > 0 ? duration : autoDur
   if (useDur && useDur > 0 && scriptBody && !skipWrap) {
     const oneLoop = autoDur || null
     if (oneLoop && oneLoop > 0 && useDur > oneLoop * 1.5) {
@@ -664,70 +900,42 @@ export async function runGcsimAxis ({
     energyLine, '',
     scriptBody,
   ].filter(s => s !== null && s !== undefined).join('\n')
-  const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress }
+  const auditLunar = names.some(n => ['奈芙尔', '兹白', '菲林斯'].includes(n))
+  const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress, sample: auditLunar || isMeltTeam(names) }
 
   // ── 跑模拟 ──
-  let primary = null    // 主口径（iterations>1 时为聚合统计）
-  let crit = null       // 全暴击口径（dualCaliber 时）
-  let elapsedMs = 0
-  let simFailed = 0
-
-  if (iterations > 1) {
-    if (dualCaliber) {
-      const dual = await runDualCaliber({ script, iterations, ...opts })
-      if (dual.error) return { ok: false, reason: dual.error, script, warnings }
-      primary = { stats: dual.expect.stats, result: dual.expect.result }
-      crit = { stats: dual.fullCrit.stats, result: dual.fullCrit.result }
-      elapsedMs = dual.elapsedMs
-      simFailed = (dual.expect.failedIterations || 0) + (dual.fullCrit.failedIterations || 0)
-      if (dual.warnings?.length) warnings.push(...dual.warnings)
-    } else {
-      const r = await runIterations({ script, iterations, ...opts })
-      if (r.error) return { ok: false, reason: r.error, script, warnings }
-      primary = { stats: r.stats, result: r.result }
-      elapsedMs = r.elapsedMs
-      simFailed = r.failedIterations || 0
-      if (r.warnings?.length) warnings.push(...r.warnings)
-    }
-  } else {
-    const r = await runSim({ script, ...opts })
-    if (r.error) return { ok: false, reason: r.error, script, warnings }
-    primary = { single: r }
+  // 引擎一次迭代也会返回完整的统计表，始终按相同的角色索引处理。
+  const simResult = await (dualCaliber ? runDualCaliber : runIterations)({ script, iterations, ...opts })
+  if (simResult.error) return { ok: false, reason: simResult.error, script, warnings }
+  const primary = simResult.expect || simResult
+  const crit = simResult.fullCrit
+  const elapsedMs = simResult.elapsedMs
+  const simFailed = (primary.failedIterations || 0) + (crit?.failedIterations || 0)
+  if (simResult.warnings?.length) warnings.push(...simResult.warnings)
+  const st = primary.stats
+  const td = st?.total_damage
+  const totalMean = td?.mean
+  const dpsMean = st?.dps?.mean
+  const durationSec = st?.duration?.mean ?? useDur
+  if (!Number.isFinite(totalMean) || !Number.isFinite(dpsMean) || !(durationSec > 0)) {
+    return { ok: false, reason: '模拟器未返回有效的总伤、DPS 或时长', script, warnings }
   }
-
-  // ── 归一化输出 ──
-  const st = primary.stats || null
-  const single = primary.single || null
-  const td = st?.total_damage || null
-  const dpsS = st?.dps || null
-
-  const totalMean = td?.mean ?? single?.totalDamage ?? 0
-  const dpsMean = dpsS?.mean ?? single?.dps ?? 0
-  const durationSec = st?.duration?.mean ?? single?.durationSec ?? useDur ?? 0
-
-  // 角色分布（聚合给 character_dps；单次给 byCharacter）
   const members = names.map((n, i) => {
-    let v = 0
-    if (st?.character_dps) v = (st.character_dps[i]?.mean ?? 0) * durationSec
-    else if (single?.byCharacter) v = single.byCharacter[i] || 0
-    return { name: n, gcsimName: charMap[n], total: v, share: 0 }
+    const total = (st.character_dps?.[i]?.mean ?? 0) * durationSec
+    return { name: n, gcsimName: charMap[n], total, share: 0 }
   })
   const mTotal = members.reduce((s, m) => s + m.total, 0)
   for (const m of members) m.share = mTotal > 0 ? m.total / mTotal : 0
 
-  // 招式来源（聚合给 source_dps；单次给 byAbility）
-  let topSources = []
-  if (st?.source_dps) {
-    const agg = {}
-    for (const ch of st.source_dps) {
-      for (const [k, v] of Object.entries(ch.sources || {})) {
-        agg[k] = (agg[k] || 0) + ((typeof v === 'object' ? v.mean : v) || 0) * durationSec
-      }
+  // 同名招式按伤害合并，并将每秒数值还原为轴内总伤。
+  const agg = Object.create(null)
+  for (const ch of st.source_dps || []) {
+    for (const [key, value] of Object.entries(ch?.sources || {})) {
+      const dps = typeof value === 'number' ? value : value?.mean
+      if (Number.isFinite(dps)) agg[key] = (agg[key] || 0) + dps * durationSec
     }
-    topSources = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10)
-  } else if (single?.byAbility) {
-    topSources = Object.entries(single.byAbility).sort((a, b) => b[1] - a[1]).slice(0, 10)
   }
+  const topSources = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10)
 
   // 每角色招式明细（期望口径）：
   //   source_dps × 轴长 = 该招式的期望总伤；source_damage_instances = 该招式命中次数
@@ -761,16 +969,22 @@ export async function runGcsimAxis ({
   // 单次取样（只跑一次 sample）：同时用于 极星辉域层数 与 最强一击。
   // 之前这里调了 sample() + damageLogs() + maxHitOf() 共 3 次取样（后两个内部各调一次 sample），
   // 逐击伤害 UI 已删 → 只留 stellar / maxHit 需要的日志，合并成一次取样。
+  let melt = null
   let stellar = null
   let maxHit = null
+  let lunarBuffs = []
   try {
-    const sim = await getGcsim()
-    if (sim?.sample) {
-      const sampleScript = rewriteOptions(script, { iterations: 1, workers: 1, duration: useDur })
-      const raw = sim.sample(sampleScript, 1)
+    // 原生后端返回的本次取样优先，避免用另一个版本的 WASM 解释增益。
+    const sim = primary.sampleLogs ? null : await getGcsim()
+    if (primary.sampleLogs || sim?.sample) {
+      const sampleScript = rewriteOptions(applyStartEnergy(script, startEnergy), { iterations: 1, workers: 1, duration: useDur, ignoreBurstEnergy })
+      const raw = primary.sampleLogs ? { logs: primary.sampleLogs } : sim.sample(sampleScript, 1)
       if (!raw?.error && raw.logs) {
-        // 极星辉域层数：gcsim 把层数记在 Flags.Custom，不进日志，
-        // 这里按源码规则（4s 结算 / 0.1s ICD / 上限12）从冰雷附着时间重放
+        if (auditLunar) lunarBuffs = lunarBuffAudit(raw.logs, names)
+        if (isMeltTeam(names)) {
+          melt = meltSample(raw.logs, useDur)
+          warnings.push('最终轴单次样本：Q融化 ' + melt.qMelt + '/' + melt.bursts + '，摩托重击融化 ' + melt.caMelt + '/' + melt.charges + '，末尾无伤害 ' + melt.tail.toFixed(2) + 's')
+        }
         const st = simulatePolestarStacks(raw.logs)
         if (st.samples > 0) {
           stellar = {
@@ -778,7 +992,7 @@ export async function runGcsimAxis ({
             avg: Number(st.avg.toFixed(2)),
             samples: st.samples,
             mult: stacksToMult(st.max),
-            multAvg: stacksToMult(st.avg),
+            multAvg: st.multAvg,
           }
         }
         // 最强一击：从同一次取样日志里找最大单击伤害
@@ -851,6 +1065,8 @@ export async function runGcsimAxis ({
   const out = {
     ok: true,
     engine: 'gcsim',
+    melt, lunarBuffs, searchStats: evaluate.stats,
+    rotationBody: scriptBody,
     total: totalMean,
     dps: dpsMean,
     durationSec,
@@ -868,7 +1084,7 @@ export async function runGcsimAxis ({
     elapsedMs,
     failedIterations: simFailed, // 未计入统计的迭代数（aggregate 失败）
     warnings,                    // 降级/失败信息（动作映射缺失、聚合失败等）
-    actionCounts: single?.actionCounts || null,
+    actionCounts: st.action_counts || null,
     stats: st || null,
     // 分布（iterations > 1 时）
     // total_damage 是 DescriptiveStats，只有 min/max/mean/sd（result.pb.go:813-821），

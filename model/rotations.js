@@ -51,6 +51,25 @@ export const ROLE_TIEBREAK = {
   迪希雅: 45, 欧洛伦: 46,
 }
 
+/** 带治疗/回血的角色：芙宁娜在有他们的队伍里要排在他们前面开 Q 叠气氛值 */
+export const HEALERS = new Set([
+  '芭芭拉', '七七', '琴', '迪奥娜', '白术', '夏洛蒂', '希格雯', '多莉', '早柚', '瑶瑶',
+  '雅珂达', '梦见月瑞希', '沃雅妮莎', '米卡', '莉奈娅', '久岐忍', '珊瑚宫心海',
+])
+
+/** 锁面板技能角色：Q/E 在释放瞬间快照，必须排在辅助上完 buff 之后 */
+export const SNAPSHOT_CHARS = new Set([
+  '香菱', '行秋', '北斗', '甘雨', '菲谢尔', '罗莎莉亚', '凯亚', '重云', '阿贝多', '迪希雅', '千织', '爱可菲',
+])
+
+export function isHealer (charName) {
+  return HEALERS.has(charName)
+}
+
+export function isSnapshotChar (charName) {
+  return SNAPSHOT_CHARS.has(charName)
+}
+
 /**
  * 角色默认手法。
  * open/loop 用动作名（E/Q/重击/普攻），逗号分隔。
@@ -219,6 +238,53 @@ export const CHAR_ROTATIONS = {
   绮良良: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'E 草盾 12 秒；六命护盾期间全队 12% 元素增伤' },
 }
 
+/**
+ * 双形态角色：同一角色在不同队伍里可以当主C或辅助，动作逻辑完全不同。
+ * 由 flexibleDpsAssignments 按「是否主C / 命座高低 / 实跑伤害」决定用哪一套。
+ */
+export const CHAR_MODES = {
+  米提亚: {
+    dps: {
+      role: 'dps', starReaction: true, pre: true, preOpen: 'E长按[hold=1]', open: '重击,Q,重击', loop: '', burst: 'none', hold: 12,
+      note: '主C：先手长按 E 开过载炉心 → 队友上 buff 攒信标 → 入场重击（递变聚爆）→ Q 补 3 信标 → 重击',
+    },
+    support: {
+      role: 'sub', starReaction: true, pre: false, open: 'E短按[hold=0],Q', loop: '', burst: 'none', hold: 25,
+      note: '辅助：点按 E 放稳态炉心（后台每 1.5 秒挂雷 + 每枚信标给全队 30 精通）→ Q 补信标/伤害，不打站场重击',
+    },
+  },
+  达妮卡: {
+    dps: {
+      role: 'dps', starReaction: true, open: 'E,Q', loop: '普攻', burst: 'start', hold: 25,
+      note: '主C：站场锚击（普攻）叠心意 → 荡除之志（Cleaner）→ Q → 继续荡除；锚点 25 秒',
+    },
+    support: {
+      role: 'sub', starReaction: true, pre: true, preOpen: 'E', open: 'Q', loop: '', burst: 'start', hold: 25,
+      note: '辅助：先手 E 放锚点，不站场；等队友触发锚点协同把心意攒满，下次切入护持之志再 Q 给全队加攻',
+    },
+  },
+  安娜丝塔夏: {
+    dps: {
+      role: 'dps', starReaction: true, open: 'E长按[hold=1],普攻×5,Q,普攻×5,E×3', loop: '', burst: 'none', hold: 0,
+      note: '主C：长按 E 进入荣耀→普攻×5→Q（永夜将明）→普攻×5→裁灭×3',
+    },
+    support: {
+      role: 'sub', starReaction: true, open: 'E,Q', loop: '', burst: 'start', hold: 20,
+      note: '辅助：点按 E 放王冠（后台 20 秒 + 全队暴伤）→ Q 开星辉增伤领域，不站场',
+    },
+  },
+  雷电将军: {
+    dps: {
+      role: 'dps', pre: true, preOpen: 'E', open: 'E', loop: '普攻,普攻,普攻,普攻,重击,普攻,普攻,普攻', burst: 'start', hold: 7,
+      note: '主C：先手 E 挂雷 → Q 梦想一心 7 秒 4A重3A',
+    },
+    support: {
+      role: 'sub', pre: true, preOpen: 'E', open: 'E', loop: '', burst: 'none', hold: 25,
+      note: '辅助：先手 E 挂雷（25 秒全队 Q 增伤 + 协同攻击），不站场',
+    },
+  },
+}
+
 /** 通用兜底手法（未收录角色） */
 export const GENERIC_ROTATION = { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 10, note: '通用：E 接 Q' }
 
@@ -242,12 +308,63 @@ export function isStarReactionTeam (teamNames) {
  * 传入团队名列表时支持按队伍条件调整（如星反应队里砂糖只 E 不开 Q）。
  */
 export function rotationOf (charName, teamNames = null) {
+  return rotationFor(charName, teamNames)
+}
+
+/**
+ * 按队伍/形态取角色手法。mode='dps'|'support' 时优先用 CHAR_MODES 的形态覆盖；
+ * 星反应队里砂糖这类「纯增伤大招」自动改为只 E（skipBurstInStarTeam）。
+ */
+export function rotationFor (charName, teamNames = null, { mode = null } = {}) {
   const base = CHAR_ROTATIONS[charName] || GENERIC_ROTATION
-  if (teamNames && base.skipBurstInStarTeam && isStarReactionTeam(teamNames)) {
-    const open = String(base.open || '').split(/[,，+]/).map(a => a.trim()).filter(a => a && !/^Q$/i.test(a)).join(',')
-    return { ...base, open, burst: 'none' }
+  const modeDef = mode && CHAR_MODES[charName]?.[mode]
+  const merged = modeDef ? { ...base, ...modeDef } : base
+  if (teamNames && merged.skipBurstInStarTeam && isStarReactionTeam(teamNames)) {
+    const open = String(merged.open || '').split(/[,，+]/).map(a => a.trim()).filter(a => a && !/^Q$/i.test(a)).join(',')
+    return { ...merged, open, burst: 'none' }
   }
-  return base
+  return merged
+}
+
+/**
+ * 决定队伍里「谁当主C、谁转辅助」的候选分配。
+ *
+ * 规则：
+ *   ① 双形态角色（CHAR_MODES）既能当主C也能当辅助；
+ *   ② 队伍已有固定主C（非双形态的 role=dps）时，双形态角色自动转辅助；
+ *   ③ 没有固定主C、有多个双形态主C候选时：优先命座高的当主C，其余转辅助；
+ *   ④ 命座相同：每个候选主C各生成一份分配，由上层实跑比较队伍 DPS 取最高。
+ *
+ * @returns {Array<{modes: Object, mainDps: string|null, reason: string}>}
+ */
+export function flexibleDpsAssignments (teamNames, { consMap = {} } = {}) {
+  const names = [...(teamNames || [])]
+  const flex = names.filter(n => CHAR_MODES[n]?.dps)
+  const hasSupport = n => !!CHAR_MODES[n]?.support
+  if (!flex.length) return [{ modes: {}, mainDps: effectiveDpsOf(names), reason: '默认定位' }]
+  const fixedDps = names.filter(n => roleOf(n) === 'dps' && !CHAR_MODES[n])
+  if (fixedDps.length) {
+    const modes = {}
+    for (const n of flex) if (hasSupport(n)) modes[n] = 'support'
+    return [{ modes, mainDps: fixedDps[0], reason: `固定主C ${fixedDps[0]}；${flex.join('/')} 转辅助` }]
+  }
+  if (flex.length === 1) {
+    const n = flex[0]
+    return [{ modes: { [n]: 'dps' }, mainDps: n, reason: `${n} 主C` }]
+  }
+  const consOf = n => Math.max(0, Number(consMap[n]) || 0)
+  const maxCons = Math.max(...flex.map(consOf))
+  const top = flex.filter(n => consOf(n) === maxCons)
+  const build = (main) => {
+    const modes = {}
+    for (const n of flex) modes[n] = n === main ? 'dps' : (hasSupport(n) ? 'support' : 'dps')
+    return { modes, mainDps: main }
+  }
+  if (top.length === 1) {
+    const main = top[0]
+    return [{ ...build(main), reason: `命座优先：${main} C${maxCons} 主C，其余双形态转辅助` }]
+  }
+  return top.map(main => ({ ...build(main), reason: `命座相同（C${maxCons}）：比较 ${main} 主C 与其他候选主C` }))
 }
 
 /** 角色的定位（用于排轴顺序） */
@@ -325,7 +442,7 @@ export function actionDuration (frames, charName, action, fallback = FALLBACK_AC
   return val >= MIN_ACTION_SEC ? val : fallback
 }
 
-export default { CHAR_ROTATIONS, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, rotationOf, roleOf, effectiveDpsOf, isEffectiveDps, isStarReactionTeam, actionDuration, buildAutoRotation, enumerateOrders }
+export default { CHAR_ROTATIONS, CHAR_MODES, GENERIC_ROTATION, ROLE_ORDER, ROLE_TIEBREAK, HEALERS, SNAPSHOT_CHARS, rotationOf, rotationFor, flexibleDpsAssignments, isHealer, isSnapshotChar, roleOf, effectiveDpsOf, isEffectiveDps, isStarReactionTeam, actionDuration, buildAutoRotation, enumerateOrders }
 
 /* ============================ 自动拼轴 ============================ */
 
@@ -344,32 +461,50 @@ function splitActions (s) {
  * @returns {string[][] | null} 候选出场序数组（每个元素是完整 teamNames 排列），
  *          首个元素保证是启发式默认序，失败时上层可直接用它兜底。
  */
-export function enumerateOrders (teamNames) {
+export function enumerateOrders (teamNames, { mainDps = null, modes = null } = {}) {
   const names = [...teamNames]
-  const realDps = names.filter(n => roleOf(n) === 'dps')
-  // 真主C 多于 1 个时无法判定谁是主C → 不搜索（沿用旧行为）；0 个时看是否有兜底驾驶员
-  if (realDps.length > 1) return null
-  const dpsName = realDps.length === 1 ? realDps[0] : effectiveDpsOf(names)
-  // 没有识别出主C → 不搜索
+  const rotOf = n => rotationFor(n, teamNames, { mode: modes?.[n] || null })
+  const roleOfT = n => rotOf(n).role || 'sub'
+  const realDps = names.filter(n => roleOfT(n) === 'dps')
+  // 没有形态分配时，多主C沿用旧行为不搜索；有 mainDps 时只固定该主C
+  if (!mainDps && realDps.length > 1) return null
+  const dpsName = mainDps || (realDps.length === 1 ? realDps[0] : effectiveDpsOf(names))
   if (!dpsName) return null
-  const dpsIdx = [names.indexOf(dpsName)]
-  const rest = names.filter((_, i) => i !== dpsIdx[0])
-  const out = []
-  // 首个候选 = 启发式默认序（sort 稳定可复现），失败时直接用
-  const defaultOrder = names.slice().sort((a, b) => {
-    const ra = a === dpsName && roleOf(a) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(a)] ?? 2)
-    const rb = b === dpsName && roleOf(b) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(b)] ?? 2)
+  const rest = names.filter(n => n !== dpsName)
+
+  // 约束检查：香菱/行秋等锁面板角色必须排在所有辅助之后；芙宁娜必须在治疗之前开 Q
+  const supportNames = names.filter(n => roleOfT(n) === 'support')
+  const validOrder = (order) => {
+    const pos = new Map(order.map((n, i) => [n, i]))
+    if (names.includes('芙宁娜')) {
+      const fp = pos.get('芙宁娜')
+      for (const n of names) if (isHealer(n) && pos.get(n) < fp) return false
+    }
+    for (const n of names) {
+      if (!isSnapshotChar(n)) continue
+      const p = pos.get(n)
+      for (const s of supportNames) if (s !== n && pos.get(s) > p) return false
+    }
+    return true
+  }
+  const sortOrder = (arr) => arr.slice().sort((a, b) => {
+    if (a === '芙宁娜' && isHealer(b)) return -1
+    if (b === '芙宁娜' && isHealer(a)) return 1
+    if (isSnapshotChar(a) && roleOfT(b) === 'support') return 1
+    if (isSnapshotChar(b) && roleOfT(a) === 'support') return -1
+    const ra = a === dpsName && roleOfT(a) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOfT(a)] ?? 2)
+    const rb = b === dpsName && roleOfT(b) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOfT(b)] ?? 2)
     if (ra !== rb) return ra - rb
     const ta = ROLE_TIEBREAK[a]
     const tb = ROLE_TIEBREAK[b]
     if (ta != null || tb != null) return (ta ?? 99) - (tb ?? 99)
-    const ha = Number(rotationOf(a).hold) || 0
-    const hb = Number(rotationOf(b).hold) || 0
+    const ha = Number(rotOf(a).hold) || 0
+    const hb = Number(rotOf(b).hold) || 0
     if (ha !== hb) return hb - ha
     return String(a).localeCompare(String(b), 'zh')
   })
-  out.push(defaultOrder)
-  // 其余 = 非主C 的全排列 × 主C 固定末位
+  const defaultOrder = sortOrder(names)
+  const out = [defaultOrder]
   const perm = (arr) => {
     if (arr.length <= 1) return [arr]
     const res = []
@@ -380,12 +515,11 @@ export function enumerateOrders (teamNames) {
     }
     return res
   }
-  for (const p of perm(rest)) out.push([...p, names[dpsIdx[0]]])
-  // 去重（默认序可能恰好也在全排列里）
+  for (const p of perm(rest)) out.push([...p, dpsName])
   const seen = new Set()
   return out.filter(o => {
     const k = o.join('|')
-    if (seen.has(k)) return false
+    if (seen.has(k) || !validOrder(o)) return false
     seen.add(k)
     return true
   })
@@ -417,18 +551,29 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   const mainLoopTimes = opts.mainLoopTimes ?? 6
   const maxDuration = opts.maxDuration ?? 30
   const notes = []
-  // 团队感知的手法：星反应队里砂糖这类「纯增伤大招」自动改为只 E（见 rotationOf）
-  const rot = (n) => rotationOf(n, teamNames)
+  const modes = opts.modes || null
+  // 形态 + 团队感知的手法（星反应队砂糖只 E、双形态角色按分配走 dps/support）
+  const rot = (n) => {
+    const r = rotationFor(n, teamNames, { mode: modes?.[n] || null })
+    const open = opts.plan?.open?.[n]
+    if (!open) return r
+    return { ...r, open, burst: 'none', pre: opts.plan.pre === n, preOpen: 'E' }
+  }
 
   // 排列搜索（自动排手法）：外部指定角色出场序（如全排列枚举后的胜者），
   // 直接按给定顺序拼轴 —— 手法内容（每个角色的 open/loop/Q）不变，只变位置。
-  const effDps = effectiveDpsOf(teamNames)
+  const effDps = opts.mainDps || effectiveDpsOf(teamNames)
   const ordered = Array.isArray(opts.order) && opts.order.length === teamNames.length
     ? [...opts.order]
     : [...teamNames].sort((a, b) => {
+      // 芙宁娜必须在治疗之前开 Q 叠气氛值；锁面板角色在辅助上完 buff 之后
+      if (a === '芙宁娜' && isHealer(b)) return -1
+      if (b === '芙宁娜' && isHealer(a)) return 1
+      if (isSnapshotChar(a) && rot(b).role === 'support') return 1
+      if (isSnapshotChar(b) && rot(a).role === 'support') return -1
       // 队内无主 C 时，兜底驾驶员（driver）按主 C 排最后（同样最后站场输出）
-      const ra = a === effDps && roleOf(a) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(a)] ?? 2)
-      const rb = b === effDps && roleOf(b) !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[roleOf(b)] ?? 2)
+      const ra = a === effDps && rot(a).role !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[rot(a).role] ?? 2)
+      const rb = b === effDps && rot(b).role !== 'dps' ? ROLE_ORDER.dps : (ROLE_ORDER[rot(b).role] ?? 2)
       if (ra !== rb) return ra - rb
       // 同 role：显式 order 优先，其次 hold 长的先上（后台技能覆盖更久），
       // 最后按名字兜底，保证「同队伍不同输入顺序」结果完全一致
@@ -440,6 +585,16 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
       if (ha !== hb) return hb - ha
       return String(a).localeCompare(String(b), 'zh')
     })
+  // 「先手动作」角色（pre/preOpen）单独排在最前：可选顺序由 opts.preOrder 指定，
+  // 这样多个先手角色（如米提亚长E + 达妮卡放锚）可以枚举先后，实跑比较伤害。
+  // 注意：达妮卡作为后台辅助时要求 E 先手放锚（首位），否则贴不上锚点。
+  const preNames = ordered.filter(n => { const r = rot(n); return r.pre && r.preOpen })
+  const preOrdered = Array.isArray(opts.preOrder)
+    ? [...preNames].sort((a, b) => {
+      const ia = opts.preOrder.indexOf(a); const ib = opts.preOrder.indexOf(b)
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
+    })
+    : [...preNames]
 
   const segs = []
   const timeline = []
@@ -463,7 +618,8 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   // ── 阶段 0：先手动作（pre）──
   // 在所有人之前放「覆盖整场的脱手技能」（如雷神 E：25 秒全队 Q 增伤 + 挂雷协同）。
   // 必须在主循环之前统一处理，否则会按 role 排序排到最后就没意义了。
-  for (const name of ordered) {
+  // preOrdered 决定多个先手角色的先后（如米提亚长E vs 达妮卡放锚），由上层枚举比较。
+  for (const name of preOrdered) {
     const r = rot(name)
     if (!r.pre || !r.preOpen) continue
     for (const a of splitActions(r.preOpen)) {
@@ -487,7 +643,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
     if (burstAtStart && !openHasQ) {
       if (!push(name, 'Q')) break
     }
-    if (r.loop && (roleOf(name) === 'dps' || name === effDps)) {
+    if (r.loop && (r.role === 'dps' || name === effDps)) {
       // 主C站场：严格填满 hold（输出技能窗口）
       //
       // 用户要求：「站场轮数应该持续到主C输出技能结束」

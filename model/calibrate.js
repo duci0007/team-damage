@@ -11,7 +11,7 @@
  *   3. 面板外常驻：按属性转化的天赋（如菲林斯 A4 按 ATK 转精通，封顶 +160）
  *      不在米游社面板里，但 gcsim 开局即挂 —— 不补进校准目标就会少一截。
  *
- * 实测教训（UID 178648548 菲林斯）：
+ * 实测教训（菲林斯）：
  *   漏掉 A4 的 160 精通 → 雷震交响最强一击 326283，实战 349322（低 6.6%）。
  *   补上后 349289 ↔ 实战 349322（差 0.009%）。
  *
@@ -112,7 +112,7 @@ export const TALENT_STAT_BONUS = {
   /**
    * 菲林斯 A4「……」：每 100 攻击力提升元素精通
    *   C0–C3：ATK×0.08，上限 160；C4+：ATK×0.10，上限 220
-   * 验证（UID 178648548，C1）：+160 后最强一击 349289 ↔ 实战 349322（差 0.009%）
+   * 验证（测试面板，C1）：+160 后最强一击 349289 ↔ 实战 349322（差 0.009%）
    */
   flins: ({ panel, cons }) => {
     const cap = cons >= 4 ? 220 : 160
@@ -383,9 +383,9 @@ export class PanelCalibrator {
 
     if (!force) {
       const hit = this.cache.entries?.[key]
-      if (hit && hit.sig === sig) {
+      if (hit?.converged && hit.sig === sig) {
         this.counters.cacheHits++
-        return { name, gcsimName: gName, stats: hit.stats, line: hit.line, targets: hit.targets, final: hit.final, warnings: hit.warnings || [], cached: true }
+        return { name, gcsimName: gName, stats: hit.stats, line: hit.line, targets: hit.targets, final: hit.final, warnings: hit.warnings || [], converged: true, cached: true }
       }
     }
 
@@ -469,7 +469,7 @@ export class PanelCalibrator {
       cached: false,
     }
 
-    this.cache.entries[key] = { sig, stats, line, targets: result.targets, final, warnings, at: new Date().toISOString() }
+    this.cache.entries[key] = { sig, stats, line, targets: result.targets, final, warnings, converged, at: new Date().toISOString() }
     this.counters.calibrated++
     return result
   }
@@ -527,7 +527,7 @@ export class PanelCalibrator {
   static toStatsMap (calibration) {
     const map = {}
     for (const [name, cal] of calibration) {
-      if (cal?.stats?.length) map[name] = cal.stats
+      if (cal?.converged && cal.stats?.length) map[name] = cal.stats
     }
     return map
   }
@@ -577,7 +577,7 @@ export function loadCalibratedStats (members, { uid = null, cacheFile } = {}) {
         const gName = name ? toGcsimChar(name) : null
         if (!name || !gName) continue
         const hit = findCacheEntry(d.entries, uid, gName)
-        if (!hit || hit.sig !== PanelCalibrator.signature(member, gName)) continue
+        if (!hit?.converged || hit.sig !== PanelCalibrator.signature(member, gName)) continue
         if (!Array.isArray(hit.stats) || !hit.stats.length) continue
         map[name] = hit.stats
       } catch (_) { /* 单个角色异常不影响其它角色 */ }

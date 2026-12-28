@@ -1,13 +1,12 @@
 /**
- * 最优手法搜索（KQM 套用优先 + 变异搜索兜底）
+ * 最优手法搜索（本地实跑种子 + 变异搜索，KQM 可选）
  *
  * ── 分层策略（为什么这样排）──────────────────────────────
- * ① KQM Sim Database 套用：社区轴作为候选，不把社区 DPS 当作本 UID 结果；
- *    按本 UID 面板实跑后进入候选比较。
- * ② 变异搜索：KQM 没有这支队伍（或脚本跑不通）时才启动。
- *    从「本地参考库 / 队伍预设 / 角色默认轴」出发做遗传式局部变异，
- *    每个变异真跑 gcsim，数字说话。纯生成（LLM 编）作为最后手段，
- *    由 index.js 的既有 AI 流程承担，本模块不管。
+ * ① 本地排轴/本地脚本：本 UID 实跑出的最优候选动作体，直接作为种子。
+ * ② 变异搜索：KQM 没有、没有网络或本地种子跑不通时才启动。
+ *    从本地种子/本地参考库（开启 useKqm 时加入 KQM）出发做遗传式局部变异，
+ *    每个变异真跑 gcsim，数字说话。纯生成（LLM 编）由 index.js 的 AI 流程负责。
+ * KQM 社区库默认不联网；传入 useKqm=true 才作为额外候选。
  *
  * 关键原则（沿用 rotation-ai.js 的教训）：大模型没有帧数据，
  * 变异规则全部由 gcsim-frames.json 帧数据驱动，LLM 只在
@@ -33,18 +32,20 @@ const REF_FILE = path.join(_dirname, '../data/ref-rotations.json')
 /* ============================== 候选收集 ============================== */
 
 /**
- * 收集初始候选手法（按优先级）：
- *   1. KQM 实时库精确匹配整队（searchKqmRotations）
- *   2. KQM 相似队伍（≥2 人重合，searchKqmSimilar）——动作骨架可参考，
- *      但成员不同，脚本大概率跑不通，只作为变异种子
- *   3. 本地 ref-rotations.json（无网兜底）
+ * 收集初始候选手法：
+ *   0. 本地排轴/本地脚本（localSeed，永远优先，不依赖网络）
+ *   1. KQM 实时库精确匹配整队（searchKqmRotations，仅 useKqm=true）
+ *   2. KQM 相似队伍（≥2 人重合，searchKqmSimilar，仅 useKqm=true）
+ *   3. 本地 ref-rotations.json（仅 useKqm=true，作为 KQM 的补充参考）
  *
  * @param {Object} o
  * @param {string[]} o.gcsimIds  队伍的 gcsim ID 列表
+ * @param {boolean} [o.useKqm=false]  是否联网检索 KQM（默认关闭）
+ * @param {object|null} [o.localSeed] 本地实跑选出的 { script, desc, duration }
  * @param {Function} [o.log]
  * @returns {Promise<Array<{source, id?, desc, script, kqmTotal?, kqmDuration?}>>} 按优先级排列的去重候选
  */
-export async function collectCandidates ({ gcsimIds, log = () => {} }) {
+export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed = null, log = () => {} }) {
   const candidates = []
   const seen = new Set()
   const push = (source, id, desc, script, kqmTotal = null, kqmDuration = null) => {
@@ -52,6 +53,27 @@ export async function collectCandidates ({ gcsimIds, log = () => {} }) {
     if (!key || seen.has(key)) return
     seen.add(key)
     candidates.push({ source, id, desc: String(desc || ''), script: String(script), kqmTotal, kqmDuration })
+  }
+
+  if (localSeed?.script) {
+    push('本地排轴', null, localSeed.desc || '本 UID 实测最优轴', localSeed.script, null, localSeed.duration ?? null)
+  }
+  if (!useKqm) {
+    // 本地参考库（ref-rotations.json）没有联网需求，人工维护的实测轴仍可用
+    try {
+      const data = JSON.parse(fs.readFileSync(REF_FILE, 'utf8'))
+      for (const r of data.rotations || []) {
+        if (r.kind !== 'gcsim' || !r.script) continue
+        const chars = new Set(
+          [...String(r.script).matchAll(/^\s*([a-z_]+)\s+char\s+lvl/gim)]
+            .map(m => m[1].toLowerCase()))
+        const overlap = gcsimIds.filter(id => chars.has(id)).length
+        if (overlap >= Math.max(2, gcsimIds.length - 1)) {
+          push(`本地参考库（${overlap}/${gcsimIds.length} 人重合）`, r.id, String(r.desc || '').slice(0, 60), r.script, r.lastTotal || null, r.lastDuration || null)
+        }
+      }
+    } catch (_) { /* 本地库缺失不阻塞 */ }
+    return candidates
   }
 
   // ① KQM 精确整队匹配
@@ -95,10 +117,11 @@ export async function collectCandidates ({ gcsimIds, log = () => {} }) {
 /**
  * 从 KQM 完整 config 里抽出「rotation body」：
  * 剥掉 char/add stats/weapon/set 行（面板由插件按本 UID 生成）、
- * 剥掉 options/target（由 axis-gcsim 统一重写），保留 fn/active/for/energy。
+ * 剥掉 options/target（由 axis-gcsim 统一重写）、可选剥掉 energy 行，
+ * 保留 fn/active/for/while 等动作结构。
  * 这正是 runGcsimAxis rawScript 路径要求的形状。
  */
-export function extractRotationBody (config) {
+export function extractRotationBody (config, { keepEnergy = true } = {}) {
   const out = []
   for (const line of String(config || '').split(/\r?\n/)) {
     const t = line.trim()
@@ -106,6 +129,7 @@ export function extractRotationBody (config) {
     if (/^[a-z_]+\s+char\s+lvl/i.test(t)) continue
     if (/^[a-z_]+\s+add\s+(weapon|set|stats|options)/i.test(t)) continue
     if (/^(options|target)\b/i.test(t)) continue
+    if (!keepEnergy && /^energy\b/i.test(t)) continue
     out.push(line)
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim()
@@ -128,7 +152,8 @@ function parseScriptLines (script) {
       return am ? { key: am[1].toLowerCase(), param: am[2] || '', seg: am[3] ? parseInt(am[3], 10) : null } : null
     }).filter(Boolean)
     if (!actions.length) return { raw, simple: false }
-    return { raw, simple: true, char, actions }
+    const indent = /^\s*/.exec(raw)[0]
+    return { raw, simple: true, char, actions, indent }
   })
 }
 
@@ -137,7 +162,7 @@ function renderAction (a) {
 }
 
 function renderLine (ln) {
-  return `${ln.char} ${ln.actions.map(renderAction).join(', ')};`
+  return `${ln.indent ?? ''}${ln.char} ${ln.actions.map(renderAction).join(', ')};`
 }
 
 /** 找出动作最多的角色（站场主 C），变异集中在他身上 */
@@ -246,6 +271,28 @@ function mutateLoopDial (lines, _mainChar, rng) {
   return out
 }
 
+/**
+ * 变异：调整循环里的 wait(N) 帧数（结构脚本里主 C 收尾/空窗的等待）。
+ * 只改字面量，不影响语法；N 限制在 0~60 帧之间。
+ */
+function mutateWaitDial (lines, _mainChar, rng) {
+  const idxs = []
+  lines.forEach((ln, i) => {
+    if (!ln.simple && /\bwait\(\s*\d+\s*\)\s*;/.test(ln.raw)) idxs.push(i)
+  })
+  if (!idxs.length) return null
+  const i = idxs[Math.floor(rng() * idxs.length)]
+  const m = /\bwait\(\s*(\d+)\s*\)/.exec(lines[i].raw)
+  if (!m) return null
+  const n = parseInt(m[1], 10)
+  const delta = rng() < 0.5 ? -2 : 2
+  const next = Math.max(0, Math.min(60, n + delta))
+  if (next === n) return null
+  const out = lines.map(l => ({ ...l }))
+  out[i] = { ...out[i], raw: lines[i].raw.replace(/\bwait\(\s*\d+\s*\)/, `wait(${next})`) }
+  return out
+}
+
 const MUTATORS = [mutateSwap, mutateRepeat, mutateBurstShift]
 
 /** 将同一组种子映射到可复现的伪随机流，便于复跑同一轮优化。 */
@@ -283,16 +330,31 @@ export function mutateScript (seedScript, { upTo = 4, rng = Math.random, mainCha
 
   if (!simpleCount) return []
 
-  if (structural > simpleCount) {
-    // 结构脚本：只调循环轮数
-    for (let t = 0; t < upTo * 4 && out.length < upTo; t++) {
-      const mutated = mutateLoopDial(lines, null, rng)
-      if (!mutated) continue
+  if (structural >= simpleCount) {
+    // 结构脚本（while/if/fn）：不破坏控制流的前提下，
+    // ① 先调顶层 for 轮数 / wait(N) 帧数（确定性优先，保证可复现）
+    // ② 再对简单动作行做 swap/repeat/burstShift
+    const main = mainCharG || findMainChar(lines)
+    const add = (mutated, ratio = null) => {
       const text = renderLines(mutated)
       const key = text.replace(/\s+/g, ' ').trim()
-      if (key === String(seedScript).replace(/\s+/g, ' ').trim() || seen.has(key)) continue
+      if (key === String(seedScript).replace(/\s+/g, ' ').trim() || seen.has(key)) return false
       seen.add(key)
-      out.push({ text, loopRatio: mutated._loopN.ratio })
+      out.push({ text, loopRatio: ratio })
+      return true
+    }
+    // 先试结构算子（loopDial 优先，其次 wait）
+    for (const fn of [mutateLoopDial, mutateWaitDial]) {
+      if (out.length >= upTo) break
+      const mutated = fn(lines, main, rng)
+      if (mutated) add(mutated, mutated._loopN?.ratio ?? null)
+    }
+    // 再用行级动作变异补足
+    if (main) {
+      for (let t = 0; t < upTo * 6 && out.length < upTo; t++) {
+        const mutated = MUTATORS[Math.floor(rng() * MUTATORS.length)](lines, main, rng)
+        if (mutated) add(mutated)
+      }
     }
     return out
   }
@@ -379,4 +441,18 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, durati
     history.push({ gen, bestDps: genBest?.dps ?? null, tries, ok: tries > 0 })
   }
   return { best, seedBest, history }
+}
+
+/** 高迭代复验胜者才允许覆盖原轴。原脚本与变体一致时只复验一次。 */
+export async function confirmWinner (best, seed, evaluate, iterations) {
+  const verify = async candidate => {
+    if (!candidate) return null
+    const result = await evaluate(candidate.script, iterations, candidate.dur)
+    return result?.ok && Number.isFinite(result.dps) && result.dps > 0 ? { ...candidate, dps: result.dps } : null
+  }
+  const baseline = await verify(seed)
+  const same = best && seed && best.script === seed.script && best.dur === seed.dur
+  const challenger = same ? baseline : await verify(best)
+  const winner = baseline && (!challenger || baseline.dps >= challenger.dps) ? baseline : challenger
+  return { winner, baseline, compared: !!(baseline && challenger) }
 }

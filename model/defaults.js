@@ -17,7 +17,7 @@ export const DEFAULT_CONFIG = {
    *  （如狼的末路的残血全队加攻）。打真实残血敌人时可置 false。 */
   dummyEnemyFullHp: true,
   /** 奥黛塔华彩转移层数（她退场后每秒向队友转移 1 层，每层星烁反应伤害 +15%）。
-   *  机制上上限 4 层（C1 6 层），但转移是渐进的；按 UID116155779 实战反推
+   *  机制上上限 4 层（C1 6 层），但转移是渐进的；按测试面板实战反推
    *  （最强一击 568,961 / 桑多涅总伤 1,483,662）2 层吻合最好（误差 <0.3%）。 */
   huacaiTransferStacks: 2,
   axis: {
@@ -27,6 +27,7 @@ export const DEFAULT_CONFIG = {
     startEnergy: -1,       // -1 = gcsim 默认（满能量）
     ignoreBurstEnergy: false,
     dualCaliber: true,
+    useKqm: false,         // 联网检索 KQM（默认关闭）
   },
   /** gcsim 引擎（exe 优先、WASM 兜底）。
    *  exe 支持 sandrone 等新角色且快 3-5 倍；二进制不入库，首次运行自动下载。 */

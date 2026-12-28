@@ -40,30 +40,85 @@ const PLUGIN_ROOT = path.join(_dir, '..')
  * @param {Object} inner 日志的 logs 字段
  * @returns {Array<{key:string, label:string, mods:string[], permanent:boolean}>}
  */
-function extractHitBuffs (inner) {
+export function extractHitBuffs (inner) {
   const out = []
-  for (const [key, val] of Object.entries(inner || {})) {
-    if (!Array.isArray(val) || !val.length) continue
-    if (typeof val[0] !== 'string' || !val[0].startsWith('status:')) continue
-    if (val[0] !== 'status: added') continue
+  const add = (key, value, group) => {
+    if (typeof key !== 'string' || !Array.isArray(value) || value[0] !== 'status: added') return
     const mods = []
-    let permanent = false
     let expiryFrame = null
-    for (const item of val.slice(1)) {
+    for (const item of value.slice(1)) {
       if (typeof item !== 'string') continue
       if (item.startsWith('expiry_frame:')) {
         const f = Number(item.split(':')[1])
-        if (Number.isFinite(f)) {
-          expiryFrame = f
-          permanent = f < 0
-        }
-        continue
-      }
-      mods.push(item)
+        if (Number.isFinite(f)) expiryFrame = f
+      } else mods.push(item)
     }
-    out.push({ key, mods, permanent, expiryFrame })
+    out.push({ key, group, mods, permanent: expiryFrame != null && expiryFrame < 0, expiryFrame })
+  }
+  for (const [key, val] of Object.entries(inner || {})) {
+    if (!Array.isArray(val)) continue
+    // 原生日志：两种嵌套字段是交替的 [名称, 状态数组, ...]。岩共鸣同名的
+    // 增伤和减抗属于不同乘区，不能按名称直接去重，也不能再乘一次伤害。
+    if (key === 'pre_damage_mods' || key === 'resist_mods') {
+      for (let i = 0; i + 1 < val.length; i += 2) add(val[i], val[i + 1], key)
+    } else add(key, val, 'stats')
   }
   return out
+}
+
+// 只统计直接月反应命中时日志记录的状态，不把状态覆盖率当作伤害乘区。
+// 例如芙宁娜Q虽记录了 dmg%，不会把普通增伤套给无视该乘区的月反应。
+const directLunar = { 菲林斯: 32, 奈芙尔: 33, 兹白: 34 }
+// 模拟器状态覆盖按命中数，不表示这些事件的伤害占比。
+const lunarKeys = {
+  'gleaming-moon-intent-cr': '穹境暴击', 'gleaming-moon-devotion-em': '纺月精通',
+  'dm-4pc': '深林减抗', 'lauma-skill-shred-dendro': '菈乌玛减抗',
+  'linnea-a1': '莉奈娅减抗', vvelectro: '翠绿减雷抗', ttds: '讨龙攻击',
+  'khaj-nisut-team-buff': '圣显团队精通', 'nilou-a1-em': '妮露精通', 'nilou-c2-dendro': '妮露减草抗',
+  'nahida-a1': '纳西妲共享精通', 'nahida-c2-lunarbloom': '纳西妲二命',
+  'zhongli-geo': '玉璋减岩抗', 'albedo-a4': '阿贝多精通', 'illuga-a1-em': '叶洛亚精通'
+}
+function coverageNote (name, hits, buffs, logs, names) {
+  const counts = buffs.filter(b => lunarKeys[b.key]).map(b => lunarKeys[b.key] + ' ' + b.hits + '/' + hits)
+  const notes = counts.length ? [name + '直接月反应（单次取样）：' + counts.join('、')] : []
+  // 水环本身零伤害，只计成功施加水元素的事件。千织、人偶和阳华按各自伤害来源计数。
+  const nilou = names.indexOf('妮露'), chiori = names.indexOf('千织'), albedo = names.indexOf('阿贝多')
+  if (nilou >= 0) {
+    const apps = logs.filter(e => e.char_index === nilou && e.event === 'element' && e.logs?.abil === 'Tranquility Aura' && e.logs.applied_ele === 'hydro')
+    notes.push('妮露水环挂水 ' + apps.length + ' 次')
+  }
+  const hitsBy = (idx, abil) => logs.filter(e => e.char_index === idx && e.event === 'damage' && e.logs?.damage > 0 && e.logs.abil === abil).length
+  if (albedo >= 0) notes.push('阳华后台命中 ' + hitsBy(albedo, 'Abiogenesis: Solar Isotoma (Tick)') + ' 次')
+  if (chiori >= 0) {
+    const dolls = ['Tamato', 'Tamato - Construct'].map(key => hitsBy(chiori, 'Fluttering Hasode (' + key + ')'))
+    notes.push('千织人偶命中 ' + dolls[0] + ' 次，第二人偶 ' + dolls[1] + ' 次')
+  }
+  return notes.join('；')
+}
+export function lunarBuffAudit (logs, names) {
+  const slots = names.map((name, i) => ({ name, i, tag: directLunar[name] })).filter(s => s.tag)
+  const results = []
+  for (const { name, i, tag } of slots) {
+    const buffs = new Map()
+    let hits = 0
+    for (const e of logs || []) {
+      if (e.event !== 'damage' || e.char_index !== i || !(e.logs?.damage > 0) || e.logs['attack-tag'] !== tag) continue
+      hits++
+      const seen = new Set()
+      for (const { key, group, mods } of extractHitBuffs(e.logs)) {
+        const id = group + ':' + key
+        if (seen.has(id)) continue
+        seen.add(id)
+        if (!buffs.has(id)) buffs.set(id, { key, group, example: mods, hits: 0 })
+        buffs.get(id).hits++
+      }
+    }
+    if (hits) {
+      const list = [...buffs.values()]
+      results.push({ name, hits, buffs: list, note: coverageNote(name, hits, list, logs, names) })
+    }
+  }
+  return results
 }
 
 /** 读目标身上的元素附着（日志里是 "aura": [...] 或 "target-aura" 之类，缺则忽略） */
@@ -111,6 +166,8 @@ function extractZones (c) {
     res: n(c.res),
     resMod: n(c.res_mod),
     reactMult: n(c.react_mult),
+    reactBonus: n(c.react_bonus),
+    reactBaseDmgBonus: n(c.react_base_dmg_bonus),
     reactionType: String(c.reaction_type || ''),
     elevation: n(c.elevation_bonus),
     // 已经格式化的展示串（模板直接用，省得在 art-template 里算）

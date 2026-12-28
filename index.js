@@ -14,26 +14,21 @@
  *     支援角色的**真实面板与当前天赋等级**现算，不写死快照
  *
  * ── 命令 ────────────────────────────────────────────────
- *   #队伍伤害帮助
- *   #队伍伤害 胡桃,钟离,夜兰,莫娜                  整队整轴总伤（旧 #队伍轴，自动排轴）
- *   #队伍伤害 胡桃,钟离,夜兰,莫娜 116155779        指定 UID（9 位数字，位置随意）
- *   #队伍伤害 胡桃换6命换若水换魔女4,钟离,夜兰      换命座 / 换武器 / 换精炼 / 换套装
- *   #队伍单击 胡桃,钟离,夜兰,莫娜                  单次代表技能口径（旧 #队伍伤害）
- *   #角色评价 胡桃                                AI 面板养成评价（原 miao-ai-rate，已并入本插件）
+ *   #队伍伤害帮助                                  总帮助
+ *   #队伍伤害 胡桃,钟离,夜兰,行秋 轴长120           自动排轴并计算队伍 DPS
+ *   #队伍伤害 胡桃换护魔换4魔女换天赋101010换烟菲头,钟离,夜兰,行秋
+ *   #角色评价 胡桃                                AI 面板养成评价
  *
  * ── 依赖与安装 ────────────────────────────────────────────
  *   miao-plugin（面板缓存 + 伤害引擎 + meta 数据），缺失时本插件自动不生效；
  *   安装：把整个 plugins/team-damage/ 目录拷进 Yunzai 的 plugins/ 即可，
  *   无需额外 npm 依赖（lodash / puppeteer 用根目录的）。
  *
- * ── 与 miao 单体口径的关系 ─────────────────────────────────
- * 每人的「代表技能/暴击/期望」= 该角色默认伤害项叠加队友增益后的结果；
- * 支援角色的增益只注入队友，不加自己（部分角色 miao 自己的 calc.js 已自建模，
- * 如钟离减抗、香菱6命，注册表会跳过以免重复计数）。
  */
 
 import lodash from 'lodash'
 import fs from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 
@@ -57,6 +52,7 @@ import { abilityZh } from './model/ability-zh.js'
 import { DEFAULT_CONFIG } from './model/defaults.js'
 import { CHAR_MAP } from './model/config.js'
 import { configureRate } from './model/rate.js'
+import { readAxisArgs, readTimelineArgs, parseTalentLevels } from './model/command-options.js'
 
 /** gcsim 帧数据（动作时长），懒加载 */
 let _frames = null
@@ -70,7 +66,7 @@ function loadFrames () {
 
 /**
  * miao-plugin 是本插件的数据与引擎来源（面板缓存 / 伤害引擎 / meta 数据）。
- * 做成可选依赖：缺失时插件整体不生效（query 直接 return false），不报加载错误，
+ * 做成可选依赖：缺失时在面板类指令里图片提示，不报加载错误，
  * 这样插件包可以独立分发、装到没装 miao 的机器上也不会崩。
  */
 const MIAO_DIR = path.join(PLUGIN_ROOT, '..', 'miao-plugin')
@@ -85,6 +81,7 @@ const _miao = hasMiao
     }
   : null
 
+let recommending = false
 const { Character, Player, Weapon, User, ArtifactSet } = _miao?.models || {}
 const Avatar = _miao?.models?.Avatar
 const ProfileDmg = _miao?.ProfileDmg || class {}
@@ -230,10 +227,6 @@ const fmtShort = n => {
   return fmtInt(n)
 }
 const clamp = (n, a, b) => Math.min(Math.max(n, a), b)
-
-/** 治疗/护盾/加攻值这类「功能项」，不算输出参考 */
-const UTILITY_RE = /治疗|护盾|回复|吸收量|加成|提升|减抗|精通|充能/
-const isUtilityTitle = t => UTILITY_RE.test(String(t || ''))
 
 /* ============================ 计算核心 ============================ */
 
@@ -527,7 +520,7 @@ const ROLE_TEAM_BUFFS = {
     if (fypct > 0) out.push({ title: `奥黛塔天赋星耀祝礼（攻击${Math.round(sup.attr.atk || 0)}）：星超导/星扩散反应基础伤害提升[fypct]%`, data: { fypct } })
     // 华彩：召唤倒影得 4 层（C1 6 层），每层全队星烁反应伤害 +15%；奥黛塔在后台时
     // 每秒转移 1 层给队友。转移是渐进的，取 CONFIG.huacaiTransferStacks（默认 2，
-    // 按 UID116155779 实战反推的最优拟合值）。
+    // 按测试面板实战反推的最优拟合值）。
     const stacks = clamp(CONFIG.huacaiTransferStacks, 0, sup.cons >= 1 ? 6 : 4)
     if (stacks > 0) {
       out.push({ title: `奥黛塔华彩转移（${stacks}层，每层15%）：星烁反应伤害提升[stellarConduct]%`, data: { stellarConduct: stacks * 15 } })
@@ -615,19 +608,6 @@ const RESONANCE = {
   geo: { need: 2, buff: { title: '双岩共鸣：处于护盾庇护下造成伤害提升[dmg]%', data: { dmg: 15 } } },
 }
 
-/** 把 buff title 里的 [key] 占位替换成实际值（仅用于展示；引擎侧由 DmgAttr 替换） */
-function fillTitle (buff) {
-  let t = typeof buff?.title === 'string' ? buff.title : ''
-  for (const [k, v] of Object.entries(buff?.data || {})) {
-    if (typeof v === 'number' && Number.isFinite(v)) {
-      const text = v >= 1000 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v * 10) / 10)
-      // 用 split/join 而不是 replace：同一占位符在标题里可能出现多次
-      t = t.split(`[${k}]`).join(text)
-    }
-  }
-  return t
-}
-
 /** 目标角色能从全队获得的增益（不含自己给自己的） */
 function buffsForTarget (ctx, target, opts = {}) {
   const out = []
@@ -672,23 +652,45 @@ function buffsForTarget (ctx, target, opts = {}) {
 
 /* ============================ 队伍装载 ============================ */
 
-/** 解析一个成员 token（含「换」后缀）：胡桃换6命换若水 → { name:'胡桃', mods:{...} } */
+const ARTIFACT_SLOTS = {
+  生之花: 1, 花: 1, 死之羽: 2, 羽毛: 2, 毛: 2, 羽: 2,
+  时之沙: 3, 沙漏: 3, 沙: 3, 表: 3, 空之杯: 4, 杯子: 4, 杯: 4,
+  理之冠: 5, 礼冠: 5, 帽子: 5, 头: 5, 冠: 5, 帽: 5,
+}
+const SLOT_SUFFIX = new RegExp('^(.+?)(' + Object.keys(ARTIFACT_SLOTS).join('|') + ')$')
+const SLOT_NAMES = ['', '花', '羽', '沙', '杯', '头']
+
+/** 解析一个成员及其「换」后缀。 */
 function parseMemberMods (token) {
   const parts = String(token || '').split('换').map(s => s.trim()).filter(Boolean)
   const name = parts.shift()
   if (!name) return null
   const char = Character.get(name, 'gs')
   if (!char) return null
-  const mods = { cons: undefined, affix: undefined, weapon: undefined, set: undefined }
+  const mods = { pieces: {} }
   const unknown = []
   for (const p of parts) {
     let m
-    if ((m = /^(?:([1-6一二三四五六])|满)命$/.exec(p))) {
-      mods.cons = m[1] ? (CN_NUM[m[1]] || parseInt(m[1])) : 6
+    if (/^(?:[0-6零一二三四五六]|满)命$/.test(p)) {
+      mods.cons = p[0] === '满' ? 6 : (CN_NUM[p[0]] ?? (p[0] === '零' ? 0 : Number(p[0])))
       continue
     }
     if ((m = /^(?:精炼|叠影|精)([1-5一二三四五])$/.exec(p)) || (m = /^([1-5一二三四五])(?:精炼|叠影|精)$/.exec(p))) {
       mods.affix = CN_NUM[m[1]] || parseInt(m[1]); continue
+    }
+    if (p.startsWith('天赋')) {
+      const talent = parseTalentLevels(p.slice(2))
+      if (talent) mods.talent = talent
+      else unknown.push(p + '（填三个 1～10 的基础等级，如天赋101010）')
+      continue
+    }
+    const slot = SLOT_SUFFIX.exec(p)
+    if (slot) {
+      const donor = Character.get(slot[1] === '烟菲' ? '烟绯' : slot[1], 'gs')
+      if (donor) {
+        mods.pieces[ARTIFACT_SLOTS[slot[2]]] = { id: donor.id, name: donor.name }
+        continue
+      }
     }
     // 圣遗物套装：换魔女4 / 换千岩牢固4 / 换4魔女 / 换翠绿
     const setM = /^(?:([2-5一二三四五])([\u4e00-\u9fa5]+)|([\u4e00-\u9fa5]+?)([2-5一二三四五])?)$/.exec(p)
@@ -750,7 +752,7 @@ function parseTeamInput (body) {
  * 构造带换装的内存角色（复刻 miao ProfileChange 的做法，全程内存、不写文件）。
  * 未指定换武器时保留原武器的等级/突破，避免「只换命座」被顺手升级成 90 级。
  */
-async function buildVariantAvatar (baseAv, mods = {}) {
+async function buildVariantAvatar (baseAv, mods = {}, player) {
   const tp = new Avatar({
     uid: baseAv.uid, id: baseAv.id, level: baseAv.level,
     cons: mods.cons === undefined ? baseAv.cons : mods.cons,
@@ -767,23 +769,32 @@ async function buildVariantAvatar (baseAv, mods = {}) {
     promote: isNew ? 6 : (wb.promote ?? 6),
     affix: mods.affix !== undefined ? mods.affix : (wb.affix || 1),
   })
-  tp.setTalent(baseAv.originalTalent, 'original')
-  let artisJson = typeof baseAv.artis?.toJSON === 'function' ? baseAv.artis.toJSON() : baseAv.getData('artis')
-  // 换套装：沿用当前词条，只把够数的部件替换成目标套装的同名部件（复刻 miao ProfileChange 的做法）
-  if (mods.set?.name && artisJson) {
-    const as = ArtifactSet.get(mods.set.name, 'gs')
-    if (as) {
-      artisJson = lodash.cloneDeep(artisJson)
-      let left = mods.set.count
-      for (let idx = 1; idx <= 5 && left > 0; idx++) {
-        if (!artisJson[idx]) continue
-        const piece = as.getArti(idx)
-        artisJson[idx].id = piece?.getIdByStar(artisJson[idx].star || 5)
-        artisJson[idx].name = as.getArtiName(idx)
-        artisJson[idx].set = as.name
-        left--
-      }
+  tp.setTalent(mods.talent || baseAv.originalTalent, 'original')
+  const artisJson = lodash.cloneDeep(baseAv.artis?.toJSON?.() || baseAv.getData('artis') || {})
+  const borrowed = mods.pieces || {}
+  for (const [idx, donor] of Object.entries(borrowed)) {
+    const source = donor.id === baseAv.id ? baseAv : player?.getProfile(donor.id)
+    const piece = source?.artis?.toJSON?.()?.[idx]
+    if (!piece?.name || !piece.mainId || !Array.isArray(piece.attrIds)) {
+      throw new Error(donor.name + '缺少可借用的' + SLOT_NAMES[idx] + '（请先更新该角色的面板）')
     }
+    artisJson[idx] = lodash.cloneDeep(piece)
+  }
+  // 借来的单件保留原套装和词条；指定套装时优先在其余位置凑足件数。
+  if (mods.set) {
+    const as = ArtifactSet.get(mods.set.name, 'gs')
+    const sameSet = piece => !!piece?.name && (piece.set || ArtifactSet.getByArti(piece.name)?.name) === as.name
+    let left = mods.set.count - Object.values(artisJson).filter(sameSet).length
+    for (let idx = 1; idx <= 5 && left > 0; idx++) {
+      const piece = artisJson[idx]
+      if (!piece?.name || borrowed[idx] || sameSet(piece)) continue
+      const target = as.getArti(idx)
+      if (!target) continue
+      piece.name = target.name
+      piece.set = as.name
+      left--
+    }
+    if (left > 0) throw new Error('无法在保留借用部位的同时凑足 ' + as.name + ' ' + mods.set.count + ' 件')
   }
   tp.setArtis(artisJson)
   tp.calcAttr()
@@ -797,30 +808,31 @@ async function loadTeamMembers (uid, specs) {
   const unknown = []
   const seen = new Set()
   for (const spec of specs) {
-    if (members.length >= CONFIG.maxMembers) { unknown.push(`${spec.name}（超过4人）`); continue }
     const char = spec.char || Character.get(spec.name, 'gs')
     if (!char) { unknown.push(spec.name); continue }
     if (seen.has(char.id)) continue
+    if (members.length >= CONFIG.maxMembers) { unknown.push(spec.name + '（超出队伍人数限制）'); continue }
     const base = player.getProfile(char.id)
     if (!base || !base.hasData) { missing.push(char.name); continue }
     seen.add(char.id)
     let av = base
     const modText = []
-    const needMod = spec.mods.cons !== undefined || spec.mods.affix !== undefined || !!spec.mods.weapon || !!spec.mods.set
-    if (needMod) {
+    const mods = spec.mods || {}
+    if (spec.unknown?.length) throw new Error(char.name + '的换装参数无法识别：' + spec.unknown.join('、'))
+    const pieces = Object.entries(mods.pieces || {})
+    if (mods.cons !== undefined || mods.affix !== undefined || mods.weapon || mods.set || mods.talent || pieces.length) {
       try {
-        const variant = await buildVariantAvatar(base, spec.mods)
-        if (variant && variant.isProfile) {
-          av = variant
-          if (spec.mods.cons !== undefined) modText.push(`C${spec.mods.cons}`)
-          if (spec.mods.set) modText.push(`${spec.mods.set.name}${spec.mods.set.count}`)
-          if (spec.mods.weapon) modText.push(`${spec.mods.weapon}精${variant.weapon?.affix || 1}`)
-          else if (spec.mods.affix !== undefined) modText.push(`精${spec.mods.affix}`)
-        } else {
-          modText.push('换装失败（用原面板）')
-        }
+        const variant = await buildVariantAvatar(base, mods, player)
+        if (!variant?.isProfile) throw new Error('换装后未生成有效面板')
+        av = variant
+        if (mods.cons !== undefined) modText.push('C' + mods.cons)
+        if (mods.set) modText.push(mods.set.name + mods.set.count)
+        if (mods.weapon) modText.push(mods.weapon + '精' + (variant.weapon?.affix || 1))
+        else if (mods.affix !== undefined) modText.push('精' + mods.affix)
+        if (mods.talent) modText.push('天赋 ' + Object.values(mods.talent).join('/'))
+        for (const [idx, donor] of pieces) modText.push(donor.name + SLOT_NAMES[idx])
       } catch (err) {
-        modText.push(`换装失败（${err.message}）`)
+        throw new Error(char.name + '换装失败：' + err.message, { cause: err })
       }
     }
     members.push({ char, av, base, modText })
@@ -839,6 +851,7 @@ async function buildCtx (uid, loaded) {
     let sets = {}
     try { sets = av.artis?.sets || {} } catch (err) { logger.debug?.(`[队伍伤害] ${char.name} 圣遗物套装读取失败: ${err.message}`) }
     members.push({
+      uid: String(uid),
       id: char.id,
       name: char.name,
       char,
@@ -858,126 +871,6 @@ async function buildCtx (uid, loaded) {
     })
   }
   return { uid: String(uid), members }
-}
-
-/* ============================ 逐人计算 ============================ */
-
-function extractItems (full) {
-  return Object.values(full?.ret || {}).map(it => {
-    if (!it || !it.title) return null
-    const avg = parseNum(it.avg)
-    const crit = parseNum(it.dmg)
-    if (!Number.isFinite(avg) && !Number.isFinite(crit)) return null
-    return {
-      title: it.title,
-      avg: Number.isFinite(avg) ? avg : crit,
-      crit: Number.isFinite(crit) ? crit : null,
-      text: it.type === 'text',
-    }
-  }).filter(Boolean)
-}
-
-function pickHeadline (single) {
-  if (!single || !single.title) return null
-  const avg = parseNum(single.avg)
-  const crit = parseNum(single.dmg)
-  if (!Number.isFinite(avg) && !Number.isFinite(crit)) return null
-  return {
-    title: single.title,
-    avg: Number.isFinite(avg) ? avg : crit,
-    crit: Number.isFinite(crit) ? crit : null,
-    text: single.type === 'text',
-  }
-}
-
-/** 输出参考：默认伤害项能当输出就用它，否则取全部输出项里期望更高的 */
-function pickRef (items, headline) {
-  if (headline && !headline.text && !isUtilityTitle(headline.title) && headline.avg > 0) return { ...headline }
-  const dmgItems = items.filter(x => !x.text && !isUtilityTitle(x.title) && x.avg > 0)
-  if (!dmgItems.length) return null
-  return dmgItems.reduce((a, b) => (b.avg > a.avg ? b : a))
-}
-
-async function calcMember (m, enemyLv, extraBuffs = []) {
-  const av = m.av
-  const ds = {
-    id: av.id,
-    level: av.level,
-    elem: av.elem,
-    cons: av.cons,
-    attr: av.attr,
-    artis: m.sets,
-    trees: av.trees || {},
-    uid: av.uid,
-    talent: lodash.mapValues(av.talent, 'level'),
-    weapon: Data.getData(av.weapon, 'name,affix,level'),
-    _update: av._update,
-  }
-  const pd = new TeamProfileDmg(ds, 'gs', [...(m.teamBuffs || []), ...extraBuffs], m.rule)
-  const single = await pd.calcData({ enemyLv, mode: 'single' })
-  const full = await pd.calcData({ enemyLv, mode: 'profile' })
-  return { single, full }
-}
-
-/**
- * 队伍总计算。两阶段：
- *   阶段1：全队各算一次（含常驻团队增益）
- *   阶段2：找出输出参考最高的角色，把「切换上场触发」的武器增益（讨龙等）
- *          只加到它头上重算一次
- */
-async function runTeamCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, parseUnknown = [] }) {
-  const { members: loaded, missing, unknown } = await loadTeamMembers(uid, specs)
-  unknown.push(...parseUnknown)
-  const noRule = []
-  if (!loaded.length) return { uid: String(uid), enemyLv, members: [], missing, unknown, noRule, total: 0 }
-
-  const ctx = await buildCtx(uid, loaded)
-  const calcable = []
-  for (const m of ctx.members) {
-    if (!m.rule || lodash.isEmpty(m.rule.details)) { noRule.push(m.name); continue }
-    calcable.push(m)
-  }
-  if (!calcable.length) return { uid: String(uid), enemyLv, members: [], missing, unknown, noRule, total: 0 }
-  ctx.members = calcable
-
-  // 阶段1
-  for (const m of calcable) m.teamBuffs = buffsForTarget(ctx, m, { allowSwitch: false })
-  for (const m of calcable) {
-    const { single, full } = await calcMember(m, enemyLv)
-    m.headline = pickHeadline(single)
-    m.items = extractItems(full)
-    m.ref = pickRef(m.items, m.headline)
-  }
-
-  // 阶段2：切换类增益 → 输出参考最高者
-  const withRef = calcable.filter(m => m.ref)
-  let mainId = null
-  if (withRef.length > 1) {
-    mainId = withRef.reduce((a, b) => (b.ref.avg > a.ref.avg ? b : a)).id
-    const main = calcable.find(m => m.id === mainId)
-    const extra = calcable
-      .filter(src => src.id !== mainId)
-      .flatMap(src => {
-        const wEntry = src.weapon?.name ? WEAPON_TEAM_BUFFS[src.weapon.name] : null
-        if (!wEntry?.switch) return []
-        try { return wEntry.fn(src, main, ctx) || [] } catch (_) { return [] }
-      })
-    if (extra.length) {
-      const { single, full } = await calcMember(main, enemyLv, extra)
-      main.headline = pickHeadline(single)
-      main.items = extractItems(full)
-      main.ref = pickRef(main.items, main.headline)
-      main.teamBuffs = [...main.teamBuffs, ...extra]
-      main.switchNote = '（已计入切换上场增益）'
-    }
-  }
-
-  const total = calcable.reduce((sum, m) => sum + (m.ref?.avg || 0), 0)
-  for (const m of calcable) {
-    m.share = total > 0 && m.ref ? m.ref.avg / total : 0
-  }
-
-  return { uid: String(uid), enemyLv, members: calcable, mainId, missing, unknown, noRule, total }
 }
 
 /* ============================ 整轴计算 ============================ */
@@ -1051,14 +944,14 @@ function axisSegActions (segs, charName, rule = null, member = {}) {
  * @param opts       { preferGcsim=true, iterations, duration, startEnergy, ignoreBurstEnergy, dualCaliber }
  * @returns { engine, rotationText, durationSec, members[], total, dps, maxHit, notes[] }
  */
-async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {} }) {
+async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {}, team = null }) {
+  const loadedTeam = team || await loadTeamMembers(uid, specs)
   const engine = opts.engine || 'auto'
   const preferGcsim = engine !== 'miao' && opts.preferGcsim !== false
   if (preferGcsim) {
     try {
       const { runGcsimAxis } = await import('./model/axis-gcsim.js')
-      // 先取成员（含面板）
-      const { members: loaded, missing, unknown } = await loadTeamMembers(uid, specs)
+      const { members: loaded, missing, unknown } = loadedTeam
       if (loaded.length) {
         const ctx = await buildCtx(uid, loaded)
         // gcsim 只需要面板与当前引擎支持，不依赖 miao 的 calc 规则。
@@ -1067,11 +960,12 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
         if (ctx.members.length) {
           const g = await runGcsimAxis({
             calcable: ctx.members, rotation, enemyLv,
-            duration: opts.duration || null,   // 0 = 自动（一轮：主C站场窗口）
+            duration: opts.duration ?? null,   // 0 = 单轮
             iterations: opts.iterations ?? 1,
             startEnergy: opts.startEnergy ?? null,
             ignoreBurstEnergy: opts.ignoreBurstEnergy ?? false,
             dualCaliber: opts.dualCaliber ?? false,
+            useKqm: opts.useKqm ?? CONFIG.axis?.useKqm ?? false,
           })
           if (g.ok) {
             // 合并 miao 成员信息（gcsim 只给名字与伤害，显示需要命座/武器/面板）
@@ -1093,6 +987,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
                 attr: src?.attr,
                 talent: src?.talent,
                 sets: src?.sets,
+                modText: src?.modText,
                 totalCrit,
                 shareCrit: g.fullCrit?.members?.length
                   ? (g.fullCrit.members.find(x => x.name === m.name)?.share ?? 0)
@@ -1111,6 +1006,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
                 opts.startEnergy != null ? `开局能量 ${opts.startEnergy}` : '开局能量：gcsim 默认（满）',
                 opts.ignoreBurstEnergy ? '已忽略爆发能量限制' : '',
                 opts.dualCaliber ? '同时输出期望与全暴击两口径' : '',
+                ...(g.lunarBuffs || []).map(row => row.note),
                 g.distribution ? `期望分布：${fmtInt(g.distribution.min)} ~ ${fmtInt(g.distribution.max)}（sd ${fmtInt(g.distribution.sd)}）` : '',
                 g.failedIterations ? `有 ${g.failedIterations} 次迭代模拟失败（已排除出统计）` : '',
                 g.warnings?.length ? `动作降级：${g.warnings.slice(0, 4).join('；')}${g.warnings.length > 4 ? ` 等 ${g.warnings.length} 条` : ''}` : '',
@@ -1128,7 +1024,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
     }
   }
   // 回退：miao 机制库路径
-  const r = await runAxisCalc({ uid, specs, enemyLv, rotation, opts })
+  const r = await runAxisCalc({ uid, specs, enemyLv, rotation, opts, team: loadedTeam })
   if (r && !r.noPreset) {
     r.engine = 'miao'
     r.notes = [...(r.notes || []), opts._gcsimFail ? `已回退到 miao 机制库（${opts._gcsimFail}）` : '引擎：miao 机制库（近似）']
@@ -1145,8 +1041,8 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
  * @param rotation   显式手法（parseRotationSpec 结果）或 null（自动排轴）
  * @returns { rotationText, durationSec, members[], total, dps, maxHit, notes[] }
  */
-async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {} }) {
-  const { members: loaded, missing, unknown } = await loadTeamMembers(uid, specs)
+async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {}, team = null }) {
+  const { members: loaded, missing, unknown } = team || await loadTeamMembers(uid, specs)
   if (!loaded.length) return { uid: String(uid), enemyLv, members: [], missing, unknown, total: 0, dps: 0, maxHit: null, notes: [] }
 
   const ctx = await buildCtx(uid, loaded)
@@ -1166,6 +1062,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   // miao 机制库只做单次确定性计算：迭代/开局能量/双口径是 gcsim 专属参数，
   // 回退后无法生效——不要静默丢弃，明确写进 notes 让用户知道口径已变
   const ignoredOpts = []
+  if (opts.explicitDuration && opts.duration > 0) ignoredOpts.push('轴长' + opts.duration)
   if (opts.iterations > 1) ignoredOpts.push(`迭代=${opts.iterations}`)
   if (opts.startEnergy != null) ignoredOpts.push(`开局能量=${opts.startEnergy}`)
   if (opts.ignoreBurstEnergy) ignoredOpts.push('忽略能量限制')
@@ -1196,7 +1093,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
     const auto = buildAutoRotation(calcable.map(m => m.name), loadFrames())
     if (auto.segs.length) {
       // 转成 [角色名, 动作, 状态] 三元组（状态先占位，下面按时间线算真实档位）
-      segs = auto.segs.map(s => [s[0], s[1], 'auto'])
+      segs = auto.segs
       timeline = auto.timeline
       durationSec = auto.totalSec
       durationLabel = '自动拼轴'
@@ -1308,6 +1205,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
       attr: m.attr,
       talent: m.talent,
       sets: m.sets,
+      modText: m.modText,
       total: d?.total || 0,           // 期望伤害
       totalCrit: d?.totalCrit || 0,  // 全暴击伤害
       rows: d?.rows || [],
@@ -1336,52 +1234,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   }
 }
 
-/* ============================ 视图 / 文本 ============================ */
-
-/**
- * 解析 #队伍伤害 的可选参数（从指令正文里提取，不干扰角色名解析）。
- *   迭代=200 / iter=200        迭代次数（>1 走 gcsim aggregator）
- *   轴长=60 / 时长=60 / dur=60  轴长（秒）
- *   能量=0 / energy=0          开局能量（默认 gcsim 满能量）
- *   忽略能量 / ignore_energy   忽略爆发能量限制
- *   双口径 / dual              同时输出期望 + 全暴击
- */
-function parseAxisOptions (text) {
-  const s = String(text || '')
-  // 先取锅巴面板配置的默认值，指令参数再覆盖
-  const cfgAxis = CONFIG.axis || {}
-  const opt = {
-    iterations: cfgAxis.iterations > 1 ? cfgAxis.iterations : 1,
-    duration: cfgAxis.duration > 0 ? cfgAxis.duration : null,
-    startEnergy: cfgAxis.startEnergy >= 0 ? cfgAxis.startEnergy : null,
-    ignoreBurstEnergy: !!cfgAxis.ignoreBurstEnergy,
-    dualCaliber: !!cfgAxis.dualCaliber,
-    engine: cfgAxis.engine || 'auto',
-  }
-  let m
-  if ((m = /(?:迭代|iter)\s*[=:：]\s*(\d+)/i.exec(s))) opt.iterations = Math.max(1, Math.min(2000, parseInt(m[1], 10)))
-  if ((m = /(?:轴长|时长|dur(?:ation)?)\s*[=:：]\s*([\d.]+)/i.exec(s))) opt.duration = parseFloat(m[1])
-  if ((m = /(?:能量|energy)\s*[=:：]\s*(\d+)/i.exec(s))) opt.startEnergy = parseInt(m[1], 10)
-  if (/(?:忽略能量|ignore_?energy)/i.test(s)) opt.ignoreBurstEnergy = true
-  if (/(?:双口径|dual)/i.test(s)) opt.dualCaliber = true
-  if (/(?:单口径|no_?dual)/i.test(s)) opt.dualCaliber = false
-  // 参考手法库 id（KQM / 提瓦特工作台）：#队伍伤害 队伍 参考=cdz8FgbKf7wk
-  if ((m = /(?:参考|ref)\s*[=:：]\s*([\w-]+)/i.exec(s))) opt.refId = m[1]
-  return opt
-}
-
-/** 从指令里剥掉参数片段（避免被当成角色名） */
-function stripAxisOptions (text) {
-  return String(text || '')
-    .replace(/(?:迭代|iter)\s*[=:：]\s*\d+/gi, ' ')
-    .replace(/(?:轴长|时长|dur(?:ation)?)\s*[=:：]\s*[\d.]+/gi, ' ')
-    .replace(/(?:能量|energy)\s*[=:：]\s*\d+/gi, ' ')
-    .replace(/(?:参考|ref)\s*[=:：]\s*[\w-]+/gi, ' ')
-    .replace(/(?:优化|最优|optimize)\s*(?:手法)?\s*(?:[=:：]\s*\d+)?/gi, ' ')
-    .replace(/(?:生成|ai)\s*(?:手法)?\s*(?:[=:：]\s*\d+)?/gi, ' ')
-    .replace(/(?:忽略能量|ignore_?energy|双口径|单口径|no_?dual|dual)/gi, ' ')
-    .trim()
-}
+/* ============================ 整轴卡片 ============================ */
 
 /** 模板资源路径只允许相对路径字符，避免外部数据里的引号/括号破坏内联样式 */
 function safeAsset (rel) {
@@ -1430,87 +1283,6 @@ function buildPanelStats (m) {
   }
 }
 
-function buildCardView (result) {
-  const { members, total, enemyLv } = result
-  const view = {
-    uid: result.uid,
-    enemyText: `Lv${enemyLv}`,
-    mainTag: '输出参考',
-    totalText: fmtShort(total),
-    totalFull: fmtInt(total),
-    members: members.map(m => {
-      const ref = m.ref
-      const items = (m.items || [])
-        .filter(x => !x.text && !isUtilityTitle(x.title))
-        .sort((a, b) => b.avg - a.avg)
-        .slice(0, 4)
-        .map(x => ({
-          title: x.title,
-          avg: fmtInt(x.avg),
-          crit: x.crit != null ? fmtInt(x.crit) : '-',
-          isRef: !!(ref && ref.title === x.title),
-        }))
-      return {
-        name: m.name,
-        face: memberFace(m.char),
-        elemZh: m.elemZh,
-        elemCls: ELEM_CLS[m.elemZh] || 'hydro',
-        level: m.level,
-        cons: m.cons,
-        consText: `C${m.cons}`,
-        weaponName: m.weapon?.name || '',
-        weaponIcon: weaponIcon(m.weapon?.name),
-        weaponAffix: `精${m.weapon?.affix || 1}`,
-        modText: (m.modText || []).join('·'),
-        refTitle: ref ? ref.title : '无可计伤害项',
-        refAvg: ref ? fmtInt(ref.avg) : '-',
-        refCrit: ref && ref.crit != null ? fmtInt(ref.crit) : '-',
-        hasRef: !!ref,
-        isMain: m.id === result.mainId,
-        shareText: ref ? (m.share * 100).toFixed(1) + '%' : '-',
-        sharePct: Math.max(0, Math.min(100, m.share * 100)).toFixed(1),
-        items,
-        teamBuffs: (m.teamBuffs || []).map(b => ({ text: fillTitle(b) })),
-        switchNote: m.switchNote || '',
-      }
-    }),
-    notes: [
-      '本地计算：miao 伤害引擎 + 真实面板，无小程序接口依赖',
-      '期望 = 按暴击率加权；参考值为「单次代表技能」，非完整循环轴 DPS',
-      '参考占比只用于粗略对比（各角色代表技能不同，不等于实际 DPS 占比）',
-      '队伍增益由支援角色的真实面板与天赋等级现算，仅注入队友',
-      `敌人 Lv${enemyLv}；可先用 #更新面板 补齐缺失角色`,
-    ],
-    generatedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
-  }
-  return view
-}
-
-function buildTeamText (result) {
-  const lines = [`【队伍单击】UID${result.uid} · 敌人Lv${result.enemyLv}`]
-  if (result.missing?.length) lines.push(`缺少面板：${result.missing.join('、')}（先 #更新面板）`)
-  if (result.noRule?.length) lines.push(`无伤害规则：${result.noRule.join('、')}`)
-  if (result.unknown?.length) lines.push(`未识别：${result.unknown.join('、')}`)
-  for (const m of result.members) {
-    lines.push('')
-    lines.push(`◆ ${m.name}（C${m.cons} · ${m.weapon?.name || '无武器'}精${m.weapon?.affix || 1}${m.modText?.length ? ' · ' + m.modText.join('·') : ''}）`)
-    if (m.ref) {
-      lines.push(`  参考：${m.ref.title}${m.id === result.mainId ? ' ★' : ''}`)
-      lines.push(`  暴击 ${m.ref.crit != null ? fmtInt(m.ref.crit) : '-'} / 期望 ${fmtInt(m.ref.avg)}（参考占比 ${(m.share * 100).toFixed(1)}%）`)
-    } else {
-      lines.push('  无可计伤害项')
-    }
-    const others = (m.items || []).filter(x => !x.text && !isUtilityTitle(x.title) && x.title !== m.ref?.title).sort((a, b) => b.avg - a.avg).slice(0, 2)
-    for (const o of others) lines.push(`  · ${o.title}：${fmtInt(o.avg)}`)
-    if (m.teamBuffs?.length) lines.push(`  队伍增益：${m.teamBuffs.map(b => fillTitle(b)).join('；')}`)
-  }
-  lines.push('')
-  lines.push(`参考合计：${fmtInt(result.total)}（${fmtShort(result.total)}）· 单次代表技能期望之和，非完整循环轴`)
-  return lines.join('\n')
-}
-
-/* ============================ 整轴视图 / 文本 ============================ */
-
 function buildAxisView (result) {
   const fmtSec = s => (Number.isFinite(s) ? s.toFixed(2).replace(/\.?0+$/, '') : '-')
   // 显示开关（锅巴可改）。模板里每个区块都套一个 show.xxx，关掉即不渲染
@@ -1535,6 +1307,7 @@ function buildAxisView (result) {
     enemyText: `Lv${result.enemyLv}`,
     engineLabel: result.engine === 'gcsim' ? 'gcsim 真状态机' : 'miao 机制库（近似）',
     engineFallback: result.engine !== 'gcsim',
+    iterations: result.stats?.iterations ?? result.iterations ?? 1,
     rotationText: result.rotationText,
     durationText: result.durationSec ? `${fmtSec(result.durationSec)}秒${result.durationLabel ? `（${result.durationLabel}）` : ''}` : '未指定',
     totalText: fmtShort(result.total),
@@ -1580,6 +1353,7 @@ function buildAxisView (result) {
       weaponAffix: `精${m.weapon?.affix || 1}`,
       weaponAffixNum: m.weapon?.affix || 1,
       // 面板五维 + 天赋等级 + 套装（lolomi 版式）
+      modText: (m.modText || []).join(' · '),
       panel: buildPanelStats(m),
       talent: m.talent ? { a: m.talent.a?.level, e: m.talent.e?.level, q: m.talent.q?.level } : null,
       setNames: Object.keys(m.sets || {}).map(setName => {
@@ -1622,7 +1396,7 @@ function buildAxisView (result) {
       name: abilityZh(name),
       value: fmtInt(v),
     })),
-    // 星超导·极星辉域层数（gcsim 路径按源码规则重放得出）
+    // 星超导·极星辉域层数（按 gcsim 生效快照统计）
     stellar: (() => {
       const s = result.stellar
       if (!s || !s.samples) return null
@@ -1631,7 +1405,7 @@ function buildAxisView (result) {
         avg: s.avg,
         mult: s.mult.toFixed(2),
         multAvg: s.multAvg.toFixed(2),
-        note: `峰值 ${s.max} 层 / 均值 ${s.avg} 层，对应反应倍率 ×${s.mult.toFixed(2)}（4s 结算一次，上限 12 层，0.1s ICD 计层）`,
+        note: `峰值 ${s.max} 层 / 结算均值 ${s.avg} 层，对应反应倍率 ×${s.mult.toFixed(2)}（4s 结算一次，上限 12 层，0.1s ICD 计层）`,
       }
     })(),
     // 伤害时间轴（每 0.5s 一段，用平方根缩放让低段也可见）
@@ -1673,6 +1447,17 @@ function buildAxisView (result) {
         })),
       }
     })(),
+    samples: [
+      ...(result.lunarBuffs || []).map(row => row.note),
+      ...(result.warnings || []).filter(s => s.startsWith('最终轴单次样本：')),
+    ].filter(Boolean),
+    alerts: [
+      ...(result.missing?.length ? ['缺少面板：' + result.missing.join('、')] : []),
+      ...(result.noRule?.length ? ['无伤害规则：' + result.noRule.join('、')] : []),
+      ...(result.unknown?.length ? ['未识别：' + result.unknown.join('、')] : []),
+      ...(result.notes || []).filter(n => /未识别角色|无「|已忽略/.test(n)),
+      ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径/.test(n)).slice(0, 3),
+    ],
     notes: [
       result.engine === 'gcsim'
         ? '引擎：gcsim 真状态机逐帧模拟（跳数/层数/锁面板/反应为涌现结果）'
@@ -1689,44 +1474,22 @@ function buildAxisView (result) {
   }
 }
 
-function buildAxisText (result) {
-  const lines = [`【队伍伤害·整轴】UID${result.uid} · 敌人Lv${result.enemyLv}`]
-  if (result.rotationText) lines.push(`手法：${result.rotationText}`)
-  if (result.missing?.length) lines.push(`缺少面板：${result.missing.join('、')}（先 #更新面板）`)
-  if (result.noRule?.length) lines.push(`无伤害规则：${result.noRule.join('、')}`)
-  if (result.unknown?.length) lines.push(`未识别：${result.unknown.join('、')}`)
-  for (const m of result.members || []) {
-    lines.push('')
-    lines.push(`◆ ${m.name}（C${m.cons} · ${m.weapon?.name || '无武器'}精${m.weapon?.affix || 1}） 期望 ${fmtInt(m.total)}（${(m.share * 100).toFixed(1)}%）｜全暴击 ${fmtInt(m.totalCrit || 0)}`)
-    for (const r of m.rows || []) {
-      const times = r.times > 1 ? `×${r.times}` : ''
-      const detail = r.parts.map(p => `${p.title}${p.n > 1 ? `×${p.n}` : ''}`).join(' + ')
-      lines.push(`  · ${r.action}${times}｜${AXIS_STATE_LABELS[r.state] || r.state}｜${detail}：期望 ${fmtInt(r.total)} / 暴击 ${fmtInt(r.totalCrit || 0)}`)
-    }
-  }
-  lines.push('')
-  if (result.durationSec) {
-    lines.push(`轴长 ${result.durationSec}s`)
-    lines.push(`期望总伤 ${fmtInt(result.total)}（${fmtShort(result.total)}）｜ DPS ${fmtInt(result.dps)}`)
-    lines.push(`全暴击总伤 ${fmtInt(result.totalCrit || 0)}（${fmtShort(result.totalCrit || 0)}）｜ DPS ${fmtInt(result.dpsCrit || 0)}`)
-  } else {
-    lines.push(`期望总伤 ${fmtInt(result.total)}（${fmtShort(result.total)}）`)
-    lines.push(`全暴击总伤 ${fmtInt(result.totalCrit || 0)}（${fmtShort(result.totalCrit || 0)}）`)
-  }
-  if (result.maxHit) {
-    // miao 路径给 crit（暴击值），gcsim 路径给 value（该击伤害）
-    const v = result.maxHit.value ?? result.maxHit.crit
-    const extra = result.maxHit.frame != null ? `（第 ${result.maxHit.frame} 帧）` : ''
-    lines.push(`最强一击：${result.maxHit.char} · ${result.maxHit.title} = ${fmtInt(v)}${extra}`)
-  }
-  if (result.notes?.length) { lines.push(''); for (const n of result.notes) lines.push(`注：${n}`) }
-  return lines.join('\n')
-}
-
 /* ============================ 用户自定义 gcsim 脚本 ============================ */
 
 /** 脚本目录：plugins/team-damage/config/scripts/<名字>.txt */
 const SCRIPT_DIR = path.join(PLUGIN_ROOT, 'config', 'scripts')
+
+function saveRotation (name, script) {
+  fs.mkdirSync(SCRIPT_DIR, { recursive: true })
+  const file = path.join(SCRIPT_DIR, name + '.txt')
+  const temp = file + '.' + randomUUID() + '.tmp'
+  try {
+    fs.writeFileSync(temp, script, { encoding: 'utf8', flag: 'wx' })
+    fs.renameSync(temp, file)
+  } finally {
+    if (fs.existsSync(temp)) fs.unlinkSync(temp)
+  }
+}
 
 /**
  * 读用户脚本。
@@ -1906,7 +1669,7 @@ async function resolveUid (e, atQq = '') {
 /** runtime.render 返回多种形态（string / Buffer / 已是 segment），统一成图片段 */
 function toImageSeg (ret) {
   if (!ret) return null
-  if (typeof ret === 'object' && ret.type) return ret
+  if (ret.type === 'image') return ret
   if (Buffer.isBuffer(ret)) return segment.image(ret)
   if (typeof ret === 'string') {
     if (/^(base64:\/\/|https?:|file:)/.test(ret)) return segment.image(ret)
@@ -1993,7 +1756,7 @@ async function renderCard (e, tplRel, data) {
   }
 }
 
-/* ==================== 队伍反应 / 附着推演（输入解析 + 文本） ==================== */
+/* ==================== 队伍反应 / 附着推演 ==================== */
 
 /** 动作别名 → lunaris 招式名关键词 */
 const MOVE_ALIAS = [
@@ -2075,33 +1838,6 @@ function parseReactionInput (raw) {
   return { steps }
 }
 
-/** 生成反应推演文本 */
-function buildReactionText (analysis, parsed) {
-  const lines = ['【元素附着 / 反应推演】']
-  const chars = [...new Set(analysis.steps.map(s => s.char))]
-  lines.push(`角色：${chars.join('、')}　共 ${analysis.steps.length} 击，轴长 ${analysis.duration.toFixed(1)}s`)
-  lines.push('')
-  lines.push('时刻   角色    动作      元素量   ICD     反应        场上附着')
-  const RN = { vaporize: '蒸发', melt: '融化', overload: '超载', superconduct: '超导', electroCharged: '感电', freeze: '冻结', swirl: '扩散', crystallize: '结晶', bloom: '绽放', quicken: '原激化' }
-  for (const s of analysis.steps) {
-    const aura = Object.entries(s.auraAfter).map(([k, v]) => `${EL_ZH[k]}${v.toFixed(2)}`).join(' ') || '-'
-    const rn = s.reaction ? (RN[s.reaction] || s.reaction) : '—'
-    lines.push(
-      `${s.t.toFixed(1).padStart(5)}s ${s.char.padEnd(6)} ${String(s.move).padEnd(9)} ` +
-      `${s.elem ? (s.u + 'U' + (s.elemZh || '')).padEnd(6) : '—'.padEnd(6)} ` +
-      `${(s.icdPass ? '过' : '冷却').padEnd(7)} ${rn.padEnd(11)} ${aura}`,
-    )
-  }
-  lines.push('')
-  lines.push(`反应统计：${analysis.summary}`)
-  for (const [c, v] of Object.entries(analysis.byChar)) {
-    lines.push(`  ${c}：${v.reacted}/${v.total} 击触发反应${Object.keys(v.reactions).length ? '（' + Object.entries(v.reactions).map(([k, n]) => `${RN[k] || k}×${n}`).join(' ') + '）' : ''}`)
-  }
-  const unmatched = analysis.unmatched || 0
-  if (unmatched) lines.push(`\n注：${unmatched} 个动作未在附着表中匹配到带元素的招式，按 1U 估算`)
-  return lines.join('\n')
-}
-
 /** 元素爆发能量需求（常用角色；缺省时只列产球不做判断） */
 const BURST_COST = {
   胡桃: 60, 钟离: 40, 夜兰: 70, 莫娜: 60, 班尼特: 60, 香菱: 80, 行秋: 80,
@@ -2122,170 +1858,91 @@ export class teamDamageLocal extends plugin {
       event: 'message',
       priority: CONFIG.priority,
       rule: [
-        { reg: /^\s*#?队伍(伤害|轴|单击|单次)(帮助|说明|教程|用法|怎么用|怎么玩)\s*$/, fnc: 'help' },
-        { reg: /^\s*#?队伍反应(帮助|说明)\s*$/, fnc: 'reactionHelp' },
-        { reg: /^\s*#?队伍(反应|附着)\s+[\s\S]+$/, fnc: 'reaction' },
-        { reg: /^\s*#?队伍(循环|充能|回转)\s*[\s\S]*$/, fnc: 'particles' },
-        { reg: /^\s*#?队伍校准\s*[\s\S]*$/, fnc: 'calibrate' },
-        { reg: /^\s*#?队伍参考手法\s*[\s\S]*$/, fnc: 'refRotations' },
-        { reg: /^\s*#?队伍时序(帮助|说明|教程|用法)\s*$/, fnc: 'timelineHelp' },
-        { reg: /^\s*#?队伍时序\s*[\s\S]+$/, fnc: 'timeline' },
-        // 整轴指令：#队伍伤害（新名）/ #队伍轴（旧名，保留别名）/ #队伍手法 / #队伍轴伤
-        { reg: /^\s*#?队伍(伤害|整?轴|手法|轴伤)[\s\S]*$/, fnc: 'axis' },
-        // 单次代表技能口径（旧 #队伍伤害）：#队伍单击 / #队伍单次
-        { reg: /^\s*#?队伍(单击|单次)[\s\S]*$/, fnc: 'query' },
-        // AI 面板养成评价（原 miao-ai-rate 插件，已并入本插件）
-        { reg: /^\s*#?(评价帮助|角色评价帮助)\s*$/, fnc: 'rateHelp' },
-        { reg: /^\s*#?角色评价\s*[\s\S]+$/, fnc: 'rate' },
+        { reg: /^\s*#队伍伤害帮助\s*$/, fnc: 'help' },
+        { reg: /^\s*#队伍推荐(?=\s|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'recommendTeam' },
+        { reg: /^\s*#队伍伤害(?=\s|\d|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'axis' },
+        { reg: /^\s*#队伍反应(?=\s|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'reaction' },
+        { reg: /^\s*#队伍循环(?=\s|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'particles' },
+        { reg: /^\s*#队伍时序(?=\s|\d|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'timeline' },
+        { reg: /^\s*#队伍校准(?=\s|\d|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'calibrate' },
+        { reg: /^\s*#角色评价(?=\s|$)(?!.*(?:文字|文本)\s*$)[\s\S]*$/, fnc: 'rate' },
       ],
     })
   }
 
-  /**
-   * 通用暖色信息卡：把「标题 + 若干段（行文字 / 键值对 / 表格）」渲染成图片。
-   * 所有原本 e.reply(text) 的指令都走这里，不再有纯文字版。
-   * @param {{title, subtitle?, badge?, footer?, sections:Array}} data
-   * @returns {Promise<boolean>} true=出图成功
-   */
-  async replyInfoCard (data) {
-    let img = null
-    try {
-      img = await renderCard(this.e, 'warm-info', data)
-    } catch (err) {
-      logger.error(`[队伍伤害] 信息卡渲染失败: ${err.stack || err.message}`)
+  /** 统一发送图片；宿主渲染失败时 renderCard 已尝试本地 Chromium。 */
+  async sendCard (template, data) {
+    const image = await renderCard(this.e, template, data)
+    if (image) {
+      await this.e.reply(image)
+      return true
     }
-    if (img) { await this.e.reply(img); return true }
-    // 渲染失败兜底：拼成纯文字发出去（不静默丢内容）
-    const lines = [data.title]
-    for (const s of data.sections || []) {
-      lines.push('', `【${s.title}】`)
-      for (const r of s.rows || []) lines.push(`${r.k}：${r.v}`)
-      for (const l of s.lines || []) lines.push(String(l).replace(/<[^>]+>/g, ''))
-      if (s.table?.length) for (const row of s.table) lines.push(row.map(c => (typeof c === 'object' ? c.v : c)).join('  '))
-    }
-    if (data.footer) lines.push('', data.footer)
-    await this.e.reply(lines.join('\n'))
+    logger.error('[队伍伤害] 无法生成图片：' + template)
+    if (template !== 'warm-info') return this.notice('结果图片生成失败，请检查渲染器。')
     return true
+  }
+
+  replyInfoCard (data) {
+    return this.sendCard('warm-info', data)
+  }
+
+  notice (message) {
+    const lines = String(message).trim().split(/\r?\n/).filter(Boolean)
+    return this.replyInfoCard({
+      title: '队伍伤害', badge: 'team-damage',
+      sections: [{ title: '提示', lines }],
+      footer: '查看用法：#队伍伤害帮助',
+    })
   }
 
   async help () {
     if (!CONFIG.enabled) return false
-    if (!hasMiao) return this.replyNoMiao()
-    // 引擎状态（exe 优先 / wasm 兜底 / 都缺失）
-    let engineLine = '检测中…'
-    try {
-      const runner = await import('./model/gcsim-runner.js')
-      const st = await runner.engineInfo()
-      if (st.active === 'exe') engineLine = `gcsim exe（${(st.exe.size / 1048576).toFixed(0)}MB，支持全部新角色）`
-      else if (st.active === 'wasm') engineLine = 'gcsim WASM（旧版，部分新角色不支持；可自动升级为 exe）'
-      else engineLine = '未就绪（整轴将回退 miao 机制库近似值；重启可自动下载）'
-    } catch { engineLine = '状态读取失败' }
-    const cmd = t => `<span class="cmd">${t}</span>`
-    const dim = t => `<span class="dim">${t}</span>`
+    const axis = CONFIG.axis || {}
+    const duration = axis.duration > 0 ? axis.duration + ' 秒' : '自动轴长'
+    const iterations = axis.iterations > 1 ? axis.iterations : 1
+    const rate = rateCfg()
+    const ready = rate.enabled !== false && rate.llmUrl && (rate.llmKey || process.env.MIAO_RATE_LLM_KEY)
     return this.replyInfoCard({
-      title: '队伍伤害·本地计算',
-      subtitle: 'gcsim 真状态机 + 真实面板',
-      badge: '不经过小程序接口',
-      footer: 'team-damage · 本地计算',
+      title: '队伍伤害帮助', subtitle: '原神 · 队伍与面板', badge: '默认 ' + duration + ' × ' + iterations + ' 次',
+      footer: '先更新角色面板 · 计算和换装只对本次生效 · #队伍伤害帮助',
       sections: [
         {
-          title: '整队整轴',
-          sub: '自动排轴 / KQM 套用',
-          lines: [
-            cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜') + dim('　整队整轴总伤'),
-            cmd('#队伍伤害 胡桃,钟离,夜兰,莫娜 116155779') + dim('　指定 UID'),
-            cmd('#队伍伤害 胡桃换6命换若水换魔女4,钟离') + dim('　换命座/武器/精炼/套装'),
-            cmd('#队伍伤害 … 优化手法') + dim('　KQM 套用 + 变异搜索找最高 DPS'),
-            cmd('#队伍伤害 … 生成手法') + dim('　KQM 优先，无则 AI 搜索+校验'),
-            cmd('#队伍伤害 … 参考=cdz8FgbKf7wk') + dim('　用参考手法跑你的面板'),
-            dim('#队伍轴 … 旧指令名，等同 #队伍伤害'),
+          title: '配队与整轴伤害', sub: '角色之间用逗号或空格分隔',
+          examples: [
+            ['#队伍推荐 奈芙尔 深搜', '从绑定账号配队，120 秒复验；去掉「深搜」可加快搜索。'],
+            ['#队伍伤害 胡桃,钟离,夜兰,行秋 轴长120 迭代100', '自动排轴，比较整队总伤、平均 DPS 与伤害占比；可加 UID。'],
+            ['#队伍伤害 夜兰:E+Q,胡桃:E+重击x8+Q', '指定手法：用 + 连接动作，x 表示次数。支持普攻、重击、跳、下落、冲刺。'],
           ],
         },
         {
-          title: '单次代表技能',
-          lines: [
-            cmd('#队伍单击 胡桃,钟离,夜兰,莫娜') + dim('　单次代表技能期望'),
+          title: '计算参数', sub: '加在队伍后面，等号可省略',
+          rows: [
+            { k: '轴长120', v: '指定秒数；轴长0 自动推算。迭代100 模拟 100 次（最多 2000 次）。', wrap: true },
+            { k: '能量0', v: '零能量开局；「忽略能量」解除爆发能量限制。', wrap: true },
+            { k: '双口径', v: '同时算期望与全暴击；「单口径」仅算期望。' },
+            { k: '优化手法', v: '本地搜索手法；优化6 表示每代 6 个候选（2～8）。', wrap: true },
+            { k: '社区', v: '联网查社区手法；「本地排轴」关闭社区查询。' },
+            { k: '生成手法', v: 'AI 生成并校验，需配置搜索和模型接口。' },
+            { k: '脚本火神队', v: '运行 config/scripts 下的同名脚本，队员必须匹配。', wrap: true },
           ],
         },
         {
-          title: '附着 / 充能 / 时序 / 校准',
+          title: '模拟换装', sub: '同一 UID，可连续写多个「换」',
+          examples: [['#队伍伤害 胡桃换护魔换4魔女换天赋101010换烟菲头,钟离,夜兰,行秋', '护摩之杖 + 魔女四件套 + 基础天赋 10/10/10 + 烟绯的头。']],
           lines: [
-            cmd('#队伍反应 胡桃E,A1,重击,重击') + dim('　附着/反应/ICD 逐击推演'),
-            cmd('#队伍循环 胡桃,夜兰,莫娜,钟离') + dim('　产球 + 充能估算'),
-            cmd('#队伍时序 胡桃,夜兰,E Q 重击5') + dim('　本地离散事件模拟'),
-            cmd('#队伍校准 胡桃,钟离,夜兰,莫娜') + dim('　面板对齐 gcsim'),
-            cmd('#队伍参考手法 [关键词]') + dim('　他人手法列表'),
+            '换0命～换6命 · 换精1～换精5 · 换武器名 · 换4魔女（保留词条）',
+            '换天赋91010：普攻 9、战技 10、爆发 10；命座加成另算。',
+            '换烟绯花 / 羽 / 沙 / 杯 / 头：借用面板上的实际单件，保留套装与词条。',
           ],
         },
         {
-          title: '说明',
-          lines: [
-            dim('· 需先') + ' #更新面板' + dim('；缺谁提示谁'),
-            dim('· 队伍增益按支援角色真实面板现算'),
-            dim('· #队伍伤害 = 整队整轴总伤；#队伍单击 = 单次代表技能期望'),
-            dim('· 引擎：') + engineLine,
-            cmd('#角色评价 胡桃') + dim('　AI 面板养成评价（出图）'),
-            cmd('#角色评价帮助') + dim('　评价功能说明'),
-          ],
-        },
-      ],
-    })
-  }
-
-  async reactionHelp () {
-    const cmd = t => `<span class="cmd">${t}</span>`
-    const dim = t => `<span class="dim">${t}</span>`
-    return this.replyInfoCard({
-      title: '队伍反应·附着推演',
-      subtitle: '元素量 + ICD 逐击',
-      badge: '与官方服务端一致',
-      footer: 'team-damage · 本地附着引擎',
-      sections: [
-        {
-          title: '用法',
-          lines: [
-            cmd('#队伍反应 胡桃E,A1,重击,重击,重击'),
-            cmd('#队伍反应 胡桃E,A1,重击 | 夜兰Q,水箭') + dim('　用 | 分段不同角色'),
-          ],
-        },
-        {
-          title: '说明',
-          lines: [
-            dim('· 支持写法：角色名+招式（胡桃E / 胡桃重击 / 夜兰Q）'),
-            dim('· 不写间隔时按该角色动作标准间隔自动排轴（约 0.9s/次）'),
-            dim('· 输出：每击的元素量、是否过 ICD、触发反应、事后附着量'),
-            dim('· 附着引擎与官方服务端逐击结果一致（抓包 8/8 复现）'),
-          ],
-        },
-      ],
-    })
-  }
-
-  async timelineHelp () {
-    const cmd = t => `<span class="cmd">${t}</span>`
-    const dim = t => `<span class="dim">${t}</span>`
-    return this.replyInfoCard({
-      title: '队伍时序·本地模拟',
-      subtitle: '离散事件逐击推演',
-      badge: '不依赖 gcsim',
-      footer: 'team-damage · 本地模拟',
-      sections: [
-        {
-          title: '用法',
-          lines: [
-            cmd('#队伍时序 胡桃,夜兰,E Q 重击5') + dim('　自动排轴'),
-            cmd('#队伍时序 胡桃,夜兰 20秒') + dim('　指定轴长'),
-          ],
-        },
-        {
-          title: '说明',
-          lines: [
-            dim('· 每一下都能审计「吃了什么 buff、敌人身上有什么元素」'),
-            dim('· 动作关键字：E / Q / 普攻 / 重击 / 下落，可带次数（重击5）'),
-            dim('· 增益到期自动失效（狼末 12s、幻灭4 等），逐击判定'),
-            dim('· 双冰共鸣按敌人是否冰附着/冻结实时判定'),
-            dim('· 输出：总伤/DPS、逐击明细、反应分布、充能需求反推'),
-            dim('· #队伍伤害 = gcsim 真状态机（最准）；#队伍时序 = 本地模拟（可解释每一步）'),
+          title: '反应、循环与角色面板',
+          examples: [
+            ['#队伍反应 夜兰Q,水箭 | 胡桃E,重击,等待1.5,重击', '逐击查看元素量、附着冷却、触发反应及剩余附着。用 | 分角色。'],
+            ['#队伍循环 胡桃,钟离,夜兰,行秋', '估算产球、前后台回能与充能需求。'],
+            ['#队伍时序 夜兰Q,胡桃重击5 轴长20', '本地推演动作、反应和伤害分布，不是整轴最优手法。'],
+            ['#队伍校准 胡桃,钟离,夜兰,行秋', '对齐喵喵面板与 gcsim 属性，缓存结果；时序和校准都可加 UID。'],
+            ['#角色评价 胡桃', 'AI 分析绑定角色的武器、圣遗物与提升方向。' + (ready ? '' : '需启用并配置评价接口。')],
           ],
         },
       ],
@@ -2295,18 +1952,19 @@ export class teamDamageLocal extends plugin {
   /** 元素附着/反应时序推演： #队伍反应 胡桃E,A1,重击,重击 | 夜兰Q,水箭 */
   async reaction () {
     if (!CONFIG.enabled) return false
+    if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    const seg = String(e.msg || '').replace(/^\s*#?队伍(反应|附着)/, '').trim()
-    if (!seg) return this.reactionHelp()
+    const seg = String(e.msg || '').replace(/^\s*#队伍反应/, '').trim()
+    if (!seg) return this.help()
     let parsed
     try {
       parsed = parseReactionInput(seg)
     } catch (err) {
-      await e.reply(`解析失败：${err.message}`)
+      await this.notice(`解析失败：${err.message}`)
       return true
     }
     if (!parsed.steps.length) {
-      await e.reply(`没识别出动作。示例：#队伍反应 胡桃E,A1,重击,重击`)
+      await this.notice(`没识别出动作。示例：#队伍反应 胡桃E,A1,重击,重击`)
       return true
     }
     const analysis = analyzeRotation(parsed.steps)
@@ -2335,7 +1993,7 @@ export class teamDamageLocal extends plugin {
       title: '元素附着·反应推演',
       subtitle: `${chars.join('、')}`,
       badge: `${analysis.steps.length} 击 · ${analysis.duration.toFixed(1)}s`,
-      footer: 'team-damage · 本地附着引擎（与官方服务端逐击一致）',
+      footer: 'team-damage · 本地附着推演，未匹配招式按 1U 估算',
       sections: [
         {
           title: '逐击明细',
@@ -2351,16 +2009,14 @@ export class teamDamageLocal extends plugin {
   /** 元素微粒 / 充能估算： #队伍循环 胡桃,夜兰,莫娜,钟离 */
   async particles () {
     if (!CONFIG.enabled) return false
+    if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    const rest = String(e.msg || '').replace(/^\s*#?队伍(循环|充能|回转)/, '').trim()
+    const rest = String(e.msg || '').replace(/^\s*#队伍循环/, '').trim()
       .replace(/(^|[^\d])((?:18|[1-9])\d{8})(?!\d)/, ' ').trim()
-    const { specs } = parseTeamInput(rest)
-    if (!specs.length) {
-      await e.reply('用法：#队伍循环 胡桃,夜兰,莫娜,钟离\n按角色招式产出元素微粒估算回能与充能需求。')
-      return true
-    }
-    const lines = ['【元素微粒 / 充能估算】', '']
-    let uid = await resolveUid(e)
+    const { specs, unknown } = parseTeamInput(rest)
+    if (unknown.length) return this.notice('未识别：' + unknown.join('、'))
+    if (!specs.length) return this.help()
+    const uid = await resolveUid(e)
     const player = uid && hasMiao ? Player.create(String(uid)) : null
     const teamElems = []
     const memberRows = []
@@ -2409,19 +2065,17 @@ export class teamDamageLocal extends plugin {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    let rest = String(e.msg || '').replace(/^\s*#?队伍时序/, '').trim()
-    if (!rest) return this.timelineHelp()
+    let rest = String(e.msg || '').replace(/^\s*#队伍时序/, '').trim()
+    if (!rest) return this.help()
 
-    // 轴长（可选）：20秒 / 20s
-    let duration = 0
-    const dm = /(\d+)\s*(?:秒|s)\b/i.exec(rest)
-    if (dm) { duration = parseInt(dm[1], 10); rest = rest.replace(dm[0], ' ').trim() }
+    const { body, duration } = readTimelineArgs(rest)
+    rest = body
 
     // UID：消息里显式给了 9 位数字就用它（与 #队伍伤害 一致，位置随意）
     const uidInMsg = (String(rest).match(/(?:^|[^\d])((?:18|[1-9])\d{8})(?!\d)/) || [])[1]
     const uid = uidInMsg || await resolveUid(e)
     if (!/^(18|[1-9])[0-9]{8}$/.test(uid)) {
-      await e.reply('未绑定 UID：请先发送 #绑定UID，或发送 #uid 查看当前绑定')
+      await this.notice('未绑定 UID：请先发送 #绑定UID，或发送 #uid 查看当前绑定')
       return true
     }
     // 把 UID 从输入里清掉，避免被当成角色名
@@ -2437,7 +2091,6 @@ export class teamDamageLocal extends plugin {
       return nm
     })
     // 写法 B：独立的动作 token（E Q 重击3）
-    const leftovers = []
     charPart = charPart.split(/[\s,，、。|;；]+/).filter(Boolean).map(tok => {
       const m = /^(普攻|重击|下落|E|Q)(\d*)$/i.exec(tok)
       if (m) { actTokens.push({ owner: null, act: m[1], num: m[2] }); return '' }
@@ -2445,16 +2098,19 @@ export class teamDamageLocal extends plugin {
     }).filter(Boolean).join(',')
 
     // 拆分「角色列表」与「手法」
+    if (actTokens.reduce((sum, tok) => sum + Number(tok.num || 1), 0) > 1000) return this.notice('动作总次数请控制在 1000 次以内。')
     const parsed = parseTeamInput(charPart)
-
-    const { members: loaded, missing } = await loadTeamMembers(uid, parsed.specs)
-    if (!loaded.length) {
-      await e.reply(`缺少面板${missing?.length ? `：${missing.join('、')}` : ''}\n请先 #更新面板`)
+    if (parsed.unknown.length) return this.notice('无法识别：' + parsed.unknown.join('、'))
+    let team
+    try { team = await loadTeamMembers(uid, parsed.specs) } catch (err) { return this.notice(err.message) }
+    const { members: loaded, missing } = team
+    if (missing.length || !loaded.length) {
+      await this.notice(`缺少面板${missing?.length ? `：${missing.join('、')}` : ''}\n请先 #更新面板`)
       return true
     }
     // loadTeamMembers 返回 {char, av, base, modText}，名字在 char.name 上
     const nameOf = (m) => m?.char?.name || m?.name || ''
-    await e.reply(`正在本地推演时序（${loaded.map(nameOf).join(' / ')}）…`, true)
+    await this.notice(`正在本地推演时序（${loaded.map(nameOf).join(' / ')}）…`)
 
     try {
       const TL = await import('./model/axis-timeline.js')
@@ -2613,68 +2269,16 @@ export class teamDamageLocal extends plugin {
       })
     } catch (err) {
       logger.error(`[队伍时序] ${err.stack || err.message}`)
-      await e.reply(`时序模拟失败：${String(err.message || err).slice(0, 200)}`)
+      await this.notice(`时序模拟失败：${String(err.message || err).slice(0, 200)}`)
       return true
     }
   }
 
-  /**
-   * 参考手法库：浏览 KQM / 提瓦特工作台 收录的他人手法。
-   *   #队伍参考手法 [关键词]
-   */
-  async refRotations () {
-    if (!CONFIG.enabled) return false
-    const e = this.e
-    const kw = String(e.msg || '').replace(/^\s*#?队伍参考手法/, '').trim()
-    const mod = await import('./model/ref-rotations.js')
-    const list = mod.listRefRotations(kw)
-    if (!list.length) {
-      return this.replyInfoCard({
-        title: '参考手法库',
-        subtitle: kw ? `搜索「${kw}」` : '全部',
-        badge: '0 条',
-        sections: [{ title: '结果', lines: [kw ? `没有匹配「${kw}」的参考手法` : '参考手法库为空'] }],
-      })
-    }
-    const rows = list.map(r => ({
-      k: `${r.id}｜${r.team}`,
-      v: `${String(r.desc || '').slice(0, 60)}｜${r.kind === 'gcsim' ? (r.lastTotal ? `已测 ${Math.round(r.lastTotal).toLocaleString()}` : 'gcsim') : '人工时间轴'}`,
-      wrap: true,
-    }))
-    return this.replyInfoCard({
-      title: '参考手法库',
-      subtitle: kw ? `搜索「${kw}」` : '全部',
-      badge: `${list.length} 条`,
-      footer: '用 #队伍伤害 <队伍> 参考=<id> 以你的面板跑一遍',
-      sections: [{ title: `收录手法（${list.length}）`, rows }],
-    })
-  }
-
-  /**
-   * 面板校准：用 gcsim 二分反推「插件面板 → gcsim add stats」的差值，
-   * 结果缓存到 data/panel-calibration.json，之后整轴计算会自动复用。
-   *   #队伍校准 胡桃,钟离,夜兰,莫娜 [UID]
-   */
   async calibrate () {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    let rest = String(e.msg || '').replace(/^\s*#?队伍校准/, '').trim()
-
-    if (!rest || /^(帮助|说明|用法)$/.test(rest)) {
-      await e.reply([
-        '【队伍校准 · 面板对齐 gcsim】',
-        '把 miao 面板二分反推成 gcsim 的 add stats 增量，结果缓存后整轴计算自动复用。',
-        '',
-        '#队伍校准 胡桃,钟离,夜兰,莫娜',
-        '#队伍校准100000000 胡桃,钟离',
-        '',
-        '· 需要 gcsim WASM 可加载（首次加载引擎约 1-2 秒，每人约 0.5 秒）',
-        '· 结果写入 data/panel-calibration.json，装备/面板变化会自动失效重算',
-        '· 校准只影响 gcsim 引擎路径；miao 回退路径始终用 miao 面板',
-      ].join('\n'))
-      return true
-    }
+    let rest = String(e.msg || '').replace(/^\s*#队伍校准/, '').trim()
 
     let uid = ''
     const atRet = /(^|[^\d])((?:18|[1-9])\d{8})(?!\d)/.exec(rest)
@@ -2687,28 +2291,31 @@ export class teamDamageLocal extends plugin {
     rest = rest.replace(/\[CQ:at,qq=\d+\]/g, ' ').trim()
     if (!rest) return this.help()
 
-    const { specs } = parseTeamInput(rest)
+    const { specs, unknown } = parseTeamInput(rest)
+    if (unknown.length) return this.notice('未识别：' + unknown.join('、'))
     if (!specs.length) {
-      await e.reply(`没能识别出队伍成员：${rest}\n示例：#队伍校准 胡桃,钟离,夜兰,莫娜`)
+      await this.notice(`没能识别出队伍成员：${rest}\n示例：#队伍校准 胡桃,钟离,夜兰,莫娜`)
       return true
     }
     if (!uid) uid = await resolveUid(e, atUid)
     if (!uid) {
-      await e.reply('你还没绑定原神 UID，也可以直接写：\n#队伍校准100000000 胡桃,钟离')
+      await this.notice('你还没绑定原神 UID，也可以直接写：\n#队伍校准 [UID] 胡桃,钟离')
       return true
     }
 
-    const { members: loaded, missing } = await loadTeamMembers(uid, specs)
+    let team
+    try { team = await loadTeamMembers(uid, specs) } catch (err) { return this.notice(err.message) }
+    const { members: loaded, missing } = team
     if (missing.length) {
-      await e.reply(`缺少面板：${missing.join('、')}（先 #更新面板）`)
+      await this.notice(`缺少面板：${missing.join('、')}（先 #更新面板）`)
       return true
     }
     if (!loaded.length) {
-      await e.reply('没有可校准的角色')
+      await this.notice('没有可校准的角色')
       return true
     }
 
-    await e.reply(`正在校准 ${loaded.length} 人（首次会加载 gcsim WASM，约 10-60 秒）…`)
+    await this.notice(`正在校准 ${loaded.length} 人…`)
     let summary
     try {
       const ctx = await buildCtx(uid, loaded)
@@ -2717,12 +2324,12 @@ export class teamDamageLocal extends plugin {
       summary = await calibrateTeamFromMembers(members, { uid })
     } catch (err) {
       logger.error(`[队伍伤害] 校准失败: ${err.stack || err.message}`)
-      await e.reply(`校准失败：${err.message}`)
+      await this.notice(`校准失败：${err.message}`)
       return true
     }
 
     if (!summary?.ok) {
-      await e.reply([
+      await this.notice([
         '校准未完成',
         summary?.error || '',
         ...(summary?.warnings || []).slice(0, 6),
@@ -2732,7 +2339,7 @@ export class teamDamageLocal extends plugin {
 
     const calRows = Object.entries(summary.entries || {}).map(([name, r]) => ({
       k: `${name}（${r.gcsimName}）`,
-      v: `${r.cached ? '缓存命中' : r.converged ? '已收敛 · 本次计算' : '未完全收敛 · 本次计算'}${r.stats?.length ? '　' + r.stats.join(' ') : ''}`,
+      v: `${r.cached ? '缓存命中' : r.converged ? '已收敛 · 本次计算' : '未收敛 · 不使用此结果'}${r.stats?.length ? '　' + r.stats.join(' ') : ''}`,
       hi: !r.cached && r.converged,
       wrap: true,
     }))
@@ -2740,97 +2347,67 @@ export class teamDamageLocal extends plugin {
       title: '队伍校准完成',
       subtitle: `UID ${uid}`,
       badge: `${calRows.length} 人`,
-      footer: `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（下次整轴计算自动复用）`,
+      footer: `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（整轴计算仅复用校准已收敛的面板）`,
       sections: [
         { title: '校准结果', rows: calRows },
-        ...(summary.warnings?.length ? [{ title: '注意', lines: summary.warnings.slice(0, 8).map(w => `<span class="dim">${w}</span>`) }] : []),
+        ...(summary.warnings?.length ? [{ title: '注意', lines: summary.warnings.slice(0, 8) }] : []),
       ],
     })
   }
 
   /** 没装 miao-plugin 时的提示（面板与伤害引擎都来自它） */
   async replyNoMiao () {
-    await this.e.reply('未检测到 miao-plugin。本插件的面板数据与伤害引擎都来自 miao-plugin，请先安装后再用。')
+    await this.notice('未检测到 miao-plugin。本插件的面板数据与伤害引擎都来自 miao-plugin，请先安装后再用。')
     return true
   }
 
-  async query () {
+  async recommendTeam () {
     if (!CONFIG.enabled) return false
-    if (!hasMiao) return false // 没装 miao-plugin：不接管指令，让原插件（若有）处理
+    if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    const match = String(e.msg || '').match(/^\s*#?队伍(单击|单次)([\s\S]*)$/)
-    if (!match) return false
-    let rest = String(match[2] || '')
-
-    // UID 可写在任意位置（#队伍伤害189746685 胡桃,钟离 与 #队伍伤害 胡桃,钟离 189746685 都认）
-    let uid = ''
-    const atRet = /(^|[^\d])((?:18|[1-9])\d{8})(?!\d)/.exec(rest)
-    if (atRet) {
-      uid = atRet[2]
-      rest = rest.replace(atRet[2], ' ')
-    }
-    // @某人
-    const atQq = /\[CQ:at,qq=(\d+)\]/.exec(rest)
-    const atUid = e.at || (atQq && atQq[1]) || ''  // 协议兼容：QQBot 无 e.at 时靠指令里写 UID
-    rest = rest.replace(/\[CQ:at,qq=\d+\]/g, ' ').trim()
-    if (!rest) return this.help()
-
-    const { specs, unknown } = parseTeamInput(rest)
-    if (!specs.length) {
-      await e.reply(`没能识别出队伍成员：${rest}\n示例：#队伍伤害 胡桃,钟离,夜兰,莫娜`)
-      return true
-    }
-    if (!uid) uid = await resolveUid(e, atUid)
-    if (!uid) {
-      await e.reply('你还没绑定原神 UID，也可以直接写：\n#队伍伤害100000000 胡桃,钟离,夜兰,莫娜')
-      return true
-    }
-
-    const enemyLv = await readEnemyLv(e)
-    let result
+    const input = String(e.msg).replace(/^\s*#队伍推荐\s*/, '').trim()
+    const deep = input.endsWith('深搜')
+    const key = input.replace(/深搜$/, '').trim()
+    const name = key && Character.get(key, 'gs')?.name
+    if (!key) return this.help()
+    if (!name) return this.notice('无法识别角色：' + key)
+    const uid = await resolveUid(e)
+    if (!uid) return this.notice('请先绑定原神 UID')
+    if (recommending) return this.notice('已有配队模拟运行中，请稍后再试')
+    recommending = true
     try {
-      result = await runTeamCalc({ uid, specs, enemyLv, parseUnknown: unknown })
+      const { available, recommend } = await import('./model/recommend.js')
+      const roster = await available(Player.create(String(uid)), Character)
+      if (!roster.some(m => m.name === name)) return this.notice(name + ' 缺少有效面板或引擎尚未支持')
+      if (roster.length < 4) return this.notice('可模拟面板不足四人，请更新面板')
+      await this.notice('正在从 ' + roster.length + ' 人中为' + name + '配队，按120秒循环复验。')
+      const { tested, finals } = await recommend(roster, name, { budget: deep ? 96 : 24 })
+      const best = finals[0]
+      if (!best) return this.notice('没有通过120秒复验的队伍，请检查面板和模拟器')
+      return this.replyInfoCard({
+        title: '队伍推荐 · ' + name, subtitle: 'UID ' + uid, badge: deep ? '深搜' : '普通搜索',
+        sections: [
+          { title: '候选最高平均 DPS', sub: '120 秒 × ' + best.iterations + ' 次',
+            rows: [
+              { k: '队伍', v: best.team.join(' / '), wrap: true },
+              { k: '平均 DPS', v: fmtInt(best.dps), hi: true },
+              { k: '队伍总伤', v: fmtInt(best.total), hi: true },
+            ] },
+          { title: '输出手法', lines: [best.rotation || '自动排轴'] },
+        ],
+        footer: '可用面板 ' + roster.length + ' 人 · 初筛 ' + tested + ' 队 · 复验 ' + finals.length + ' 队',
+      })
     } catch (err) {
-      logger.error(`[队伍伤害] 计算失败: ${err.stack || err.message}`)
-      await e.reply(`本地计算失败：${err.message}`)
-      return true
-    }
-
-    if (!result.members.length) {
-      const miss = result.missing?.length ? `缺少面板：${result.missing.join('、')}` : ''
-      const rule = result.noRule?.length ? `无伤害规则：${result.noRule.join('、')}` : ''
-      await e.reply([`UID${uid} 没有可计算的角色`, miss, rule, '请先 #更新面板 后重试'].filter(Boolean).join('\n'))
-      return true
-    }
-    const warns = []
-    if (result.missing?.length) warns.push(`UID${uid} 缺少面板：${result.missing.join('、')}（已跳过）`)
-    if (result.noRule?.length) warns.push(`无伤害规则：${result.noRule.join('、')}（已跳过）`)
-    if (result.unknown?.length) warns.push(`未识别：${result.unknown.join('、')}`)
-    if (warns.length) await e.reply(warns.join('\n'), true)
-
-    const cardData = buildCardView(result)
-    let img = null
-    try {
-      img = await renderCard(e, 'team-damage', cardData)
-    } catch (err) {
-      logger.error(`[队伍伤害] 渲染失败: ${err.stack || err.message}`)
-    }
-    if (img) await e.reply(img)
-    else await e.reply(buildTeamText(result))
-    return true
+      logger.error('[队伍推荐] ' + err.message)
+      return this.notice('配队模拟失败：' + err.message)
+    } finally { recommending = false }
   }
 
-  /**
-   * 整轴伤害： #队伍伤害 木偶,奥黛塔,阿罗夏,尼可 [UID]
-   *           #队伍伤害 木偶:重击x2+E+Q, 奥黛塔:E+Q+EE, 阿罗夏:E+Q, 尼可:E+Q
-   */
   async axis () {
     if (!CONFIG.enabled) return false
-    if (!hasMiao) return false
+    if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    const match = String(e.msg || '').match(/^\s*#?队伍(伤害|整?轴|手法|轴伤)([\s\S]*)$/)
-    if (!match) return false
-    let rest = String(match[2] || '')
+    let rest = String(e.msg || '').replace(/^\s*#队伍伤害/, '').trim()
 
     // UID（任意位置）
     let uid = ''
@@ -2839,124 +2416,45 @@ export class teamDamageLocal extends plugin {
     const atQq = /\[CQ:at,qq=(\d+)\]/.exec(rest)
     const atUid = e.at || (atQq && atQq[1]) || ''  // 协议兼容：QQBot 无 e.at 时靠指令里写 UID
     rest = rest.replace(/\[CQ:at,qq=\d+\]/g, ' ').trim()
-    if (!rest) {
-      await e.reply([
-        '【队伍伤害·整轴】gcsim 真状态机逐帧模拟（跳数/层数/锁面板/反应为涌现结果）',
-        '',
-        '#队伍伤害 雷电将军,行秋,香菱,班尼特          自动排轴（KQM优先+排列搜索）',
-        '#队伍伤害 桑多涅:重击x2+E+Q, 奥黛塔:E+Q+EE   显式手法',
-        '#队伍伤害 雷电将军,行秋,香菱,班尼特 生成手法   AI 搜索+校验后给手法',
-        '#队伍伤害 雷电将军,行秋,香菱,班尼特 优化手法   KQM套用+变异搜索找最高DPS',
-        '#队伍伤害 队伍=火神,希诺宁,奶奶,班尼特 脚本=火神队   完整 gcsim 脚本',
-        '#队伍单击 胡桃,钟离,夜兰,莫娜              单次代表技能口径（旧 #队伍伤害）',
-        '',
-        '可选参数（写在末尾）：',
-        '  迭代=200        跑 200 次取分布（含 min/max/sd/分位数）',
-        '  轴长=120        指定轴长秒数，续排到时间结束（默认 120 秒；轴长=0 = 自动单轮）',
-        '  双口径          同时输出「期望」与「全暴击」两个口径',
-        '  能量=0          开局能量（默认 gcsim 满能量开局）',
-        '  忽略能量        忽略爆发能量限制（0 能量也能放 Q）',
-        '  例（120秒轴）：#队伍伤害 冰神 达妮卡 奥黛塔 阿罗夏 轴长=120 迭代=100',
-        '  长轴按帧续排至轴长结束；Q/E 未就绪时自动跳过，后续轮次再重试',
-        '  不同轴长或能量设置的 DPS 不可直接横比',
-        '',
-        '动作：重击 / E / Q / 普攻 / 下落；次数：动作后加 x2 / ×2',
-        '优化手法：① KQM 手法库套用现成轴（有实测数字背书）',
-        '  → ② 帧数据驱动的变异搜索（交换/加段/Q位移），全程真实仿真零 token',
-        '  可带预算：优化=6（每代 6 个变异，默认 4）',
-        'AI 手法：搜真实资料（gcsim 配队/攻略）→ 提炼动作序列 → 实跑校验，',
-        '         跑不通会把报错回灌让模型修；生成的脚本自动存进 scripts/ 可复用',
-        '自定义脚本：把 gcsim 脚本存到',
-        '  plugins/team-damage/config/scripts/<名字>.txt',
-        '  支持 fn 定义 / for / while / pick_up_crystallize 等完整语法；',
-        '  脚本里写 "# duration: 100" 可指定轴长（不写会按动作量自动推算）',
-        '引擎：当前 gcsim 支持的角色走真状态机；有未支持角色时回退本地机制库（标注近似）',
-      ].join('\n'))
-      return true
+    if (!rest) return this.help()
+    const { body, opt } = readAxisArgs(rest, CONFIG.axis)
+    if (!body) return this.notice('请在指令后写队伍成员，例如：#队伍伤害 胡桃,钟离,夜兰,行秋 轴长120')
+    const wantOpt = opt.optimize !== null
+    const wantAI = opt.generate
+    const hasExplicit = /[:：]/.test(body)
+    if ([wantOpt, wantAI, hasExplicit, !!opt.scriptName].filter(Boolean).length > 1) {
+      return this.notice('指定动作、指定脚本、优化手法和生成手法，请选择其中一种。')
     }
-
-    // 自定义 gcsim 脚本：脚本=名字（读 config/scripts/名字.txt）
-    //   支持完整 gcsim 语法（fn 定义 / for / while / pick_up_crystallize），
-    //   比「角色:动作xN」强得多；脚本里的 options/target/energy 会被统一重写。
-    let rawScriptName = ''
-    const scriptMatch = /(?:脚本|script)\s*[=:：]\s*([^\s,，]+)/i.exec(rest)
-    if (scriptMatch) {
-      rawScriptName = scriptMatch[1]
-      rest = rest.replace(scriptMatch[0], ' ')
-      rest = rest.replace(/(?:队伍|team)\s*[=:：]\s*([^\s]+)/i, ' ')
-    }
-    // AI 生成手法：生成=1（或 生成手法 / ai）；优化手法：优化 / optimize
-    const optMatch = /(?:优化|最优|optimize)\s*(?:手法)?\s*(?:[=:：]\s*(\d+))?/i.exec(rest)
-    const wantOpt = !rawScriptName && !!optMatch
-    if (wantOpt) rest = rest.replace(optMatch[0], ' ')
-    const aiMatch = /(?:生成|ai)\s*(?:手法)?\s*(?:[=:：]\s*1)?/i.exec(rest)
-    const wantAI = !rawScriptName && !!aiMatch && /生成|ai/i.test(rest)
-    if (wantAI) rest = rest.replace(aiMatch[0], ' ')
-    // 显式手法：出现「角色:动作」形式时启用
-    const hasExplicit = !rawScriptName && /[:：]/.test(rest) && /[,，;；|｜]/.test(rest)
     let rotation = null
-    let teamRest = rest
+    let teamRest = body
     if (hasExplicit) {
-      const parsed = parseRotationSpec(rest)
-      if (!parsed.list.length) {
-        await e.reply(`手法解析失败：${rest}\n示例：#队伍伤害 胡桃:重击x8+E+Q, 夜兰:E+Q`)
-        return true
+      const parsed = parseRotationSpec(body)
+      if (!parsed.list.length || parsed.unknown.length) {
+        return this.notice('手法解析失败。示例：#队伍伤害 夜兰:E+Q,胡桃:E+重击x8+Q')
       }
+      const count = parsed.list.reduce((sum, item) => sum + item.actions.reduce((n, act) => n + act.n, 0), 0)
+      if (count > 1000) return this.notice('动作总次数请控制在 1000 次以内。')
       rotation = parsed
       teamRest = parsed.list.map(x => x.name).join(',')
+    } else if (opt.scriptName) {
+      rotation = loadUserScript(opt.scriptName)
+      if (rotation.error) return this.notice(rotation.error)
     }
-    if (rawScriptName) {
-      const loaded = loadUserScript(rawScriptName)
-      if (loaded.error) {
-        await e.reply(loaded.error)
-        return true
-      }
-      rotation = loaded
-      // 脚本模式下队伍成员从「队伍=」参数取；没写就报错提示
-      const teamMatch = /(?:队伍|team)\s*[=:：]\s*([^\s]+)/i.exec(rest)
-      if (teamMatch) teamRest = teamMatch[1]
-      else if (!teamRest.trim()) {
-        await e.reply('用自定义脚本时需要指定队伍成员，例如：\n#队伍伤害 队伍=火神,希诺宁,奶奶,班尼特 脚本=火神队')
-        return true
-      }
-    }
-    // 剥掉参数片段（迭代=/轴长=/能量= 等），避免被当成角色名
-    teamRest = stripAxisOptions(teamRest)
-
-    // 参考手法库：参考=<id> → 用该套他人手法（KQM / 提瓦特工作台）跑本 UID 面板
-    const refOpt = parseAxisOptions(rest)
-    if (refOpt.refId && !rawScriptName) {
-      const refMod = await import('./model/ref-rotations.js')
-      const ref = refMod.getRefRotation(refOpt.refId)
-      if (!ref) {
-        await e.reply(`参考手法库里没有「${refOpt.refId}」\n用 #队伍参考手法 查看可用 id`)
-        return true
-      }
-      if (ref.kind !== 'gcsim') {
-        await e.reply([
-          `「${ref.id}」是人工时间轴（${ref.source}），不是 gcsim 脚本，无法直接实跑。`,
-          '',
-          ref.timelineText || '',
-        ].join('\n'))
-        return true
-      }
-      rotation = { rawScript: ref.script, summary: `${ref.source} ${ref.id}（参考手法）`, durationSec: null }
-    }
-
-    const { specs, unknown: inputUnknown } = parseTeamInput(teamRest)
-    if (!specs.length) {
-      await e.reply(`没能识别出队伍成员：${teamRest}`)
-      return true
+    const { specs, unknown } = parseTeamInput(teamRest)
+    if (unknown.length) return this.notice('未识别的角色或参数：' + unknown.join('、'))
+    if (!specs.length) return this.notice('未识别到队伍成员。')
+    if (!hasExplicit && new Set(specs.map(s => s.char.id)).size !== specs.length) return this.notice('队伍中有重复角色，请检查成员。')
+    if (hasExplicit) {
+      // 角色别名、天赋或换装不能当作 gcsim 的角色名传入。
+      for (const [i, item] of rotation.list.entries()) item.name = specs[i].name
     }
     if (!uid) uid = await resolveUid(e, atUid)
-    if (!uid) {
-      await e.reply('你还没绑定原神 UID，也可以直接写：\n#队伍伤害100000000 木偶,奥黛塔,阿罗夏,尼可')
-      return true
-    }
-
+    if (!uid) return this.notice('尚未绑定原神 UID，可在队伍后附上 UID。')
     const enemyLv = await readEnemyLv(e)
-    // 命令参数：迭代次数 / 轴长 / 开局能量 / 双口径
-    const opt = parseAxisOptions(rest)
+    let team
+    try { team = await loadTeamMembers(uid, specs) } catch (err) { return this.notice(err.message) }
+    if (team.missing.length) return this.notice('缺少面板：' + team.missing.join('、') + '，请先更新面板。')
+    if (team.unknown.length) return this.notice(team.unknown.join('、'))
 
     // ── 优化手法：KQM 套用 → 变异搜索（全程真实仿真，零 LLM token）──
     //   #队伍伤害 桑多涅,奥黛塔,八重神子,七七 优化手法
@@ -2966,36 +2464,38 @@ export class teamDamageLocal extends plugin {
       const { toGcsimChar } = await import('./model/config.js')
       const ids = names.map(n => { try { return toGcsimChar(n) } catch { return null } })
       if (ids.some(x => !x)) {
-        await e.reply(`优化手法需要全员被 gcsim 支持，缺少映射：${names.filter((n, i) => !ids[i]).join('、')}`)
+        await this.notice(`优化手法需要全员被 gcsim 支持，缺少映射：${names.filter((n, i) => !ids[i]).join('、')}`)
         return true
       }
-      const { members: loaded, missing } = await loadTeamMembers(uid, specs)
-      if (missing.length) {
-        await e.reply(`缺少面板：${missing.join('、')}（先 #更新面板）`)
-        return true
-      }
+      const { members: loaded } = team
       const ctx = await buildCtx(uid, loaded)
       // gcsim 只需要面板与引擎支持，不依赖 miao 的 calc 规则（与 runAxisAuto 一致）
       const calcable = ctx.members
       if (!calcable.length) {
-        await e.reply('没有可计算的角色')
+        await this.notice('没有可计算的角色')
         return true
       }
-      const perGen = Math.max(2, Math.min(8, parseInt(optMatch[1], 10) || 4))
-      await e.reply([
+      const perGen = opt.optimize
+      await this.notice([
         `开始搜索最优手法（${names.join(' / ')}）`,
-        '① 先套用 KQM 手法库现成轴 → ② 在最优基础上做帧数据驱动的变异搜索',
+        '① 本 UID 实测最优轴 → ② 在最优基础上做帧数据驱动的变异搜索',
         `预算：每代 ${perGen} 个变异 × 最多 4 代，全程真实 gcsim 仿真`,
       ].join('\n'))
       const optLog = []
       try {
         const ropt = await import('./model/rotation-optimize.js')
         const { runGcsimAxis } = await import('./model/axis-gcsim.js')
-        // 候选收集：KQM 实时库 + 本地参考库（无网自动兜底）
-        const cands = await ropt.collectCandidates({ gcsimIds: ids, log: m => { optLog.push(m); logger.debug?.(`[手法优化] ${m}`) } })
+        // 候选收集：先用本 UID 实跑出的最优轴作种子，KQM 仅在显式开启时作为额外选择
+        const localSeedRun = await runGcsimAxis({ calcable, enemyLv, duration: opt.duration ?? null,
+          iterations: 30, startEnergy: opt.startEnergy, ignoreBurstEnergy: opt.ignoreBurstEnergy, useKqm: false })
+        const localSeed = localSeedRun.ok && localSeedRun.rotationBody
+          ? { script: localSeedRun.rotationBody, desc: localSeedRun.rotationText || '本 UID 实测最优轴', duration: localSeedRun.durationSec }
+          : null
+        const cands = await ropt.collectCandidates({ gcsimIds: ids, useKqm: !!opt.useKqm, localSeed,
+          log: m => { optLog.push(m); logger.debug?.(`[手法优化] ${m}`) } })
         if (!cands.length) {
-          await e.reply([
-            '没有可用种子：KQM 库无此队伍、本地参考库也没有相近脚本。',
+          await this.notice([
+            '没有可用种子：本地自动排轴没跑通（请检查面板 / 面板未更新）。',
             '可以先 `生成手法` 让 AI 编一个，跑通后再 `优化手法`。',
           ].join('\n'))
           return true
@@ -3013,6 +2513,9 @@ export class teamDamageLocal extends plugin {
               enemyLv,
               iterations: iters || 30,
               duration: dur,
+              startEnergy: opt.startEnergy,
+              ignoreBurstEnergy: opt.ignoreBurstEnergy,
+              useKqm: false,
             })
             if (!g.ok) return { ok: false, dps: 0, reason: g.reason }
             return { ok: true, dps: g.dps || 0, total: g.total, durationSec: g.durationSec }
@@ -3029,8 +2532,8 @@ export class teamDamageLocal extends plugin {
           if (r.ok) { seeds.push(c.script); seedMeta.push({ source: c.source, id: c.id, script: c.script, dps: r.dps, dur: opt.duration ?? c.kqmDuration ?? null }) }
         }
         if (!seeds.length) {
-          await e.reply([
-            '候选手法全部实跑失败（KQM 脚本多为特定命座/武器，与你的面板不兼容）',
+          await this.notice([
+            '候选手法全部实跑失败（脚本通常依赖特定命座/武器，与你的面板不兼容）',
             ...optLog.slice(-3).map(x => `· ${x}`),
           ].join('\n'))
           return true
@@ -3053,55 +2556,46 @@ export class teamDamageLocal extends plugin {
           simIters: 30,
           log: m => { optLog.push(m); logger.debug?.(`[手法优化] ${m}`) },
         })
-        // 结果落盘 + 汇报
-        const winner = best
-        const seedBest = searchSeedBest
-        const finalIterations = Math.max(100, opt.iterations > 100 ? opt.iterations : 100)
-        let finalRun = null
-        let finalSeedRun = null
-        if (winner) {
-          finalRun = await evaluate(winner.script, finalIterations, winner.dur)
-          if (seedBest) finalSeedRun = await evaluate(seedBest.script, finalIterations, seedBest.dur)
-        }
-        const seedBestDps = finalSeedRun?.ok ? finalSeedRun.dps : (seedBest?.dps || 0)
-        const winnerDps = finalRun?.ok ? finalRun.dps : (winner?.dps || 0)
-        const finalCompared = !!(finalRun?.ok && finalSeedRun?.ok)
+        // 搜索只产生候选，高迭代复验失败或退步时不覆盖原轴。
+        const finalIterations = Math.max(100, opt.iterations)
+        const { winner, baseline, compared: finalCompared } = await ropt.confirmWinner(best, searchSeedBest, evaluate, finalIterations)
+        const seedBestDps = baseline?.dps || 0
+        const winnerDps = winner?.dps || 0
         let saved = ''
         if (winner) {
           const saveName = `OPT-${names.join('')}`.slice(0, 40)
           try {
-            fs.mkdirSync(SCRIPT_DIR, { recursive: true })
-            fs.writeFileSync(path.join(SCRIPT_DIR, `${saveName}.txt`), [
+            saveRotation(saveName, [
               `# 优化手法 · ${names.join(' / ')}`,
               winner.dur != null ? `# duration: ${Number(winner.dur.toFixed(2))}` : '',
-              `# 搜索：${seedMeta.length} 个种子 → ${history.length + 1} 代变异，${history.reduce((s, h) => s + h.tries, 0)} 个变体实测`,
+              `# 搜索：${seedMeta.length} 个种子 → ${history.length} 代变异，${history.reduce((s, h) => s + h.tries, 0)} 个变体实测`,
               '',
               winner.script,
-            ].join('\n'), 'utf8')
+            ].join('\n'))
             saved = saveName
           } catch (err) { logger.warn?.(`[队伍伤害] 优化脚本保存失败: ${err.message}`) }
         }
         const gainTxt = winner && finalCompared && seedBestDps > 0
           ? `变异提升：${((winnerDps / seedBestDps - 1) * 100).toFixed(1)}%（同 ${finalIterations} 次复验：种子 ${Math.round(seedBestDps).toLocaleString()} → ${Math.round(winnerDps).toLocaleString()}）`
-          : winner ? `高迭代复验未完整成功；搜索估计 DPS ${Math.round(winnerDps).toLocaleString()}，提升幅度不确认`
-          : '变异未找到更优轴（种子已是本轮最优）'
-        await e.reply([
-          winner ? `✓ 最优手法搜索完成（DPS ${Math.round(winnerDps).toLocaleString()}）` : '✗ 变异搜索未收敛，保留种子最优',
+          : winner ? `部分候选复验未通过；有效手法 DPS ${Math.round(winnerDps).toLocaleString()}，提升幅度不确认`
+          : '高迭代复验失败，保留原手法且不写入脚本'
+        await this.notice([
+          winner ? `✓ 手法复验完成（DPS ${Math.round(winnerDps).toLocaleString()}）` : '✗ 变异搜索未收敛，保留种子最优',
           gainTxt,
           `种子：${seedMeta.map(s => `${s.source}${s.id ? `(${s.id.slice(0, 12)})` : ''} ${Math.round(s.dps).toLocaleString()}`).join('；')}`,
           history.length ? `搜索过程（${searchSeedBest?.dps ? '相对30次种子基准' : 'DPS'}）：${history.map(h => `第${h.gen}代${h.bestDps ? (searchSeedBest?.dps ? `+${((h.bestDps / searchSeedBest.dps - 1) * 100).toFixed(1)}%` : Math.round(h.bestDps).toLocaleString()) : '平'}`).join(' → ')}` : '未进入变异代',
-          saved ? `已存为脚本「${saved}」：#队伍伤害 队伍=${names.join(',')} 脚本=${saved}` : '',
+          saved ? `已存为脚本「${saved}」：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
         ].filter(Boolean).join('\n'))
         if (winner) {
           rotation = { rawScript: winner.script, summary: finalCompared && seedBestDps > 0 ? `优化手法（+${((winnerDps / seedBestDps - 1) * 100).toFixed(1)}%）` : '优化手法（复验未确认）', durationSec: winner.dur ?? null }
-          opt.duration = winner.dur ?? null
+          if (!opt.explicitDuration) opt.duration = winner.dur ?? null
         } else {
           rotation = { rawScript: seeds[0], summary: '候选种子最优', durationSec: null }
-          opt.duration = null
+          if (!opt.explicitDuration) opt.duration = null
         }
       } catch (err) {
         logger.error(`[队伍整轴] 优化手法失败: ${err.stack || err.message}`)
-        await e.reply(`优化手法失败：${err.message}`)
+        await this.notice(`优化手法失败：${err.message}`)
         return true
       }
       // 落到下面的完整计算（rotation 已指向最优/种子脚本）
@@ -3117,108 +2611,88 @@ export class teamDamageLocal extends plugin {
       const { toGcsimChar } = await import('./model/config.js')
       const ids = names.map(n => { try { return toGcsimChar(n) } catch { return null } })
       if (ids.some(x => !x)) {
-        await e.reply(`AI 手法需要全员被 gcsim 支持，缺少映射：${names.filter((n, i) => !ids[i]).join('、')}`)
+        await this.notice(`AI 手法需要全员被 gcsim 支持，缺少映射：${names.filter((n, i) => !ids[i]).join('、')}`)
         return true
       }
-      const { members: loaded, missing } = await loadTeamMembers(uid, specs)
-      if (missing.length) {
-        await e.reply(`缺少面板：${missing.join('、')}（先 #更新面板）`)
-        return true
-      }
+      const { members: loaded } = team
       const ctx = await buildCtx(uid, loaded)
       // gcsim 只需要面板与引擎支持，不依赖 miao 的 calc 规则（与 runAxisAuto 一致）
       const calcable = ctx.members
       if (!calcable.length) {
-        await e.reply('没有可计算的角色')
+        await this.notice('没有可计算的角色')
         return true
       }
 
-      // ① KQM 优先：精确整队匹配 → 按本 UID 面板实跑校验
+      // ① 选择「社区」时先查在线手法，否则直接走 AI
       let kqmHit = null
       let kqmNote = ''
-      try {
-        const opt = await import('./model/rotation-optimize.js')
-        const cands = await opt.collectCandidates({ gcsimIds: ids, log: m => logger.debug?.(`[队伍整轴] KQM: ${m}`) })
-        const exactOnly = cands.filter(c => /整队精确/.test(c.source))
-        await e.reply(`正在检索 KQM 手法库（${names.join(' / ')}）…`)
-        for (const c of exactOnly) {
-          const { runGcsimAxis } = await import('./model/axis-gcsim.js')
-          const g = await runGcsimAxis({
-            calcable,
-            rotation: { rawScript: c.script, summary: `KQM ${c.id?.slice(0, 14)}`, durationSec: null },
-            enemyLv,
-            iterations: 50,
-            duration: aiCfg.duration || null,
-          })
-          if (g.ok) { kqmHit = { cand: c, result: g }; break }
-          kqmNote = `（${c.id?.slice(0, 14)} 实跑失败：${String(g.reason || '').slice(0, 60)}）`
+      if (opt.useKqm) {
+        try {
+          const ropt = await import('./model/rotation-optimize.js')
+          const cands = await ropt.collectCandidates({ gcsimIds: ids, useKqm: true, log: m => logger.debug?.(`[队伍整轴] KQM: ${m}`) })
+          const exactOnly = cands.filter(c => /整队精确/.test(c.source))
+          await this.notice(`正在检索 KQM 手法库（${names.join(' / ')}）…`)
+          for (const c of exactOnly) {
+            const { runGcsimAxis } = await import('./model/axis-gcsim.js')
+            const g = await runGcsimAxis({
+              calcable,
+              rotation: { rawScript: c.script, summary: `KQM ${c.id?.slice(0, 14)}`, durationSec: null },
+              enemyLv,
+              iterations: 50,
+              duration: opt.explicitDuration ? opt.duration : (aiCfg.duration || null),
+              startEnergy: opt.startEnergy, ignoreBurstEnergy: opt.ignoreBurstEnergy,
+            })
+            if (g.ok) { kqmHit = { cand: c, result: g }; break }
+            kqmNote = `（${c.id?.slice(0, 14)} 实跑失败：${String(g.reason || '').slice(0, 60)}）`
+          }
+        } catch (err) {
+          kqmNote = `（KQM 检索失败：${err.message}）`
         }
-      } catch (err) {
-        kqmNote = `（KQM 检索失败：${err.message}）`
       }
 
       if (kqmHit) {
         const saveName = `KQM-${names.join('')}`.slice(0, 40)
         let saved = ''
         try {
-          fs.mkdirSync(SCRIPT_DIR, { recursive: true })
-          fs.writeFileSync(path.join(SCRIPT_DIR, `${saveName}.txt`), [
+          saveRotation(saveName, [
             `# KQM 手法套用 · ${names.join(' / ')}`,
             `# 来源：${kqmHit.cand.id}`,
             `# KQM 库基准总伤：${Math.round(kqmHit.cand.kqmTotal || 0).toLocaleString()}（他们的面板）`,
             '',
             kqmHit.cand.script,
-          ].filter(Boolean).join('\n'), 'utf8')
+          ].filter(Boolean).join('\n'))
           saved = saveName
         } catch (err) { logger.warn?.(`[队伍伤害] KQM 脚本保存失败: ${err.message}`) }
-        await e.reply([
+        await this.notice([
           `✓ 已从 KQM 手法库套用现成手法${kqmNote}`,
           `${kqmHit.cand.desc}`,
-          `KQM 基准（他们面板）：${Math.round(kqmHit.cand.kqmTotal || 0).toLocaleString()} / DPS ${Math.round(kqmHit.cand.result.dps || 0).toLocaleString()}`,
-          `本机按你面板实测：${Math.round(kqmHit.cand.result.total || 0).toLocaleString()} / DPS ${Math.round(kqmHit.cand.result.dps || 0).toLocaleString()}`,
-          saved ? `已存为脚本「${saved}」，可直接：#队伍伤害 队伍=${names.join(',')} 脚本=${saved}` : '',
+          '社区原面板总伤：' + fmtInt(kqmHit.cand.kqmTotal),
+          '本 UID 实测总伤：' + fmtInt(kqmHit.result.total) + ' / DPS ' + fmtInt(kqmHit.result.dps),
+          saved ? `已存为脚本「${saved}」，可直接：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
           `想在此基础上找更优轴：#队伍伤害 ${names.join(',')} 优化手法`,
         ].filter(Boolean).join('\n'))
         rotation = { rawScript: kqmHit.cand.script, summary: `KQM 手法（${kqmHit.cand.id?.slice(0, 14)}）`, durationSec: null }
-        opt.duration = null
-        // 跳过后面的 LLM 生成段，直接走完整计算
-        let result
-        try {
-          result = await runAxisAuto({ uid, specs, enemyLv, rotation, opts: opt })
-        } catch (err) {
-          logger.error(`[队伍整轴] KQM 套用计算失败: ${err.stack || err.message}`)
-          await e.reply(`整轴计算失败：${err.message}`)
-          return true
-        }
-        if (result.noPreset) { await e.reply(result.notes.join('\n')); return true }
-        if (!result.members?.length) {
-          await e.reply([`UID${uid} 没有可计算的角色`, result.missing?.length ? `缺少面板：${result.missing.join('、')}` : ''].filter(Boolean).join('\n'))
-          return true
-        }
-
-        const cardData = buildAxisView(result)
-        const kqmImg = await renderCard(e, 'team-damage-axis', cardData)
-        await e.reply([kqmImg, `手法来源：KQM 手法库 ${kqmHit.cand.id}`].filter(Boolean).join('\n'))
-        return true
+        if (!opt.explicitDuration) opt.duration = null
+        return this.axisResult({ uid, specs, enemyLv, rotation, team, opts: opt })
       }
 
       // ② KQM 没有现成手法 → 回落搜索 + LLM 生成（原流程）
       if (!aiCfg.enabled) {
-        await e.reply([
-          `KQM 手法库没有这支队伍的现成手法${kqmNote}`,
+        await this.notice([
+          opt.useKqm ? `KQM 手法库没有这支队伍的现成手法${kqmNote}` : '直接发送队伍名称即可本地排轴。',
           'AI 手法生成未启用（锅巴 → 整轴计算 → AI 手法生成）',
           '也可以直接给显式手法：#队伍伤害 桑多涅:重击x2+E+Q, 奥黛塔:E+Q+EE',
         ].join('\n'))
         return true
       }
       if (!aiCfg.tavilyKeys?.length || !aiCfg.llmUrl || !aiCfg.llmKey) {
-        await e.reply([
-          `KQM 手法库没有这支队伍的现成手法${kqmNote}`,
+        await this.notice([
+          opt.useKqm ? `KQM 手法库没有这支队伍的现成手法${kqmNote}` : '直接发送队伍名称即可本地排轴。',
           'AI 手法生成缺少配置：需要 Tavily key 与 LLM 端点（锅巴 → 整轴计算）',
         ].join('\n'))
         return true
       }
-      await e.reply(`KQM 库无现成手法${kqmNote}，改用 AI 生成（搜索 + 校验，约 20-40 秒）\n${names.join(' / ')}`)
+      await this.notice(`${opt.useKqm ? `KQM 库无现成手法${kqmNote}，改用 AI 生成` : 'AI 生成'}（搜索 + 校验，约 20-40 秒）\n${names.join(' / ')}`)
       const progress = []
       let aiRes
       try {
@@ -3255,7 +2729,8 @@ export class teamDamageLocal extends plugin {
               rotation: { rawScript: script, summary: 'AI 生成', durationSec: aiCfg.duration || null },
               enemyLv,
               iterations: 30,
-              duration: aiCfg.duration || null,
+              duration: opt.explicitDuration ? opt.duration : (aiCfg.duration || null),
+              startEnergy: opt.startEnergy, ignoreBurstEnergy: opt.ignoreBurstEnergy,
               dualCaliber: false,
             })
             return { ok: g.ok, reason: g.reason, total: g.total }
@@ -3263,12 +2738,12 @@ export class teamDamageLocal extends plugin {
         })
       } catch (err) {
         logger.error(`[队伍整轴] AI 生成失败: ${err.stack || err.message}`)
-        await e.reply(`AI 生成失败：${err.message}`)
+        await this.notice(`AI 生成失败：${err.message}`)
         return true
       }
 
       if (!aiRes.ok) {
-        await e.reply([
+        await this.notice([
           'AI 手法生成失败',
           aiRes.error || '',
           aiRes.attempts ? `校验记录：${aiRes.attempts.map(a => `第${a.round}次 ${a.ok ? '通过' : a.reason}`).join('；')}` : '',
@@ -3282,16 +2757,14 @@ export class teamDamageLocal extends plugin {
       const saveName = `AI-${names.join('')}`.slice(0, 40)
       let saved = ''
       try {
-        fs.mkdirSync(SCRIPT_DIR, { recursive: true })
-        const file = path.join(SCRIPT_DIR, `${saveName}.txt`)
-        fs.writeFileSync(file, [
+        saveRotation(saveName, [
           `# AI 生成 · ${names.join(' / ')}`,
           `# 资料：${(aiRes.sources || []).slice(0, 5).map(s => s.url).join(' ')}`,
           `# 理由：${aiRes.reasoning || ''}`,
           aiRes.durationSec ? `# duration: ${aiRes.durationSec}` : '',
           '',
           aiRes.script,
-        ].filter(Boolean).join('\n'), 'utf8')
+        ].filter(Boolean).join('\n'))
         saved = saveName
       } catch (err) { logger.warn?.(`[队伍伤害] AI 手法脚本保存失败: ${err.message}`) }
 
@@ -3306,113 +2779,67 @@ export class teamDamageLocal extends plugin {
         .slice(0, 5)
         .join('；')
 
-      await e.reply([
+      await this.notice([
         `AI 手法（${aiRes.confidence}）已生成并通过实跑校验`,
         aiRes.reasoning ? `理由：${aiRes.reasoning}` : '',
         aiRes.padded ? '已自动补齐站场主 C 的输出循环（模型原本只写了一次）' : '',
         `校验：${aiRes.attempts.map(a => `第${a.round}次 ${a.ok ? '✓' : '✗'}`).join(' ')}${aiRes.repairsUsed ? `（自动修 ${aiRes.repairsUsed} 次）` : ''}`,
         `资料：${aiRes.searchedCount} 条${usedSourcesText ? `，用到 ${usedSourcesText}` : ''}`,
         progress.length ? `过程：${progress.slice(-3).join(' → ')}` : '',
-        saved ? `已存为脚本「${saved}」，之后可直接：#队伍伤害 队伍=${names.join(',')} 脚本=${saved}` : '',
+        saved ? `已存为脚本「${saved}」，之后可直接：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
         '',
         aiRes.script,
       ].filter(Boolean).join('\n'))
 
       // 用生成的脚本跑完整卡片
       rotation = { rawScript: aiRes.script, summary: `AI 生成（${aiRes.confidence}）`, durationSec: aiRes.durationSec }
-      opt.duration = null
+      if (!opt.explicitDuration) opt.duration = null
     }
 
+    return this.axisResult({ uid, specs, enemyLv, rotation, team, opts: opt })
+  }
+
+  async axisResult (args) {
+    const { uid } = args
     let result
     try {
-      result = await runAxisAuto({ uid, specs, enemyLv, rotation, opts: opt })
+      result = await runAxisAuto(args)
     } catch (err) {
       logger.error(`[队伍整轴] 计算失败: ${err.stack || err.message}`)
-      await e.reply(`整轴计算失败：${err.message}`)
+      await this.notice(`整轴计算失败：${err.message}`)
       return true
     }
-    if (inputUnknown?.length) {
-      result.unknown = [...new Set([...(result.unknown || []), ...inputUnknown])]
-    }
-
     if (result.noPreset) {
-      await e.reply(result.notes.join('\n'))
+      await this.notice(result.notes.join('\n'))
       return true
     }
     if (!result.members?.length) {
       const miss = result.missing?.length ? `缺少面板：${result.missing.join('、')}` : ''
       const rule = result.noRule?.length ? `无伤害规则：${result.noRule.join('、')}` : ''
-      await e.reply([`UID${uid} 没有可计算的角色`, miss, rule, '请先 #更新面板 后重试'].filter(Boolean).join('\n'))
+      await this.notice([`UID${uid} 没有可计算的角色`, miss, rule, '请先 #更新面板 后重试'].filter(Boolean).join('\n'))
       return true
     }
-    // 手法里有无法识别的动作/角色时先提示（卡片底部也会列）
-    const metaWarns = []
-    if (result.missing?.length) metaWarns.push(`缺少面板：${result.missing.join('、')}（已跳过）`)
-    if (result.unknown?.length) metaWarns.push(`未识别角色：${result.unknown.join('、')}（已跳过）`)
-    if (result.noRule?.length) metaWarns.push(`缺少伤害规则：${result.noRule.join('、')}（未计入）`)
-    const actionWarns = (result.notes || []).filter(n => /未识别角色|无「/.test(n))
-    if (metaWarns.length || actionWarns.length) await e.reply([...metaWarns, ...actionWarns].join('\n'), true)
-
-    const cardData = buildAxisView(result)
-    let img = null
-    try {
-      img = await renderCard(e, 'team-damage-axis', cardData)
-    } catch (err) {
-      logger.error(`[队伍整轴] 渲染失败: ${err.stack || err.message}`)
-    }
-    if (img) await e.reply(img)
-    else await e.reply(buildAxisText(result))
-    return true
+    return this.sendCard('team-damage-axis', buildAxisView(result))
   }
 
   /* ==================== AI 面板养成评价（原 miao-ai-rate） ==================== */
 
-  async rateHelp () {
-    const cfg = rateCfg()
-    const { listGuideChars, guideMeta } = await import('./model/guide.js')
-    const chars = listGuideChars()
-    const meta = guideMeta()
-    const hasLlm = !!(cfg.llmKey || process.env.MIAO_RATE_LLM_KEY)
-    await this.e.reply([
-      '【AI 面板评价】',
-      '#角色评价 胡桃 — 评价当前绑定账号的胡桃（出图）',
-      '#角色评价 胡桃 文字 — 只回文字',
-      '',
-      '· UID 取【当前绑定】：没有该角色时会提示切换 UID（#uid 查看/切换）',
-      '· 数据来自 miao 面板（精确到每件圣遗物词条）',
-      '· 图片含武器/套装/圣遗物图标与换装建议',
-      '· 实测试算：武器对比 / 词条优化 / 套装成型 / 命座曲线',
-      '',
-      `· 内置攻略库：${meta.version || '?'} 版，${meta.charCount} 角色 + ${meta.weaponCount} 把武器（五档梯度）`,
-      '  AI 会对照攻略库的毕业面板逐项指出差距、要调什么',
-      chars.length ? `  含：${chars.slice(0, 12).join('、')}${chars.length > 12 ? ` 等 ${chars.length} 位` : ''}` : '  （未内置角色攻略）',
-      '',
-      hasLlm
-        ? `· 接口：${cfg.llmUrl || '未配置'}（${cfg.llmModel}）`
-        : '· 未配置评价接口：锅巴 → AI 面板评价 → 接口地址/Key',
-    ])
-    return true
-  }
-
   async rate () {
+    if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     const cfg = rateCfg()
     if (cfg.enabled === false) return false
 
-    const m = this.e.msg.match(/#?角色评价\s+([\s\S]+)$/)
-    let arg = (m?.[1] || '').trim()
-    let textOnly = false
-    if (/\s文字$/.test(arg)) { textOnly = true; arg = arg.replace(/\s文字$/, '') }
-    const charName = arg.trim()
-    if (!charName) return this.rateHelp()
+    const charName = String(this.e.msg).replace(/^\s*#角色评价\s*/, '').trim()
+    if (!charName) return this.help()
 
     const cdKey = `Yz:ai-rate:cd:${this.e.user_id}`
     if (await redis.get(cdKey)) {
-      await this.e.reply(`评价冷却中，${cfg.cooldown || 30} 秒后再试`)
+      await this.notice(`评价冷却中，${cfg.cooldown || 30} 秒后再试`)
       return true
     }
     if (!cfg.llmUrl || !(cfg.llmKey || process.env.MIAO_RATE_LLM_KEY)) {
-      await this.e.reply('未配置评价接口：锅巴 → AI 面板评价 → 接口地址 / 模型 / Key')
+      await this.notice('未配置评价接口：锅巴 → AI 面板评价 → 接口地址 / 模型 / Key')
       return true
     }
     await redis.set(cdKey, '1', { EX: cfg.cooldown || 30 })
@@ -3420,54 +2847,40 @@ export class teamDamageLocal extends plugin {
     // 1) 当前绑定 UID（与 miao 同源）
     const uid = await resolveUid(this.e)
     if (!/^(18|[1-9])[0-9]{8}$/.test(uid)) {
-      await this.e.reply('未绑定 UID：请先发送 #绑定UID 绑定，或发送 #uid 查看当前绑定')
+      await this.notice('未绑定 UID：请先发送 #绑定UID 绑定，或发送 #uid 查看当前绑定')
       return true
     }
 
     // 2) 该 UID 下取角色面板；没有就明确报找不到（不做跨 UID 兜底）
     const { getAvatar, evaluate, buildCardData } = await import('./model/rate.js')
     const found = await getAvatar(uid, charName)
-    if (found.error) { await this.e.reply(found.error); return true }
+    if (found.error) { await this.notice(found.error); return true }
     const av = found.av
     if (!av?.artis) {
-      await this.e.reply(`当前绑定 UID ${uid} 里找不到「${charName}」的面板数据\n若该角色在别的号上，请发送 #uid 切换到对应 UID 后再评价`)
+      await this.notice(`当前绑定 UID ${uid} 里找不到「${charName}」的面板数据\n若该角色在别的号上，请发送 #uid 切换到对应 UID 后再评价`)
       return true
     }
 
-    await this.e.reply(`正在分析 ${av.name} 的面板（UID ${uid}）…`, true)
+    await this.notice(`正在分析 ${av.name} 的面板（UID ${uid}）…`)
 
     // 3) 评价（含真实伤害模拟）
     let ret
     try {
       ret = await evaluate(uid, charName)
-      if (ret.error) { await this.e.reply(ret.error); return true }
+      if (ret.error) { await this.notice(ret.error); return true }
     } catch (err) {
       logger.error(`[AI面板评价] ${err.stack || err.message}`)
-      await this.e.reply(`评价失败：${String(err.message || err).slice(0, 200)}`)
+      await this.notice(`评价失败：${String(err.message || err).slice(0, 200)}`)
       return true
     }
 
-    // 4) 输出：出图（失败则回退文字）
-    if (!textOnly) {
-      try {
-        const data = await buildCardData(ret.panel, ret.review, cfg.llmModel, ret.sim)
-        const img = await renderCard(this.e, 'rate/rate', { ...data, saveId: `rate-${ret.panel.uid}-${ret.panel.name}-${Date.now()}` })
-        if (img) { await this.e.reply(img); return true }
-        logger.error('[AI面板评价] 渲染返回空，回退文字')
-      } catch (err) {
-        logger.error(`[AI面板评价] 渲染失败，回退文字: ${err.message}`)
-      }
+    try {
+      const data = await buildCardData(ret.panel, ret.review, cfg.llmModel, ret.sim)
+      return this.sendCard('rate/rate', { ...data, saveId: 'rate-' + ret.panel.uid + '-' + ret.panel.name + '-' + Date.now() })
+    } catch (err) {
+      logger.error('[AI面板评价] 生成卡片失败: ' + err.message)
+      return this.notice('角色评价图片生成失败，请稍后重试。')
     }
-    const maxLen = 800
-    let rest = ret.review
-    while (rest.length > 0) {
-      const cut = rest.length > maxLen
-        ? (rest.lastIndexOf('\n', maxLen) > maxLen * 0.4 ? rest.lastIndexOf('\n', maxLen) : maxLen)
-        : rest.length
-      await this.e.reply(rest.slice(0, cut))
-      rest = rest.slice(cut).replace(/^\n+/, '')
-    }
-    return true
   }
 }
 
@@ -3478,9 +2891,11 @@ export class teamDamageLocal extends plugin {
  * 需要它时用 export const TeamProfileDmg 单独导出？同样会被遍历 —— 挂到函数属性上。 */
 export const __internals = {
   CONFIG, parseTeamInput, parseMemberMods, loadTeamMembers, buildCtx,
-  buffsForTarget, runTeamCalc, buildCardView, buildTeamText, fillTitle,
+  buffsForTarget, buildVariantAvatar,
   ROLE_TEAM_BUFFS, WEAPON_TEAM_BUFFS, ARTIS_TEAM_BUFFS, RESONANCE,
-  runAxisCalc, runAxisAuto, buildAxisView, buildAxisText, parseAxisOptions, stripAxisOptions,
+  runAxisCalc, runAxisAuto, buildAxisView,
+  parseAxisOptions: text => readAxisArgs(text, CONFIG.axis).opt,
+  stripAxisOptions: text => readAxisArgs(text, CONFIG.axis).body,
   EXTRA_DETAILS, AXIS_ACTIONS, filterBuffsByState, parseRotationSpec,
   /** 函数属性不会被加载器 new（无 .prototype 判断走 loadPlugin 的 p?.prototype 检查前的 forEach，
    *  但 forEach 是对所有导出值做 loadPlugin —— loadPlugin 有 p?.prototype 守卫，类不能放这里） */

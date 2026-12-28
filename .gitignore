@@ -2,6 +2,7 @@
 config/config.json
 
 # ── 运行时产物 ──
+/data/panel-calibration.json
 *.log
 *.tmp
 temp/

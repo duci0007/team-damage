@@ -64,7 +64,7 @@
 面板   Player.create(UID).getProfile(charId)   → av.attr / av.staticAttr / av.talent / av.weapon / av.artis.sets
 ```
 
-**用途**：`#队伍单击`（单次代表技能口径；旧名 `#队伍伤害`）的伤害引擎来源（插件 `index.js` 的 `loadCalcRule` 走这条线）；无 gcsim 支持的角色（木偶等）**只能走这条路**。
+**用途**：为整轴计算提供角色伤害规则（插件 `index.js` 的 `loadCalcRule`）；模拟引擎未覆盖的角色可回退到 miao 机制库近似计算。
 
 **取数要点**
 - `calc.js` 的 `details[]` 每项有 `title` / `dmg(...)` / 可选 `cons`（命座门槛）

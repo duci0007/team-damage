@@ -172,7 +172,7 @@ export function forceFullCrit (script, on = true) {
  * @param {boolean} [o.fullCrit] 强制暴击率 100%（全暴击口径）
  * @returns {Object|null} { totalDamage, dps, durationSec, byCharacter, byAbility, error }
  */
-export async function runSim ({ script, iterations = 1, workers = 1, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false }) {
+export async function runSim ({ script, iterations = 1, workers = 1, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, sample = false }) {
   // 统一走 gcsim-engine：exe 优先（支持 sandrone 等新角色）、WASM 兜底
   const engine = await import('./gcsim-engine.js')
   _busy++
@@ -180,7 +180,7 @@ export async function runSim ({ script, iterations = 1, workers = 1, duration = 
     let s = applyStartEnergy(script, startEnergy)
     s = forceFullCrit(s, fullCrit)
     s = rewriteOptions(s, { iterations, workers, duration, ignoreBurstEnergy })
-    const r = await engine.runEngine(s, { iterations })
+    const r = await engine.runEngine(s, { iterations, sample })
     if (r.error) return { error: r.error }
     return flattenEngineResult(r)
   } finally { _busy-- }
@@ -223,7 +223,7 @@ function flattenEngineResult (r) {
  * 完整分布（min/max/mean/sd/q1/q2/q3/histogram），无需在 JS 侧循环，
  * 因此这条路径比旧实现快得多（旧 WASM 是 200 次单独 run）。
  */
-export async function runIterations ({ script, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, onProgress = null }) {
+export async function runIterations ({ script, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, onProgress = null, sample = false }) {
   const engine = await import('./gcsim-engine.js')
   _busy++
   try {
@@ -231,10 +231,11 @@ export async function runIterations ({ script, iterations = 200, duration = null
     s = forceFullCrit(s, fullCrit)
     s = rewriteOptions(s, { iterations, workers: 1, duration, ignoreBurstEnergy })
     if (onProgress) { try { onProgress(0, iterations) } catch { /* 忽略 */ } }
-    const r = await engine.runEngine(s, { iterations })
+    const r = await engine.runEngine(s, { iterations, sample })
     if (r.error) return { error: r.error }
     if (onProgress) { try { onProgress(iterations, iterations) } catch { /* 忽略 */ } }
     return {
+      sampleLogs: r.sampleLogs,
       stats: r.stats,
       // exe/wasm 多迭代在引擎内完成，不返回「某一次的原始 result」；
       // 给一个含 characters 的对象保持旧契约（调用方会读 result?.xxx）
@@ -255,7 +256,7 @@ export async function runIterations ({ script, iterations = 200, duration = null
  *
  * @returns {Object} { expect: {stats,...}, fullCrit: {stats,...}, iterations, elapsedMs }
  */
-export async function runDualCaliber ({ script, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, onProgress = null }) {
+export async function runDualCaliber ({ script, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, onProgress = null, sample = false }) {
   const engine = await import('./gcsim-engine.js')
   const toWarnList = engine.toWarnList
   const t0 = Date.now()
@@ -265,7 +266,7 @@ export async function runDualCaliber ({ script, iterations = 200, duration = nul
 
     // 期望口径
     if (onProgress) { try { onProgress('expect', 0, iterations) } catch { /* 忽略 */ } }
-    const r1 = await engine.runEngine(base, { iterations })
+    const r1 = await engine.runEngine(base, { iterations, sample })
     if (r1.error) return { error: `期望口径: ${r1.error}` }
     if (onProgress) { try { onProgress('expect', iterations, iterations) } catch { /* 忽略 */ } }
 
@@ -281,6 +282,7 @@ export async function runDualCaliber ({ script, iterations = 200, duration = nul
       elapsedMs: Date.now() - t0,
       backend: r1.backend,
       expect: {
+        sampleLogs: r1.sampleLogs,
         stats: r1.stats || {},
         result: { characters: r1.characters, statistics: r1.stats },
         characters: r1.characters,

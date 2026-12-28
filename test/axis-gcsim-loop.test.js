@@ -1,6 +1,46 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { wrapEnergyAwareLoop, formatRotationText } from '../model/axis-gcsim.js'
+import { wrapEnergyAwareLoop, formatRotationText, chooseBestRotationCandidate, stripGlobalLines, loadLocalRotationCandidates } from '../model/axis-gcsim.js'
+
+test('script keeps actions but strips source panel lines (char/add/options/target)', () => {
+  const raw = [
+    'options iteration=3; target lvl=90;',
+    'flins char lvl=90/90 cons=6 talent=10,10,10;',
+    'flins add weapon="dummy" refine=5 lvl=90/90; flins add set="nightoftheskysunveiling" count=4;',
+    'flins add stats atk=700 cr=0.9;',
+    'flins add options foo=1;',
+    'energy every interval=120,180 amount=1;',
+    'active flins;',
+    'flins skill, skill, burst;',
+  ].join('\n')
+  const body = stripGlobalLines(raw)
+  assert.doesNotMatch(body, /char lvl|add weapon|add set|add stats|add options|target lvl/)
+  assert.match(body, /energy every/)
+  assert.match(body, /active flins;/)
+  assert.match(body, /flins skill, skill, burst;/)
+  // energy 行在显式 start_energy 时剥掉
+  assert.doesNotMatch(stripGlobalLines(raw, { keepEnergy: false }), /energy/)
+})
+
+test('local script library matches on action roster and ignores the bundled panel', () => {
+  // config/scripts/菲林斯队.txt 在仓库内，动作覆盖 flins/ineffa/columbina/sucrose
+  const all = loadLocalRotationCandidates(['菲林斯', '伊涅芙', '哥伦比娅', '砂糖'])
+  const hit = all.find(c => c.source === '本地脚本 菲林斯队')
+  assert.ok(hit, '菲林斯队 script should be discovered for the matching team')
+  assert.doesNotMatch(hit.body, /char lvl|add stats|add weapon|add set|options /)
+  assert.match(hit.body, /while f\(\) < 7200/)
+  // 缺一个人就不匹配（严格按动作花名册，不靠文件名）
+  assert.ok(!loadLocalRotationCandidates(['菲林斯', '伊涅芙', '哥伦比娅']).some(c => c.source === '本地脚本 菲林斯队'))
+  // 其他队伍不应误命中
+  assert.ok(!loadLocalRotationCandidates(['胡桃', '夜兰', '钟离', '莫娜']).some(c => c.source === '本地脚本 菲林斯队'))
+})
+
+test('candidate selection compares valid local DPS and ignores failed results', () => {
+  const auto = { source: '自动排轴', dps: 110 }
+  const kqm = { source: 'KQM sample', dps: 125 }
+  assert.equal(chooseBestRotationCandidate([auto, { source: 'failed', dps: NaN }, kqm]), kqm)
+  assert.equal(chooseBestRotationCandidate([{ source: 'failed', dps: 0 }, { source: 'failed', dps: Infinity }]), null)
+})
 
 test('long axis loops until the frame limit and guards burst/skill readiness', () => {
   const source = [

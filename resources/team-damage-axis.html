@@ -146,6 +146,7 @@
       font-size: 12.5px; padding: 3px 10px; border-radius: 8px;
       background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
     }
+    .variant { font-size: 13px; color: #ffcf9a; line-height: 1.55; margin: 4px 12px 8px; overflow-wrap: anywhere; }
     .meta .tal b { font-family: 'Number'; }
 
     /* 招式明细（lolomi 伤害计算表风格） */
@@ -209,8 +210,10 @@
   {{/if}}
 
   {{if engineFallback}}
-  <div class="engine-warn">本次结果来自 miao 机制库（近似），不是 gcsim 真状态机；成员或伤害可能未完整覆盖，请看文末计算说明。</div>
+  <div class="engine-warn">本次结果来自 miao 机制库（近似），不是 gcsim 真状态机；成员或伤害可能未完整覆盖。</div>
   {{/if}}
+
+  {{each alerts note}}<div class="engine-warn">{{note}}</div>{{/each}}
 
   {{if members.length === 0}}
   <div class="empty">没有可计算的角色（请先 #更新面板）</div>
@@ -232,7 +235,7 @@
     <div class="cell">
       <div class="k">统计时长</div>
       <div class="v">{{durationText}}</div>
-      <div class="sub">轴内最后一个动作/脱手技能结束</div>
+      <div class="sub">{{engineFallback ? '按本地手法估算' : '模拟时长 · ' + iterations + ' 次迭代'}}</div>
     </div>
   </div>
   {{/if}}
@@ -273,6 +276,8 @@
   <div class="rotation"><b>手法</b>{{rotationText}}</div>
   {{/if}}
 
+  {{each samples sample}}<div class="rotation"><b>反应采样</b>{{sample}}</div>{{/each}}
+
   {{if show.stellarStacks && stellar}}
   <div class="stellar">
     <b>星超导 · 极星辉域</b>
@@ -299,7 +304,7 @@
       <div class="face" style="background-image:url('{{_miao_path}}{{m.face}}')"></div>
       <div class="who">
         <div class="nm">{{m.name}}{{if m.cons > 0}}<span class="cons">{{m.cons}}命</span>{{/if}}</div>
-        <div class="mt">Lv.{{m.level}} · {{m.elemZh}}属性{{m.totalCrit > 0 ? ` · 全暴击 ${m.totalCritText}` : ''}} · 占比 {{m.shareText}}</div>
+        <div class="mt">Lv.{{m.level}} · {{m.elemZh}}属性{{m.hasCrit ? ` · 全暴击 ${m.totalCritText}` : ''}} · 占比 {{m.shareText}}</div>
       </div>
       {{if m.isMain}}<div class="main-tag">主输出</div>{{/if}}
       <div class="weap">
@@ -327,6 +332,8 @@
       {{if m.talent}}<span class="tal">天赋 <b>A{{m.talent.a}}</b>/<b>E{{m.talent.e}}</b>/<b>Q{{m.talent.q}}</b></span>{{/if}}
       {{each m.setNames s}}<span class="set">{{s.name}}<b>{{s.count}}</b></span>{{/each}}
     </div>
+
+    {{if m.modText}}<div class="variant">模拟换装 · {{m.modText}}</div>{{/if}}
 
     {{if (show.abilityRows && m.abilities.length > 0) || (show.abilityRows && m.rows.length > 0)}}
     <div class="rows">

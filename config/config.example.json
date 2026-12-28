@@ -11,7 +11,8 @@
     "duration": 120,
     "startEnergy": -1,
     "ignoreBurstEnergy": false,
-    "dualCaliber": true
+    "dualCaliber": true,
+    "useKqm": false
   },
   "stellarConductStacks": 0,
   "ai": {

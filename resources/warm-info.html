@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <style>
-    /* 暖色通用信息卡：所有原本纯文字的指令（帮助/反应/循环/时序/校准/参考手法）
+    /* 暖色通用信息卡：总帮助、推荐、提示、反应、循环、时序、校准
        都渲染成这张卡。数据由调用方传 sections 数组，每段 {title, rows:[{k, v, hi?}]}。
        也支持 rawBlocks: [{title, lines:[string]}] 直接放整段文字。 */
     @font-face { font-family: 'Number'; src: url('{{_miao_path}}common/font/tttgbnumber.woff') format('woff'); }
@@ -41,23 +41,15 @@
     .sec .row { display: flex; align-items: baseline; gap: 8px; font-size: 14px; padding: 3px 0; border-bottom: 1px dashed rgba(255,190,130,.10); }
     .sec .row:last-child { border-bottom: none; }
     .sec .row .k { flex: none; width: 96px; opacity: .62; color: #d9c2ab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sec .row.list .v { white-space: normal; line-height: 1.7; }
-    .sec .row.list .k { display: none; }
-    .sec .row.list .v .cmd { color: #ffd9ae; font-weight: 700; }
-    .sec .row.list .v .dim { opacity: .55; }
-    /* 键值行的 v 也允许内嵌标记 */
-    .sec .row .v .cmd { color: #ffd9ae; }
-    .sec .row .v .dim { opacity: .55; }
-    .sec .row .v b { color: #ffcf9a; }
+    .example { margin: 7px 0 9px; line-height: 1.5; overflow-wrap: anywhere; }
+    .example:last-child { margin-bottom: 1px; }
+    .example .cmd { font-size: 14.5px; color: #ffd9ae; font-weight: 700; }
+    .example .desc { font-size: 13px; color: #d9c2ab; padding-top: 2px; }
     .sec .row .v { flex: 1; min-width: 0; color: #f3e8dd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sec .row .v.hi { color: #ffcf9a; font-family: 'Number'; }
-    .sec .row .v.wrap { white-space: normal; line-height: 1.5; }
+    .sec .row .v.wrap { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
     /* 整段文字块（命令列表 / 说明） */
-    .sec .lines { font-size: 13.5px; line-height: 1.72; color: #e8d5c0; }
-    .sec .lines b { color: #ffcf9a; font-weight: 700; }
-    .sec .lines .cmd { color: #ffd9ae; }
-    .sec .lines .dim { opacity: .55; }
-
+    .sec .lines { white-space: normal; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.72; color: #e8d5c0; }
     /* 双列表格（反应推演逐击 / 时序逐击） */
     .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: 'Number', 'YS', sans-serif; }
     .tbl th { text-align: left; color: #c9a985; font-weight: 400; padding: 3px 6px; border-bottom: 1px solid rgba(255,190,130,.22); font-family: 'YS'; }
@@ -73,32 +65,33 @@
 <body>
 <div id="container">
   <div class="head">
-    <div class="title">{{title}}<%- subtitle ? `<small>${subtitle}</small>` : '' %></div>
-    <div class="badge"><%- badge || '' %></div>
+    <div class="title">{{title}}{{if subtitle}}<small>{{subtitle}}</small>{{/if}}</div>
+    <div class="badge">{{badge || ''}}</div>
   </div>
 
   {{if sections && sections.length}}
   {{each sections s}}
   <div class="sec">
-    <div class="t"><%- s.title %><%- s.sub ? `<span class="s">${s.sub}</span>` : '' %></div>
+    <div class="t">{{s.title}}{{if s.sub}}<span class="s">{{s.sub}}</span>{{/if}}</div>
+    {{if s.examples}}
+      {{each s.examples item}}
+      <div class="example"><div class="cmd">{{item[0]}}</div><div class="desc">{{item[1]}}</div></div>
+      {{/each}}
+    {{/if}}
     {{if s.rows && s.rows.length}}
       {{each s.rows r}}
-      <div class="row {{r.list ? 'list' : ''}}"><span class="k">{{r.k || ''}}</span><span class="v {{r.hi ? 'hi' : ''}} {{r.wrap ? 'wrap' : ''}}"><%- r.v || '' %></span></div>
+      <div class="row"><span class="k">{{r.k || ''}}</span><span class="v {{r.hi ? 'hi' : ''}} {{r.wrap ? 'wrap' : ''}}">{{r.v}}</span></div>
       {{/each}}
     {{/if}}
     {{if s.lines && s.lines.length}}
-    <div class="lines">
-      {{each s.lines l}}
-      <%- l %><br/>
-      {{/each}}
-    </div>
+    <div class="lines">{{each s.lines l}}<div>{{l}}</div>{{/each}}</div>
     {{/if}}
 
     {{if s.table && s.table.length}}
     <table class="tbl">
       {{if s.tableHead}}<tr>{{each s.tableHead h}}<th>{{h}}</th>{{/each}}</tr>{{/if}}
       {{each s.table row}}
-      <tr>{{each row c}}<td class="{{typeof c === 'object' ? c.cls : ''}}"><%- typeof c === 'object' ? c.v : c %></td>{{/each}}</tr>
+      <tr>{{each row c}}<td class="{{typeof c === 'object' ? c.cls : ''}}">{{typeof c === 'object' ? c.v : c}}</td>{{/each}}</tr>
       {{/each}}
     </table>
     {{/if}}
@@ -106,7 +99,7 @@
   {{/each}}
   {{/if}}
 
-  {{if footer}}<div class="foot"><%- footer %></div>{{/if}}
+  {{if footer}}<div class="foot">{{footer}}</div>{{/if}}
 </div>
 </body>
 </html>

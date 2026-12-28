@@ -58,7 +58,7 @@ const schemas = [
   {
     field: 'enabled',
     label: '启用插件',
-    bottomHelpMessage: '关闭后 #队伍伤害 / #队伍单击 不再接管（回落到其他同类插件）',
+    bottomHelpMessage: '关闭后不再接管本插件指令，完整用法见 #队伍伤害帮助',
     component: 'Switch',
   },
   {
@@ -154,6 +154,12 @@ const schemas = [
     field: 'axis.dualCaliber',
     label: '输出双口径',
     bottomHelpMessage: '同时输出「期望」（按暴击率加权）与「全暴击」（暴击率视为 100%）',
+    component: 'Switch',
+  },
+  {
+    field: 'axis.useKqm',
+    label: '社区手法',
+    bottomHelpMessage: '默认关闭：只用本地排轴 + config/scripts 同队脚本。开启后额外查 KQM 社区手法；指令里可用「社区」/「本地排轴」临时切换',
     component: 'Switch',
   },
 

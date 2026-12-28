@@ -124,6 +124,8 @@ export async function runExe (script, opts = {}) {
     fs.writeFileSync(cfgFile, script, 'utf8')
 
     const args = ['-c', cfgFile, '-out', outFile]
+    const sampleFile = path.join(tmpDir, 'sample.json')
+    if (opts.sample) args.push('-sample', sampleFile)
     const result = await new Promise((resolve) => {
       const child = spawn(exe, args, { cwd: tmpDir, windowsHide: true })
       let stdout = ''
@@ -164,7 +166,14 @@ export async function runExe (script, opts = {}) {
       return { error: `结果 JSON 解析失败：${err.message}` }
     }
 
-    return normalizeResult(raw)
+    const normalized = normalizeResult(raw)
+    if (opts.sample && fs.existsSync(sampleFile)) {
+      try {
+        const { logs } = JSON.parse(fs.readFileSync(sampleFile, 'utf8'))
+        if (Array.isArray(logs)) normalized.sampleLogs = logs
+      } catch { /* 采样失败不丢弃统计结果 */ }
+    }
+    return normalized
   } finally {
     _running--
     // 清理临时目录（失败不影响主流程）
@@ -311,7 +320,7 @@ export async function runEngine (script, opts = {}) {
   if (prefer !== 'wasm') {
     const exe = findExe()
     if (exe) {
-      const r = await runExe(script, { iterations: opts.iterations, timeoutMs: opts.timeoutMs })
+      const r = await runExe(script, { iterations: opts.iterations, timeoutMs: opts.timeoutMs, sample: opts.sample })
       if (!r.error) return { ...r, backend: 'exe' }
       errors.push(`exe: ${r.error}`)
       log()?.warn?.(`[gcsim] exe 失败，尝试回退 WASM：${r.error}`)

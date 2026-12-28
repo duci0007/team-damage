@@ -193,6 +193,23 @@ export function approxGearStats (av, char, setCounts = {}) {
   return out
 }
 
+// 直接汇总圣遗物主副词条，避免面板反推漏掉元素杯、重复武器被动。
+export function artifactStats (artis) {
+  const keys = { ...ELEM_STAT, hp: 'hp%', atk: 'atk%', def: 'def%', hpPlus: 'hp', atkPlus: 'atk', defPlus: 'def', cpct: 'cr', cdmg: 'cd', mastery: 'em', recharge: 'er', heal: 'heal' }
+  const stats = new Map()
+  for (let i = 1; i <= 5; i++) {
+    const piece = artis?.[i]
+    if (!piece?.main || !Array.isArray(piece.attrs) || !piece.attrs.length) return null
+    for (const attr of [piece.main, ...piece.attrs]) {
+      const key = keys[attr?.key]
+      if (!key || !Number.isFinite(attr.value)) return null
+      const scale = ['hp', 'atk', 'def', 'em'].includes(key) ? 1 : 100
+      stats.set(key, (stats.get(key) || 0) + attr.value / scale)
+    }
+  }
+  return [...stats].map(([key, value]) => key + '=' + Number(value.toFixed(5)))
+}
+
 /**
  * 生成单个角色的 gcsim 配置段
  * @param member  buildCtx 出来的成员对象（含 av/char）
@@ -264,14 +281,16 @@ export function charSection (member, opts = {}) {
     lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
   }
 
-  // stats：优先用校准结果（精确）；否则用 panelStats 的 delta 模式。
-  //
-  // 为什么是 delta（2026-10-16 实测）：`add stats` 是纯增量，gcsim 会再叠加
-  //   武器白值/副词条与套装效果。填总值会把武器算两遍（实测偏高 7-8 倍）。
-  //   delta = 总值 − 白值×(1+百分比)（固定值部分）+ 显式百分比词条。
-  const stats = Array.isArray(opts.calibratedStats) && opts.calibratedStats.length
-    ? opts.calibratedStats
-    : panelStats(av, { mode: opts.mode || 'delta', char })
+  // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
+  const calibrated = Array.isArray(opts.calibratedStats) && opts.calibratedStats.length ? opts.calibratedStats : null
+  const raw = mappedWeapon && !Object.keys(approxSetCounts).length && (!opts.mode || opts.mode === 'delta') ? artifactStats(av.artis) : null
+  let stats = raw || panelStats(av, { mode: opts.mode || 'delta', char })
+  if (calibrated) {
+    const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
+    for (const part of calibrated) extra.delete(part.split('=')[0])
+    const other = stats.filter(part => extra.has(part.split('=')[0]))
+    stats = [...calibrated, ...other]
+  }
   if (stats.length) lines.push(`${gcsimName} add stats ${stats.join(' ')};`)
 
   return lines

@@ -1,0 +1,23 @@
+# 菲林斯月感电双小 Q 轴：菲林斯 / 伊涅芙 / 哥伦比娅 / 砂糖
+# 只写动作，角色等级、武器、圣遗物、词条由当前 UID 面板生成。
+# 伊涅芙与哥伦比娅每轮可用时开 Q；砂糖在星反应队只开 E；菲林斯末尾保留短尾动作。
+# duration: 120
+
+active ineffa;
+while f() < 7200 {
+  ineffa skill, attack;
+  if .ineffa.burst.ready { ineffa burst; }
+  columbina skill, attack;
+  if .columbina.burst.ready { columbina burst; }
+  sucrose skill, attack:2;
+  flins skill, skill;
+  flins attack:4, dash;
+  flins attack:3;
+  if .flins.burst.ready { flins burst; }
+  flins attack:4;
+  flins skill;
+  if .flins.burst.ready { flins burst; }
+  flins attack:4, dash, attack:2;
+  sucrose attack:2, charge;
+  wait(10);
+}
