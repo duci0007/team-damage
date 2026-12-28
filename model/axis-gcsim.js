@@ -791,6 +791,7 @@ export async function runGcsimAxis ({
     if (!auto) return { ok: false, reason: evaluate.failure() || '无法拼出手法' }
     const danicaOffField = auto.danicaOffField ?? names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
     const candidates = []
+    const sandroneSeeds = []
     const compareIterations = Math.max(20, Math.min(100, Number(iterations) || 30))
     const evaluateCandidate = (body, seconds, count = compareIterations, ...rest) => evaluate(body, seconds, count, ...rest)
 
@@ -827,8 +828,11 @@ export async function runGcsimAxis ({
       autoBody = wrapEnergyAwareLoop(autoBody, commonDuration, { danicaOffField }).scriptBody
     }
     const autoResult = await evaluateCandidate(autoBody, autoDuration)
-    if (autoResult) candidates.push({ ...autoResult, source: '自动排轴', text: auto.rotationText })
-    else warnings.push(`自动排轴候选实跑失败（${compareIterations} 次），保留可用候选继续比较`)
+    if (autoResult) {
+      const row = { ...autoResult, source: '自动排轴', text: auto.rotationText }
+      candidates.push(row)
+      if (names.includes('桑多涅') && (!auto.mainDps || auto.mainDps === '桑多涅')) sandroneSeeds.push(row)
+    } else warnings.push(`自动排轴候选实跑失败（${compareIterations} 次），保留可用候选继续比较`)
 
     for (const local of localCandidates) {
       const body = /^\s*active\s+/m.test(local.body) ? local.body : `active ${charMap[names[0]] || toGcsimChar(names[0])};\n${local.body}`
@@ -839,8 +843,11 @@ export async function runGcsimAxis ({
 
     for (const tplCand of templateCandidates) {
       const result = await evaluateCandidate(tplCand.body, commonDuration || auto.totalSec)
-      if (result) candidates.push({ ...result, source: tplCand.source, text: tplCand.text })
-      else warnings.push(`${tplCand.source} 实跑失败，跳过该候选`)
+      if (result) {
+        const row = { ...result, source: tplCand.source, text: tplCand.text }
+        candidates.push(row)
+        if (tplCand.main === '桑多涅') sandroneSeeds.push(row)
+      } else warnings.push(`${tplCand.source} 实跑失败，跳过该候选`)
     }
 
     for (const h of validHits) {
@@ -911,7 +918,9 @@ export async function runGcsimAxis ({
           const r = await evaluateCandidate(plan.body, autoDuration, compareIterations, false, fieldIndex)
           if (!r) continue
           valid++
-          candidates.push({ ...plan, ...r, source: '星反应分支 ' + main })
+          const row = { ...plan, ...r, fieldIndex, source: '星反应分支 ' + main }
+          candidates.push(row)
+          if (main === '桑多涅') sandroneSeeds.push(row)
         }
         warnings.push(main + '站场有效候选 ' + valid + '，各 ' + compareIterations + ' 次' + (fieldIndex >= 0 ? '（要求本人星超导伤害）' : ''))
       }
@@ -924,15 +933,19 @@ export async function runGcsimAxis ({
     }
     if (!best) return { ok: false, reason: evaluate.failure() || '自动排轴与其他候选均未产生有效伤害' }
     if (duration !== 0 && autoDuration >= 60 && iterations >= 20) {
-      const { refineTiming } = await import('./timing-search.js')
+      const { refineTiming, searchSandrone } = await import('./timing-search.js')
+      const budget = Math.max(100, Math.min(500, iterations))
+      if (sandroneSeeds.length) {
+        best = await searchSandrone({ original: best, seeds: sandroneSeeds, cons: consMap.桑多涅, duration: autoDuration, evaluate: evaluateCandidate, budget, warnings })
+      }
       const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
-      best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, isMeltTeam(names) ? Math.max(100, Math.min(500, iterations)) : 100)
+      best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, budget)
     }
     scriptBody = best.body
     rotationText = best.text
     autoDur = best.duration || auto.totalSec
     skipWrap = true   // 候选已是完整动作体（含循环），不再二次包裹
-    if (baseline !== best) {
+    if (baseline?.body !== best.body) {
       warnings.push(`最终采用 ${best.source}（复验 ${Math.round(best.dps)} DPS）`)
     } else if (candidates.length > 1) {
       warnings.push(`候选实跑（${compareIterations} 次，同一面板/轴长）：${candidates.map(c => `${c.source} ${Math.round(c.dps).toLocaleString()} DPS`).join('；')}；采用 ${best.source}`)
@@ -1155,7 +1168,7 @@ export async function runGcsimAxis ({
     elapsedMs,
     failedIterations: simFailed, // 未计入统计的迭代数（aggregate 失败）
     warnings,                    // 降级/失败信息（动作映射缺失、聚合失败等）
-    actionCounts: st.action_counts || null,
+    actionCounts: st.character_actions ?? st.action_counts ?? null,
     stats: st || null,
     // 分布（iterations > 1 时）
     // total_damage 是 DescriptiveStats，只有 min/max/mean/sd（result.pb.go:813-821），

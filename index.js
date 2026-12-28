@@ -20,7 +20,7 @@ import { getChar } from './model/calc72.js'
 import { DEFAULT_CONFIG } from './model/defaults.js'
 import { readConfig as loadConfig, onConfigSaved } from './model/plugin-config.js'
 import { configureEngine, engineIssue } from './model/gcsim-engine.js'
-import { formatRotationDisplay } from './model/rotation-display.js'
+import { formatActionCounts, formatMeanCount, formatRotationDisplay } from './model/rotation-display.js'
 import { CHAR_MAP, injectMiao } from './model/config.js'
 import { configureRate } from './model/rate.js'
 import { readAxisArgs, readTimelineArgs, parseTalentLevels } from './model/command-options.js'
@@ -509,8 +509,9 @@ function buildAxisView (result) {
           frame: result.maxHit.frame ?? null,
         }
       : null,
-    members: (result.members || []).map(m => ({
+    members: (result.members || []).map((m, i) => ({
       name: m.name,
+      actionText: formatActionCounts(result.actionCounts?.[i]),
       face: memberFace(m.char),
       // miao-plugin 角色名片（card.webp），完整显示不裁切
       card: safeAsset(m.char?.imgs?.card || m.char?.imgs?.splash || m.char?.imgs?.gacha || ''),
@@ -543,8 +544,8 @@ function buildAxisView (result) {
       // gcsim 路径的招式明细：单次 / 次数 / 合计 / 占比，用于「每次输出多少伤害」
       abilities: (result.abilityRows?.find(x => x.name === m.name)?.rows || []).map(r => ({
         title: r.title,
-        perHit: fmtInt(r.perHit),
-        count: r.count > 0 ? `×${Math.round(r.count)}` : '',
+        perHit: r.count > 0 ? fmtInt(r.perHit) : '—',
+        count: r.count > 0 ? '×' + formatMeanCount(r.count) : '—',
         total: fmtInt(r.total),
         shareText: (r.share * 100).toFixed(1) + '%',
         sharePct: Math.max(0, Math.min(100, r.share * 100)).toFixed(2),
@@ -1117,7 +1118,7 @@ export class teamDamageLocal extends plugin {
             ['#队伍反应 夜兰Q,水箭 | 胡桃E,重击,等待1.5,重击', '逐击查看元素量、附着冷却、触发反应及剩余附着。用 | 分角色。'],
             ['#队伍循环 胡桃,钟离,夜兰,行秋', '估算产球、前后台回能与充能需求。'],
             ['#队伍时序 夜兰Q,胡桃E,胡桃重击5 轴长20', '本地推演动作、反应和伤害分布，不是整轴最优手法。'],
-            ['#队伍校准 胡桃,钟离,夜兰,行秋', '对齐喵喵面板与 gcsim 属性，缓存结果；时序和校准都可加 UID。'],
+            ['#队伍校准 胡桃,钟离,夜兰,行秋', '核对圣遗物词条与 gcsim 开局属性，不扣除战斗被动；时序和校准都可加 UID。'],
             ['#角色评价 胡桃', 'AI 分析绑定角色的武器、圣遗物与提升方向。' + (ready ? '' : '需启用并配置评价接口。')],
           ],
         },
@@ -1420,7 +1421,7 @@ export class teamDamageLocal extends plugin {
 
     const calRows = Object.entries(summary.entries || {}).map(([name, r]) => ({
       k: `${name}（${r.gcsimName}）`,
-      v: `${r.cached ? '缓存命中' : r.converged ? '已收敛 · 本次计算' : '未收敛 · 不使用此结果'}${r.stats?.length ? '　' + r.stats.join(' ') : ''}`,
+      v: `${r.cached ? '缓存命中' : r.source === 'artifact' ? '已核对 · 原始词条' : '已核对 · 面板反推'}${r.stats?.length ? '　' + r.stats.join(' ') : ''}`,
       hi: !r.cached && r.converged,
       wrap: true,
     }))
@@ -1428,7 +1429,7 @@ export class teamDamageLocal extends plugin {
       title: '队伍校准完成',
       subtitle: `UID ${uid}`,
       badge: `${calRows.length} 人 · ${summary.backend}`,
-      footer: '已写入 ' + path.relative(PLUGIN_ROOT, summary.cacheFile) + '（仅复用收敛的面板）',
+      footer: '已写入 ' + path.relative(PLUGIN_ROOT, summary.cacheFile) + '（完整圣遗物始终保留原始词条）',
       sections: [
         { title: '校准结果', rows: calRows },
         ...(summary.warnings?.length ? [{ title: '注意', lines: summary.warnings.slice(0, 8) }] : []),

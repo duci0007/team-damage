@@ -1,50 +1,20 @@
 /**
- * 面板精确校准（Panel Calibration）
- *
- * ── 为什么需要 ────────────────────────────────────────────
- * 面板（游戏接口值）只是**基础数据**；gcsim 里所有技能、天赋、武器、套装的加成
- * 都必须在触发之后才叠加。两者对不上的地方有三类：
- *
- *   1. 双计：面板已含「套装 + 武器 + 突破」的合计值，而 gcsim 会按名字自行挂载
- *      套装与武器被动 —— 直接填面板会算两遍；
- *   2. 漏项：只填「面板 − 白值」又会漏掉百分比词条（atk%/hp%/def%）；
- *   3. 面板外常驻：按属性转化的天赋（如菲林斯 A4 按 ATK 转精通，封顶 +160）
- *      不在米游社面板里，但 gcsim 开局即挂 —— 不补进校准目标就会少一截。
- *
- * 实测教训（菲林斯）：
- *   漏掉 A4 的 160 精通 → 雷震交响最强一击 326283，实战 349322（低 6.6%）。
- *   补上后 349289 ↔ 实战 349322（差 0.009%）。
- *
- * ── 怎么做：print-only 直读 ────────────────────────────────
- * gcsim 脚本的 `print` 能直接输出 `.char.stats.X`，精度是完整浮点，
- * 且**不执行任何动作** —— 因此不会触发任何"触发后才有"的效果。
- * 这正是「只测基础面板」所需的口径：
- *
- *   应填增量 = 目标值 − gcsim 自带值
- *   目标值   = 面板 + 面板外常驻被动（注册在 TALENT_STAT_BONUS）
- *
- * 每个属性用脚本内二分搜索收敛到 1e-5 相对精度，一次仿真测完全部属性。
- * 闭环迭代 2–5 轮：处理属性间耦合（A4 精通随攻击力变化）。
- *
- * 反例（不要再用）：早期版本用「布置 N 个阈值条件、每个触发一次普攻、数攻击次数」
- * 来反推属性。普攻会触发武器/套装/技能效果，测到的不是基础面板，已废弃。
- *
- * ── 缓存 ──────────────────────────────────────────────────
- * 按 (uid, 角色, 装备指纹) 缓存到 json；装备/命座/天赋/面板任一变化都会自动失效。
+ * 校准分两层：先核对圣遗物与面板拆出的词条，再读 gcsim 的开局属性。
+ * 开局已含护摩按生命转攻击、夜兰固有天赋等战斗加成，不能倒扣到圣遗物。
+ * 完整词条始终为准；缺件时才使用同一面板、装备和后端的校准记录。
  */
-
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { charSection, missingWeaponAtkRate, resolveEquipment, toGcsimChar, toGcsimWeapon } from './config.js'
+import { artifactStats, charSection, missingWeaponAtkRate, panelStats, resolveEquipment, toGcsimChar, toGcsimWeapon } from './config.js'
 import { findExe, engineStatus, engineIssue, withWasm } from './gcsim-engine.js'
 
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-// v5 按实际后端、安装文件和突破阶段区分缓存；v4 固定读 main.wasm，可能混用两个版本。
-const CACHE_VERSION = 5
+// v5 及更早的记录可能把战斗被动误减到真实词条上。
+const CACHE_VERSION = 6
 
 function engineStamp (prefer) {
   const state = engineStatus({ prefer })
@@ -53,38 +23,15 @@ function engineStamp (prefer) {
   return [state.active, path.basename(file.path), file.size, file.mtimeMs]
 }
 
-/** 二分收敛精度（相对值） */
-export const BISECT_EPS = 1e-5
-/** 二分迭代上限（防死循环） */
-export const BISECT_MAX_STEPS = 80
-/** 闭环迭代上限 */
-export const MAX_ITERATIONS = 5
-/** 收敛阈值（相对误差） */
 export const TOLERANCE = 0.004
-
-/**
- * 校准属性表。key 同时是 gcsim 的 stats 键与 `.char.stats.X` 条件键。
- *
- * 语义注意（读 gcsim 源码确认）：
- *   - `.stats.atk / hp / def` 返回**白值增量字段**（不含 BaseATK/BaseHP/BaseDEF）
- *     → 目标 = staticAttr.X.plus
- *   - `.stats.atk% / hp% / def%` 返回百分比字段 → 目标 = staticAttr.X.pct
- *   - `.stats.cr / cd / er / em` 返回**含基础值的整字段**
- *     （基础 5% / 50% / 100% / 0 由 gcsim 的角色基础属性写入）
- *     → 目标 = 面板最终值
- */
-export const CALIBRATED_STATS = [
-  { key: 'atk%', pct: true, defHi: 3 },
-  { key: 'atk', pct: false, defHi: 4000 },
-  { key: 'hp%', pct: true, defHi: 3 },
-  { key: 'hp', pct: false, defHi: 80000 },
-  { key: 'def%', pct: true, defHi: 3 },
-  { key: 'def', pct: false, defHi: 3000 },
-  { key: 'cr', pct: true, defHi: 2 },
-  { key: 'cd', pct: true, defHi: 5 },
-  { key: 'em', pct: false, defHi: 2000 },
-  { key: 'er', pct: true, defHi: 3 },
-]
+export const CALIBRATED_STATS = ['atk%', 'atk', 'hp%', 'hp', 'def%', 'def', 'cr', 'cd', 'em', 'er']
+  .map(key => ({ key, pct: !['atk', 'hp', 'def', 'em'].includes(key) }))
+const tracked = new Set(CALIBRATED_STATS.map(s => s.key))
+const numericStats = parts => Object.fromEntries(parts.map(part => {
+  const [k, n] = part.split('=')
+  return [k, Number(n)]
+}))
+const tolerance = (s, target) => Math.max(s.pct ? 0.0005 : 0.05, Math.abs(target) * TOLERANCE)
 
 /**
  * 面板外的常驻被动天赋（按 gcsim 角色名注册）
@@ -109,7 +56,7 @@ export const TALENT_STAT_BONUS = {
   /**
    * 桑多涅 A4「……」：每 100 攻击力提升 8 点元素精通，上限 160
    *   gcsim `sandrone/asc.go:80`：`min(TotalATK * 0.08, 160)`，开局常驻（与命座无关）。
-   *   面板 em 39.63 + A4 160 = 199.63（校准目标须含这 160，否则面板 em 会被少算）。
+   *   示例：面板 em 39.63 + A4 160 = 199.63；战斗精通由引擎计算，不再写入圣遗物。
    */
   sandrone: ({ panel }) => {
     return { em: Math.min((panel.atk || 0) * 0.08, 160) }
@@ -135,19 +82,6 @@ export function panelTarget (av, extraAtk = missingWeaponAtkRate(av)) {
 }
 
 const round6 = (v) => Number(Number(v).toFixed(6))
-/**
- * 输出为 gcsim 可解析的十进制字面量。
- * gcsim 词法器（pkg/gcs/ast/lex.go lexNumber）只认 [+-]digits[.digits]，
- * **不认科学计数法** —— `1e-5` 会被读成 `1`，导致二分区间塌缩。
- */
-const dec = (v) => {
-  const n = Number(v)
-  if (!Number.isFinite(n)) return '0'
-  // 固定小数位，去掉尾随 0，但至少保留一位小数
-  let s = n.toFixed(10).replace(/0+$/, '')
-  if (s.endsWith('.')) s += '0'
-  return s
-}
 const memberNameOf = (m) => m?.char?.name || m?.av?.name || m?.name || ''
 
 export class PanelCalibrator {
@@ -179,6 +113,9 @@ export class PanelCalibrator {
         // 版本不匹配就整份作废：旧缓存的 stats 口径可能已不适用，不能混用
         this._log(`[校准] 缓存版本 ${d?.version ?? '缺失'} ≠ ${CACHE_VERSION}，已忽略旧缓存（${this.cacheFile}）`)
         return { version: CACHE_VERSION, entries: {} }
+      }
+      if (!d.entries || typeof d.entries !== 'object' || Array.isArray(d.entries)) {
+        throw new Error('缺少有效的校准条目')
       }
       return d
     } catch (e) {
@@ -219,6 +156,9 @@ export class PanelCalibrator {
       av.talent?.a?.original, av.talent?.e?.original, av.talent?.q?.original,
       av.weapon?.name, av.weapon?.affix, av.weapon?.level, av.weapon?.promote,
       member?.sets ?? av.artis?.sets ?? {},
+      // 同样的总攻击可能来自不同的百分比和固定值，换装后不能共用增量。
+      artifactStats(av.artis),
+      ['atk', 'def', 'hp'].map(k => [a.staticAttr?.[k]?.pct, a.staticAttr?.[k]?.plus]),
       // 仅春潮缓存需区分面板是否已含常驻攻击被动。
       ...(toGcsimWeapon(av.weapon?.name) === 'chunchao' ? [missingWeaponAtkRate(av)] : []),
       [a.hp, a.atk, a.def, a.mastery, a.cpct, a.cdmg, a.recharge].map((v) => (v == null ? null : Math.round(v * 1000) / 1000)),
@@ -229,37 +169,12 @@ export class PanelCalibrator {
 
   // ────────────────────────── 探针 ──────────────────────────
 
-  /**
-   * print-only 探针：一次仿真内用脚本二分搜索直读全部属性。
-   *
-   * 为什么不用动作：`print` 不是动作，所有条件在开局求值，
-   * 因此**不会触发任何"触发后才有"的武器/套装/技能效果** —— 只测基础面板。
-   *
-   * 注意 gcsim 词法器不支持科学计数法（lexNumber 只认 [+-]digits[.digits]），
-   * 因此所有数值必须用十进制字面量输出，绝不能出现 `1e-5` 这类写法。
-   *
-   * @param declLines  角色声明行（角色 + 武器 + 套装 + 待测的 add stats）
-   * @param gName      gcsim 角色名
-   * @returns { [statKey]: number }  直读值（完整浮点精度）
-   */
+  // 直接读浮点数（含负值）。旧二分把充能限制在 300% 以内，
+  // 并在迭代时把暂时越界的中间值当成了真实属性。
   _readStats (declLines, gName) {
-    const script = CALIBRATED_STATS.map((spec, i) => {
-      const v = `v${i}`
-      const hi = spec.defHi
-      const eps = spec.pct ? BISECT_EPS : Math.max(BISECT_EPS, BISECT_EPS * hi)
-      return [
-        `let ${v}_lo = 0;`,
-        `let ${v}_hi = ${dec(hi)};`,
-        `let ${v}_i = 0;`,
-        `while ${v}_hi - ${v}_lo > ${dec(eps)} && ${v}_i < ${BISECT_MAX_STEPS} {`,
-        `  let ${v}_m = (${v}_lo + ${v}_hi) * 0.5;`,
-        `  if .${gName}.stats.${spec.key} >= ${v}_m { ${v}_lo = ${v}_m; } else { ${v}_hi = ${v}_m; }`,
-        `  ${v}_i = ${v}_i + 1;`,
-        `}`,
-        `print("Z|${spec.key}|", ${v}_lo);`,
-      ].join('\n')
-    }).join('\n')
-
+    const script = CALIBRATED_STATS.map(({ key }) =>
+      'print("Z|' + key + '|", .' + gName + '.stats.' + key + ');'
+    ).join('\n')
     const cfg = [
       'options iteration=1 workers=1 duration=1;', '',
       ...declLines, '',
@@ -278,12 +193,12 @@ export class PanelCalibrator {
       const m = /^Z\|([^|]+)\|([\d.eE+-]+)$/.exec(l.msg.trim())
       if (m) out[m[1]] = Number(m[2])
     }
-    const missing = CALIBRATED_STATS.filter((s) => out[s.key] == null).map((s) => s.key)
+    const missing = CALIBRATED_STATS.filter((s) => !Number.isFinite(out[s.key])).map((s) => s.key)
     if (missing.length) throw new Error(`校准探针未返回属性（${gName}）: ${missing.join(', ')}`)
     return out
   }
 
-  /** WASM print-only 探针（旧路径，保持原行为） */
+  /** WASM print-only 探针 */
   _readStatsWasm (cfg) {
     const v = this.sim.validate(cfg)
     if (v.error) throw new Error(`校准探针配置非法: ${v.error}`)
@@ -341,10 +256,6 @@ export class PanelCalibrator {
     return this._readStats(declLines, gName)
   }
 
-  _hiFor (spec, target) {
-    return Math.max(spec.defHi, Math.abs(target) * 2 + (spec.pct ? 0.2 : 20))
-  }
-
   // ──────────────────────── 单角色校准 ────────────────────────
 
   /**
@@ -357,7 +268,7 @@ export class PanelCalibrator {
     if (!gName) return { name, error: `未收录角色：${name}` }
 
     // 即使旧缓存收敛，也不能复用占位武器或忽略的套装。
-    resolveEquipment(member)
+    const { mappedSets } = resolveEquipment(member)
     const sig = PanelCalibrator.signature(member, gName, this.backend)
     const key = `${this.uid}:${gName}`
 
@@ -365,14 +276,16 @@ export class PanelCalibrator {
       const hit = this.cache.entries?.[key]
       if (hit?.converged && hit.sig === sig) {
         this.counters.cacheHits++
-        return { name, gcsimName: gName, stats: hit.stats, line: hit.line, targets: hit.targets, final: hit.final, warnings: hit.warnings || [], converged: true, cached: true }
+        return { name, gcsimName: gName, source: hit.source, stats: hit.stats, line: hit.line, targets: hit.targets, final: hit.final, warnings: hit.warnings || [], converged: true, cached: true }
       }
     }
 
-    // 声明行（角色 + 武器 + 套装），不加 stats —— 这就是「gcsim 自带」的基准
-    const full = charSection({ ...member, name }, { mode: 'final' })
-    const declLines = full.filter((l) => !/\sadd stats\s/.test(l)).map((l) => l.trim()).filter(Boolean).filter((l) => !/^add stats/.test(l))
-    if (!declLines.length) return { name, error: `无法生成配置段：${name}` }
+    const raw = artifactStats(member.av.artis)
+    const inferred = panelStats(member.av, { char: member.char, mappedSets })
+    const source = raw ? 'artifact' : 'panel'
+    const stats = (raw || inferred).filter(part => tracked.has(part.split('=')[0]))
+    const line = stats.length ? gName + ' add stats ' + stats.join(' ') + ';' : ''
+    const measured = this._readStats(charSection(member), gName)
 
     // 目标值 = 面板 + 面板外常驻被动
     const extraAtk = missingWeaponAtkRate(member.av)
@@ -388,62 +301,33 @@ export class PanelCalibrator {
     }
 
     const warnings = []
-
-    /** 当前增量（从目标值起猜，闭环迅速收敛） */
-    const add = {}
-    for (const spec of CALIBRATED_STATS) add[spec.key] = Math.max(0, targets[spec.key] || 0)
-
-    const buildLine = () => {
-      const parts = CALIBRATED_STATS
-        .map((s) => [s.key, add[s.key]])
-        .filter(([, v]) => v != null && Math.abs(v) > 1e-6)
-        .map(([k, v]) => `${k}=${round6(Math.max(0, v))}`)
-      return `${gName} add stats ${parts.join(' ')};`
-    }
-
     const final = {}
-    let converged = false
-    for (let iter = 0; iter < MAX_ITERATIONS; iter++) {
-      const line = buildLine()
-      const ctx = [...declLines, line, '']
-      // print-only 探针：一次仿真直读全部属性，不执行任何动作
-      const measured = this._readStats(ctx, gName)
-      let maxErr = 0
-      for (const spec of CALIBRATED_STATS) {
-        const target = targets[spec.key] || 0
-        const got = measured[spec.key]
-        const diff = target - got
-        const denom = Math.max(Math.abs(target), spec.pct ? 0.05 : 5)
-        maxErr = Math.max(maxErr, Math.abs(diff) / denom)
-        if (Math.abs(diff) > 1e-6) {
-          const next = add[spec.key] + diff
-          if (next < 0) {
-            // gcsim 自带值已高于目标：无法用负数抵消（通常意味着漏登记了面板外被动天赋）。
-            // 只有超出量本身有意义时才警告 —— 二分残差是测量噪声。
-            const builtinExcess = -next
-            const noiseFloor = spec.pct ? 0.005 : 1
-            if (builtinExcess > noiseFloor && !warnings.some((w) => w.stat === spec.key)) {
-              warnings.push({ stat: spec.key, target: round6(target), builtin: round6(got - add[spec.key]) })
-            }
-            add[spec.key] = 0
-          } else {
-            add[spec.key] = next
-          }
-        }
-        final[spec.key] = { target: round6(target), measured: round6(got) }
+    let converged = true
+    const fromPanel = numericStats(inferred)
+    const fromGear = numericStats(stats)
+    for (const spec of CALIBRATED_STATS) {
+      const k = spec.key
+      const target = targets[k]
+      const got = measured[k]
+      if (!Number.isFinite(got) || !Number.isFinite(target)) throw new Error('校准属性无效：' + k)
+      const delta = got - target
+      final[k] = { target: round6(target), measured: round6(got) }
+      // 有独立词条时，对账比较的是两份战斗前输入，而非带被动的开局值。
+      const expected = fromPanel[k] ?? 0
+      const actual = fromGear[k] ?? 0
+      if (raw && Math.abs(expected - actual) > tolerance(spec, expected)) {
+        converged = false
+        warnings.push(k + ' 词条 ' + actual + ' 与面板反推 ' + expected + ' 不符，保留原词条')
       }
-      if (maxErr < TOLERANCE) { converged = true; break }
+      if (Math.abs(delta) <= tolerance(spec, target)) continue
+      if (delta < 0) converged = false
+      warnings.push(k + ' 开局 ' + round6(got) + '，参考 ' + round6(target) + '（差值 ' + (delta > 0 ? '+' : '') + round6(delta) + '，不改写词条）')
     }
-
-    const stats = CALIBRATED_STATS
-      .map((s) => [s.key, add[s.key]])
-      .filter(([, v]) => v != null && Math.abs(v) > 1e-6)
-      .map(([k, v]) => `${k}=${round6(Math.max(0, v))}`)
-    const line = `${gName} add stats ${stats.join(' ')};`
 
     const result = {
       name,
       gcsimName: gName,
+      source,
       stats,
       line,
       targets: Object.fromEntries(Object.entries(targets).map(([k, v]) => [k, round6(v)])),
@@ -453,7 +337,7 @@ export class PanelCalibrator {
       cached: false,
     }
 
-    this.cache.entries[key] = { sig, stats, line, targets: result.targets, final, warnings, converged, at: new Date().toISOString() }
+    this.cache.entries[key] = { sig, source, stats, line, targets: result.targets, final, warnings, converged, at: new Date().toISOString() }
     this.counters.calibrated++
     return result
   }
@@ -490,14 +374,12 @@ export class PanelCalibrator {
     for (const m of members) {
       const name = memberNameOf(m)
       const cal = calibration.get(name)
-      if (!cal?.line) continue
+      if (!cal?.converged || !cal.final) continue
       const gName = cal.gcsimName
-      const full = charSection({ ...m, name }, { mode: 'final' })
-      const declLines = full.filter((l) => !/\sadd stats\s/.test(l)).map((l) => l.trim()).filter(Boolean)
-      const ctx = [...declLines, cal.line, '']
-      const measured = this._readStats(ctx, gName)
+      const full = charSection({ ...m, name }, { calibratedStats: cal.stats })
+      const measured = this._readStats(full, gName)
       const checks = CALIBRATED_STATS.map((spec) => {
-        const target = cal.targets[spec.key] || 0
+        const target = cal.final[spec.key].measured
         const got = measured[spec.key]
         const denom = Math.max(Math.abs(target), spec.pct ? 0.05 : 5)
         return { stat: spec.key, target: round6(target), measured: round6(got), ok: Math.abs(got - target) / denom < TOLERANCE * 2 }
@@ -535,7 +417,7 @@ function findCacheEntry (entries, uid, gName) {
 }
 
 /**
- * 只读入口：取「已校准」的 stats，供轴路径（axis-gcsim / buildConfig）复用。
+ * 只读入口：仅在圣遗物词条不完整时复用已核对的面板反推值。
  *
  * 同步读 data/panel-calibration.json，**不加载 wasm、不跑仿真**；是否命中由
  * PanelCalibrator.signature（装备/面板/引擎指纹一致）判定。
@@ -550,18 +432,21 @@ export function loadCalibratedStats (members, { uid = null, cacheFile, backend }
   const map = {}
   try {
     if (!Array.isArray(members) || !members.length) return map
+    // 推荐时会反复生成多队配置。完整面板无需为每队读盘、解析缓存或查询后端签名。
+    const incomplete = members.filter(m => !artifactStats(m.av?.artis))
+    if (!incomplete.length) return map
     const file = cacheFile === undefined ? path.join(PLUGIN_ROOT, 'data', 'panel-calibration.json') : cacheFile
     if (!file) return map
     const d = JSON.parse(fs.readFileSync(file, 'utf8'))
     // 版本不符说明口径已变，宁可不校准也不用错值
     if (d?.version !== CACHE_VERSION || !d.entries) return map
-    for (const member of members) {
+    for (const member of incomplete) {
       try {
         const name = memberNameOf(member)
         const gName = name ? toGcsimChar(name) : null
         if (!name || !gName) continue
         const hit = findCacheEntry(d.entries, uid, gName)
-        if (!hit?.converged || hit.sig !== PanelCalibrator.signature(member, gName, backend)) continue
+        if (!hit?.converged || hit.source !== 'panel' || hit.sig !== PanelCalibrator.signature(member, gName, backend)) continue
         if (!Array.isArray(hit.stats) || !hit.stats.length) continue
         map[name] = hit.stats
       } catch (_) { /* 单个角色异常不影响其它角色 */ }
@@ -629,21 +514,23 @@ export async function calibrateTeamFromMembers (members, { uid = null, cacheFile
       summary.warnings.push(`${name}: ${r.error}`)
       continue
     }
-    summary.matched++
+    if (r?.converged) summary.matched++
+    else summary.failed++
     const hit = calibrator.cache.entries?.[`${bucket}:${r.gcsimName}`]
     summary.entries[name] = {
       gcsimName: r.gcsimName,
+      source: r.source,
       stats: r.stats || [],
       at: hit?.at || null,
       cached: !!r.cached,
       converged: !!r.converged,
     }
     for (const w of r.warnings || []) {
-      summary.warnings.push(`${name}: ${w.stat} 目标 ${w.target} 低于 gcsim 自带值 ${w.builtin}`)
+      summary.warnings.push(name + ': ' + w)
     }
   }
   summary.statsMap = PanelCalibrator.toStatsMap(calibration)
-  summary.ok = summary.matched > 0
+  summary.ok = summary.matched > 0 && !summary.failed
   summary.elapsedMs = Date.now() - t0
   return summary
 }
@@ -661,5 +548,5 @@ export function calibrateTeam (sim, members, opts = {}) {
 export default {
   PanelCalibrator, calibrateTeam, calibrateTeamFromMembers, loadCalibratedStats,
   TALENT_STAT_BONUS, CALIBRATED_STATS, panelTarget,
-  BISECT_EPS, BISECT_MAX_STEPS, MAX_ITERATIONS, TOLERANCE,
+  TOLERANCE,
 }

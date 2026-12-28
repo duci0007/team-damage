@@ -20,6 +20,7 @@
 
 import { rotationOf, roleOf } from './rotations.js'
 import { toGcsimChar } from './config.js'
+import { formatRotationDisplay } from './rotation-display.js'
 
 const ROLE_RANK = { support: 0, sustain: 1, sub: 2, dps: 3 }
 
@@ -460,16 +461,19 @@ function splitActions (text) {
 }
 
 /** 把默认手法动作转成带 .ready 门控的 gcsim 行（用于非模板队友） */
-function supportLines (name, names, actionToGcsim) {
+function supportPlan (name, names, actionToGcsim) {
   const g = toGcsimChar(name)
-  if (!g) return []
+  if (!g) return { lines: [], text: '' }
+  const actions = []
   const r = rotationOf(name, names)
   const lines = []
-  const emit = (token) => {
+  const emit = (token, optional = false) => {
     const mapped = actionToGcsim(token)
     if (!mapped) return
     const acts = String(mapped).split(',').map(s => s.trim()).filter(Boolean)
     if (!acts.length) return
+    const shown = formatRotationDisplay(token).replace('普攻', 'A')
+    actions.push(optional ? '（可补' + shown + '）' : shown)
     const first = acts[0]
     if (/^burst/i.test(first)) lines.push(`if .${g}.burst.ready { ${g} ${acts.join(', ')}; }`)
     else if (acts.every(a => /^skill/i.test(a))) lines.push(`if .${g}.skill.ready { ${g} ${acts.join(', ')}; }`)
@@ -479,8 +483,10 @@ function supportLines (name, names, actionToGcsim) {
   for (const a of open) emit(a)
   if (r.burst === 'start' && !open.some(a => /^Q$/i.test(a))) emit('Q')
   // 非主C后台位：把循环动作（如砂糖/伊涅芙的 E）也带上
-  if (r.loop && r.loop !== r.open && r.role !== 'dps') emit(r.loop)
-  return lines
+  if (r.loop && r.loop !== r.open && r.role !== 'dps') {
+    for (const token of splitActions(r.loop)) emit(token, true)
+  }
+  return { lines, text: lines.length ? name + actions.join('') : '' }
 }
 
 /**
@@ -492,7 +498,7 @@ function supportLines (name, names, actionToGcsim) {
  * @param {string[]} o.names    中文角色名
  * @param {number} o.durationSec 轴长（秒）
  * @param {Function} o.actionToGcsim 动作翻译（由 axis-gcsim 传入，避免循环依赖）
- * @returns {Array<{source:string, text:string, body:string}>}
+ * @returns {Array<{main:string, source:string, text:string, body:string}>}
  */
 export function buildTemplateCandidates ({ names = [], durationSec = 120, actionToGcsim }) {
   const templates = names.filter(n => CHAR_TEMPLATES[n])
@@ -509,16 +515,21 @@ export function buildTemplateCandidates ({ names = [], durationSec = 120, action
       .sort((a, b) => (ROLE_RANK[roleOf(a)] ?? 2) - (ROLE_RANK[roleOf(b)] ?? 2))
     const firstG = others.length ? toGcsimChar(others[0]) : tplG
     const lines = [`active ${firstG};`, `while f() < ${frames} {`]
+    const sequence = []
     for (const n of others) {
-      for (const line of supportLines(n, names, actionToGcsim)) lines.push(`  ${line}`)
+      const support = supportPlan(n, names, actionToGcsim)
+      for (const line of support.lines) lines.push('  ' + line)
+      if (support.text) sequence.push(support.text)
     }
+    sequence.push(tpl.label)
     const block = []
     for (let i = 0; i < (tpl.repeat || 1); i++) block.push(...tpl.lines)
     for (const line of block) lines.push(`  ${line}`)
     lines.push('  wait(1);', '}')
     out.push({
+      main: tplName,
       source: `角色模板 ${tplName}`,
-      text: `角色模板（${tplName}）：${tpl.label}`,
+      text: sequence.join(' → ') + (others.length ? '（队友技能就绪时施放）' : ''),
       body: lines.join('\n'),
     })
   }
@@ -539,9 +550,9 @@ export function dreamPlans (names, duration, actionToGcsim, seconds = 10, useQ =
         lines.push('if .mizuki.skill.ready { mizuki skill; wait(' + seconds * 60 + '); }')
         text.push(name + (useQ ? 'QE' : 'E') + '留场' + seconds + '秒')
       } else {
-        const steps = supportLines(name, names, actionToGcsim)
-        lines.push(...steps)
-        text.push(name + steps.map(s => s.includes('burst;') ? 'Q' : s.includes('skill;') ? 'E' : '').join(''))
+        const support = supportPlan(name, names, actionToGcsim)
+        lines.push(...support.lines)
+        if (support.text) text.push(support.text)
       }
     }
     lines.push('wait(1);', '}')

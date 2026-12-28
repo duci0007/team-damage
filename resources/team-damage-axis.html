@@ -325,6 +325,7 @@
 
     <div class="meta">
       {{if m.talent}}<span class="tal">天赋 <b>A{{m.talent.a}}</b>/<b>E{{m.talent.e}}</b>/<b>Q{{m.talent.q}}</b></span>{{/if}}
+      {{if show.rotation && m.actionText}}<span class="set">轴内平均施放　{{m.actionText}}</span>{{/if}}
       {{each m.setNames s}}<span class="set">{{s.name}}<b>{{s.count}}</b></span>{{/each}}
     </div>
 
@@ -333,11 +334,11 @@
     {{if show.abilityRows && m.abilities.length > 0}}
     <div class="rows">
       <div class="t">招式明细（gcsim 逐招统计）</div>
-      <div class="r head"><span class="act">招式</span><span class="st">次数</span><span class="vv"><small>单次</small></span><span class="vv2">合计</span></div>
+      <div class="r head"><span class="act">招式</span><span class="st">命中</span><span class="vv"><small>每击</small></span><span class="vv2">合计</span></div>
       {{each m.abilities a}}
       <div class="r">
         <span class="act">{{a.title}}</span>
-        <span class="st">{{a.count || '×1'}}</span>
+        <span class="st">{{a.count}}</span>
         <span class="vv">{{a.perHit}}</span>
         <span class="vv2">{{a.total}}</span>
       </div>

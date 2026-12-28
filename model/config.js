@@ -2,7 +2,7 @@
  * gcsim 配置生成器 —— 把 miao 面板翻译成 gcsim 配置文本
  *
  * 优先读取真实圣遗物词条，并把角色、武器和套装交给 gcsim 自行结算。
- * 缺少完整词条时，用面板减去模拟器已有的常驻增益；有校准数据时优先采用校准增量。
+ * 缺少完整词条时，优先采用匹配的校准增量，否则从面板中扣除已计入的常驻增益。
  * 武器和已激活的套装必须有引擎实现；不允许占位替换或把条件被动算成常驻属性。
  */
 
@@ -163,8 +163,7 @@ export function artifactStats (artis) {
  * @param member  buildCtx 出来的成员对象（含 av/char）
  * @param opts.game 目前只支持 gs
  * @param opts.calibratedStats  校准出的 stats 数组（如 ["atk%=1.0898", "atk=328.3"]）。
- *        传入时直接用它，跳过 panelStats —— 见 model/calibrate.js 的说明：
- *        miao 面板不能直接填（会双计套装/武器被动，且漏掉百分比词条与面板外被动天赋）。
+ *        仅用于词条不完整的面板；不能覆盖真实圣遗物。
  */
 export function charSection (member, opts = {}) {
   const av = member.av
@@ -195,7 +194,7 @@ export function charSection (member, opts = {}) {
   let stats = raw || panelStats(av, { mode, char, mappedSets })
   // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
   const calibrated = opts.calibratedStats
-  if (Array.isArray(calibrated) && calibrated.length) {
+  if (!raw && mode === 'delta' && Array.isArray(calibrated) && calibrated.length) {
     const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
     for (const part of calibrated) extra.delete(part.split('=')[0])
     stats = [...calibrated, ...stats.filter(part => extra.has(part.split('=')[0]))]
@@ -405,7 +404,7 @@ export { nameData }
  * @param opts.mode 面板模式（默认 delta = 只填圣遗物增量，是最准的口径；
  *        final = 直接填面板总值，会把武器/套装算两遍，仅调试用）
  * @param opts.calibratedStats { 角色名: ["atk%=1.0898", ...] } 校准结果；
- *        传入时对应角色用它，未覆盖的角色退回 panelStats（见 model/calibrate.js）
+ *        只在圣遗物词条不完整时复用（见 model/calibrate.js）
  */
 export function buildConfig (members, opts = {}) {
   const {

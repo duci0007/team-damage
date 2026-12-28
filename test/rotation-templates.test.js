@@ -38,3 +38,13 @@ test('buildTemplateCandidates generates one looped candidate per template charac
   // 队伍没有模板角色时返回空
   assert.deepEqual(buildTemplateCandidates({ names: ['胡桃', '夜兰', '钟离', '莫娜'], durationSec: 120, actionToGcsim }), [])
 })
+
+test('角色模板文字与实际队友顺序一致，不暴露重击帧数', () => {
+  const names = ['桑多涅', '奥黛塔', '阿罗夏', '七七']
+  const c = buildTemplateCandidates({ names, actionToGcsim }).find(c => c.main === '桑多涅')
+  assert.match(c.text, /^七七EQ（可补E） → 奥黛塔EQE → 阿罗夏EQ → 桑多涅：E → 重击 → Q → 重击/)
+  assert.doesNotMatch(c.text, /frames=|角色模板/)
+  assert.equal(c.body.split('sandrone charge[frames=181];').length, 3)
+  assert.ok(c.body.indexOf('qiqi skill;') < c.body.indexOf('odette skill;'))
+  assert.ok(c.body.indexOf('odette skill;') < c.body.indexOf('alyosha skill;'))
+})
