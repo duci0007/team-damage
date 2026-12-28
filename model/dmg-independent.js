@@ -9,13 +9,9 @@
  *   5. 输出：逐技能伤害 + 汇总
  *
  * ── 定位 ─────────────────────────────────────────────
- * 这是「第二条计算路径」，与 miao 的 calc.js 并存：
- *   - miao 有 calc.js → 用它（精度最高，作者手写过机制）
- *   - miao 没有 / 返回 null → 用本引擎（7.2 数据兜底）
- *   - 两者都有 → 可交叉校验（见 crossCheckWithMiao）
+ * 为显式本地时序提供面板、倍率与增益；不会替代整队 gcsim 计算。
  */
 
-import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { calcHits, defenseZone, resistanceZone } from './dmg-core.js'
@@ -480,70 +476,8 @@ function mergeSums (list) {
   return out
 }
 
-/* ============================== 与 miao 对账 ============================== */
-
-/**
- * 用独立引擎与 miao calc.js 对账同一个技能，返回差异。
- * 只在 miao 能算出该技能时有效。
- *
- * @param {string} uid
- * @param {string} charName
- * @param {string} skillName 技能名（两边同名才行）
- */
-export async function crossCheckWithMiao (uid, charName, skillName, opts = {}) {
-  // 对账口径必须与 miao 完全一致。实测 miao 的 calc.js 在该角色的
-  // 「重击扫射伤害」条目上把狼末的「命中残血敌人 +60% 攻击」**按触发处理**
-  // （buff 列表里明确出现该项），所以这里也要打开 lowHpEnemy。
-  // 无条件增益（狼末常驻30%、幻灭2件套18%）已在面板里，由 trustPanel 自动跳过。
-  const mine = await calcCharDamage(uid, charName, {
-    lowHpEnemy: true,
-    enemyCryoOrFrozen: true,
-    enemySuperconduct: true,
-    // miao 的 buff 列表里有「双冰共鸣 +15% 暴击」，对账时补上才能同口径
-    teamElems: opts.teamElems ?? ['冰', '冰'],
-    ...opts,
-  })
-  const mySkill = mine.skills.find(s => s.label === skillName || s.name === skillName)
-  if (!mySkill) return { ok: false, error: `独立引擎没有技能「${skillName}」` }
-
-  let miaoVal = null
-  try {
-    const lodash = (await import('lodash')).default
-    const ProfileDmg = (await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/models/ProfileDmg.js')).href)).default
-    const Data = (await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/components/index.js')).href)).Data
-    const { Player, Character } = await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/models/index.js')).href)
-    const av = Player.create(String(uid), 'gs').getProfile(Character.get(charName).id)
-    const ds = {
-      id: av.id, level: av.level, elem: av.elem, cons: av.cons,
-      attr: av.attr, artis: av.artis?.sets || {}, trees: av.trees || {}, uid: av.uid,
-      talent: lodash.mapValues(av.talent, 'level'),
-      weapon: Data.getData(av.weapon, 'name,affix,level'),
-      _update: av._update,
-    }
-    const full = await new ProfileDmg(ds, 'gs').calcData({ enemyLv: 103, mode: 'profile' })
-    const rows = (Array.isArray(full.ret) ? full.ret : Object.values(full.ret || {}))
-    const row = rows.find(r => r?.title === skillName)
-    if (row && Number.isFinite(row.avg)) miaoVal = row.avg
-  } catch (err) {
-    return { ok: false, error: `miao 计算失败：${err.message}` }
-  }
-
-  if (miaoVal == null) return { ok: false, error: 'miao 未算出该技能（calc.js 无此项或返回 null）' }
-
-  const diff = ((mySkill.avg - miaoVal) / miaoVal) * 100
-  return {
-    ok: true,
-    skill: skillName,
-    independent: mySkill.avg,
-    miao: miaoVal,
-    diffPct: diff,
-    within1pct: Math.abs(diff) < 1,
-    detail: mySkill.detail,
-  }
-}
-
 export default {
   loadPanel, collectBuffs, applyAll, listSkills, isDamageSkill,
-  calcCharDamage, calcTeamDamage, crossCheckWithMiao,
+  calcCharDamage, calcTeamDamage,
   defenseZone, resistanceZone,
 }

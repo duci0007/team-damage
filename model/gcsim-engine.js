@@ -12,8 +12,8 @@
  * + character_details[]），所以解析层可以共用。
  *
  * ── 部署约定 ──────────────────────────────────────────────
- *   bin/gcsim(.exe)          主二进制（37MB，.gitignore 忽略，走 Release 下载；Win=exe，Linux/Mac=gcsim）
- *   bin/main.wasm            WASM 兜底（44MB，同样不入库）
+ *   bin/bundled/            随插件分发的原生与 WASM 程序，首次使用时核对摘要。
+ *   bin/gcsim(.exe)、bin/main.wasm  仅兼容没有对应内置文件的旧安装。
  *   config.gcsim.backend      auto | exe | wasm（默认 auto）
  */
 
@@ -23,7 +23,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { Gcsim } from './gcsim.js'
-import { assetName, localName, nativeIssue, probeVersion } from './gcsim-fetch.js'
+import { assetName, localName, localFile, nativeIssue, probeVersion, verifyBundled } from './gcsim-local.js'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_ROOT = path.join(_dir, '..')
@@ -44,7 +44,9 @@ export function configureEngine ({ backend, timeoutSec } = {}) {
 }
 
 function exeCandidates () {
-  return [localName(), assetName()].filter(Boolean)
+  const platform = process.platform + '-' + process.arch
+  const file = localFile('gcsim-' + platform + (process.platform === 'win32' ? '.exe' : ''), localName())
+  return path.dirname(file) !== BIN_DIR ? [path.relative(BIN_DIR, file)] : [localName(), assetName()].filter(Boolean)
 }
 
 const fileChecks = new Map()
@@ -57,6 +59,7 @@ function checkExe (file) {
     if (cached?.stamp === stamp) return cached
     const result = { stamp, issue: nativeIssue(file), version: null }
     if (!result.issue) {
+      verifyBundled(file)
       if (process.platform !== 'win32') {
         try { fs.accessSync(file, fs.constants.X_OK) } catch { fs.chmodSync(file, 0o755) }
       }
@@ -70,14 +73,11 @@ function checkExe (file) {
 }
 
 /** 找到可用原生程序；更换文件后重新识别版本和角色支持。 */
-let exeStamp
 export function findExe () {
   for (const name of exeCandidates()) {
     const file = path.join(BIN_DIR, name)
     const info = checkExe(file)
     if (info.issue) continue
-    if (exeStamp !== info.stamp) _exeUnsupported = null
-    exeStamp = info.stamp
     return file
   }
   return null
@@ -92,7 +92,7 @@ export function wasmIssue () {
 }
 
 export function findWasm () {
-  return wasmIssue() ? null : path.join(BIN_DIR, 'main.wasm')
+  return wasmIssue() ? null : Gcsim.installation().file
 }
 
 function fileInfo (file) {
@@ -104,7 +104,7 @@ function fileInfo (file) {
 /** 引擎状态（启动打印 / 帮助页 / 校准指纹） */
 export function engineStatus ({ prefer = preferred } = {}) {
   const exe = prefer === 'wasm' ? null : fileInfo(findExe())
-  const wasm = prefer === 'exe' ? null : fileInfo(findWasm())
+  const wasm = exe || prefer === 'exe' ? null : fileInfo(findWasm())
   const active = prefer !== 'wasm' && exe ? 'exe' : prefer !== 'exe' && wasm ? 'wasm' : 'none'
   return {
     exe, wasm, active, prefer,
@@ -118,14 +118,14 @@ function nativeHint () {
     const bin = path.join(BIN_DIR, file)
     if (fs.existsSync(bin)) return 'bin/' + file + '：' + checkExe(bin).issue
   }
-  return '未找到 bin/' + localName() + '（' + process.platform + '-' + process.arch + '）'
+  return '未找到 bin/' + localName() + ' 或对应内置原生程序（' + process.platform + '-' + process.arch + '）'
 }
 
 export function engineIssue ({ prefer = preferred } = {}) {
   if (prefer !== 'wasm' && findExe()) return ''
   if (prefer !== 'exe' && findWasm()) return ''
   if (prefer === 'wasm') return '强制 WASM：' + wasmIssue() + '；请检查 WASM 安装或改用自动后端。'
-  if (prefer === 'exe') return '强制原生后端：' + nativeHint() + '；请检查引擎下载或手动安装。'
+  if (prefer === 'exe') return '强制原生后端：' + nativeHint() + '；请检查本地程序与系统架构。'
   return nativeHint() + '；WASM：' + wasmIssue() + '。'
 }
 
@@ -148,7 +148,7 @@ const MAX_CONCURRENT = Math.max(1, Math.min(4, os.cpus().length - 1))
  */
 export async function runExe (script, opts = {}) {
   const exe = findExe()
-  if (!exe) return { error: `未找到 gcsim 二进制（${process.platform === 'win32' ? 'bin/gcsim.exe' : 'bin/gcsim'}）` }
+  if (!exe) return { error: nativeHint() }
 
   const { timeoutMs = defaultTimeoutMs } = opts
 
@@ -383,8 +383,6 @@ async function runWasm (script, opts) {
     if (r.error) return { error: r.error }
     const out = normalizeResult(r.result)
     if (!Number.isFinite(out.stats?.dps?.mean) || !Number.isFinite(out.stats?.total_damage?.mean)) return { error: '聚合结果缺少伤害统计' }
-    out.failedIterations = r.failedIterations
-    out.stats.warnings.push(...(r.warnings || []))
     if (opts.sample) {
       try {
         const sample = sim.sample(script, 1)
@@ -399,7 +397,7 @@ async function runWasm (script, opts) {
 
 /**
  * 跑一次模拟（单次或内部多迭代）。
- * 自动选后端：exe 优先，失败/缺失回退 wasm。
+ * 一次模拟只用一个后端，原生运行错误不再触发第二次模拟。
  *
  * @param {string} script 已 rewriteOptions / applyStartEnergy 的脚本
  * @param {Object} opts {iterations, workers, timeoutMs, prefer: 'auto'|'exe'|'wasm'}
@@ -407,22 +405,11 @@ async function runWasm (script, opts) {
  */
 export async function runEngine (script, opts = {}) {
   const prefer = opts.prefer || preferred
-  const errors = []
-  if (prefer !== 'wasm') {
-    if (findExe()) {
-      const r = await runExe(script, opts)
-      if (!r.error) return { ...r, backend: 'exe' }
-      errors.push('exe: ' + r.error)
-      if (prefer !== 'exe' && findWasm()) log()?.warn?.('[gcsim] 原生模拟失败，尝试 WASM：' + r.error)
-    } else errors.push('exe: ' + nativeHint())
-  }
-  if (prefer !== 'exe') {
-    // 若原生校准过面板，WASM 必须使用本后端的增量或真实圣遗物，而不是复用原生校准。
-    const r = await runWasm(opts.wasmScript || script, opts)
-    if (!r.error) return { ...r, backend: 'wasm', errors }
-    errors.push('wasm: ' + r.error)
-  }
-  return { error: 'gcsim 模拟失败（' + errors.join('；') + '）', errors }
+  const { active } = engineStatus({ prefer })
+  if (active === 'none') return { error: engineIssue({ prefer }) }
+  const result = await (active === 'exe' ? runExe : runWasm)(script, opts)
+  if (result.error) return { error: 'gcsim ' + active + ' 模拟失败：' + result.error, backend: active }
+  return { ...result, backend: active }
 }
 
 /**
@@ -430,7 +417,6 @@ export async function runEngine (script, opts = {}) {
  * exe 无法静态枚举角色，改用「已知不支持清单」的反向判断；
  * wasm 仍读 data/gcsim-supported.json。
  */
-let _exeUnsupported = null
 let wasmSupport = null
 
 // 各 exe 版本支持的角色清单（gcsim 官方 tag → 版本支持的 kirara-sim 角色）。
@@ -439,9 +425,10 @@ let wasmSupport = null
 //   v2.51.0：只支持 vodyanitsa（sandrone 也在 v2.51 已实装）
 //   v2.52.0/2.52.1：新增 Linnea（#2596/#3304）
 // 用 exe `-version` 返回的 git hash 精确匹配，避免 canRun 误报 true
-// 导致整轴路径报 `expecting ; ... got char` 这种难懂错误（会静默回退 miao）。
+// 导致整轴路径报 `expecting ; ... got char` 这种难懂错误。
 // 未知版本（hash 不在表里）→ 按「全部可试」处理（保守，靠实跑失败来兜底）。
 const EXE_TAG_HASHES = {
+  '977c793e73c5073d3c5bd8ca87a48c9576b4a2e7': 'cc50429+patches-15',
   '346047506e6499fcf4971c62d6428d54a6e22192': 'v2.51.0',
   '126e6e60944585b301ddc5cc02376c84b12d835d': 'v2.52.0',
   'f562f01bdb2e4caadcf0ce70faf0a0a03aa79a3b': 'v2.52.1',
@@ -461,7 +448,7 @@ export async function canRun (gcsimName, opts = {}) {
   const exe = prefer !== 'wasm' && findExe()
   if (exe) {
     const ver = fileChecks.get(exe)?.version
-    if (!_exeUnsupported?.has(name) && !EXE_VERSION_MISSING[ver]?.has(name)) return true
+    return !EXE_VERSION_MISSING[ver]?.has(name)
   }
   // 清单是角色映射，不代表本机已安装 WASM；强制原生时也不能借用该清单。
   if (prefer === 'exe' || !findWasm()) return false
@@ -473,14 +460,8 @@ export async function canRun (gcsimName, opts = {}) {
   return wasmSupport.has(name)
 }
 
-/** 借一次实际运行来标记某个角色在 exe 里跑不了（自学习） */
-export function markExeUnsupported (gcsimName) {
-  if (!_exeUnsupported) _exeUnsupported = new Set()
-  _exeUnsupported.add(String(gcsimName || '').toLowerCase())
-}
-
 export default {
   configureEngine, engineIssue, findExe, findWasm, engineStatus,
   runExe, runEngine, getWasm, disposeWasm,
-  normalizeResult, canRun, markExeUnsupported,
+  normalizeResult, canRun,
 }

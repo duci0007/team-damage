@@ -109,6 +109,7 @@ export function candidates (roster, name, budget = 24) {
 
 export async function available (player, Character) {
   const roster = []
+  let firstFailure
   for (const id of player.getAvatarIds()) {
     try {
       const char = Character.get(id, 'gs')
@@ -116,8 +117,9 @@ export async function available (player, Character) {
       if (!char || !av?.hasData || roster.some(m => m.name === char.name)) continue
       const m = { uid: player.uid, char, av, name: char.name, id: char.id, elem: char.elem, cons: +av.cons, level: +av.level, weapon: av.weapon, sets: av.artis?.sets || {} }
       if (!(await buildCharSections([m])).unsupported.length) roster.push(m)
-    } catch { /* 单个残缺面板不阻塞其余角色 */ }
+    } catch (err) { firstFailure ||= err } // 单个残缺面板不阻塞其余角色
   }
+  if (!roster.length && firstFailure) throw firstFailure
   return roster
 }
 
@@ -130,6 +132,8 @@ export async function recommend (roster, name, {
   const requireWater = lunarPartner[name] && roster.some(isHydro)
   const trials = []
   const attempted = new Set()
+  // 搜索中允许排除坏候选；整轮无结果时将真实错误传回命令层记录日志。
+  let firstFailure
   const settings = { duration, enemyLv, enemyResPct, swapDelay, startEnergy, ignoreBurstEnergy, extraEnergy }
   const valid = (r, n) => r?.ok && !r.failedIterations && Number.isFinite(r.dps) && r.dps > 0 &&
     Math.abs(r.durationSec - settings.duration) <= 0.2 && (r.stats?.iterations ?? r.iterations ?? n) === n
@@ -142,7 +146,7 @@ export async function recommend (roster, name, {
     try {
       const dps = await probe(team, settings)
       if (Number.isFinite(dps) && dps > 0) trials.push({ team, dps })
-    } catch { /* 跳过无效脚本 */ }
+    } catch (err) { firstFailure ||= err }
   }
   for (const team of candidates(roster, name, Math.min(regularBudget, budget))) await screen(team)
   const finals = []
@@ -162,8 +166,10 @@ export async function recommend (roster, name, {
           const row = { team: team.map(m => m.name), dps: r.dps, total: r.total, rotation: r.rotationText, iterations, warnings: r.warnings || [] }
           finals.push(row)
           if (r.rotationBody) replay.set(row, { calcable: team, rotation: { rawScript: r.rotationBody } })
+        } else if (!firstFailure) {
+          firstFailure = new Error(r?.reason || r?.error || 'gcsim 复验未返回有效的伤害、轴长或完整迭代')
         }
-      } catch { /* 复验失败则顺延 */ }
+      } catch (err) { firstFailure ||= err }
     }
     finals.sort((a, b) => b.dps - a.dps)
   }
@@ -203,6 +209,9 @@ export async function recommend (roster, name, {
         finals.sort((a, b) => b.dps - a.dps)
       }
     }
+  }
+  if (!finals.length && (attempted.size || seen.size)) {
+    throw firstFailure || new Error('gcsim 没有可用结果：初筛 ' + attempted.size + ' 队，复验 ' + seen.size + ' 队')
   }
   return { tested: trials.length, finals }
 }

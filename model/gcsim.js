@@ -1,22 +1,8 @@
 /**
- * gcsim 驱动层 —— 用官方 WASM 跑真实战斗模拟
- *
- * 为什么用 gcsim：
- *   它实现了完整机制（帧级轴长 / 元素附着与 ICD / 充能与吃球时机 /
- *   复杂角色状态机如哥伦比娅引力值、伊涅芙薇尔琪塔、尼可奥迹造影），
- *   是社区公认的参考实现。自己复刻这些没有意义且准确度上限就是它。
- *
- * 我们的独特部分在别处：miao 面板接入 / 中文指令 / 骨架枚举 / 出图。
- *
+ * 内置 gcsim WASM 驱动。与随包原生程序使用相同补丁源码。
  * 组成：
  *   bin/wasm_exec.js  Go 官方引导（需与编译 wasm 的 Go 版本匹配）
- *   bin/main.wasm     gcsim 官方构建（42MB，来自 gcsim.app）
- *   node_modules/@msgpack/msgpack  结果解码（gcsim 用 msgpack 返回 Summary）
- *
- * 用法：
- *   const sim = await Gcsim.create()
- *   const r = sim.run(configString)      // 一次仿真
- *   sim.dispose()
+ *   bin/bundled/main.wasm 与 msgpack.cjs 在首次使用时才加载。
  */
 
 import fs from 'node:fs'
@@ -24,6 +10,7 @@ import path from 'node:path'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { localFile, verifyBundled } from './gcsim-local.js'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
 /** 插件根（本文件在 model/ 下） */
@@ -247,32 +234,12 @@ function sumsToObject (sums) {
 let _decode = null
 function getDecode () {
   if (_decode) return _decode
-  // 优先用 Node 的解析（兼容 pnpm 提升、自定义 node_modules 布局、包版本升级后的入口变化），
-  // 再退回插件内固定路径；都失败才报错。旧实现只认 dist.cjs/index.cjs，换版本即挂。
-  const ids = [
-    '@msgpack/msgpack',
-    '@msgpack/msgpack/dist.cjs/index.cjs',
-    '@msgpack/msgpack/dist/index.cjs',
-  ]
-  for (const id of ids) {
-    try {
-      const m = require_(id)
-      if (typeof m?.decode === 'function') { _decode = m.decode; return _decode }
-    } catch (_) { /* 试下一个入口 */ }
-  }
-  const candidates = [
-    path.join(PLUGIN_ROOT, 'node_modules/@msgpack/msgpack/dist.cjs/index.cjs'),
-    path.join(PLUGIN_ROOT, 'node_modules/@msgpack/msgpack/dist.cjs/index.js'),
-  ]
-  for (const p of candidates) {
-    if (fs.existsSync(p)) {
-      try {
-        const decode = require_(p)?.decode
-        if (typeof decode === 'function') { _decode = decode; return _decode }
-      } catch (_) { /* 继续尝试 */ }
-    }
-  }
-  throw new Error('缺少 @msgpack/msgpack（结果解码需要）。请查看 plugins/team-damage/README.md 的安装说明。')
+  const decoder = path.join(BIN, 'bundled', 'msgpack.cjs')
+  if (fs.existsSync(decoder)) verifyBundled(decoder)
+  const { decode } = require_(fs.existsSync(decoder) ? decoder : '@msgpack/msgpack')
+  if (typeof decode !== 'function') throw new Error('MessagePack 结果解码器不可用')
+  _decode = decode
+  return decode
 }
 
 let wasmCheck
@@ -287,19 +254,21 @@ export class Gcsim {
   /** 不实例化 Go；文件未变时复用格式校验结果。缺解码依赖不缓存，可在安装后重试。 */
   static installation () {
     try {
-      const file = path.join(BIN, 'main.wasm')
+      const file = localFile('main.wasm')
       const js = path.join(BIN, 'wasm_exec.js')
       const wasm = fs.statSync(file, { throwIfNoEntry: false })
-      if (!wasm?.isFile()) return { issue: '缺少 bin/main.wasm' }
-      if (wasm.size < 1_000_000) return { issue: 'bin/main.wasm 文件过小或不完整' }
+      if (!wasm?.isFile()) return { issue: '缺少 bin/bundled/main.wasm 或 bin/main.wasm' }
+      if (wasm.size < 1_000_000) return { issue: 'main.wasm 文件过小或不完整' }
       const loader = fs.statSync(js, { throwIfNoEntry: false })
       if (!loader?.isFile() || !loader.size) return { issue: '缺少或损坏 bin/wasm_exec.js' }
-      const stamp = [wasm.size, wasm.mtimeMs, loader.size, loader.mtimeMs].join(':')
+      const stamp = [file, wasm.size, wasm.mtimeMs, wasm.ctimeMs, loader.size, loader.mtimeMs].join(':')
       if (wasmCheck?.stamp !== stamp) {
         fs.accessSync(js, fs.constants.R_OK)
         // validate 同时验证 magic、版本和各段边界，避免把只有正确文件头的截断文件判为可用。
-        const valid = WebAssembly.validate(fs.readFileSync(file))
-        wasmCheck = { stamp, issue: valid ? '' : 'bin/main.wasm 格式错误、文件截断或当前 Node 不支持' }
+        const bytes = fs.readFileSync(file)
+        verifyBundled(file, bytes)
+        const valid = WebAssembly.validate(bytes)
+        wasmCheck = { file, stamp, issue: valid ? '' : 'main.wasm 格式错误、文件截断或当前 Node 不支持' }
       }
       if (!wasmCheck.issue) getDecode()
       return wasmCheck
@@ -310,7 +279,7 @@ export class Gcsim {
 
   /** 启动一个实例（约 1.5–2.5 秒；实例可复用，建议常驻） */
   static async create ({ timeoutMs = 90000 } = {}) {
-    const { issue } = Gcsim.installation()
+    const { issue, file } = Gcsim.installation()
     if (issue) throw new Error('gcsim WASM 未就绪：' + issue)
     const src = fs.readFileSync(path.join(BIN, 'wasm_exec.js'), 'utf8')
     const sandbox = {
@@ -333,21 +302,26 @@ export class Gcsim {
     vm.runInContext(src, sandbox, { filename: 'wasm_exec.js' })
 
     const inst = new sandbox.Go()
-    const mod = await WebAssembly.compile(fs.readFileSync(path.join(BIN, 'main.wasm')))
-    inst.run(new WebAssembly.Instance(mod, inst.importObject))
-
-    // Go 把全局函数挂到它自己的 globalThis（即沙箱）
-    await new Promise((res, rej) => {
-      const t0 = Date.now()
-      const tick = () => {
-        if (typeof sandbox.initializeWorker === 'function') return res()
-        if (Date.now() - t0 > timeoutMs) {
-          // 启动失败必须释放 Go 实例，否则 44MB wasm 内存泄漏且无法重建
-          try { inst.exit(0) } catch (_) {}
-          return rej(new Error('gcsim 启动超时'))
-        }
-        setTimeout(tick, 50)
+    const mod = await WebAssembly.compile(fs.readFileSync(file))
+    // run() 在 Go 进程结束时才完成；不能等待其正常返回，也不能丢弃启动异常。
+    await new Promise((resolve, reject) => {
+      let timer
+      const finish = error => {
+        clearTimeout(timer)
+        if (error) reject(error)
+        else resolve()
       }
+      const start = Date.now()
+      const tick = () => {
+        if (typeof sandbox.initializeWorker === 'function') return finish()
+        if (Date.now() - start >= timeoutMs) {
+          try { inst.exit(0) } catch { /* 已退出 */ }
+          return finish(new Error('gcsim WASM 启动超时'))
+        }
+        timer = setTimeout(tick, 50)
+      }
+      inst.run(new WebAssembly.Instance(mod, inst.importObject))
+        .then(() => finish(new Error('gcsim WASM 在初始化前退出')), finish)
       tick()
     })
     return new Gcsim(sandbox, inst)
@@ -428,8 +402,6 @@ export class Gcsim {
 
     // ② 循环：每次重新初始化 worker（换随机种子）→ simulate → aggregate
     let doneIters = 0
-    let failedIters = 0
-    const failures = []
     for (let i = 0; i < iterations; i++) {
       const initErr = this.sandbox.initializeWorker(s)
       if (typeof initErr === 'string' && initErr) {
@@ -442,19 +414,11 @@ export class Gcsim {
       // aggregate 成功返回 nil、失败返回 JSON 错误串（Go cmd/wasm/main.go）。
       // 失败的那次迭代没有进聚合器：必须计数并上报，否则少算伤害还显示成功。
       const aggErr = this.sandbox.aggregate(buf)
-      if (aggErr != null) {
-        failedIters++
-        if (failures.length < 3) failures.push(String(aggErr).slice(0, 200))
-      } else {
-        doneIters++
-      }
+      if (aggErr != null) return { error: '第 ' + (i + 1) + ' 次迭代聚合失败：' + String(aggErr).slice(0, 300) }
+      doneIters++
       if (opts.onProgress && (i + 1) % 50 === 0) opts.onProgress(i + 1, iterations)
       // 每 20 次让出一次事件循环：单次 simulate 是同步 WASM 调用，不让出会冻结主线程
       if ((i + 1) % 20 === 0) await new Promise(r => setImmediate(r))
-    }
-
-    if (doneIters === 0) {
-      return { error: `聚合失败：${iterations} 次迭代全部未计入（${failures[0] || 'unknown'}）` }
     }
 
     // ③ 取统计
@@ -485,18 +449,13 @@ export class Gcsim {
     if (!stats || typeof stats !== 'object') {
       return { error: 'flush 结果缺少 statistics（聚合器未产出统计）' }
     }
-    // iterations 为 0 说明聚合器一个样本都没收到 → 统计不可用，绝不能当 0 伤成功返回
-    if (!stats.iterations) {
-      return { error: `聚合统计为空（iterations=${stats.iterations ?? 0}，失败 ${failedIters}/${iterations} 次）` }
-    }
+    if (stats.iterations !== iterations) return { error: '聚合统计未完成：' + (stats.iterations ?? 0) + '/' + iterations }
     this._runs += doneIters
 
     return {
       iterations: doneIters,
-      failedIterations: failedIters,
-      warnings: failedIters
-        ? [`${failedIters}/${iterations} 次迭代聚合失败（已跳过）`, ...failures]
-        : [],
+      failedIterations: 0,
+      warnings: [],
       elapsedMs,
       result,
       stats,

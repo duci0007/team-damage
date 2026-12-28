@@ -30,6 +30,7 @@
 import { AuraState, IcdCounter, FROZEN_KEY, attachDurability, resolveReaction } from './element.js'
 import { calcHit, hitOptions, damageReactionKey, REACTIONS } from './dmg-core.js'
 import { enablesConduct, PolestarField, stellarStacksToFieldBonus } from './stellar-conduct.js'
+import { buildHuacai } from './buffs.js'
 
 /** 中文元素 → element.js 内部键 */
 const ELEM_KEY = {
@@ -162,6 +163,7 @@ export class TimelineSim {
       rt.superconductBonus = c.superconductBonus || 0
       rt.directConductBonus = c.directConductBonus || 0
       this.chars.set(c.name, rt)
+      if (c.name === '奥黛塔') this.huacai = buildHuacai([], c)
     }
 
     this.field = [...this.chars.keys()].some(enablesConduct) ? new PolestarField() : null
@@ -184,7 +186,7 @@ export class TimelineSim {
   /* ---------- 注册 ---------- */
 
   /** 注册一个动作（施放技能） */
-  addAction ({ owner, at = 0, duration = 0, name = '', hits = [], energy = 0, cooldown = 0, requires = null }) {
+  addAction ({ owner, at = 0, duration = 0, name = '', act = name, off = false, hits = [], energy = 0, cooldown = 0, requires = null }) {
     const startMs = Math.round(at * MS_PER_SEC)
     this.queue.push(startMs, PHASE.effect, `action:${owner}:${name}`, () => {
       const rt = this.chars.get(owner)
@@ -193,6 +195,8 @@ export class TimelineSim {
       if (rt.cooldowns.get(name) > this.now) return
       if (rt.lockedUntil > this.now) return
 
+      // 只有通过释放条件、冷却和动作锁的动作才改变前后台；后台伤害不切人。
+      this.huacai?.recordAction({ owner, act, at: this.now / MS_PER_SEC, off })
       rt.lockedUntil = this.now + Math.round(duration * MS_PER_SEC)
       if (cooldown > 0) rt.cooldowns.set(name, this.now + Math.round(cooldown * MS_PER_SEC))
       if (energy) this.addEnergy(owner, energy, `施放${name}`)
@@ -258,6 +262,9 @@ export class TimelineSim {
     if (!rt) return null
     const attr = rt.attrAt(this.now)
     const nowSec = this.now / MS_PER_SEC
+    // 取命中时的层数，二命的攻击力按受益角色白值计算，只修改本击属性副本。
+    const huacai = this.huacai?.huacaiAt(nowSec, owner)
+    if (huacai?.data.atkPct) attr.atk = (attr.atk || 0) + (rt.white.atk || 0) * huacai.data.atkPct / 100
 
     const elem = hit.elem || rt.element
     const u = hit.u ?? 1 // 附着量（U）
@@ -327,6 +334,11 @@ export class TimelineSim {
       ...attr, attr, charLv: rt.level, enemyLv: this.enemyLv, enemyRes: this.enemyRes,
       critMode: this.critMode,
     })
+    // 华彩只增强星超导直伤与星扩散，不影响开域直伤、普通超导和月反应。
+    if (huacai && (damageKey === 'stellarSwirl' || (damageKey === 'stellarConduct' && opts.astralDirect))) {
+      opts.astralBonus += huacai.data[damageKey] / 100
+      opts.elevated += (huacai.data.elevated || 0) / 100
+    }
     if (damageKey === 'superconduct') opts.reactionBonus += rt.superconductBonus
     if (damageKey === 'stellarConduct' && opts.astralDirect) opts.reactionBonus += rt.directConductBonus
     const proc = !explicitTransform && REACTIONS[damageKey]?.kind === 'transform'
@@ -341,6 +353,7 @@ export class TimelineSim {
       mult: hit.mult || 0, terms: hit.terms,
       reaction,
       icdPass, appliedU, fieldStacks,
+      ...(this.huacai && { huacaiStacks: huacai?.stacks ?? 0 }),
       aura: auraDescBefore,
       avg: (dmg?.avg || 0) + (extra?.avg || 0),
       crit: (dmg?.crit || 0) + (extra?.crit || 0),

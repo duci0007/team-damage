@@ -1,75 +1,12 @@
-/**
- * gcsim 直算路径（默认路径）
- *
- * ── 为什么走这条路 ────────────────────────────────────────
- * 手工在 miao 引擎上「估跳数、估层数、估增益窗口」会系统性出错
- * （旋火轮跳数、愿力层数、锁面板、祭礼剑…每一条都要人工核对，且易错）。
- * gcsim 是真状态机模拟：动作进引擎，逐帧结算，跳数/快照/层数/CD/能量/反应
- * 全是涌现结果，不需要人手填参数。
- *
- * ── 本模块职责 ────────────────────────────────────────────
- *   ① 面板翻译（miao 面板 → gcsim char 段）——复用 model/config.js + 闭环校准
- *   ② 角色覆盖判定（由选定的本机后端决定）
- *   ③ 手法生成（用户显式 / 队伍预设 / 自动）
- *   ④ 跑模拟（支持 iteration 多次取分布）
- *   ⑤ 结果解析（总伤/DPS/角色分布/最强一击）
- *
- * ── 不支持的角色的处理 ────────────────────────────────────
- * 各后端返回具体报错；是否允许切换到 miao 取决于整轴引擎设置。
- */
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { disposeWasm, getWasm, wasmIssue } from './gcsim-engine.js'
-
-const _dir = path.dirname(fileURLToPath(import.meta.url))
-/** 插件根目录：不依赖 process.cwd()，从任何目录启动都能找到资源 */
-const PLUGIN_ROOT = path.join(_dir, '..')
+/** gcsim 逐帧模拟：统一处理迭代、开局能量与双口径，后端由调用方选定。 */
+import { disposeWasm, runEngine, toWarnList } from './gcsim-engine.js'
 
 let _lastUsedAt = 0
 /** 正在跑的模拟数：>0 时空闲回收不得 dispose（否则中断长迭代） */
 let _busy = 0
 /** 空闲回收阈值：超过 10 分钟无调用则释放 WASM 引擎，下次用时懒重建 */
 const IDLE_DISPOSE_MS = 10 * 60_000
-/** gcsim 支持的角色集（来自 data/gcsim-supported.json，缓存） */
-let _supported = null
-
-/** 校准和仿真共用引擎层的懒加载、失败冷却与实例，保留旧调用接口。 */
-export async function getGcsim () {
-  _lastUsedAt = Date.now()
-  return getWasm()
-}
-
-export function gcsimError () { return wasmIssue() }
-
-/**
- * WASM 支持的角色集。
- * 只读 data/gcsim-supported.json，**不加载 WASM**（旧实现在这里
- * 为了读 1KB JSON 强制初始化 44MB wasm，白付 1.5–2.5s 启动时间）。
- * 读失败必须抛错：静默返回空集会把所有角色误判「WASM 未实装」。
- */
-export async function supportedChars () {
-  if (_supported) return _supported
-  const f = path.join(PLUGIN_ROOT, 'data/gcsim-supported.json')
-  try {
-    _supported = new Set(JSON.parse(fs.readFileSync(f, 'utf8')))
-  } catch (err) {
-    throw new Error(`读取 gcsim-supported.json 失败: ${err.message}`)
-  }
-  return _supported
-}
-
-/** 单角色是否被 WASM 支持 */
-export async function isSupported (gcsimName) {
-  const set = await supportedChars()
-  return set.has(String(gcsimName || '').toLowerCase())
-}
-
-/**
- * 改写 options 行（保留原 duration，只覆盖 iteration/workers）。
- * 注意：duration 必须保留——它是硬截止，决定轴长。
- */
-/** 重写 options 行（导出给 axis-gcsim 的 sample 脚本复用，避免两处实现漂移） */
+/** 只覆盖指定模拟参数，保留换人延迟等原脚本设置。 */
 export function rewriteOptions (script, { iterations, workers, duration, ignoreBurstEnergy }) {
   const s = String(script || '')
   const m = /^\s*options\b(.*)$/m.exec(s)
@@ -148,76 +85,19 @@ export function forceFullCrit (script, on = true) {
 }
 
 /**
- * 跑一次 gcsim 模拟。
- *
- * @param {Object} o
- * @param {string} o.script     完整 gcsim 脚本（含 options/char/target/rotation）
- * @param {number} [o.iterations] 迭代次数（默认 1）
- * @param {number} [o.workers]   并行 worker 数
- * @param {number} [o.duration]  轴长秒数（覆盖脚本里的 duration）
- * @param {number} [o.startEnergy] 开局能量（null = gcsim 默认满能量）
- * @param {boolean} [o.ignoreBurstEnergy] 忽略爆发能量限制
- * @param {boolean} [o.fullCrit] 强制暴击率 100%（全暴击口径）
- * @returns {Object|null} { totalDamage, dps, durationSec, byCharacter, byAbility, error }
- */
-export async function runSim ({ script, iterations = 1, workers = 1, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, sample = false }) {
-  // 统一走 gcsim-engine：exe 优先（支持 sandrone 等新角色）、WASM 兜底
-  const engine = await import('./gcsim-engine.js')
-  _lastUsedAt = Date.now()
-  _busy++
-  try {
-    let s = applyStartEnergy(script, startEnergy)
-    s = forceFullCrit(s, fullCrit)
-    s = rewriteOptions(s, { iterations, workers, duration, ignoreBurstEnergy })
-    const r = await engine.runEngine(s, { iterations, sample })
-    if (r.error) return { error: r.error }
-    return flattenEngineResult(r)
-  } finally { _busy-- }
-}
-
-/**
- * 把 gcsim-engine 的 normalizeResult 结构摊平成调用方期望的字段。
- * 旧 WASM 路径直接返回 gcsim.js 解码后的对象，字段名是 snake_case 的
- * statistics 结构；这里保持兼容，并补上常用的派生字段。
- */
-function flattenEngineResult (r) {
-  const st = r.stats || {}
-  const byChar = {}
-  for (const c of r.characters || []) {
-    const dpsMean = c.dps?.mean ?? null
-    byChar[c.name] = {
-      dps: dpsMean,
-      // 单角色总伤 = 该角色 dps × 轴长（gcsim 只给 dps，按轴长还原）
-      damage: dpsMean != null && st.duration?.mean ? dpsMean * st.duration.mean : null,
-      dpsByElement: c.dpsByElement || null,
-    }
-  }
-  return {
-    ...r,
-    // 兼容旧字段
-    totalDamage: st.totalDamage?.mean ?? null,
-    dps: st.dps?.mean ?? null,
-    durationSec: st.duration?.mean ?? null,
-    byCharacter: byChar,
-    backend: r.backend,
-  }
-}
-
-/**
  * 跑 N 次迭代并聚合（真多迭代统计）。
  * 返回 { stats, iterations, elapsedMs }，stats 含 dps/total_damage 的
  * min/max/mean/sd/q1/q2/q3/histogram（mean = 期望，max 接近全暴击上限）。
  *
  * exe 由原生程序完成迭代；WASM 使用同一实例按次累计，最后 flush 聚合统计。
  */
-export async function runIterations ({ script, wasmScript = null, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, onProgress = null, sample = false }) {
-  const engine = await import('./gcsim-engine.js')
+export async function runIterations ({ script, prefer, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, onProgress = null, sample = false }) {
   _lastUsedAt = Date.now()
   _busy++
   try {
     const prepare = raw => rewriteOptions(forceFullCrit(applyStartEnergy(raw, startEnergy), fullCrit), { iterations, workers: 1, duration, ignoreBurstEnergy })
     if (onProgress) { try { onProgress(0, iterations) } catch { /* 忽略 */ } }
-    const r = await engine.runEngine(prepare(script), { iterations, sample, wasmScript: wasmScript && prepare(wasmScript) })
+    const r = await runEngine(prepare(script), { iterations, sample, prefer })
     if (r.error) return { error: r.error }
     if (onProgress) { try { onProgress(iterations, iterations) } catch { /* 忽略 */ } }
     return {
@@ -228,7 +108,7 @@ export async function runIterations ({ script, wasmScript = null, iterations = 2
       // exe/wasm 多迭代在引擎内完成，不返回「某一次的原始 result」；
       // 给一个含 characters 的对象保持旧契约（调用方会读 result?.xxx）
       result: { characters: r.characters, statistics: r.stats },
-      iterations: r.stats?.iterations ?? iterations,
+      iterations: r.stats?.iterations,
       elapsedMs: null,
       backend: r.backend,
       characters: r.characters,
@@ -244,32 +124,29 @@ export async function runIterations ({ script, wasmScript = null, iterations = 2
  *
  * @returns {Object} { expect: {stats,...}, fullCrit: {stats,...}, iterations, elapsedMs }
  */
-export async function runDualCaliber ({ script, wasmScript = null, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, onProgress = null, sample = false }) {
-  const engine = await import('./gcsim-engine.js')
-  const toWarnList = engine.toWarnList
+export async function runDualCaliber ({ script, prefer, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, onProgress = null, sample = false }) {
   const t0 = Date.now()
   _lastUsedAt = Date.now()
   _busy++
   try {
     const prepare = raw => rewriteOptions(applyStartEnergy(raw, startEnergy), { iterations, workers: 1, duration, ignoreBurstEnergy })
     const base = prepare(script)
-    const wasmBase = wasmScript && prepare(wasmScript)
 
     // 期望口径
     if (onProgress) { try { onProgress('expect', 0, iterations) } catch { /* 忽略 */ } }
-    const r1 = await engine.runEngine(base, { iterations, sample, wasmScript: wasmBase })
+    const r1 = await runEngine(base, { iterations, sample, prefer })
     if (r1.error) return { error: `期望口径: ${r1.error}` }
     if (onProgress) { try { onProgress('expect', iterations, iterations) } catch { /* 忽略 */ } }
 
     // 全暴击口径（面板 cr 强制 100%）
-    const critScript = forceFullCrit(r1.backend === 'wasm' && wasmBase ? wasmBase : base, true)
+    const critScript = forceFullCrit(base, true)
     if (onProgress) { try { onProgress('fullCrit', 0, iterations) } catch { /* 忽略 */ } }
-    const r2 = await engine.runEngine(critScript, { iterations, prefer: r1.backend })
+    const r2 = await runEngine(critScript, { iterations, prefer: r1.backend })
     if (r2.error) return { error: `全暴击口径: ${r2.error}` }
     if (onProgress) { try { onProgress('fullCrit', iterations, iterations) } catch { /* 忽略 */ } }
 
     return {
-      iterations: r1.stats?.iterations ?? iterations,
+      iterations: r1.stats?.iterations,
       elapsedMs: Date.now() - t0,
       backend: r1.backend,
       expect: {
@@ -290,16 +167,10 @@ export async function runDualCaliber ({ script, wasmScript = null, iterations = 
   } finally { _busy-- }
 }
 
-/** 清理引擎（exe 是短进程无需清理，这里只释放 WASM 兜底） */
+/** 清理引擎（exe 是短进程无需清理，这里只释放 WASM） */
 export function disposeGcsim () {
   disposeWasm()
   _lastUsedAt = 0
-}
-
-/** 引擎状态（启动日志 / 帮助页展示） */
-export async function engineInfo () {
-  const engine = await import('./gcsim-engine.js')
-  return engine.engineStatus()
 }
 
 // 空闲回收：每分钟检查一次，超过 10 分钟无调用则释放 wasm（unref 不阻止进程退出）
@@ -308,5 +179,3 @@ const _idleTimer = setInterval(() => {
   if (_busy === 0 && Date.now() - _lastUsedAt > IDLE_DISPOSE_MS) disposeGcsim()
 }, 60_000)
 _idleTimer.unref?.()
-
-export default { getGcsim, gcsimError, supportedChars, isSupported, runSim, runIterations, runDualCaliber, rewriteOptions, applyStartEnergy, disposeGcsim, engineInfo }

@@ -7,18 +7,28 @@ import { configureEngine, engineIssue, engineStatus, canRun, toWarnList } from '
 import { runGcsimAxis, createAxisEvaluator } from '../model/axis-gcsim.js'
 import { DEFAULT_CONFIG, readConfig, supportGuoba } from '../guoba.support.js'
 
-test('锅巴与指令解析：不再读旧华彩字段，保留强制模式、后端及默认值', t => {
+test('锅巴与指令解析：清除旧计算和下载设置，保留本地后端、个人设置与未知项', t => {
   const file = fileURLToPath(new URL('../config/config.json', import.meta.url))
   const exists = fs.existsSync
   const read = fs.readFileSync
-  const cfg = { huacaiTransferStacks: 4, axis: { engine: 'gcsim' }, gcsim: { backend: 'wasm' } }
+  const cfg = {
+    huacaiTransferStacks: 4, dummyEnemyFullHp: false,
+    axis: { engine: 'miao', duration: 90, future: 1 },
+    gcsim: { backend: 'wasm', timeoutSec: 240, autoDownload: true, downloadUrl: 'old', downloadTimeoutSec: 0, retrySec: 0 },
+  }
   t.mock.method(fs, 'existsSync', path => path === file || exists(path))
   t.mock.method(fs, 'readFileSync', (path, ...args) => path === file ? JSON.stringify(cfg) : read(path, ...args))
-  assert.ok(!supportGuoba().configInfo.schemas.some(s => s.field === 'huacaiTransferStacks'))
-  const loaded = readConfig()
-  assert.ok(!('huacaiTransferStacks' in loaded))
-  assert.deepEqual(loaded.gcsim, { ...DEFAULT_CONFIG.gcsim, backend: 'wasm' })
-  assert.equal(readAxisArgs('木偶 奥黛塔 阿罗夏 77 轴长120', loaded.axis).opt.engine, 'gcsim')
+  const fields = supportGuoba().configInfo.schemas.map(row => row.field).filter(Boolean)
+  const expected = Object.entries(DEFAULT_CONFIG).flatMap(([k, v]) => typeof v === 'object'
+    ? Object.keys(v).map(field => k + '.' + field) : [k])
+  assert.deepEqual(fields.sort(), expected.sort())
+  const loaded = readConfig({ strict: true })
+  assert.ok(!('huacaiTransferStacks' in loaded || 'dummyEnemyFullHp' in loaded || 'engine' in loaded.axis))
+  assert.deepEqual(loaded.axis, { ...DEFAULT_CONFIG.axis, duration: 90, future: 1 })
+  assert.deepEqual(loaded.gcsim, { backend: 'wasm', timeoutSec: 240 })
+  const { opt } = readAxisArgs('木偶 奥黛塔 阿罗夏 77 轴长120', cfg.axis)
+  assert.equal(opt.duration, 120)
+  assert.ok(!('engine' in opt))
 })
 
 test('缺后端时先报安装问题，不把四人都误报成 WASM 不支持', async t => {

@@ -2,11 +2,8 @@
  * 整轴编排器 — 把「面板 + 手法 + 增益 + 时序模拟」组装成一次完整计算
  *
  * ── 与 gcsim 路径的关系 ───────────────────────────────────
- * 本模块是**第三条路径**（前两条：gcsim exe/wasm、miao calc.js）：
- *   gcsim   —— 真状态机，最准，但角色支持受上游限制、且不可干预中间状态
- *   miao    —— 单次快照，不含时序
- *   本模块  —— 完全本地、可逐击审计、可注入任意增益，用于
- *              「解释为什么是这个数」与「补 gcsim 不支持的角色」
+ * 本模块只用于用户显式请求的 #队伍时序，按事件解释每击的反应和伤害。
+ * #队伍伤害 的逐帧计算始终由 gcsim 执行，不会降级到本模块。
  *
  * ── 输入（三样）──────────────────────────────────────────
  *   1. 角色列表 + 面板（走 dmg-independent 的 loadPanel）
@@ -325,7 +322,7 @@ export async function membersFromPanels (panels = [], opts = {}) {
       : ['sword', 'polearm', 'claymore'].includes(weaponType) && p.name !== '桑多涅' ? ['普攻', '重击', '下落'] : []
     out.push({
       name: p.name, attr: applied, element: ELEM_ZH[p.av?.elem] || '',
-      level: p.av?.level || 90, weaponType, white: p.white, cons, infusion, segments, physical,
+      level: p.av?.level || 90, promote: p.av?.promote, weaponType, white: p.white, cons, infusion, segments, physical,
       physicalCorrection: ((p.av?.attr?.phy || 0) - (applied.dmg || 0)) / 100,
       cryoCrit: buffs.find(b => b.source === 'resonance' && b.cond === 'enemyCryoOrFrozen')?.value || 0,
       conductCrit: buffs.find(b => b.key === 'cpct' && b.cond === 'enemySuperconduct')?.value || 0,

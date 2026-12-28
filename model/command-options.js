@@ -9,7 +9,6 @@ export function readAxisArgs (text, defaults = {}) {
     startEnergy: defaults.startEnergy >= 0 ? defaults.startEnergy : null,
     ignoreBurstEnergy: !!defaults.ignoreBurstEnergy,
     dualCaliber: !!defaults.dualCaliber,
-    engine: defaults.engine || 'auto',
     useKqm: defaults.useKqm === true,
     optimize: null,
     generate: false,

@@ -140,10 +140,10 @@ function charImplicit (char, av) {
   // miao Attr.calc 与本地模拟器均另计这三位的固有精通；并非圣遗物词条。
   const em = { 菈乌玛: 200, 奈芙尔: 100, 米提亚: 100 }[char?.name]
   if (em) implicit.mastery = (implicit.mastery || 0) + em
-  // 行秋 20% 水伤、心海 -100% 暴击与 25% 治疗等也已在面板内。
-  for (const buff of char?.getCalcRule?.()?.buffs || []) {
-    if (buff?.isStatic) addValues(implicit, buff.data)
-  }
+  // 面板已包含的常驻天赋：只在残缺词条反推或占位武器补偿时扣除。
+  // 不读取角色伤害规则；正常圣遗物词条路径由 gcsim 自行应用这些天赋。
+  if (char?.name === '行秋') addValues(implicit, { dmg: 20 })
+  if (char?.name === '珊瑚宫心海') addValues(implicit, { cpct: -100, heal: 25 })
   return implicit
 }
 
@@ -432,7 +432,7 @@ export const CHAR_MAP = {
   // 以下 3 个是 gcsim 主线未收录、但 kirara-sim（gcsim 社区分支）已实现的新角色，
   // 帧数据从其源码解析后并入 data/gcsim-frames.json
   洛恩: 'lohen', 沃雅妮莎: 'vodyanitsa', 薇斯纳: 'vesna',
-  // 其他本地模型尚无可靠 gcsim 映射/帧序列时，继续走未支持回退，勿据角色数据表推断引擎支持。
+  // 缺少可靠映射时由调用方报告未支持，不切换到其他伤害公式。
 }
 
 /** 中文角色名 → gcsim 名 */

@@ -1,0 +1,6 @@
+bin/bundled/gcsim-* binary
+bin/bundled/main.wasm binary
+bin/bundled/msgpack.cjs -text
+bin/bundled/sha256.json text eol=lf
+tools/build-gcsim-patched.sh text eol=lf
+tools/gcsim-patches/*.patch text eol=lf

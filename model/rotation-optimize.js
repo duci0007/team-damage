@@ -81,14 +81,14 @@ export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed =
     const { searchKqmRotations, searchKqmSimilar } = await import('./kqm-search.js')
     const exact = await searchKqmRotations(gcsimIds, { limit: 50 })
     for (const h of exact.slice(0, 3)) {
-      push('KQM 库（整队精确）', h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
+      push('社区手法库（整队精确）', h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
     }
     log(`KQM 精确匹配：${exact.length} 条`)
     // ② 相似队伍（只在精确匹配不足时拉，省一次请求）
     if (exact.length < 2) {
       const sim = await searchKqmSimilar(gcsimIds, { limit: 50 })
       for (const h of sim.slice(0, 3)) {
-        push(`KQM 库（相似 ${h.matched}/${gcsimIds.length} 人）`, h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
+        push(`社区手法库（相似 ${h.matched}/${gcsimIds.length} 人）`, h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
       }
       log(`KQM 相似匹配：${sim.length} 条`)
     }

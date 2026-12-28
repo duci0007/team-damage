@@ -39,19 +39,6 @@ const schemas = [
 
   { component: 'SOFT_GROUP_BEGIN', label: '整轴计算（#队伍伤害）' },
   {
-    field: 'axis.engine',
-    label: '计算引擎',
-    bottomHelpMessage: '自动：gcsim 失败时标明原因并使用本地近似；强制 gcsim：失败只显示原因，不切换到 miao；强制 miao：只用本地近似。',
-    component: 'Select',
-    componentProps: {
-      options: [
-        { label: '自动（推荐）', value: 'auto' },
-        { label: '强制 gcsim', value: 'gcsim' },
-        { label: '强制本地机制库', value: 'miao' },
-      ],
-    },
-  },
-  {
     field: 'axis.iterations',
     label: '模拟次数',
     bottomHelpMessage: '整轴和推荐队伍复验次数；月反应队接近时可加跑至 1000 次。',
@@ -105,28 +92,15 @@ const schemas = [
   {
     field: 'gcsim.backend',
     label: '引擎后端',
-    bottomHelpMessage: '仅在使用 gcsim 时生效。自动先用原生程序，失败再试 WASM；强制只用指定后端。角色支持取决于本机版本。',
+    bottomHelpMessage: '仅使用本地 gcsim。自动模式在计算前选择可用后端，优先原生程序；强制模式只用指定后端。运行异常时直接报错，不切换后端。',
     component: 'Select',
     componentProps: {
       options: [
-        { label: '自动（exe 优先，失败回退 wasm）', value: 'auto' },
-        { label: '强制 exe', value: 'exe' },
+        { label: '自动（原生优先，其次 WASM）', value: 'auto' },
+        { label: '强制原生（exe）', value: 'exe' },
         { label: '强制 WASM', value: 'wasm' },
       ],
     },
-  },
-  {
-    field: 'gcsim.autoDownload',
-    label: '自动下载引擎',
-    bottomHelpMessage: '缺少可用引擎时后台下载原生程序；强制 WASM 需自行安装 bin/main.wasm。',
-    component: 'Switch',
-  },
-  {
-    field: 'gcsim.downloadUrl',
-    label: '自定义下载地址',
-    bottomHelpMessage: '留空用默认（GitHub Release + ghproxy 镜像）；可填自建镜像/内网地址',
-    component: 'Input',
-    componentProps: { placeholder: '可留空' },
   },
   {
     field: 'gcsim.timeoutSec',
@@ -134,17 +108,6 @@ const schemas = [
     bottomHelpMessage: '超过该时间强制终止 gcsim 进程（防止卡死）',
     component: 'InputNumber',
     componentProps: { step: 30 },
-  },
-  { field: 'gcsim.downloadTimeoutSec', label: '每个下载源超时（秒）', component: 'InputNumber' },
-  { field: 'gcsim.retrySec', label: '下载失败重试间隔（秒）', component: 'InputNumber',
-    bottomHelpMessage: '冷却结束后由下次计算请求触发重试。' },
-
-  { component: 'SOFT_GROUP_BEGIN', label: '本地机制库（回退路径）' },
-  {
-    field: 'dummyEnemyFullHp',
-    label: '敌人始终满血',
-    bottomHelpMessage: '木桩/测试口径：开启后不计「敌人生命值低于X%」类条件增益（如狼的末路残血加攻）',
-    component: 'Switch',
   },
 
   { component: 'SOFT_GROUP_BEGIN', label: '卡片显示（#队伍伤害 出图内容）' },

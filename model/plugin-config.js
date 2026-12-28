@@ -10,11 +10,12 @@ let onSave
 export function onConfigSaved (fn) { onSave = fn }
 
 const retired = new Set([
+  'axis.engine', 'dummyEnemyFullHp', 'gcsim.autoDownload', 'gcsim.downloadUrl',
+  'gcsim.downloadTimeoutSec', 'gcsim.retrySec',
   'huacaiTransferStacks', 'stellarConductStacks', 'display.showHitLog',
   'display.hitLogWithBuffs', 'display.hitLogSort', 'display.hitLogLimit',
 ])
 const choices = {
-  'axis.engine': ['auto', 'gcsim', 'miao'],
   'gcsim.backend': ['auto', 'exe', 'wasm'],
   'ai.tavilyDepth': ['basic', 'advanced'], 'rate.tavilyDepth': ['basic', 'advanced'],
 }
@@ -24,7 +25,7 @@ export const bounds = {
   'axis.iterations': [1, 2000], 'axis.duration': [0, 3600], 'axis.startEnergy': [-1, 999],
   'axis.enemyResPct': [-100, 1000], 'axis.swapDelay': [0, 120],
   'recommend.budget': [1, 256], 'recommend.deepBudget': [1, 512],
-  'gcsim.timeoutSec': [1, 600], 'gcsim.downloadTimeoutSec': [1, 1800], 'gcsim.retrySec': [1, 3600],
+  'gcsim.timeoutSec': [1, 600],
   'ai.llmTimeout': [1000, 600000], 'ai.repairs': [0, 5], 'ai.duration': [0, 3600],
   'rate.llmTimeoutSec': [1, 600], 'rate.cooldown': [0, 86400],
 }

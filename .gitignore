@@ -8,12 +8,7 @@ config/config.json
 temp/
 node_modules/
 
-# ── gcsim 引擎二进制 ─────────────────────────────────────
-# 两个都是几十 MB、且随平台不同，不入库。
-# 部署时二选一：
-#   ① 首次运行自动下载（model/gcsim-fetch.js，默认走 GitHub Release + 镜像）
-#   ② 手工放置：bin/gcsim.exe（Win）/ bin/gcsim（Linux/Mac）或 bin/main.wasm
-# bin/wasm_exec.js 保留入库（16KB，需与编译 main.wasm 的 Go 版本一致）
+# 旧安装 / 自编译本地文件不纳入版本管理；随插件分发的版本在 bin/bundled/。
 bin/*.wasm
 bin/gcsim
 bin/gcsim.exe

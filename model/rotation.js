@@ -6,7 +6,7 @@
  *   - model/element.js：附着衰减、反应消耗、ICD 判定
  *
  * 用途：给出「这套手法下，谁能稳定吃到反应、每人产多少球、大概需要多少充能」
- * 这些是 miao 单体伤害计算覆盖不到、但决定队伍强度的信息。
+ * 只分析附着与充能，不接管整轴伤害计算。
  */
 
 import { particleBase } from './energy-calc.js'

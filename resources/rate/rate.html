@@ -392,10 +392,16 @@
   </div>
 
   <!-- 伤害模拟 -->
-  {{if sim && sim.rows.length}}
+  {{if sim && sim.unassessed}}
   <div class="sect sim-sect">
-    <div class="cap">真实伤害模拟<span class="badge">实测</span></div>
-    <div class="sim-note">基于你当前配置由伤害引擎实算（{{sim.mainTitle}}）｜精炼口径：五星精1、四星精1/精5、当前装备按实际精{{sim.affix}}｜已计入天赋加成、套装效果、武器被动、队伍Buff</div>
+    <div class="cap">单人伤害<span class="badge">未评估</span></div>
+    <div class="sim-note">{{sim.unassessed}}</div>
+  </div>
+  {{else if sim && sim.rows.length}}
+  <div class="sect sim-sect">
+    <div class="cap">单人伤害对照<span class="badge">gcsim</span></div>
+    <div class="sim-note">{{sim.mainTitle}}。当前装备按实际等级、精{{sim.affix}}；候选武器 90 级，五星精1、四星精1/精5。</div>
+    {{if sim.skipped}}<div class="sim-note">未评估：{{sim.skipped}}</div>{{/if}}
 
     <!-- 武器条形图 -->
     {{if sim.weaponSource}}<div class="chart-cap">武器对比{{if sim.weaponSource}} · 候选来源：{{sim.weaponSource}}{{/if}}</div>{{/if}}
@@ -404,12 +410,12 @@
       <div class="bar-row {{w.equipped ? 'equipped' : ''}}">
         <div class="bimg" style="background-image:url('{{_miao_path}}{{w.img}}')"></div>
         <div class="bmid">
-          <div class="bname">{{w.name}}{{if w.starTag}}<span class="tag affix">{{w.starTag}}</span>{{/if}}{{if w.equipped}}<span class="tag">当前</span>{{/if}}{{if w.suspicious}}<span class="tag warn">被动满层?</span>{{/if}}</div>
-          <div class="btrack"><div class="bfill {{w.diff > 0.5 ? (w.suspicious ? 'flat' : 'up') : (w.diff < -0.5 ? 'down' : 'flat')}}" style="width:{{w.barPct}}%"></div></div>
+          <div class="bname">{{w.name}}{{if w.starTag}}<span class="tag affix">{{w.starTag}}</span>{{/if}}{{if w.equipped}}<span class="tag">当前</span>{{/if}}</div>
+          <div class="btrack"><div class="bfill {{w.uncertain ? 'flat' : (w.diff > 0 ? 'up' : (w.diff < 0 ? 'down' : 'flat'))}}" style="width:{{w.barPct}}%"></div></div>
         </div>
         <div class="bval">
           <div class="bnum">{{w.avg}}</div>
-          <div class="bdiff {{w.diff > 0.5 ? 'up' : (w.diff < -0.5 ? 'down' : 'flat')}}">{{w.equipped ? '基准' : (w.diff >= 0 ? '+' : '') + w.diff.toFixed(1) + '%'}}</div>
+          <div class="bdiff {{w.uncertain ? 'flat' : (w.diff > 0 ? 'up' : (w.diff < 0 ? 'down' : 'flat'))}}">{{w.equipped ? '基准' : (w.uncertain ? '波动内' : (w.diff >= 0 ? '+' : '') + w.diff.toFixed(1) + '%')}}</div>
         </div>
       </div>
       {{/each}}
@@ -417,16 +423,16 @@
 
     <!-- 命座条形图 -->
     {{if sim.consRows && sim.consRows.length > 1}}
-    <div class="chart-cap">命座伤害曲线（全输出项合计，0命为基准）</div>
+    <div class="chart-cap">命座对照（同一手法，0命为基准）</div>
     <div class="bars cons-bars">
       {{each sim.consRows c}}
       <div class="bar-row cons {{c.isCurrent ? 'equipped' : ''}}">
         <div class="ccons">{{c.cons}}命</div>
         <div class="bmid">
-          <div class="btrack"><div class="bfill {{c.diff > 0.5 ? 'up' : 'flat'}}" style="width:{{c.barPct}}%"></div></div>
+          <div class="btrack"><div class="bfill {{!c.uncertain && c.diff > 0.5 ? 'up' : 'flat'}}" style="width:{{c.barPct}}%"></div></div>
         </div>
         <div class="bval">
-          <div class="bnum">{{c.diff >= 0 ? '+' : ''}}{{c.diff}}%</div>
+          <div class="bnum">{{c.uncertain ? '波动内' : (c.diff >= 0 ? '+' : '') + c.diff + '%'}}</div>
           {{if c.isCurrent}}<div class="bdiff cur">当前</div>{{/if}}
         </div>
       </div>

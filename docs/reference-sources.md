@@ -29,16 +29,16 @@
 ### ② gcsim — 状态机 / 帧数据 / 乘区实现（权威口径）
 
 ```
-源码   temp/gcsim-src/internal/characters/{name}/     （角色状态机、技能条件、冷却）
-       temp/gcsim-src/internal/artifacts/{set}/       （套装触发条件）
-       temp/gcsim-src/internal/weapons/{type}/{w}/    （武器被动）
-仓库   temp/gcsim-repo/                                （sparse clone：pkg/ + internal/template + internal/weapons + cmd）
-       temp/gcsim-repo/pkg/gcs/                       （脚本语言：条件语法、词法器）
-       temp/gcsim-repo/pkg/reactable/                 （反应实现，含月感电/星超导）
-       temp/gcsim-repo/pkg/agg/summary.go             （结果结构，字段位置）
-       temp/gcsim-repo/pkg/shortcut/character.dm.go   （角色名 keys，判断是否实装）
- EXE    plugins/team-damage/bin/gcsim.exe                （Windows 优先执行；本机 2026-12-22 校验通过）
- WASM   plugins/team-damage/bin/main.wasm                （exe 缺失/失败时兜底）
+随包源码 bin/bundled/gcsim-source.zip（已含补丁）
+         internal/characters/{name}/              角色状态、技能条件、冷却
+         internal/artifacts/{set}/                套装触发条件
+         internal/weapons/{type}/{w}/             武器被动
+         pkg/gcs/                                 脚本语法
+         pkg/reactable/                           反应实现
+         pkg/agg/                                 聚合统计
+         pkg/shortcut/character.dm.go             角色名映射
+原生程序 bin/bundled/gcsim-win32-x64.exe、bin/bundled/gcsim-linux-x64
+WASM     bin/bundled/main.wasm、bin/wasm_exec.js、bin/bundled/msgpack.cjs
 ```
 
 **用途**：技能的前置条件与状态（如菲林斯 E→E→Q 链条、切人清状态）、动作帧数、套装/武器触发条件、反应乘区公式、脚本条件语法。
@@ -50,26 +50,14 @@
 - 结果 `Summary` 位置：`[1]=Duration(帧)`、`[2]=TotalDamage`、`[3]=DPS`、`[12]=Characters[]`
 - 判断角色是否实装：看 `internal/characters/` 目录 **且** `character.dm.go` 里有 key（只查一个会误判）
 
-**支持状态不能固定写成历史名单**：当前使用 `model/gcsim-engine.js` 按已检测的 exe 版本判定；exe 不在时才回退到 `data/gcsim-supported.json`。本机当前 exe 标识为 `2e76a50406c4dcdd3042750c06b86c5d069a6bc4`（v2.52.1 + patched），插件实跑校验通过。部署到其他机器应重新查 `engineStatus()` / `canRun()`，不能照抄本机角色支持结论。
+**后端选择**：由 `model/gcsim-engine.js` 的 `engineStatus()` 和 `canRun()` 检查本机后端与角色支持。自动模式在计算前优先选择可用的原生程序，其次为本地 WASM。指定后端不会切换；执行失败后不再换用其他模拟器。程序来源、版本和离线重编步骤见 [随包引擎说明](../bin/bundled/README.md)。
 
 ---
 
-### ③ miao-plugin — 伤害项定义 / 天赋倍率表 / 面板
+### ③ miao-plugin — 面板与装备资料
 
-```
-角色   plugins/miao-plugin/resources/meta-gs/character/{角色}/
-         calc.js     伤害项定义（details[]）+ 增益（buffs[]）+ defDmgIdx/mainAttr
-         data.json   天赋倍率表、命座、技能文本
-         artis.js    推荐圣遗物
-面板   Player.create(UID).getProfile(charId)   → av.attr / av.staticAttr / av.talent / av.weapon / av.artis.sets
-```
-
-**用途**：为整轴计算提供角色伤害规则（插件 `index.js` 的 `loadCalcRule`）；模拟引擎未覆盖的角色可回退到 miao 机制库近似计算。
-
-**取数要点**
-- `calc.js` 的 `details[]` 每项有 `title` / `dmg(...)` / 可选 `cons`（命座门槛）
-- `defDmgIdx` 是默认代表伤害项下标
-- **不能用 miao 的 `CharCfg.getCalcRule`**——用户开启 teamCalc 时会切到 `calc_auto.js`，里面写死了固定队友增益，会与本插件注入的真实增益重复计数。一律优先 `calc_user > calc > calc_auto` 中的 `calc.js`
+- 用 `Player.create(UID).getProfile(charId)` 读取角色面板、武器、天赋和圣遗物。换装只作用于临时面板。
+- 角色与装备资料来自喵喵插件；整队伤害只由 gcsim 计算。不加载喵喵伤害规则，也不把未支持的角色替换为近似角色。
 - 面板口径：`av.attr.hp/atk/def` 是最终值，`cpct/cdmg/recharge` 是 0–100 百分数
 - **`av.attr.staticAttr.{atk,hp,def}` = `{base, plus, pct}`** 是拆解关键：`pct` 给百分比词条、`plus` 给白值增量（`av.staticAttr` 顶层是 undefined，在 `av.attr.staticAttr` 里）
 
@@ -112,7 +100,7 @@ strings = [''.join(t.text or '' for t in si.iter(NS+'t')) for si in ss.findall('
 1. **② gcsim 查实装**：`internal/characters/{name}` 目录 + `character.dm.go` 的 key。未实装 → 明确标注「gcsim 不支持」，**不要用其他角色替代**、不要当零伤害
 2. **④ 计算工具取倍率**：`角色/{元素}/{角色}.xlsx` 的 `sheet3` 拿准确倍率，`sheet2` 拿天赋/命座数值
 3. **① lunaris 取附着/能量**：`attacks[]` 的 ICD 与附着量、`energy[]` 的产球，用于反应与充能建模
-4. **③ miao 取伤害项与面板**：`calc.js` 的 details 结构决定怎么组伤害项；面板走 `getProfile`
+4. **③ miao 取面板**：用 `getProfile` 获取当前 UID 的角色、天赋与装备，检查传给 gcsim 的属性。
 5. **交叉验证**：四源不一致时**记录差异**并在结论里标注，不要静默选一个
 6. **有实战数据时**：用实战数值反推验证（见下）
 

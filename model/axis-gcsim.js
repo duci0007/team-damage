@@ -1,9 +1,5 @@
 /**
- * gcsim 整轴计算（默认路径）
- *
- * 与 model/axis.js 的手工路径的区别：
- *   手工路径：逐动作填「伤害项 × 段数」，跳数/层数/快照全靠人工估 → 易错
- *   gcsim 路径：动作交给状态机，逐帧结算 → 跳数/快照/层数/反应全涌现
+ * gcsim 为唯一整轴引擎。候选、复验和最终模拟共用同一后端及面板。
  *
  * 流程：
  *   ① 检查当前后端、角色映射和面板；不可用时返回具体原因
@@ -157,7 +153,8 @@ export function actionToGcsim (action) {
   const repeated = /^(.+?)\s*[×xX]\s*(\d+)$/.exec(a)
   if (repeated) {
     const base = repeated[1].trim()
-    const count = Math.min(12, Math.max(1, Number(repeated[2])))
+    const count = Number(repeated[2])
+    if (count < 1 || count > 12 || /[×xX]\s*\d+$/.test(base)) return null
     const one = actionToGcsim(base)
     if (one) return Array(count).fill(one).join(', ')
   }
@@ -165,18 +162,17 @@ export function actionToGcsim (action) {
   if (/^(Q|爆发)$/i.test(a)) return 'burst'
   if (/^(EE|战技×2|战技x2|E×2)$/i.test(a)) return 'skill, skill'
   if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
-  // 透传方括号参数（如 charge[frames=181] / charge[beams=2]，桑多涅 KQM 官方手法）
-  const param = /\[([^\]]+)\]/.exec(a)
-  if ((/长按|短按/.test(a)) && param) return `skill[${param[1]}]`
-  if (/重击|charge/i.test(a)) return param ? `charge[${param[1]}]` : 'charge'
-  if (/^(普攻|A\d*)$/i.test(a) || /attack/i.test(a)) return 'attack'
-  // 魈等角色：gcsim 的 plunge 需先 jump 且动作名是 low_plunge/high_plunge（裸 plunge 未实现）
-  if (/^低空下落$/.test(a)) return 'low_plunge'
-  if (/^高空下落$/.test(a)) return 'high_plunge'
-  if (/下落|plunge/i.test(a)) return 'low_plunge'
-  if (/跳|jump/i.test(a)) return 'jump'
-  if (/冲刺|dash/i.test(a)) return 'dash'
-  if (/瞄准|aim|射击/i.test(a)) return 'aim'
+  // 只匹配完整动作；保留发动参数，不把「假重击」或拼写错误当成有效动作。
+  const charged = /^(?:重击|charge)(\[[^\[\]\r\n;]+\])?$/i.exec(a)
+  if (charged) return 'charge' + (charged[1] || '')
+  const skill = /^(?:E(?:长按|短按)|(?:长按|短按)E?)(\[[^\[\]\r\n;]+\])?$/i.exec(a)
+  if (skill) return 'skill' + (skill[1] || (a.includes('长按') ? '[hold=1]' : '[hold=0]'))
+  if (/^(普攻|A\d*|attack)$/i.test(a)) return 'attack'
+  if (/^(高空下落|high_plunge)$/i.test(a)) return 'high_plunge'
+  if (/^(低空下落|下落|下落攻击|low_plunge|plunge)$/i.test(a)) return 'low_plunge'
+  if (/^(跳|跳跃|jump)$/i.test(a)) return 'jump'
+  if (/^(冲刺|dash)$/i.test(a)) return 'dash'
+  if (/^(瞄准|aim|射击|瞄准射击)$/i.test(a)) return 'aim'
   return null
 }
 
@@ -186,13 +182,12 @@ export function actionToGcsim (action) {
  */
 export async function buildCharSections (calcable) {
   await ensureMiao()
-  // 校准只对生成它的后端有效。自动回退时另取 WASM 校准，未命中则用原始圣遗物。
+  // 锁定本次计算的后端，避免热更新导致校准或模拟口径混用。
   const { loadCalibratedStats } = await import('./calibrate.js')
   const uid = calcable[0]?.uid ?? null
-  const { active, prefer, wasm } = engineStatus()
+  const { active } = engineStatus()
+  if (active === 'none') throw new Error(engineIssue())
   const calibratedStats = loadCalibratedStats(calcable, { uid, backend: active })
-  const wasmCharLines = prefer === 'auto' && active === 'exe' && wasm && Object.keys(calibratedStats).length ? [] : null
-  const wasmStats = wasmCharLines && loadCalibratedStats(calcable, { uid, backend: 'wasm' })
   const lines = []
   const unsupported = []
   const issues = []
@@ -200,7 +195,7 @@ export async function buildCharSections (calcable) {
   const warnings = []
   for (const m of calcable) {
     const gName = toGcsimChar(m.name)
-    if (!gName || !await canRun(gName)) {
+    if (!gName || !await canRun(gName, { prefer: active })) {
       unsupported.push(m.name)
       issues.push(m.name + (gName ? '：当前版本未支持' : '：缺少角色映射'))
       continue
@@ -216,10 +211,9 @@ export async function buildCharSections (calcable) {
       continue
     }
     lines.push(...sec, '')
-    if (wasmCharLines) wasmCharLines.push(...charSection(m, { calibratedStats: wasmStats[m.name] }), '')
     charMap[m.name] = gName
   }
-  return { lines, wasmCharLines, unsupported, issues, charMap, warnings }
+  return { lines, backend: active, unsupported, issues, charMap, warnings }
 }
 
 /** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */
@@ -462,12 +456,22 @@ function axisScript ({ charLines, enemyLv = 100, enemyResPct = 10, swapDelay = 1
   ].join('\n')
 }
 
-function scriptsForBackend (settings, body, count, duration) {
-  const script = axisScript(settings, body, count, duration)
-  const wasmScript = settings.wasmCharLines
-    ? axisScript({ ...settings, charLines: settings.wasmCharLines }, body, count, duration)
-    : null
-  return { script, wasmScript }
+// 不把漏跑的迭代、被截短的轴或缺角色的统计当成完整队伍成绩。零伤害辅助仍合法。
+function simulationIssue (result, iterations, duration, memberCount) {
+  const st = result?.stats
+  if (result?.error) return result.error
+  if (result?.failedIterations || st?.iterations !== iterations) {
+    return '迭代不完整：' + (st?.iterations ?? 0) + '/' + iterations + '，失败 ' + (result?.failedIterations || 0) + ' 次'
+  }
+  if (!Number.isFinite(st?.total_damage?.mean) || !Number.isFinite(st?.dps?.mean)) return '缺少总伤或 DPS'
+  if (st.total_damage.mean <= 0 || st.dps.mean <= 0) return '整队未产生伤害，请检查动作、目标和轴长'
+  const seconds = st.duration?.mean
+  if (!Number.isFinite(seconds) || !(seconds > 0) || (duration > 0 && Math.abs(seconds - duration) > 1 / 60 + 1e-6)) {
+    return '模拟时长不符：' + (seconds ?? '缺失') + ' 秒，要求 ' + (duration || '自动') + ' 秒'
+  }
+  if (memberCount && (st.character_dps?.length !== memberCount || result.characters?.length !== memberCount ||
+    st.character_dps.some(row => !Number.isFinite(row?.mean)))) return '角色伤害统计不完整（应有 ' + memberCount + ' 人）'
+  return ''
 }
 
 export function createAxisEvaluator (settings, engine = runEngine) {
@@ -487,17 +491,17 @@ export function createAxisEvaluator (settings, engine = runEngine) {
     let score = cache.get(key)
     if (!score) {
       stats.runs++
-      const { script, wasmScript } = scriptsForBackend(settings, candidateBody, count, candidateUseDur)
+      const script = axisScript(settings, candidateBody, count, candidateUseDur)
       let result
       try {
         result = await engine(applyStartEnergy(script, startEnergy), {
           iterations: count, sample,
-          ...(wasmScript && { wasmScript: applyStartEnergy(wasmScript, startEnergy) }),
+          prefer: settings.backend,
         })
       } catch (err) { return fail(err.message || err) }
-      const dps = Number(result?.stats?.dps?.mean ?? result?.stats?.dps ?? result?.raw?.statistics?.dps?.mean)
-      if (result?.error) return fail(result.error)
-      if (!Number.isFinite(dps) || dps <= 0) return null
+      const issue = simulationIssue(result, count, candidateUseDur, settings.memberCount)
+      if (issue) return fail(issue)
+      const dps = result.stats.dps.mean
       const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
       score = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
       cache.set(key, score)
@@ -510,11 +514,11 @@ export function createAxisEvaluator (settings, engine = runEngine) {
 
 export async function probeTeam (members, settings = {}) {
   const duration = settings.duration || 120
-  const { lines, wasmCharLines, unsupported } = await buildCharSections(members)
-  if (unsupported.length) return null
+  const { lines, backend, unsupported, issues } = await buildCharSections(members)
+  if (unsupported.length) throw new Error(issues.join('；'))
   const names = members.map(m => m.name)
   const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
-  const evaluate = createAxisEvaluator({ ...settings, charLines: lines, wasmCharLines })
+  const evaluate = createAxisEvaluator({ ...settings, charLines: lines, backend, memberCount: members.length })
   const plans = lunarPlans(names, duration, consMap)
   if (plans.length) {
     let best = 0
@@ -528,6 +532,7 @@ export async function probeTeam (members, settings = {}) {
   const result = await buildAutoBest(names, await loadFrames(), lines, {
     members, duration, evaluate, quick: true, consMap
   })
+  if (!result?.dps && evaluate.failure()) throw new Error(evaluate.failure())
   return result?.dps || null
 }
 
@@ -719,13 +724,13 @@ export async function runGcsimAxis ({
 }) {
   const issue = engineIssue()
   if (issue) return { ok: false, reason: issue }
-  const { lines: charLines, wasmCharLines, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
+  const { lines: charLines, backend, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
   if (unsupported.length) {
     const { active, version } = engineStatus()
     const label = [active, version].filter(Boolean).join(' ')
     return { ok: false, unsupported, reason: label + '：' + issues.join('；') }
   }
-  const settings = { charLines, wasmCharLines, enemyLv, enemyResPct, swapDelay, extraEnergy, startEnergy, ignoreBurstEnergy }
+  const settings = { charLines, backend, memberCount: calcable.length, enemyLv, enemyResPct, swapDelay, extraEnergy, startEnergy, ignoreBurstEnergy }
   const evaluate = createAxisEvaluator(settings)
   const names = calcable.map(m => m.name)
   // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环（队内有 driver 驾驶员同样按后台）。
@@ -760,7 +765,9 @@ export async function runGcsimAxis ({
         for (let i = 0; i < n; i++) segs.push([item.name, action])
       }
     }
-    scriptBody = segsToGcsimScript(segs, { warnings })
+    const actionIssues = []
+    scriptBody = segsToGcsimScript(segs, { warnings: actionIssues })
+    if (!scriptBody || actionIssues.length) return { ok: false, reason: actionIssues.join('；').replaceAll('，已跳过', '') || '没有可执行动作' }
     rotationText = rotation.list.map(x => `${x.name} ${x.actions.map(a => a.action + (a.n > 1 ? `×${a.n}` : '')).join('+')}`).join(' ｜ ')
     // 单轮时长：显式手法没给 durationSec 时，用帧数据估（否则 useDur=120 但
     // oneLoop=null → 循环包装不生效，120s 只跑一遍手法，总伤会低一个数量级）
@@ -792,7 +799,7 @@ export async function runGcsimAxis ({
         const kqm = await import('./kqm-search.js')
         hits = await kqm.searchKqmRotations(names.map(n => toGcsimChar(n)).filter(Boolean), { limit: 50 })
       } catch (err) {
-        warnings.push(`KQM 检索不可用（${String(err.message || err).slice(0, 60)}），继续使用本地候选`)
+        warnings.push(`社区手法检索不可用（${String(err.message || err).slice(0, 60)}），继续使用本地候选`)
       }
     }
     const validHits = hits.slice(0, 3).filter(h => extractRotationBody(h.config))
@@ -841,13 +848,13 @@ export async function runGcsimAxis ({
       if (result) {
         candidates.push({
           ...result,
-          source: `KQM ${String(h.id || '').slice(0, 14)}`,
-          text: `KQM 手法（${String(h.id || '').slice(0, 14)}）：${String(h.description || '').slice(0, 60)}`,
+          source: `社区 ${String(h.id || '').slice(0, 14)}`,
+          text: `社区手法（${String(h.id || '').slice(0, 14)}）：${String(h.description || '').slice(0, 60)}`,
           id: h.id,
           benchmarkDps: Number(h.dps) || 0,
         })
       } else {
-        warnings.push(`KQM ${String(h.id || '').slice(0, 14)} 实跑失败，跳过该候选`)
+        warnings.push(`社区 ${String(h.id || '').slice(0, 14)} 实跑失败，跳过该候选`)
       }
     }
 
@@ -961,13 +968,13 @@ export async function runGcsimAxis ({
     }
   }
 
-  const { script, wasmScript } = scriptsForBackend(settings, scriptBody)
+  const script = axisScript(settings, scriptBody, iterations, useDur)
   const auditLunar = names.some(n => ['奈芙尔', '兹白', '菲林斯'].includes(n))
   const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress, sample: true }
 
   // ── 跑模拟 ──
   // 引擎一次迭代也会返回完整的统计表，始终按相同的角色索引处理。
-  const simResult = await (dualCaliber ? runDualCaliber : runIterations)({ script, wasmScript, iterations, ...opts })
+  const simResult = await (dualCaliber ? runDualCaliber : runIterations)({ script, prefer: backend, iterations, ...opts })
   if (simResult.error) return { ok: false, reason: simResult.error, script, warnings }
   const primary = simResult.expect || simResult
   const crit = simResult.fullCrit
@@ -978,12 +985,15 @@ export async function runGcsimAxis ({
   const td = st?.total_damage
   const totalMean = td?.mean
   const dpsMean = st?.dps?.mean
-  const durationSec = st?.duration?.mean ?? useDur
-  if (!Number.isFinite(totalMean) || !Number.isFinite(dpsMean) || !(durationSec > 0)) {
-    return { ok: false, reason: '模拟器未返回有效的总伤、DPS 或时长', script, warnings }
+  const issuePrimary = simulationIssue(primary, iterations, useDur, names.length)
+  if (issuePrimary) return { ok: false, reason: issuePrimary, script, warnings }
+  if (dualCaliber) {
+    const issueCrit = simulationIssue(crit, iterations, useDur, names.length)
+    if (issueCrit) return { ok: false, reason: '全暴击：' + issueCrit, script, warnings }
   }
+  const durationSec = st.duration.mean
   const members = names.map((n, i) => {
-    const total = (st.character_dps?.[i]?.mean ?? 0) * durationSec
+    const total = st.character_dps[i].mean * durationSec
     return { name: n, gcsimName: charMap[n], total, share: 0 }
   })
   const mTotal = members.reduce((s, m) => s + m.total, 0)
@@ -1139,7 +1149,7 @@ export async function runGcsimAxis ({
     histogram,
     rotationText,
     script,
-    iterations: st.iterations ?? iterations,
+    iterations: st.iterations,
     elapsedMs,
     failedIterations: simFailed, // 未计入统计的迭代数（aggregate 失败）
     warnings,                    // 降级/失败信息（动作映射缺失、聚合失败等）
@@ -1156,16 +1166,16 @@ export async function runGcsimAxis ({
   // 全暴击口径
   if (crit) {
     const cst = crit.stats || {}
-    const cDur = cst.duration?.mean ?? durationSec
+    const cDur = cst.duration.mean
     const cMembers = names.map((n, i) => {
-      const v = (cst.character_dps?.[i]?.mean ?? 0) * cDur
+      const v = cst.character_dps[i].mean * cDur
       return { name: n, gcsimName: charMap[n], total: v, share: 0 }
     })
     const cTotal = cMembers.reduce((s, m) => s + m.total, 0)
     for (const m of cMembers) m.share = cTotal > 0 ? m.total / cTotal : 0
     out.fullCrit = {
-      total: cst.total_damage?.mean ?? 0,
-      dps: cst.dps?.mean ?? 0,
+      total: cst.total_damage.mean,
+      dps: cst.dps.mean,
       members: cMembers,
       distribution: cst.total_damage ? {
         min: cst.total_damage.min, max: cst.total_damage.max,

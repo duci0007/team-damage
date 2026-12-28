@@ -9,7 +9,7 @@
 
 ## 一、总伤害公式（按本地计算路径整理）
 
-以下是 `model/dmg-core.js` 的逐击口径，Excel 只是公式来源之一。整轴使用 gcsim 时由所选后端结算，不把本地算出的伤害再加一遍。
+以下是 `#队伍时序` 使用的 `model/dmg-core.js` 逐击口径，Excel 只是公式来源之一。`#队伍伤害` 的整轴结果始终由 gcsim 结算，不另加本地逐击结果。
 
 ```
 技能基础 = Σ(对应面板属性 × 该项倍率) × (1 + 倍率提升) + 固定伤害
@@ -160,13 +160,18 @@ r < 0 → 1 - r/2                 （负抗收益减半）
 
 ---
 
-## 五、本插件的实现选择
+## 五、整轴计算与本地分析
+
+整轴固定使用本机 gcsim。`gcsim.backend=auto` 在模拟开始前选择可用的原生程序或 WASM，原生优先。模拟运行异常时直接报错，不切换后端或代入本地近似值。查看错误图片的日志编号，在云崽日志中搜索该编号即可定位异常。安装和排查步骤见 [README](../README.md)。
 
 | 部分 | 做法 |
 | --- | --- |
-| 整轴伤害 | `#队伍伤害` 的 gcsim 路径由实际后端模拟；自动模式可能回退到 miao 近似，强制 gcsim 失败则报错 |
-| 本地时序 | `model/axis-timeline.js` 和 `model/timeline.js` 按事件结算，使用 `model/dmg-core.js` 计算伤害 |
-| 附着 / 残留 / ICD | 本插件 `model/element.js` 自实现（miao 无此能力） |
+| 面板与角色数据 | miao-plugin 提供 UID、角色面板和基础数据，不负责伤害计算 |
+| 整轴伤害与推荐 | `#队伍伤害`、`#队伍推荐` 以 gcsim 实跑结果比较候选 |
+| 养成评价试算 | 对适用的输出角色用 gcsim 单人固定手法对照，不代表组队 DPS |
+| 本地时序 | `#队伍时序` 由 `model/axis-timeline.js` 和 `model/timeline.js` 按事件结算，使用 `model/dmg-core.js` 计算伤害 |
+| 附着 / 残留 / ICD | `#队伍反应`、`#队伍时序` 使用 `model/element.js` |
+| 充能 | `#队伍循环` 和本地时序按 `model/rotation.js`、`model/energy-calc.js` 估算 |
 | 附着量数据 | `data/move-gauge.json`（lunaris，125 个角色条目、1971 条招式） |
 | ICD 组别数据 | `data/element-gauge.json`（biligame 79 组序列） |
 | 元素微粒 | `data/move-gauge.json` 的 `energy` 字段（118 角色） |

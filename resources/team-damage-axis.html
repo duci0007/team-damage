@@ -158,7 +158,6 @@
       background: rgba(255,190,130,.055); border: 1px solid rgba(255,255,255,.06);
     }
     .rows .r.head { background: rgba(20,12,6,.4); font-size: 12.5px; opacity: .85; border: none; padding: 4px 10px; }
-    .rows .r.off { opacity: .45; }
     .rows .act { flex: 1.5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rows .st { flex: none; width: 74px; font-size: 12px; opacity: .62; }
     .rows .vv { flex: none; width: 84px; text-align: right; font-family: 'Number'; font-size: 14px; color: #fff; }
@@ -209,10 +208,6 @@
   </div>
   {{/if}}
 
-  {{if engineFallback}}
-  <div class="engine-warn">本次结果来自 miao 机制库（近似），不是 gcsim 真状态机；成员或伤害可能未完整覆盖。</div>
-  {{/if}}
-
   {{each alerts note}}<div class="engine-warn">{{note}}</div>{{/each}}
 
   {{if members.length === 0}}
@@ -235,7 +230,7 @@
     <div class="cell">
       <div class="k">统计时长</div>
       <div class="v">{{durationText}}</div>
-      <div class="sub">{{engineFallback ? '按本地手法估算' : '模拟时长 · ' + iterations + ' 次迭代'}}</div>
+      <div class="sub">模拟时长 · {{iterations}} 次迭代</div>
     </div>
   </div>
   {{/if}}
@@ -335,9 +330,8 @@
 
     {{if m.modText}}<div class="variant">模拟换装 · {{m.modText}}</div>{{/if}}
 
-    {{if (show.abilityRows && m.abilities.length > 0) || (show.abilityRows && m.rows.length > 0)}}
+    {{if show.abilityRows && m.abilities.length > 0}}
     <div class="rows">
-      {{if m.abilities.length > 0}}
       <div class="t">招式明细（gcsim 逐招统计）</div>
       <div class="r head"><span class="act">招式</span><span class="st">次数</span><span class="vv"><small>单次</small></span><span class="vv2">合计</span></div>
       {{each m.abilities a}}
@@ -348,19 +342,6 @@
         <span class="vv2">{{a.total}}</span>
       </div>
       {{/each}}
-      {{/if}}
-      {{if m.rows.length > 0}}
-      {{if m.abilities.length > 0}}<div class="t" style="margin-top:8px">动作明细（miao 机制库）</div>{{else}}<div class="t">动作明细（miao 机制库 · 单个动作的期望伤害）</div>{{/if}}
-      <div class="r head"><span class="act">动作</span><span class="st">状态</span><span class="vv"><small>单次</small></span><span class="vv2">合计</span></div>
-      {{each m.rows r}}
-      <div class="r {{if r.off}}off{{/if}}">
-        <span class="act">{{r.action}}{{r.timesText}}</span>
-        <span class="st">{{r.stateText}}</span>
-        <span class="vv">{{r.perText}}</span>
-        <span class="vv2">{{r.tot}}</span>
-      </div>
-      {{/each}}
-      {{/if}}
     </div>
     {{/if}}
   </div>

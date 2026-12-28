@@ -5,9 +5,9 @@
  *  Player.create(uid).getProfile(charId) → av.attr（最终属性）/ av.artis（每件 set 归属）
  *  av.artisSet（生效套装）/ av.getArtisMark(true)（中文词条+有效词条+评分）/ av.getWeaponDetail()
  *
- * ── 伤害模拟（miao 伤害引擎，全程内存）──
+ * ── 伤害模拟（gcsim 单人固定轴，面板变化仅在内存中）──
  *  换武器对比 / 圣遗物词条优化 / 套装成型 / 命座曲线，四个组合用临时 Avatar 实算，
- *  不写任何文件。评价文本里的数字由这里提供，禁止 LLM 自己估算。
+ *  不改用户面板；无可比条件时只做养成评价，不估算技能伤害或组队收益。
  *
  * ── 配置 ──
  *  由 index.js 的 CONFIG.rate 注入（configureRate），锅巴可改；
@@ -303,8 +303,7 @@ const SYSTEM_PROMPT = [
   '- 攻略库与通用机制常识冲突时，以攻略库为准（它更新、更针对该角色）。',
   '【冲突处理】',
   '- 攻略库的「武器优先级」与【真实伤害模拟】的数字冲突时（例：攻略说某把是专武首选，实测却低于当前武器），',
-  '  必须以实测数字为准给出结论，并一句话点明「按档位/泛用性它更强，但你的套装面板下实测不如XX」这类差异原因；',
-  '- 不要为了迎合攻略库而无视实测差值。',
+  '  说明该手法下的模拟差异，单人对照不能替代配队评估，尤其不能判定反应队的武器排名。',
   '要求：',
   '1. 全中文、口语化，总长不超过350字；',
   '2. 开头一句总评：套装是否成型、整体档位（结合总评分）；',
@@ -312,7 +311,7 @@ const SYSTEM_PROMPT = [
   '4. 明确写出「需要调节的内容」：属性缺口、套装不符、主词条错位、武器不匹配，各占一条；',
   '5. 结尾按10分制给总分（可带0.5）并一句话总结。',
   '重要：若提供了【真实伤害模拟】数据，涉及武器/伤害的结论必须直接采用那些实测数字（如「换成XX提升N%」），禁止自己估算或改写数值；',
-  '模拟数据包含天赋加成、套装效果、武器被动与队伍Buff，是已经算好的结果。',
+  '模拟仅适用于单人固定手法，未包含队友增益；数字未提供、差异在波动内或未评估时，禁止编造伤害和提升幅度。',
   '不要客套话，不要复述全部数据。',
 ].join('\n')
 
@@ -505,25 +504,16 @@ const weaponTypeName = t => WEAPON_TYPE_NAME[t] || '武器'
 
 /* ============================== 命座伤害模拟 ============================== */
 
-/**
- * 模拟 0~6 命的伤害曲线（当前武器/圣遗物/天赋不变，只改命座）。
- * 用「各输出项合计」口径：不同命座影响的输出项不同（如胡桃2命只加强血梅香），单项会看不到提升。
- */
-async function simulateConstellations (baseAv) {
+/** 复用当前命座结果，整条曲线使用同一个零命基准。 */
+async function simulateConstellations (baseAv, base, calc) {
   const out = []
   for (let cons = 0; cons <= 6; cons++) {
-    try {
-      const tp = await buildTempAvatar(baseAv, { cons })
-      const r = await calcOne(tp)
-      if (!r) continue
-      out.push({ cons, avg: r.total, isCurrent: cons === baseAv.cons })
-    } catch (err) {
-      log()?.debug?.(`[AI面板评价] 试算 ${cons}命 失败: ${err.message}`)
-    }
+    const isCurrent = cons === Number(baseAv.cons)
+    const trial = isCurrent ? base : await calc(await buildTempAvatar(baseAv, { cons }))
+    if (!trial) return []
+    out.push({ ...trial, cons, isCurrent })
   }
-  // 以 0 命为基准计算提升
-  const base = out[0]?.avg || 1
-  return out.map(r => ({ ...r, diff: +(((r.avg / base) - 1) * 100).toFixed(1) }))
+  return out.map(r => ({ ...r, ...compare(r, out[0]) }))
 }
 
 /* ============================== 建议配图（武器/套装图标识别） ============================== */
@@ -655,13 +645,12 @@ async function buildRecommend (panel) {
   return ret
 }
 
-/* ============================== 真实伤害模拟（miao 伤害引擎） ============================== */
+/* ============================== gcsim 单人固定手法对照 ============================== */
 
 /**
  * 构造一个可自由修改的临时 Avatar（复刻 miao ProfileChange 的做法，全程内存操作、不写任何文件）。
- * 实测 19ms/次，可放心跑几十次组合。
  */
-async function buildTempAvatar (baseAv, { weapon, artis, talent, affix, cons } = {}) {
+async function buildTempAvatar (baseAv, { weapon, artis, affix, cons } = {}) {
   const { Avatar, Weapon } = await loadModels()
   const tp = new Avatar({
     uid: baseAv.uid, id: baseAv.id, level: baseAv.level,
@@ -671,78 +660,79 @@ async function buildTempAvatar (baseAv, { weapon, artis, talent, affix, cons } =
   }, 'gs')
   const wn = weapon || baseAv.weapon?.name
   const w = Weapon.get(wn, 'gs')
-  if (w) tp.setWeapon({ name: w.name, level: 90, promote: 6, affix: affix || (baseAv.weapon?.affix || 1) })
-  tp.setTalent(talent || baseAv.originalTalent, 'original')
+  if (!w) throw new Error('角色评价：武器资料缺失 ' + wn)
+  tp.setWeapon({ name: w.name, level: weapon ? 90 : baseAv.weapon.level, promote: weapon ? 6 : baseAv.weapon.promote, affix: affix || baseAv.weapon.affix || 1 })
+  tp.setTalent(baseAv.originalTalent, 'original')
   tp.setArtis(artis || (baseAv.artis.toJSON ? baseAv.artis.toJSON() : baseAv.getData('artis')))
   tp.calcAttr()
   return tp
 }
 
-/** 跑一次伤害，返回核心输出项 + 关键属性 + 综合值 */
-async function calcOne (tp) {
-  if (!tp?.isProfile) return null
-  const d = await tp.calcDmg({ enemyLv: 103, mode: 'dmg' })
-  const rows = Object.values(d.ret || {}).filter(x => x?.title && Number.isFinite(Number(x.avg)))
-  const main = rows.find(x => /重击.*蒸发/.test(x.title)) || rows.find(x => /重击/.test(x.title)) || rows[0]
-  if (!main) return null
-  return {
-    avg: Math.round(Number(main.avg) || 0),
-    dmg: Math.round(Number(main.dmg) || 0),
-    mainTitle: main.title,
-    // 各输出项合计（命座曲线用：不同命座影响的输出项不同，综合口径才公平）
-    total: rows.reduce((a, x) => a + Math.round(Number(x.avg) || 0), 0),
-    // 全部功能项（辅助角色用：miao 的 calc.js 对辅助算的就是加攻/治疗/护盾量）
-    allItems: rows.map(x => ({ title: x.title, avg: Math.round(Number(x.avg) || 0) })),
-    attr: tp.attr ? { hp: Math.round(tp.attr.hp), atk: Math.round(tp.attr.atk || 0), def: Math.round(tp.attr.def || 0), mastery: Math.round(tp.attr.mastery), cpct: +tp.attr.cpct.toFixed(1), cdmg: +tp.attr.cdmg.toFixed(1), recharge: +tp.attr.recharge.toFixed(1) } : null,
-    buffs: d.msg || [],
+// 面板评价只比较同一单人手法。不使用队伍搜索结论，也不把治疗/增益估成伤害。
+const RATE_ITERATIONS = 20
+async function ratingAxis (panel) {
+  const { buildAutoRotation, CHAR_ROTATIONS } = await import('./rotations.js')
+  const plan = CHAR_ROTATIONS[panel.name]
+  if (/辅助|盾奶/.test(panel.role) || ['support', 'sustain'].includes(plan?.role)) {
+    return { reason: '单人伤害不能衡量队伍增益、治疗或护盾，请结合面板属性和实际配队判断。' }
   }
+  if (!plan) return { reason: '该角色暂无可对比的固定手法。' }
+  if (plan.starReaction) return { reason: '星烁或月曜反应依赖队友，请用 #队伍伤害 比较实际队伍。' }
+  const { ensureMiao, runGcsimAxis, segsToGcsimScript } = await import('./axis-gcsim.js')
+  const { toGcsimWeapon, toGcsimSet, toGcsimChar } = await import('./config.js')
+  if (!toGcsimChar(panel.name)) return { reason: '该角色暂无有效 gcsim 映射。' }
+  const { Character } = await loadModels()
+  const char = Character.get(panel.name, 'gs')
+  await ensureMiao()
+  const frames = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data/gcsim-frames.json'), 'utf8'))
+  const auto = buildAutoRotation([panel.name], frames)
+  const warnings = []
+  const body = segsToGcsimScript(auto.segs, { warnings })
+  if (!body || warnings.length) return { reason: '当前手法存在未映射的动作。' }
+  const duration = Math.ceil(auto.totalSec)
+  const rotation = { rawScript: body, durationSec: duration }
+  const skipped = new Set()
+  const calc = async av => {
+    const sets = av.artis?.sets || {}
+    if (!toGcsimWeapon(av.weapon?.name)) { skipped.add(av.weapon?.name || '未知武器'); return null }
+    for (const [name, n] of Object.entries(sets)) {
+      if (n >= 2 && !toGcsimSet(name)) { skipped.add(name); return null }
+    }
+    const member = { uid: panel.uid, name: panel.name, char, av, sets, cons: av.cons, level: av.level, weapon: av.weapon }
+    const r = await runGcsimAxis({ calcable: [member], rotation, duration, enemyLv: DEFAULT_CONFIG.defaultEnemyLv, iterations: RATE_ITERATIONS })
+    if (!r.ok) throw new Error('gcsim 角色评价：' + (r.reason || '未返回有效结果'))
+    if (r.failedIterations || r.iterations !== RATE_ITERATIONS || !Number.isFinite(r.durationSec) || Math.abs(r.durationSec - duration) > 0.2) {
+      throw new Error('gcsim 角色评价：迭代或时长不完整')
+    }
+    if (!Number.isFinite(r.total)) throw new Error('gcsim 角色评价：未返回有效总伤')
+    if (r.total <= 0) { skipped.add('无有效输出'); return null }
+    return { avg: Math.round(r.total), stderr: r.distribution?.sd / Math.sqrt(r.iterations) }
+  }
+  return { calc, skipped, duration }
 }
 
-/** 辅助/盾奶角色的功能项筛选：miao 对辅助的 calc.js 输出的是加攻/治疗/护盾等，取这些项 */
-const SUPPORT_ITEM_RE = /加攻|攻击力提升|治疗|回血|护盾|增伤|精通|减抗|充能|cd|Buff/i
-function pickSupportItems (allItems = []) {
-  const hit = allItems.filter(x => SUPPORT_ITEM_RE.test(x.title))
-  return hit.length ? hit : allItems
+// 两次均值之差未超过约 2 个标准误时，不把暴击波动当作确定提升。
+function compare (row, base) {
+  const error = Math.hypot(row.stderr, base.stderr)
+  const uncertain = row !== base && (!Number.isFinite(error) || Math.abs(row.avg - base.avg) <= 2 * error)
+  return { diff: +((row.avg / base.avg - 1) * 100).toFixed(1), uncertain }
 }
 
-/**
- * 用 miao 伤害引擎 + 当前圣遗物，模拟替换武器后的伤害（天赋/套装/武器被动/Buff 全部计入）。
- *
- * 精炼度口径（按用户要求）：
- *  - 五星：一律精 1（专武/五星精炼成本极高，默认按无精炼算才公平）
- *  - 四星：同时算精 1 与精 5（四星满精常见且提升明显，两个档位都给出来）
- *  - 当前装备那把：用面板里的真实精炼度，作为基准（diff = 0）
- *
- * @returns {Promise<{rows: Array, base: Object|null}>} base 为当前装备的实测结果
- */
-async function simulateWeapons (baseAv, weaponNames, curName, curAffix = 1) {
+/** 同一轴对照当前武器与候选武器，五星精 1、四星精 1/精 5。 */
+async function simulateWeapons (baseAv, weaponNames, panel, base, calc) {
   const { Weapon } = await loadModels()
-  const rows = []
-  let base = null
+  const rows = [{ ...base, name: panel.weapon.name, star: panel.weapon.star, affix: panel.weapon.affix,
+    equipped: true, diff: 0, uncertain: false }]
   for (const name of weaponNames) {
     const w = Weapon.get(name, 'gs')
-    if (!w) continue
-    const star = w.star || 5
-    const isCur = name === curName
-    // 当前装备：用真实精炼度；其余五星精1、四星精1+精5
-    const affixes = isCur ? [curAffix] : (star === 4 ? [1, 5] : [1])
-    for (const affix of affixes) {
-      try {
-        const tp = await buildTempAvatar(baseAv, { weapon: name, affix })
-        const r = await calcOne(tp)
-        if (!r) continue
-        const row = {
-          name, star, affix, avg: r.avg, dmg: r.dmg, mainTitle: r.mainTitle,
-          equipped: isCur,
-        }
-        rows.push(row)
-        if (isCur) base = row
-      } catch (err) {
-        log()?.debug?.(`[AI面板评价] 试算武器 ${name} 精${affix} 失败: ${err.message}`)
-      }
+    if (!w || w.name === panel.weapon.name || rows.some(row => row.name === w.name)) continue
+    const star = Number(w.star) || 5
+    for (const affix of star === 4 ? [1, 5] : [1]) {
+      const r = await calc(await buildTempAvatar(baseAv, { weapon: w.name, affix }))
+      if (r) rows.push({ name: w.name, star, affix, avg: r.avg, ...compare(r, base) })
     }
   }
-  return { rows, base }
+  return rows.sort((a, b) => b.avg - a.avg)
 }
 
 /* ---------- 圣遗物词条优化模拟（内存改词条直接重算，不写文件） ---------- */
@@ -787,9 +777,6 @@ const SUB_NAME = {
   hp: '大生命', atk: '大攻击', def: '大防御',
   cpct: '暴击率', cdmg: '暴击伤害', mastery: '精通', recharge: '充能', dmg: '元素伤',
 }
-const PCT_SUB = new Set(['hp', 'atk', 'def', 'cpct', 'cdmg', 'recharge'])
-const fmtSub = (key, v) => `${SUB_NAME[key] || key}${PCT_SUB.has(key) ? (v * 100).toFixed(1) + '%' : v.toFixed(1)}`
-
 /** 统计某件圣遗物上各词条占用的条数（每个 attrIds 项 = 1 条） */
 function countSubs (attrIds) {
   const attrs = loadSubAttrs()
@@ -811,15 +798,9 @@ const topSubId = key => (loadSubAttrs()[key] || []).slice(-1)[0]?.id
  * 模拟把无效词条替换成核心词条（满档）后的伤害变化。
  * @returns {Array<{piece, pos, from, to, avg, diff, note}>}
  */
-async function simulateArtisUpgrade (baseAv, panel, baseAvg) {
+async function simulateArtisUpgrade (baseAv, panel, base, calc) {
   const artisJson = baseAv.artis.toJSON ? baseAv.artis.toJSON() : baseAv.getData('artis')
-  // 角色权重（miao 评分规则同源）
-  let weight = {}
-  try {
-    const { usefulAttr } = await import(pathToFileURL(path.join(MIAO_RES, 'meta-gs/artifact/artis-mark.js')).href)
-    weight = usefulAttr[panel.name] || {}
-  } catch { /* 忽略 */ }
-  const POS = { 1: '生之花', 2: '死之羽', 3: '时之沙', 4: '空之杯', 5: '理之冠' }
+  const weight = panel.weight || {}
   const out = []
   const coreKeys = Object.entries(weight).filter(([, w]) => w >= 75).map(([k]) => k)
   if (!coreKeys.length) return out
@@ -845,34 +826,23 @@ async function simulateArtisUpgrade (baseAv, panel, baseAvg) {
     // 模拟：无效词条 → 目标词条满档
     const next = structuredClone(artisJson)
     next[idx].attrIds = next[idx].attrIds.map(id => badIds.includes(id) ? tid : id)
-    try {
-      const tp = await buildTempAvatar(baseAv, { artis: next })
-      const r = await calcOne(tp)
-      if (!r) continue
-      const diff = baseAvg ? (r.avg / baseAvg - 1) * 100 : 0
-      if (diff <= 0.3) continue // 提升太小不列
-      const setInfo = loadPartMap()[piece.name] || {}
-      out.push({
-        piece: `${idx}号位`,
-        pos: POS[idx],
-        name: piece.name,
-        mainKey,
-        targetKey: target,
-        from: [...new Set(badIds.map(id => idx2key[id]))].map(k => `${SUB_NAME[k]}×${badIds.filter(i => idx2key[i] === k).length}`).join('、'),
-        to: `${SUB_NAME[target]}满档×${badIds.length}`,
-        avg: r.avg,
-        diff: +diff.toFixed(1),
-        img: `meta-gs/artifact/imgs/${setInfo.set || ''}/${idx}.webp`,
-      })
-    } catch (err) {
-      log()?.debug?.(`[AI面板评价] 试算 ${idx}号位 失败: ${err.message}`)
-    }
+    const r = await calc(await buildTempAvatar(baseAv, { artis: next }))
+    if (!r) continue
+    const { diff, uncertain } = compare(r, base)
+    if (uncertain || diff <= 0.3) continue
+    const setInfo = loadPartMap()[piece.name] || {}
+    out.push({
+      piece: idx + '号位', pos: POS_NAME[idx], name: piece.name, mainKey, targetKey: target,
+      from: [...new Set(badIds.map(id => idx2key[id]))].map(k => SUB_NAME[k] + '×' + badIds.filter(i => idx2key[i] === k).length).join('、'),
+      to: SUB_NAME[target] + '满档×' + badIds.length,
+      avg: r.avg, diff, img: 'meta-gs/artifact/imgs/' + (setInfo.set || '') + '/' + idx + '.webp',
+    })
   }
   return out.sort((a, b) => b.diff - a.diff)
 }
 
 /** 套装效果模拟：把非套装的1件换成主套装，凑齐4件套（若当前不足4件） */
-async function simulateSetFix (baseAv, panel, baseAvg) {
+async function simulateSetFix (baseAv, panel, base, calc) {
   const { ArtifactSet } = await loadModels()
   const artisJson = baseAv.artis.toJSON ? baseAv.artis.toJSON() : baseAv.getData('artis')
   // toJSON 里没有 set 字段，用部位表反查套装
@@ -903,7 +873,7 @@ async function simulateSetFix (baseAv, panel, baseAvg) {
   const top = targetSet
     ? [targetSet, bySet[targetSet] || 0]
     : Object.entries(bySet).sort((a, b) => b[1] - a[1])[0]
-  if (!top || top[1] >= 4) return null // 已成型或散件
+  if (!top || top[1] !== 3) return null // 只模拟更换一件即可凑齐 4 件套的情形
   // 找出不属于目标套装的件，把它的 set/name 换成目标套装同部位（保留原词条，用主套装的部件名）
   const as = ArtifactSet.get(top[0], 'gs')
   if (!as) return null
@@ -915,31 +885,26 @@ async function simulateSetFix (baseAv, panel, baseAvg) {
     const next = structuredClone(artisJson)
     next[idx].set = as.name
     next[idx].name = part
-    try {
-      const tp = await buildTempAvatar(baseAv, { artis: next })
-      const r = await calcOne(tp)
-      if (!r) continue
-      const diff = baseAvg ? (r.avg / baseAvg - 1) * 100 : 0
-      out.push({
-        piece: `${idx}号位`,
-        pos: { 1: '生之花', 2: '死之羽', 3: '时之沙', 4: '空之杯', 5: '理之冠' }[idx],
-        from: setOf[idx],
-        to: as.name,
-        avg: r.avg,
-        diff: +diff.toFixed(1),
-        img: `meta-gs/artifact/imgs/${as.name}/${idx}.webp`,
-      })
-    } catch (err) {
-      log()?.debug?.(`[AI面板评价] 套装试算失败: ${err.message}`)
-    }
+    const r = await calc(await buildTempAvatar(baseAv, { artis: next }))
+    if (!r) continue
+    const { diff, uncertain } = compare(r, base)
+    if (uncertain) continue
+    out.push({
+      piece: idx + '号位', pos: POS_NAME[idx], from: setOf[idx], to: as.name,
+      avg: r.avg, diff, img: 'meta-gs/artifact/imgs/' + as.name + '/' + idx + '.webp',
+    })
   }
   return out.sort((a, b) => b.diff - a.diff)[0] || null
 }
 
 /** 给当前角色跑伤害模拟：武器对比 + 圣遗物词条优化 + 套装成型 */
 export async function runSimulation (panel, baseAv) {
+  const axis = await ratingAxis(panel)
+  if (axis.reason) return { rows: [], unassessed: axis.reason }
+  const base = await axis.calc(baseAv)
+  if (!base) return { rows: [], unassessed: '当前配置缺少有效的单人对照：' + [...axis.skipped].join('、') }
   const allWeapons = listWeapons(panel.weaponType)
-  let list = RECOMMEND[panel.name] || []
+  let list = [...(RECOMMEND[panel.name] || [])]
   let source = list.length ? '内置推荐' : ''
 
   // ① 内置攻略库优先（桌面「原神全解」结构化数据：角色条目点名的武器 + 五档梯度榜）
@@ -968,147 +933,40 @@ export async function runSimulation (panel, baseAv) {
       source = '本类型默认（未经攻略筛选）'
     }
   }
-  // 当前武器不在列表里也加入作基准
-  if (panel.weapon.name && !list.includes(panel.weapon.name)) list.unshift(panel.weapon.name)
-
-  // 基准伤害（当前配置：当前武器保留真实精炼度）
-  const curAffix = baseAv?.weapon?.affix || panel.weapon.affix || 1
-  let baseResult = null
-  try {
-    const baseTp = await buildTempAvatar(baseAv, {})
-    baseResult = await calcOne(baseTp)
-  } catch (err) {
-    log()?.debug?.(`[AI面板评价] 基准试算失败: ${err.message}`)
-  }
-  if (!baseResult) return null
-  const baseAvg = baseResult.avg
-
-  const [weaponSim, artisTips, setTip, consRows] = await Promise.all([
-    // 精炼度口径：五星精1、四星精1/精5两个档位、当前装备用真实精炼度（见 simulateWeapons 注释）
-    (async () => {
-      try {
-        const r = await simulateWeapons(baseAv, list.slice(0, 8), panel.weapon.name, curAffix)
-        // 兜底：当前装备没被算出来（名字对不上等），用基准结果补一行，保证 0% 基准存在
-        if (!r.base) r.rows.push({ name: panel.weapon.name || baseResult.mainTitle, star: panel.weapon.star || 5, affix: curAffix, avg: baseAvg, dmg: baseResult.dmg, mainTitle: baseResult.mainTitle, equipped: true })
-        return r.rows
-      } catch (err) {
-        log()?.error?.(`[AI面板评价] 武器试算失败: ${err.message}`)
-        return [{ name: panel.weapon.name || '当前武器', star: panel.weapon.star || 5, affix: curAffix, avg: baseAvg, dmg: baseResult.dmg, equipped: true }]
-      }
-    })(),
-    (async () => {
-      try { return await simulateArtisUpgrade(baseAv, panel, baseAvg) } catch { return [] }
-    })(),
-    (async () => {
-      try { return await simulateSetFix(baseAv, panel, baseAvg) } catch { return null }
-    })(),
-    (async () => {
-      try { return await simulateConstellations(baseAv) } catch { return [] }
-    })(),
-  ])
-  const rows = weaponSim
-
-  const base = rows.find(r => r.name === panel.weapon.name) || rows[0] || baseResult
-  // 条形图宽度（相对当前值归一，最高 100%）
+  // 与其他调用共用 gcsim；串行试算避免同时抢占 WASM 实例。
+  const rows = await simulateWeapons(baseAv, list.slice(0, 8), panel, base, axis.calc)
+  const artis = await simulateArtisUpgrade(baseAv, panel, base, axis.calc)
+  const setFix = await simulateSetFix(baseAv, panel, base, axis.calc)
+  const consRows = await simulateConstellations(baseAv, base, axis.calc)
   const withBar = arr => {
     const max = Math.max(...arr.map(x => x.avg), 1)
-    const minv = Math.min(...arr.map(x => x.avg), max)
-    const span = Math.max(max - minv, max * 0.02, 1)
-    return arr.map(x => ({ ...x, barPct: Math.max(12, Math.round(((x.avg - minv) / span) * 88 + 12)) }))
+    return arr.map(x => ({ ...x, barPct: Math.max(1, Math.round(x.avg / max * 100)) }))
   }
-  // 合理性过滤：试算值超过当前武器 60% 以上时，多为武器被动配置失真（如无条件满层）
-  // 标记而非删除，避免把真实提升也砍掉；由 AI 结合攻略结论判断
-  const rowsMarked = (rows.length ? rows : [base]).map(r => {
-    const diff = baseAvg ? ((r.avg / baseAvg - 1) * 100) : 0
-    return {
-      ...r,
-      diff,
-      equipped: r.name === panel.weapon.name,
-      suspicious: !r.equipped && diff > 60,
-      // 四星两档：精1 / 精5 标签，四星同一把会出现两行
-      starTag: r.star === 4 ? `精${r.affix}` : '',
-    }
-  }).sort((a, b) => b.avg - a.avg)
-  // 属性与 buff 明细（展示用）
-  const isSupportRole = /辅助|盾奶/.test(panel.role || '')
   return {
-    role: panel.role,
-    isSupport: isSupportRole,
-    mainTitle: baseResult.mainTitle,
-    affix: curAffix,
-    base: { name: panel.weapon.name || base.name, avg: baseAvg, dmg: baseResult.dmg },
-    attr: baseResult.attr,
-    buffs: baseResult.buffs,
-    weaponSource: source,
-    cons: baseAv.cons,
-    rows: withBar(rowsMarked),
-    artis: artisTips || [],
-    setFix: setTip,
-    consRows: withBar(consRows || []),
-    // 辅助/盾奶：miao 的 calc.js 对这类角色算的是加攻/治疗/护盾等功能项，单独列出
-    supportItems: isSupportRole ? pickSupportItems(baseResult.allItems) : [],
+    mainTitle: '单人固定手法 ' + axis.duration + ' 秒 × ' + RATE_ITERATIONS + ' 次，取平均总伤，不含队友增益',
+    affix: panel.weapon.affix,
+    base, attr: panel.attrText, weaponSource: source,
+    rows: withBar(rows.map(r => ({ ...r, starTag: r.star === 4 ? '精' + r.affix : '' }))),
+    artis, setFix, consRows: withBar(consRows),
+    skipped: [...axis.skipped].join('、'),
   }
 }
 
-/** 把试算结果格式化成喂 AI 的文本（明确标注是实测值，禁止模型自己估算） */
-function simulationText (sim, role = '') {
-  if (!sim) return ''
-  const isSupport = sim.isSupport || /辅助|盾奶/.test(role || '')
-  // 辅助/盾奶：以 miao 算出的功能项（加攻/治疗/护盾）为主轴
-  if (isSupport) {
-    const lines = [
-      `【功能数值模拟】该角色定位为「${sim.role}」，miao 伤害引擎对其计算的是功能数值（非输出伤害）：`,
-    ]
-    if (sim.supportItems?.length) {
-      lines.push('· 当前配置下的功能数值（实测）：')
-      for (const it of sim.supportItems) lines.push(`   - ${it.title}：${it.avg}`)
-    }
-    if (sim.attr) {
-      lines.push(`· 关键属性：生命 ${sim.attr.hp}｜攻击 ${sim.attr.atk}｜防御 ${sim.attr.def}｜精通 ${sim.attr.mastery}｜充能 ${sim.attr.recharge}%`)
-    }
-    // 武器对比：看功能项变化（不是看伤害）
-    if (sim.rows?.length > 1) {
-      lines.push('· 换武器的功能数值变化（以下数字为该项的功能值，不是伤害）：')
-      for (const r of sim.rows) lines.push(`   - ${r.name}${r.equipped ? '（当前装备）' : ''}：${r.avg}${r.equipped ? '' : `（${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)}%）`}`)
-    }
-    if (sim.artis?.length) {
-      lines.push('· 圣遗物词条优化（换成核心词条满档后，功能数值变化）：')
-      for (const a of sim.artis.slice(0, 5)) lines.push(`   - ${a.piece}【${a.name}】：${a.from || '低效词条'} → ${a.to}（${a.diff >= 0 ? '+' : ''}${a.diff}%）`)
-    }
-    lines.push('说明：评价该角色请以「功能数值是否达标」（充能能否循环、加攻/治疗量是否够）为主，结合知识文件里的属性标准（如充能 220%+）。')
-    return lines.join('\n')
-  }
+function simulationText (sim) {
+  if (!sim || sim.unassessed) return '【伤害未评估】' + (sim?.unassessed || '当前无完整面板') + ' 只按面板和攻略评价，不得估算伤害、增益数值或收益百分比。'
   const lines = [
-    '【真实伤害模拟】由伤害引擎按你当前配置实算（输出项：' + sim.mainTitle + '；' +
-      `武器精炼口径：五星一律精1、四星同时给精1与精5、当前装备按实际精${sim.affix}作基准；` +
-      '已计入天赋加成、圣遗物套装效果、武器被动、队伍Buff）',
-    `当前伤害：${sim.base.avg}`,
-    '· 换武器对比：',
-    ...sim.rows.map(r => `   - ${r.name}${r.star === 4 ? `精${r.affix}` : ''}${r.equipped ? '（当前装备）' : ''}：${r.avg}${r.equipped ? '' : `（${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)}%）`}${r.suspicious ? '（⚠️提升幅度异常大，可能因武器被动按满层计算，仅供参考）' : ''}`),
+    '【真实伤害模拟】gcsim ' + sim.mainTitle + '。不能据此断言实际配队强弱。',
+    '当前武器按真实等级和精炼，候选武器按 90 级。只列出与基准差异超出随机波动范围的项。没有列出不代表等效或没有提升。',
+    '当前配置总伤：' + sim.base.avg,
   ]
-  // 四星同一把会出精1/精5两行，结论要说明是哪一档
-  const betterW = sim.rows.filter(r => !r.equipped && r.diff > 0 && !r.suspicious)
-  lines.push(betterW.length
-    ? `   结论：换 ${betterW[0].name}${betterW[0].star === 4 ? `（精${betterW[0].affix}）` : ''} 预计 ${betterW[0].diff.toFixed(1)}%`
-    : '   结论：当前武器最优或候选提升幅度可疑，建议结合攻略结论')
-  if (sim.artis?.length) {
-    lines.push('· 圣遗物词条优化（把无效词条换成核心词条满档后实算）：')
-    for (const a of sim.artis.slice(0, 5)) {
-      lines.push(`   - ${a.piece}${a.name}：${a.from || '低效词条'} → ${a.to}，伤害 ${a.avg}（+${a.diff}%）`)
-    }
-  } else {
-    lines.push('· 圣遗物词条优化：当前各件副词条均已有效，无需换算')
+  for (const r of sim.rows) {
+    if (!r.equipped && !r.uncertain) lines.push('换 ' + r.name + ' 精' + r.affix + '：' + r.avg + '，相对当前 ' + r.diff + '%')
   }
-  if (sim.setFix) {
-    lines.push(`· 套装成型：把 ${sim.setFix.piece}（现为${sim.setFix.from}）换成 ${sim.setFix.to} 同部位，伤害 ${sim.setFix.avg}（${sim.setFix.diff >= 0 ? '+' : ''}${sim.setFix.diff}%）`)
-  }
-  if (sim.consRows?.length > 1) {
-    lines.push(`· 命座伤害曲线（全输出项合计，0命为100%基准，当前${sim.cons}命）：`)
-    lines.push('   ' + sim.consRows.map(r => `${r.cons}命${r.isCurrent ? '(当前)' : ''}: ${r.diff >= 0 ? '+' : ''}${r.diff}%`).join('  '))
-    const cur = sim.consRows.find(r => r.isCurrent)
-    const next = sim.consRows.find(r => r.cons === (sim.cons + 1))
-    if (cur && next) lines.push(`   从${sim.cons}命升${next.cons}命：预计提升 ${(next.diff - cur.diff).toFixed(1)}%`)
-  }
+  for (const a of sim.artis) lines.push(a.piece + a.name + '：' + a.from + ' → ' + a.to + '，总伤 ' + a.avg + '（+' + a.diff + '%）')
+  const s = sim.setFix
+  if (s) lines.push(s.piece + '换成' + s.to + '，总伤 ' + s.avg + '，相对当前 ' + s.diff + '%')
+  for (const r of sim.consRows) if (r.cons && !r.uncertain) lines.push(r.cons + '命相对零命 ' + r.diff + '%')
+  if (sim.skipped) lines.push('未评估：' + sim.skipped)
   return lines.join('\n')
 }
 
@@ -1127,17 +985,9 @@ export async function evaluate (uid, charName) {
   } catch (err) {
     log()?.debug?.(`[AI面板评价] 攻略库读取失败: ${err.message}`)
   }
-  // 真实伤害模拟（失败不阻断评价）
-  let sim = null
-  let av = null
-  try {
-    const { Player, Character } = await loadModels()
-    const char = Character.get(charName)
-    av = Player.create(String(uid), 'gs').getProfile(char.id)
-    if (av?.isProfile) sim = await runSimulation(panel, av)
-  } catch (err) {
-    log()?.error?.(`[AI面板评价] 伤害模拟失败: ${err.message}`)
-  }
+  // 只有明确不适用的情况标注未评估；实际模拟异常交由命令层统一记录日志。
+  const { av } = await getAvatar(uid, panel.name)
+  const sim = av?.isProfile ? await runSimulation(panel, av) : { rows: [], unassessed: '当前面板不完整。' }
   // 计算工具数据：补 miao 缺的值 + 交叉校验（差异 >=1% 才提示模型）
   let calc72Text = ''
   let calc72Check = []
@@ -1160,7 +1010,7 @@ export async function evaluate (uid, charName) {
   } catch (err) {
     log()?.debug?.(`[AI面板评价] 计算工具数据读取失败: ${err.message}`)
   }
-  const simText = simulationText(sim, panel.role)
+  const simText = simulationText(sim)
   // 武器榜单（该类型五档梯度 + 白值/副属性/适用说明），只在模拟出了候选武器时给
   let weaponGuide = ''
   try {
@@ -1180,7 +1030,7 @@ export async function evaluate (uid, charName) {
     (weaponGuide ? `${weaponGuide}\n\n` : '') +
     (calc72Text ? `${calc72Text}\n\n` : '') +
     `【通用机制知识】\n${knowledge}\n\n【面板数据】\n${panel.text}\n${roleNote}\n` +
-    (simText ? `${simText}\n（以上为实测模拟值，引用武器对比时必须直接采用这些数字，不要自己估算）\n\n` : '') +
+    simText + '\n\n' +
     '请对照攻略库的「毕业面板」逐项指出差距，并明确说明需要调节什么，输出评价。'
   )
   return { panel, review, sim, calc72Check }

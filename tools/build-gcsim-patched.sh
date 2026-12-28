@@ -1,28 +1,79 @@
-#!/bin/bash
-# 重编 team-damage 用的 gcsim（cc50429 + nukvah 14 补丁 + 0015 C6/C2 补丁）
-#
-# 前置：
-#   - Go 1.27.x（PATH 里有 go）
-#   - gcsim 源码（commit cc504297b85e86172a4744a94ef55522bed2644f）
-#
-# 用法：
-#   bash tools/build-gcsim-patched.sh <gcsim-src-dir> [out-dir]
-#   默认 out-dir = ./bin
+#!/usr/bin/env bash
+# 无参数：从配套源码编译本机版和 WASM；--bundled：更新插件的三个内置程序。
+# 兼容旧用法：bash tools/build-gcsim-patched.sh <未打补丁的上游源码> [输出目录]
 set -euo pipefail
-SRC="${1:?usage: build-gcsim-patched.sh <gcsim-src-dir> [out-dir]}"
-OUT="${2:-$(cd "$(dirname "$0")/.." && pwd)/bin}"
-PATCHES="$(cd "$(dirname "$0")" && pwd)/gcsim-patches"
-
-cd "$SRC"
-# 非 git 目录 git apply 会静默 Skipped → 必须先 init
-[ -d .git ] || { git init -q; git add -A; git -c user.email=a@b -c user.name=a commit -qm base; }
-for p in "$PATCHES"/*.patch; do
-  echo "apply $(basename "$p")"
-  git apply --whitespace=nowarn "$p"
-done
-export GOPROXY="${GOPROXY:-https://goproxy.cn,direct}"
-go mod download
-go build -o "$OUT/gcsim.exe" ./cmd/gcsim 2>/dev/null || go build -o "$OUT/gcsim" ./cmd/gcsim
-GOOS=js GOARCH=wasm go build -trimpath -o "$OUT/main.wasm" ./cmd/wasm
-cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$OUT/wasm_exec.js"
-echo "done → $OUT"
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+bundle="$root/bin/bundled"
+base=cc504297b85e86172a4744a94ef55522bed2644f
+release=977c793e73c5073d3c5bd8ca87a48c9576b4a2e7
+source_dir=${1:-}
+if (( $# > 2 )) || [[ "$source_dir" == --bundled && $# != 1 ]]; then
+  echo '用法: build-gcsim-patched.sh [--bundled | 上游源码目录 [输出目录]]' >&2
+  exit 2
+fi
+export CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
+[[ $(go env GOVERSION) == go1.27.0 ]] || { echo '请使用 Go 1.27.0' >&2; exit 1; }
+work=$(mktemp -d "${TMPDIR:-/tmp}/team-damage-gcsim.XXXXXXXX")
+trap '[[ -n "$work" && ${work##*/} == team-damage-gcsim.???????? ]] && rm -rf -- "$work"' EXIT
+src="$work/gcsim"
+if [[ -z "$source_dir" || "$source_dir" == --bundled ]]; then
+  # 归档已含 15 个补丁，不能重复应用。先对照随包清单校验。
+  node -e 'const fs=require("node:fs"), p=process.argv[1]+"/", f="gcsim-source.zip";
+    const d=require("node:crypto").createHash("sha256").update(fs.readFileSync(p+f)).digest("hex");
+    if(d!==JSON.parse(fs.readFileSync(p+"sha256.json"))[f]) throw Error("源码包校验失败")' "$bundle"
+  unzip -q "$bundle/gcsim-source.zip" -d "$work"
+else
+  # 只改临时副本；不在用户的源目录 git init、提交或应用补丁。
+  mkdir "$src"
+  if [[ -e "$source_dir/.git" ]]; then
+    git -C "$source_dir" archive "$base" | tar -x -C "$src"
+  else
+    cp -R "$source_dir/." "$src/"
+    release=local-patches-15
+  fi
+  git -C "$src" init -q
+  for patch in "$root"/tools/gcsim-patches/*.patch; do
+    git -C "$src" apply --whitespace=nowarn "$patch"
+  done
+fi
+mkdir "$work/out"
+build() {
+  (cd "$src" && GOOS="$1" GOARCH="$2" go build -mod=readonly -buildvcs=false -trimpath \
+    -ldflags "-s -w -X github.com/genshinsim/gcsim/pkg/simulator.sha1ver=$release" \
+    -o "$work/out/$3" "./cmd/$4")
+}
+build js wasm main.wasm wasm
+loader="$(go env GOROOT)/lib/wasm/wasm_exec.js"
+if [[ "$source_dir" == --bundled ]]; then
+  build windows amd64 gcsim-win32-x64.exe gcsim
+  build linux amd64 gcsim-linux-x64 gcsim
+  out="$bundle"
+  targets=(gcsim-win32-x64.exe gcsim-linux-x64)
+else
+  out=${2:-"$root/bin"}
+  mkdir -p "$out"
+  [[ $(cd "$out" && pwd -P) != "$bundle" ]] || { echo '更新内置程序请使用 --bundled' >&2; exit 2; }
+  exe=gcsim
+  if [[ $(go env GOOS) == windows ]]; then exe=gcsim.exe; fi
+  build "$(go env GOOS)" "$(go env GOARCH)" "$exe" gcsim
+  targets=("$exe")
+fi
+node - "$work/out" "$out" "$loader" "${targets[@]}" main.wasm <<'NODE'
+const fs = require('node:fs'), crypto = require('node:crypto')
+const [work, dest, loader, ...names] = process.argv.slice(2)
+const manifest = dest + '/sha256.json'
+const hashes = names.includes('gcsim-linux-x64') ? JSON.parse(fs.readFileSync(manifest)) : null
+function replace(file, bytes, mode = 0o644) {
+  const tmp = file + '.' + process.pid + '.tmp'
+  fs.writeFileSync(tmp, bytes, { mode, flag: 'wx' })
+  fs.renameSync(tmp, file)
+}
+for (const name of names) {
+  const bytes = fs.readFileSync(work + '/' + name)
+  replace(dest + '/' + name, bytes, name.endsWith('.wasm') ? 0o644 : 0o755)
+  if (hashes) hashes[name] = crypto.createHash('sha256').update(bytes).digest('hex')
+}
+replace(dest + (hashes ? '/../' : '/') + 'wasm_exec.js', fs.readFileSync(loader))
+if (hashes) replace(manifest, JSON.stringify(hashes, null, 2) + String.fromCharCode(10))
+console.log('已生成：', dest, names.join(', '), hashes ? '（已同步 sha256.json）' : '（未替换内置程序）')
+NODE
