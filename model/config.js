@@ -1,23 +1,9 @@
 /**
  * gcsim 配置生成器 —— 把 miao 面板翻译成 gcsim 配置文本
  *
- * 映射策略（关键设计决策）：
- *   不逐条翻译圣遗物词条（ID 体系不同、易漂移），而是**用最终面板属性反推**：
- *   miao 已经算好了角色的最终 hp/atk/cpct/cdmg/recharge/元素伤等，
- *   把这些值填进 gcsim 的 stats，再让 gcsim 自己叠加套装与武器被动。
- *
- *   为避免重复计算：套装效果与武器被动由 gcsim 按名字自动生效，
- *   所以 stats 里要填的是「不含套装/武器被动」的值 —— 但 miao 的最终面板是
- *   **含**套装与被动的，直接填会双计。
- *
- *   处理办法：把 miao 面板按「基础值 + 百分比」拆开填，套装/被动部分让 gcsim 自己加：
- *     - 武器白值与主副词条：由 gcsim 按武器名+等级+精炼自动算（不填）
- *     - 圣遗物：把 miao 面板减去「角色基础 + 武器白值 + 武器副词条」，
- *       差额作为 stats 填入（这就是圣遗物+被动之外的净加成）
- *
- *   实测校准：先用 gcsim 跑一次「裸装」拿基准，再对比 miao 面板求差。
- *   本模块先实现简化版（直接填 miao 最终值、不叠加套装），保证结果量级正确；
- *   精细对齐留到校准阶段。
+ * 优先读取真实圣遗物词条，并把角色、武器和套装交给 gcsim 自行结算。
+ * 缺少完整词条时，用面板减去模拟器已有的常驻增益；有校准数据时优先采用校准增量。
+ * 未实装武器以同类型无被动武器占位，面板外的近似增益单列提示。
  */
 
 import fs from 'node:fs'
@@ -57,25 +43,12 @@ function memberName (m) {
   return m?.char?.name || m?.av?.name || m?.name || ''
 }
 
-/**
- * 未收录武器的同类型兜底（保证配置合法）。
- * 这些是 gcsim 里存在、且品质与实用性中等的通用武器。
- */
-const FALLBACK_WEAPON = {
-  单手剑: 'favoniussword',
-  双手剑: 'favoniusgreatsword',
-  长柄武器: 'favoniuslance',
-  弓: 'favoniuswarbow',
-  法器: 'favoniuscodex',
-  sword: 'favoniussword',
-  claymore: 'favoniusgreatsword',
-  polearm: 'favoniuslance',
-  bow: 'favoniuswarbow',
-  catalyst: 'favoniuscodex',
-}
-export function fallbackWeapon (char) {
-  const t = char?.weaponTypeName || char?.weaponType
-  return FALLBACK_WEAPON[t] || 'favoniussword'
+/** 只用同类型无被动的 1 级武器作占位，避免凭空增加西风产球与充能。 */
+export function fallbackWeapon (char, av) {
+  const raw = char?.weaponType || char?.weaponTypeName || char?.detail?.weapon || av?.weapon?.type ||
+    weaponTypeOf(char?.name) || (av?.weapon?.name && _miao?.Weapon?.get?.(av.weapon.name, 'gs')?.type)
+  const type = WEAPON_TYPE[raw] || String(raw || '').toLowerCase()
+  return GEAR_APPROX.placeholderWeapons[type] || null
 }
 
 /**
@@ -119,78 +92,152 @@ export const GEAR_APPROX = {
   },
 }
 
-/** 实际武器的 90 级白值（用于从 miao atkBase 反推角色基础攻击）。 */
-function weaponBaseAtkAtLevel (av) {
+// 突破边界需保留 80/80 与 80/90 的区别。无 promote 则沿用 miao 的未突破约定。
+const LEVEL_CAPS = [20, 40, 50, 60, 70, 80, 90, 100]
+function levelOf (item, max = 100) {
+  const level = Math.min(max, Math.max(1, Math.round(Number(item?.level) || 90)))
+  const lower = LEVEL_CAPS.findIndex(n => level <= n)
+  const promote = Number(item?.promote) > lower && level === LEVEL_CAPS[lower] && level < max ? lower + 1 : lower
+  return { level, promote, cap: LEVEL_CAPS[promote], start: LEVEL_CAPS[promote - 1] || 1 }
+}
+
+/** 武器白值、副属性和常驻被动使用同一套等级/突破数据，不借用 90 级数值。 */
+function weaponAttrs (av) {
+  const item = av?.weapon
+  if (!item?.name || !_miao?.Weapon) return {}
   try {
-    const w = _miao?.Weapon?.get(av?.weapon?.name, 'gs')
-    const lv = Math.min(90, av?.weapon?.level || 90)
-    const atk = w?.detail?.attr?.atk
-    const val = atk?.[String(lv)] ?? atk?.['90']
-    if (val != null) return Number(val) || 0
-  } catch (_) {}
-  return 0
+    const weapon = _miao.Weapon.get(item.name, 'gs')
+    const { level, promote, start } = levelOf(item, 90)
+    const data = weapon?.calcAttr?.(level, promote)
+    const source = weapon?.detail?.attr
+    const lvKey = level === start && level > 1 ? level + '+' : level
+    const atkBase = Number(data?.atkBase ?? source?.atk?.[lvKey] ?? source?.atk?.[level]) || 0
+    const key = data?.attr?.key ?? source?.bonusKey
+    const value = Number(data?.attr?.value ?? source?.bonusData?.[lvKey] ?? source?.bonusData?.[level]) || 0
+    const bonus = key ? { [key]: value } : {}
+    for (const buff of weapon?.getWeaponAffixBuffs?.(item.affix || 1, true) || []) {
+      if (buff.isStatic) addValues(bonus, buff.data)
+    }
+    return { atkBase, bonus }
+  } catch { return {} }
 }
 
-function approxWeaponType (char, av) {
-  const raw = char?.weaponType || char?.weaponTypeName || char?.detail?.weapon ||
-    _miao?.Weapon?.get(av?.weapon?.name, 'gs')?.type
-  return WEAPON_TYPE[raw] || String(raw || '').toLowerCase()
+function addValues (target, data) {
+  for (const [key, value] of Object.entries(data || {})) {
+    if (Number.isFinite(value)) target[key] = (target[key] || 0) + value
+  }
 }
 
-/** 角色突破属性（miao Character.detail.growAttr，百分数口径）。 */
-function growAttrOf (char) {
+// miao 的 detail.growAttr 是满突破数值；以当前阶段的属性表为准。
+function charImplicit (char, av) {
   const g = char?.detail?.growAttr || char?.growAttr
-  return { key: String(g?.key || '').toLowerCase(), value: Number(g?.value) || 0 }
+  const meta = char?.detail?.attr
+  const { cap } = levelOf(av)
+  const rawKey = meta?.keys?.[3] || g?.key
+  const key = { atkpct: 'atkPct', hppct: 'hpPct', defpct: 'defPct' }[rawKey?.toLowerCase()] || rawKey
+  const value = Number(meta?.details?.[cap]?.[3] ?? g?.value) || 0
+  const implicit = key ? { [key]: value } : {}
+  // miao Attr.calc 与本地模拟器均另计这三位的固有精通；并非圣遗物词条。
+  const em = { 菈乌玛: 200, 奈芙尔: 100, 米提亚: 100 }[char?.name]
+  if (em) implicit.mastery = (implicit.mastery || 0) + em
+  // 行秋 20% 水伤、心海 -100% 暴击与 25% 治疗等也已在面板内。
+  for (const buff of char?.getCalcRule?.()?.buffs || []) {
+    if (buff?.isStatic) addValues(implicit, buff.data)
+  }
+  return implicit
 }
 
-/**
- * 未实装装备的最终面板 stats：把真实武器白值/副词条和已计入面板的 2 件套
- * 全部压进最终值，再扣掉 gcsim 的基础值与占位武器，避免重复或漏算。
- */
-export function approxGearStats (av, char, setCounts = {}) {
+// 未识别武器也可用角色白值反推，避免把整把武器的白值从补偿中扣掉。
+function charBaseAtk (char, av) {
+  const { level, start, cap } = levelOf(av)
+  const details = char?.detail?.attr?.details
+  const left = (details?.[start + '+'] || details?.[start])?.[1]
+  const right = details?.[cap]?.[1]
+  if (!Number.isFinite(left) || !Number.isFinite(right)) return null
+  return left + (right - left) * (level - start) / (cap - start)
+}
+
+/** 角色面板已经包含 miao 的常驻套装；只扣除会在 gcsim 重新生效的部分。 */
+function staticSetBonus (sets, char) {
+  const out = {}
+  for (const [name, count] of Object.entries(sets || {})) {
+    if (count < 2) continue
+    for (const n of count >= 4 ? [2, 4] : [2]) {
+      const buffs = _miao?.ArtifactSet?.getArtisSetBuff?.(name, n, 'gs') || []
+      for (const buff of buffs) {
+        if (!buff.isStatic || (buff.elem && !char?.isElem?.(buff.elem))) continue
+        addValues(out, buff.data)
+      }
+    }
+  }
+  return out
+}
+
+function conditionalSetBonus (setCounts) {
+  const out = {}
+  for (const [name, count] of Object.entries(setCounts)) {
+    if (count >= 4) addValues(out, GEAR_APPROX.sets[name]?.[4])
+  }
+  return out
+}
+
+/** stats 同名键先合并，避免后面的近似加成覆盖原先的词条或校准值。 */
+function mergeStats (stats, bonus) {
+  const keys = { atkPct: 'atk%', hpPct: 'hp%', defPct: 'def%', cpct: 'cr', cdmg: 'cd', recharge: 'er', mastery: 'em', heal: 'heal' }
+  const result = new Map(stats.map(x => x.split('=')))
+  for (const [key, value] of Object.entries(bonus)) {
+    const stat = keys[key]
+    if (!stat || !value) continue
+    const add = value / (stat === 'em' ? 1 : 100)
+    result.set(stat, Number((Number(result.get(stat) || 0) + add).toFixed(6)))
+  }
+  return [...result].map(([key, value]) => key + '=' + value)
+}
+
+// miao 的同色杯、部分套装及角色突破统一记为 dmg，物理加成另记为 phy。
+function panelBonuses (av, char, implicit) {
+  const a = av.attr || {}
+  const out = []
+  const push = (key, n) => { if (n > 0.0005) out.push(key + '=' + Number((n / 100).toFixed(5))) }
+  push('heal', (a.heal || 0) - (implicit.heal || 0))
+  for (const [elem, key] of Object.entries(ELEM_STAT)) {
+    const own = elem === (char?.elem || av.elem)
+    const cup = av.artis?.[4]?.main
+    // 异色杯在 miao 的面板会合并成 diffelem，仍可从杯子主词条恢复元素类型。
+    const value = a[elem] ?? (own ? a.dmg : cup?.key === elem ? cup.value : 0)
+    push(key, (value || 0) - (implicit[elem] || 0) - (own ? implicit.dmg || 0 : 0))
+  }
+  return out
+}
+
+/** 一星占位武器：由面板总量补回真实武器的白值和副属性；原生套装按真实触发条件运行。 */
+export function approxGearStats (av, char, setCounts = {}, mappedSets = {}) {
   const a = av?.attr || {}
   const wApprox = GEAR_APPROX.weapons[av?.weapon?.name] || {}
   const out = []
   const f = (v, digits = 4) => Number(Number(v || 0).toFixed(digits))
-  let atkPct = Number(wApprox.atkPct) || 0
-  let cpct = Number(wApprox.cpct) || 0
-  let cdmg = Number(wApprox.cdmg) || 0
-  const erBonus = Number(wApprox.er) || 0
-  for (const [setName, count] of Object.entries(setCounts || {})) {
-    const def = GEAR_APPROX.sets[setName]
-    if (!def || count < 2) continue
-    if (count >= 4 && def[4]) {
-      atkPct += Number(def[4].atkPct) || 0
-      cpct += Number(def[4].cpct) || 0
-      cdmg += Number(def[4].cdmg) || 0
-    }
-  }
-  const wBase = weaponBaseAtkAtLevel(av)
-  const charAtkBase = Math.max(0, (a.atkBase || 0) - wBase)
-  const grow = growAttrOf(char)
-  const growPct = (key) => (grow.key === key ? grow.value : 0)
+  const implicit = charImplicit(char, av)
+  addValues(implicit, staticSetBonus(mappedSets, char))
+  const wBase = weaponAttrs(av).atkBase || 0
+  const charAtkBase = wBase && a.atkBase ? Math.max(0, a.atkBase - wBase) : (charBaseAtk(char, av) ?? a.atkBase ?? 0)
   const baseWithPlaceholder = charAtkBase + GEAR_APPROX.placeholderBaseAtk
-  // 面板攻击已含武器白值、副词条、2件套等；这里只叠加面板外近似被动。
-  const targetAtk = (a.atk || 0) + (a.atkBase || 0) * atkPct / 100
-  // gcsim 会自动叠加角色突破属性（如达妮卡 ATK+28.8%、安娜 CD+38.4%）；不能重复计算。
-  const atkFlat = targetAtk - baseWithPlaceholder * (1 + growPct('atkPct') / 100)
-  if (atkFlat > 0) out.push(`atk=${f(atkFlat, 2)}`)
-  if (a.hpBase != null && (a.hp || 0) > (a.hpBase || 0) * (1 + growPct('hpPct') / 100)) out.push(`hp=${f((a.hp || 0) - a.hpBase * (1 + growPct('hpPct') / 100), 2)}`)
-  if (a.defBase != null && (a.def || 0) > (a.defBase || 0) * (1 + growPct('defPct') / 100)) out.push(`def=${f((a.def || 0) - a.defBase * (1 + growPct('defPct') / 100), 2)}`)
-  const em = (a.mastery || 0) - growPct('mastery') - growPct('em')
-  if (em) out.push(`em=${f(em, 2)}`)
-  // gcsim 自带基础暴击 5%、暴伤 50%、充能 100%。
-  const cr = (a.cpct || 0) + cpct - 5 - growPct('cpct')
-  const cd = (a.cdmg || 0) + cdmg - 50 - growPct('cdmg')
-  const er = (a.recharge || 0) + erBonus - 100 - growPct('recharge')
-  if (Math.abs(cr) > 1e-6) out.push(`cr=${f(cr / 100)}`)
-  if (Math.abs(cd) > 1e-6) out.push(`cd=${f(cd / 100)}`)
-  if (Math.abs(er) > 1e-6) out.push(`er=${f(er / 100)}`)
-  if (a.heal) out.push(`heal=${f(a.heal / 100)}`)
-  for (const [k, v] of Object.entries(ELEM_STAT)) {
-    if (a[k] > 0) out.push(`${v}=${f(a[k] / 100)}`)
+  const targetAtk = (a.atk || 0) + (a.atkBase || 0) * (wApprox.atkPct || 0) / 100
+  const atkFlat = targetAtk - baseWithPlaceholder * (1 + (implicit.atkPct || 0) / 100)
+  if (atkFlat > 0) out.push('atk=' + f(atkFlat, 2))
+  for (const key of ['hp', 'def']) {
+    const flat = a[key] - a[key + 'Base'] * (1 + (implicit[key + 'Pct'] || 0) / 100)
+    if (flat > 0.005) out.push(key + '=' + f(flat, 2))
   }
-  return out
+  const em = (a.mastery || 0) - (implicit.mastery || 0) - (implicit.em || 0)
+  if (em) out.push('em=' + f(em, 2))
+  const cr = (a.cpct ?? 5) + (wApprox.cpct || 0) - 5 - (implicit.cpct || 0)
+  const cd = (a.cdmg ?? 50) + (wApprox.cdmg || 0) - 50 - (implicit.cdmg || 0)
+  const er = (a.recharge ?? 100) + (wApprox.er || 0) - 100 - (implicit.recharge || 0)
+  if (Math.abs(cr) > 1e-6) out.push('cr=' + f(cr / 100))
+  if (Math.abs(cd) > 1e-6) out.push('cd=' + f(cd / 100))
+  if (Math.abs(er) > 1e-6) out.push('er=' + f(er / 100))
+  out.push(...panelBonuses(av, char, implicit))
+  return mergeStats(out, conditionalSetBonus(setCounts))
 }
 
 // 直接汇总圣遗物主副词条，避免面板反推漏掉元素杯、重复武器被动。
@@ -229,97 +276,73 @@ export function charSection (member, opts = {}) {
   // char 行：等级 / 命座 / 天赋
   // 注意1：gcsim 的 talent 只能填 1–10（**不含命座加成**）。
   //   miao 的 talent[k].level 含命座加成（如 C3 莫娜 Q=13），必须用 original。
-  // 注意2：gcsim 角色等级上限 90，游戏已开放 100（如哥伦比娅）→ 按 90 处理并标注近似。
   const talent = av.talent || {}
   const clampTalent = (v) => Math.min(10, Math.max(1, Math.round(v || 1)))
-  const t = (k) => clampTalent(talent[k]?.original ?? talent[k]?.level ?? 1)
-  const lvl = Math.min(90, Math.max(1, Math.round(av.level || 90)))
-  lines.push(`${gcsimName} char lvl=${lvl}/90 cons=${av.cons || 0} talent=${t('a')},${t('e')},${t('q')};`)
+  const t = (k) => clampTalent(talent[k]?.original ?? av.originalTalent?.[k] ?? talent[k]?.level ?? 1)
+  const { level, cap } = levelOf(av)
+  lines.push(`${gcsimName} char lvl=${level}/${cap} cons=${av.cons || 0} talent=${t('a')},${t('e')},${t('q')};`)
 
-  // 未实装武器：用一星占位 + 最终面板近似，而不是悄悄换成西风武器。
   const w = av.weapon || {}
   const mappedWeapon = toGcsimWeapon(w.name)
-  const wApprox = mappedWeapon ? null : GEAR_APPROX.weapons[w.name]
-  const mappedSets = []
-  const approxSetCounts = {}
-  for (const [setName, count] of Object.entries(member.sets || {})) {
+  const warn = msg => opts.warnings?.push(name + '：' + msg)
+  if (mappedWeapon) {
+    const weapon = levelOf(w, 90)
+    lines.push(`${gcsimName} add weapon="${mappedWeapon}" refine=${w.affix || 1} lvl=${weapon.level}/${weapon.cap};`)
+  } else {
+    const placeholder = fallbackWeapon(char, av)
+    if (!placeholder) { warn('未识别武器类型'); return [] }
+    // 1/90 会让占位武器提前获得所有突破白值；1/20 才是零突破。
+    lines.push(`${gcsimName} add weapon="${placeholder}" refine=1 lvl=1/20;`)
+    const note = GEAR_APPROX.weapons[w.name]?.note || (w.name || '未知武器') + '的额外被动未计入'
+    warn('未实装武器 ' + note + '；用一星' + placeholder + '占位，按面板补偿')
+  }
+
+  const mappedSets = {}
+  const missingSets = {}
+  for (const [setName, count] of Object.entries(member.sets || av.artis?.sets || {})) {
     if (count < 2) continue
     const gName = toGcsimSet(setName)
-    if (gName) mappedSets.push([gName, count])
-    else if (GEAR_APPROX.sets[setName]) approxSetCounts[setName] = count
-  }
-  if (wApprox) {
-    const wt = approxWeaponType(char, av)
-    const placeholder = GEAR_APPROX.placeholderWeapons[wt]
-    if (placeholder) {
-      // 必须用 1/20：gcsim 的白值随 max_level 的突破阶段变化；lvl=1/90 会把一星弓白值从 23.245 抬到 69.94。
-      lines.push(`${gcsimName} add weapon="${placeholder}" refine=1 lvl=1/20;`)
-      const approx = approxGearStats(av, char, approxSetCounts)
-      if (approx.length) lines.push(`${gcsimName} add stats ${approx.join(' ')};`)
-      const notes = []
-      notes.push(`${name}：${wApprox.note}；用一星${placeholder}占位，已按最终面板补偿`)
-      for (const [sn] of Object.entries(approxSetCounts)) {
-        if (GEAR_APPROX.sets[sn]?.note) notes.push(`${name}：${GEAR_APPROX.sets[sn].note}`)
-      }
-      if (mappedSets.some(([, c]) => c >= 4)) {
-        notes.push(`${name}：该角色同时有 gcsim 原生4件套，未实装武器近似路径下未重复叠加4件套条件效果，伤害可能偏低`)
-      }
-      if (Array.isArray(opts.warnings)) opts.warnings.push(...notes)
-      return lines
+    if (gName) {
+      mappedSets[setName] = count
+      lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
+    } else {
+      missingSets[setName] = count
+      const def = GEAR_APPROX.sets[setName]
+      if (!def) warn(setName + ' 未实装，面板外的套装增益未计入')
+      else if (count >= 4) warn('近似路径：' + def.note)
     }
   }
-
-  // 武器：必须给一个合法武器，否则 gcsim 配置非法。
-  // 未收录的武器用同类型兜底（标注近似），避免整队跑不起来。
-  const wName = mappedWeapon || fallbackWeapon(char)
-  if (wName) {
-    lines.push(`${gcsimName} add weapon="${wName}" refine=${w.affix || 1} lvl=${Math.min(90, w.level || 90)}/90;`)
-  }
-
-  // 套装（gcsim 按名字自动生效；只填能识别的）
-  for (const [gName, count] of mappedSets) {
-    lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
-  }
-
-  // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
-  const calibrated = Array.isArray(opts.calibratedStats) && opts.calibratedStats.length ? opts.calibratedStats : null
-  const raw = mappedWeapon && !Object.keys(approxSetCounts).length && (!opts.mode || opts.mode === 'delta') ? artifactStats(av.artis) : null
-  let stats = raw || panelStats(av, { mode: opts.mode || 'delta', char })
-  if (calibrated) {
-    const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
-    for (const part of calibrated) extra.delete(part.split('=')[0])
-    const other = stats.filter(part => extra.has(part.split('=')[0]))
-    stats = [...calibrated, ...other]
+  let stats
+  if (!mappedWeapon) {
+    // 常规校准目标把武器白值当作原生白值，不适用于一星占位替换。
+    stats = approxGearStats(av, char, missingSets, mappedSets)
+  } else {
+    const mode = opts.mode || 'delta'
+    const raw = mode === 'delta' && artifactStats(av.artis)
+    stats = raw || panelStats(av, { mode, char, mappedSets })
+    // 直接汇总圣遗物词条时不含套装，面板反推和校准则已含未实装套装的静态加成。
+    if (raw && Object.keys(missingSets).length) {
+      const staticBonus = staticSetBonus(missingSets, char)
+      if (missingSets.肇史之遗 && staticBonus.atkPct == null) staticBonus.atkPct = 18
+      stats = mergeStats(stats, staticBonus)
+    }
+    // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
+    const calibrated = opts.calibratedStats
+    if (Array.isArray(calibrated) && calibrated.length) {
+      const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
+      for (const part of calibrated) extra.delete(part.split('=')[0])
+      stats = [...calibrated, ...stats.filter(part => extra.has(part.split('=')[0]))]
+    }
+    // 冰伤暴击等条件值不在基础面板内，在覆盖校准值后补且仅补一次。
+    stats = mergeStats(stats, conditionalSetBonus(missingSets))
   }
   if (stats.length) lines.push(`${gcsimName} add stats ${stats.join(' ')};`)
 
   return lines
 }
 
-/**
- * 把 miao 的面板转成 gcsim stats 项。
- *
- * ── 口径结论（实测校准，2026-10-14）────────────────────────
- * 三种方案实测（胡桃 N1CJ ×8 轮，100 级遗迹守卫）：
- *   A 只填面板不声明武器套装 → 配置非法（gcsim 要求有武器）
- *   B 填面板 + 声明武器 + 套装 → 总伤 1,444,802（✓ 采用）
- *   C 不填面板只声明武器套装 → 总伤 142,340（缺圣遗物词条，严重偏低 10 倍）
- *
- * ══ 口径结论（2026-10-16 实测修正）══════════════════════════
- * **`add stats` 是纯增量**：gcsim 会在此基础上再叠加「武器白值+副词条」与「套装效果」。
- *
- * 实测（香菱，E lv6，目标面板 atk=1382）：
- *   填 `atk=1382`（总值）→ 伤害 1,188（≈ 正确值的 7-8 倍，武器被算了两遍）
- *   填 `atk=72`（白值增量）→ 161
- *   不填              → 147
- *
- * 因此正确写法是 **delta**：`总值 − 武器与套装贡献`。
- * 实现路径：
- *   - 百分比词条（atk%/hp%/def%）从 staticAttr 取，直接填 `atk%` 等
- *   - 固定值部分：总值 − 白值 × (1 + pct)（即圣遗物主副词条的固定值部分）
- *   - 暴击/暴伤/充能/精通：这些不受武器套装影响（或影响很小），直接填面板值减去武器副词条
- */
-export function panelStats (av, { mode = 'delta', char = null } = {}) {
+/** 词条不完整时，由面板反推增量；百分比属性及武器被动不可重复结算。 */
+export function panelStats (av, { mode = 'delta', char = null, mappedSets = {} } = {}) {
   const a = av.attr || {}
   const out = []
   const pct = (v) => Math.round((v || 0) * 1000) / 100000 // 百分数 → 小数（0.6 而非 60）
@@ -343,78 +366,36 @@ export function panelStats (av, { mode = 'delta', char = null } = {}) {
   // ① 百分比词条：gcsim 会自动叠加武器副词条和套装（`add weapon`/`add set` 已声明），
   //    所以这里必须先扣掉武器贡献，否则武器 atk%/hp%/def% 会被算两遍。
   const sa = a.staticAttr || {}
-  const wSub = weaponSubstats(av)
-  const grow = growAttrOf(char)
-  const growPct = (key) => (grow.key === key ? grow.value : 0)
-  const atkPct = (sa.atk?.pct || 0) / 100
-  const hpPct = (sa.hp?.pct || 0) / 100
-  const defPct = (sa.def?.pct || 0) / 100
-  // 武器副词条百分比（miao bonusData 是 0–100 口径，与 cpct/cdmg 一致）
-  const wAtkPct = Math.max(0, (wSub.atkPct || 0) / 100)
-  const wHpPct = Math.max(0, (wSub.hpPct || 0) / 100)
-  const wDefPct = Math.max(0, (wSub.defPct || 0) / 100)
-
-  // ② 固定值部分：总值 − 白值 × (1 + pct)  = 圣遗物固定值（不含武器/套装）
-  //    注意：反推必须用**完整** pct（含武器），才能把武器/套装的百分比贡献抵干净
-  const dAtk = (a.atk || 0) - (a.atkBase || 0) * (1 + atkPct)
-  const dHp = (a.hp || 0) - (a.hpBase || 0) * (1 + hpPct)
-  const dDef = (a.def || 0) - (a.defBase || 0) * (1 + defPct)
-
-  const atkPctDelta = Math.max(0, atkPct - wAtkPct - growPct('atkPct') / 100)
-  const hpPctDelta = Math.max(0, hpPct - wHpPct - growPct('hpPct') / 100)
-  const defPctDelta = Math.max(0, defPct - wDefPct - growPct('defPct') / 100)
-  if (atkPctDelta > 0) out.push(`atk%=${Math.round(atkPctDelta * 10000) / 10000}`)
-  if (dAtk > 0) out.push(`atk=${Math.round(dAtk)}`)
-  if (hpPctDelta > 0) out.push(`hp%=${Math.round(hpPctDelta * 10000) / 10000}`)
-  if (dHp > 0) out.push(`hp=${Math.round(dHp)}`)
-  if (defPctDelta > 0) out.push(`def%=${Math.round(defPctDelta * 10000) / 10000}`)
-  if (dDef > 0) out.push(`def=${Math.round(dDef)}`)
-
-  // ③ 暴击/暴伤/充能/精通：面板值（gcsim 会加武器副词条 → 需要减去武器部分）
-  //    wSub 已在 ① 处取好，这里不再重复 weaponSubstats
-  // gcsim 角色自带基础暴击 5%、暴伤 50%（与充能基础 100% 同理），miao 面板已包含它们。
-  // gcsim 除了基础 5%/50%/100%，还会自动叠加角色突破属性（如安娜 CD+38.4%、阿罗夏 ER+26.67%）。
-  const cr = (a.cpct || 0) - 5 - (wSub.cpct || 0) - growPct('cpct')
-  const cd = (a.cdmg || 0) - 50 - (wSub.cdmg || 0) - growPct('cdmg')
-  const er = (a.recharge || 0) - 100 - (wSub.recharge || 0) - growPct('recharge')
-  const em = (a.mastery || 0) - (wSub.mastery || 0) - growPct('mastery') - growPct('em')
-  if (cr > 0) out.push(`cr=${pct(cr)}`)
-  if (cd > 0) out.push(`cd=${pct(cd)}`)
-  if (er > 0) out.push(`er=${pct(er)}`)
-  if (em > 0) out.push(`em=${Math.round(em)}`)
-
-  // ④ 元素伤害加成 / 治疗：直接填（武器套装一般不给这些）
-  if (a.heal) out.push(`heal=${pct(a.heal)}`)
-  for (const [k, v] of Object.entries(ELEM_STAT)) {
-    if (a[k] > 0) out.push(`${v}=${pct(a[k])}`)
+  const implicit = charImplicit(char, av)
+  addValues(implicit, weaponAttrs(av).bonus)
+  addValues(implicit, staticSetBonus(mappedSets, char))
+  for (const key of ['atk', 'hp', 'def']) {
+    const bonus = implicit[key + 'Pct'] || 0
+    const totalPct = sa[key]?.pct ?? bonus
+    // 固定值反推必须使用完整的百分比，不能先扣除武器/突破部分再求差。
+    const flat = sa[key]?.plus ?? (a[key] || 0) - (a[key + 'Base'] || 0) * (1 + totalPct / 100)
+    const delta = pct(totalPct - bonus)
+    if (delta > 0) out.push(key + '%=' + delta)
+    if (flat > 0.0005) out.push(key + '=' + Number(flat.toFixed(3)))
   }
+
+  // ② 扣除基础值与已由模拟器声明的突破、武器、套装。
+  const cr = (a.cpct || 0) - 5 - (implicit.cpct || 0)
+  const cd = (a.cdmg || 0) - 50 - (implicit.cdmg || 0)
+  const er = (a.recharge || 0) - 100 - (implicit.recharge || 0)
+  const em = (a.mastery || 0) - (implicit.mastery || 0) - (implicit.em || 0)
+  if (pct(cr) > 0) out.push(`cr=${pct(cr)}`)
+  if (pct(cd) > 0) out.push(`cd=${pct(cd)}`)
+  if (pct(er) > 0) out.push(`er=${pct(er)}`)
+  if (em > 0.0005) out.push(`em=${Number(em.toFixed(3))}`)
+
+  out.push(...panelBonuses(av, char, implicit))
   return out
 }
 
-/**
- * 武器副词条（用于 delta 计算时扣除）。
- * 数据源：miao-plugin 的 weapon 模型（Weapon.get(name).detail.attr.bonusKey/bonusData）
- *
- * 模型通过 `injectMiao()` 注入（避免 config.js 顶层依赖 miao，保持可独立加载）。
- */
+// 由宿主注入，避免本模块顶层依赖 miao。
 let _miao = null
 export function injectMiao (models) { _miao = models }
-
-function weaponSubstats (av) {
-  const out = { cpct: 0, cdmg: 0, recharge: 0, mastery: 0, atkPct: 0, hpPct: 0, defPct: 0 }
-  try {
-    const wName = av?.weapon?.name
-    if (!wName || !_miao?.Weapon) return out
-    const w = _miao.Weapon.get(wName, 'gs')
-    const bonusKey = w?.detail?.attr?.bonusKey
-    const bonusData = w?.detail?.attr?.bonusData
-    if (!bonusKey || !bonusData || out[bonusKey] == null) return out
-    const lv = Math.min(90, av.weapon.level || 90)
-    const val = bonusData[String(lv)] ?? bonusData['90']
-    if (val != null) out[bonusKey] = Number(val) || 0
-  } catch (_) {}
-  return out
-}
 
 /** 中文角色名 → gcsim 角色名（gcsim 用英文小写目录名） */
 export const CHAR_MAP = {
@@ -448,9 +429,8 @@ export const CHAR_MAP = {
   伊法: 'ifa', 克洛琳德: 'clorinde', 凯亚: 'kaeya', 埃洛伊: 'aloy', 基尼奇: 'kinich',
   塔利雅: 'dahlia', 烟绯: 'yanfei', 爱诺: 'aino', 玛拉妮: 'mualani', 瓦雷莎: 'varesa',
   荒泷一斗: 'itto', 蓝砚: 'lanyan', 辛焱: 'xinyan', 雅珂达: 'jahoda',
-  // 以下 6 个是 gcsim 主线未收录、但 kirara-sim（gcsim 社区分支）已实现的新角色，
+  // 以下 3 个是 gcsim 主线未收录、但 kirara-sim（gcsim 社区分支）已实现的新角色，
   // 帧数据从其源码解析后并入 data/gcsim-frames.json
-  卡齐娜: 'kachina', 莉奈娅: 'linnea', 奈芙尔: 'nefer',
   洛恩: 'lohen', 沃雅妮莎: 'vodyanitsa', 薇斯纳: 'vesna',
   // 其他本地模型尚无可靠 gcsim 映射/帧序列时，继续走未支持回退，勿据角色数据表推断引擎支持。
 }
@@ -495,7 +475,7 @@ export function toGcsimWeapon (name) {
   if (d.weaponMissing?.includes(name)) return null // gcsim 未收录
   // 兜底：去掉非 ASCII 后直接当 key（可能命中英文名）
   const ascii = String(name).toLowerCase().replace(/[^a-z0-9]/g, '')
-  return ascii || null
+  return ascii && Object.values(d.weapons).includes(ascii) ? ascii : null
 }
 
 /** 中文套装名 → gcsim 套装名 */
@@ -505,7 +485,7 @@ export function toGcsimSet (name) {
   if (d.sets[name]) return d.sets[name]
   if (d.setMissing?.includes(name)) return null
   const ascii = String(name).toLowerCase().replace(/[^a-z0-9]/g, '')
-  return ascii || null
+  return ascii && Object.values(d.sets).includes(ascii) ? ascii : null
 }
 
 export { nameData }

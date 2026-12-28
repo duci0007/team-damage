@@ -8,7 +8,7 @@
  * 读取 supportGuoba() 返回的 pluginInfo + configInfo。
  */
 import { DEFAULT_CONFIG } from './model/defaults.js'
-import { readConfig, writeConfig } from './model/plugin-config.js'
+import { bounds, readConfig, readRawConfig, writeConfig } from './model/plugin-config.js'
 export { DEFAULT_CONFIG, readConfig, writeConfig }
 
 const schemas = [
@@ -24,15 +24,18 @@ const schemas = [
     label: '指令优先级',
     bottomHelpMessage: '数值越小越优先。默认 -200（xhh-TL 默认 -98，比它优先；改完需重启 Yunzai 生效）',
     component: 'InputNumber',
-    componentProps: { min: -9999, max: 9999, step: 10 },
+    componentProps: { step: 10 },
   },
   {
     field: 'defaultEnemyLv',
     label: '默认敌人等级',
-    bottomHelpMessage: '未在指令里指定时使用。100 = 木桩常用等级',
+    bottomHelpMessage: '优先使用喵喵用户的敌人等级配置，未设置时用此项。',
     component: 'InputNumber',
-    componentProps: { min: 1, max: 100, step: 1 },
+    componentProps: { step: 1 },
   },
+
+  { field: 'maxMembers', label: '单队人数上限', component: 'InputNumber',
+    bottomHelpMessage: '队伍伤害等指令的面板读取上限，自动推荐固定搜索四人队。' },
 
   { component: 'SOFT_GROUP_BEGIN', label: '整轴计算（#队伍伤害）' },
   {
@@ -51,10 +54,53 @@ const schemas = [
   {
     field: 'axis.iterations',
     label: '模拟次数',
-    bottomHelpMessage: 'gcsim 路径下跑多少次取分布。100 次约 1.3 秒，200 次约 2.7 秒（已足够收敛）',
+    bottomHelpMessage: '整轴和推荐队伍复验次数；月反应队接近时可加跑至 1000 次。',
     component: 'InputNumber',
-    componentProps: { min: 1, max: 2000, step: 50 },
+    componentProps: { step: 50 },
   },
+  {
+    field: 'axis.duration',
+    label: '轴长（秒）',
+    bottomHelpMessage: '0 = 自动（按手法/主C站场窗口）。填 >0 则强制该轴长',
+    component: 'InputNumber',
+    componentProps: { step: 1 },
+  },
+  {
+    field: 'axis.startEnergy',
+    label: '开局能量',
+    bottomHelpMessage: '-1 = gcsim 默认（满能量）。0 = 从零能量开始攒',
+    component: 'InputNumber',
+    componentProps: { step: 1 },
+  },
+  { field: 'axis.extraEnergy', label: '额外回能掉落', component: 'Switch',
+    bottomHelpMessage: '默认关闭，能量0只设置开局。开启后每 120~180 帧额外掉落 1 个能量球；直接指定的脚本若自带掉落，优先用脚本值。' },
+  { field: 'axis.enemyResPct', label: '敌人基础抗性（%）', component: 'InputNumber',
+    bottomHelpMessage: 'gcsim 单体木桩和本地时序共用，默认 10。' },
+  { field: 'axis.swapDelay', label: '切人延迟（帧）', component: 'InputNumber' },
+  {
+    field: 'axis.ignoreBurstEnergy',
+    label: '忽略爆发能量限制',
+    bottomHelpMessage: '开启后 0 能量也能放大招（模拟满能量测试环境）',
+    component: 'Switch',
+  },
+  {
+    field: 'axis.dualCaliber',
+    label: '输出双口径',
+    bottomHelpMessage: '同时输出「期望」（按暴击率加权）与「全暴击」（暴击率视为 100%）',
+    component: 'Switch',
+  },
+  {
+    field: 'axis.useKqm',
+    label: '社区手法',
+    bottomHelpMessage: '默认关闭：只用本地排轴 + config/scripts 同队脚本。开启后额外查社区手法；指令里可用「社区」/「本地排轴」临时切换',
+    component: 'Switch',
+  },
+
+  { component: 'SOFT_GROUP_BEGIN', label: '队伍推荐' },
+  { field: 'recommend.budget', label: '普通搜索队数上限', component: 'InputNumber' },
+  { field: 'recommend.deepBudget', label: '深搜队数上限', component: 'InputNumber',
+    bottomHelpMessage: '深搜从普通搜索继续，生效值不低于普通搜索上限。' },
+
   { component: 'SOFT_GROUP_BEGIN', label: 'gcsim 引擎' },
   {
     field: 'gcsim.backend',
@@ -87,39 +133,11 @@ const schemas = [
     label: '单次模拟超时（秒）',
     bottomHelpMessage: '超过该时间强制终止 gcsim 进程（防止卡死）',
     component: 'InputNumber',
-    componentProps: { min: 30, max: 600, step: 30 },
-  },  {
-    field: 'axis.duration',
-    label: '轴长（秒）',
-    bottomHelpMessage: '0 = 自动（按手法/主C站场窗口）。填 >0 则强制该轴长',
-    component: 'InputNumber',
-    componentProps: { min: 0, max: 120, step: 1 },
+    componentProps: { step: 30 },
   },
-  {
-    field: 'axis.startEnergy',
-    label: '开局能量',
-    bottomHelpMessage: '-1 = gcsim 默认（满能量）。0 = 从零能量开始攒',
-    component: 'InputNumber',
-    componentProps: { min: -1, max: 999, step: 1 },
-  },
-  {
-    field: 'axis.ignoreBurstEnergy',
-    label: '忽略爆发能量限制',
-    bottomHelpMessage: '开启后 0 能量也能放大招（模拟满能量测试环境）',
-    component: 'Switch',
-  },
-  {
-    field: 'axis.dualCaliber',
-    label: '输出双口径',
-    bottomHelpMessage: '同时输出「期望」（按暴击率加权）与「全暴击」（暴击率视为 100%）',
-    component: 'Switch',
-  },
-  {
-    field: 'axis.useKqm',
-    label: '社区手法',
-    bottomHelpMessage: '默认关闭：只用本地排轴 + config/scripts 同队脚本。开启后额外查 KQM 社区手法；指令里可用「社区」/「本地排轴」临时切换',
-    component: 'Switch',
-  },
+  { field: 'gcsim.downloadTimeoutSec', label: '每个下载源超时（秒）', component: 'InputNumber' },
+  { field: 'gcsim.retrySec', label: '下载失败重试间隔（秒）', component: 'InputNumber',
+    bottomHelpMessage: '冷却结束后由下次计算请求触发重试。' },
 
   { component: 'SOFT_GROUP_BEGIN', label: '本地机制库（回退路径）' },
   {
@@ -127,13 +145,6 @@ const schemas = [
     label: '敌人始终满血',
     bottomHelpMessage: '木桩/测试口径：开启后不计「敌人生命值低于X%」类条件增益（如狼的末路残血加攻）',
     component: 'Switch',
-  },
-  {
-    field: 'stellarConductStacks',
-    label: '星超导叠层数',
-    bottomHelpMessage: '极星辉域层数（0~12，影响 1.00~2.00 倍率）。0 = 不覆盖：gcsim 路径用本次模拟的真实层数；本地机制库用 miao 默认',
-    component: 'InputNumber',
-    componentProps: { min: 0, max: 12, step: 1 },
   },
 
   { component: 'SOFT_GROUP_BEGIN', label: '卡片显示（#队伍伤害 出图内容）' },
@@ -242,6 +253,8 @@ const schemas = [
       ],
     },
   },
+  { field: 'ai.tavilyTopic', label: '搜索主题', component: 'Input', componentProps: { placeholder: 'general' } },
+  { field: 'ai.llmTimeout', label: '手法模型超时（毫秒）', component: 'InputNumber' },
   {
     field: 'ai.llmUrl',
     label: 'LLM 接口地址',
@@ -252,8 +265,8 @@ const schemas = [
   {
     field: 'ai.llmKey',
     label: 'LLM API Key',
-    bottomHelpMessage: '不带 Bearer 前缀，直接填 sk- 开头那串',
-    component: 'Input',
+    bottomHelpMessage: '不带 Bearer 前缀，直接填密钥',
+    component: 'InputPassword',
     componentProps: { placeholder: 'sk-...' },
   },
   {
@@ -268,14 +281,14 @@ const schemas = [
     label: '校验失败自动修几次',
     bottomHelpMessage: '生成的脚本跑不通时，把报错回灌给模型重写。0 = 不重试',
     component: 'InputNumber',
-    componentProps: { min: 0, max: 5, step: 1 },
+    componentProps: { step: 1 },
   },
   {
     field: 'ai.duration',
     label: '固定轴长（秒）',
     bottomHelpMessage: '0 = 由模型决定 / 自动推算',
     component: 'InputNumber',
-    componentProps: { min: 0, max: 180, step: 1 },
+    componentProps: { step: 1 },
   },
   {
     field: 'ai.hint',
@@ -316,14 +329,14 @@ const schemas = [
     label: '接口超时（秒）',
     bottomHelpMessage: '长点评 + 模拟数据体量较大，建议 ≥180',
     component: 'InputNumber',
-    componentProps: { min: 30, max: 600, step: 10 },
+    componentProps: { step: 10 },
   },
   {
     field: 'rate.cooldown',
     label: '同用户冷却（秒）',
     bottomHelpMessage: '防止连续刷评价消耗额度',
     component: 'InputNumber',
-    componentProps: { min: 0, max: 600, step: 5 },
+    componentProps: { step: 5 },
   },
   {
     field: 'rate.tavilyKeys',
@@ -345,6 +358,12 @@ const schemas = [
   },
 ]
 
+for (const row of schemas) {
+  if (row.component !== 'InputNumber') continue
+  const [min, max] = bounds[row.field]
+  row.componentProps = { ...row.componentProps, min, max }
+}
+
 export function supportGuoba () {
   return {
     pluginInfo: {
@@ -364,18 +383,22 @@ export function supportGuoba () {
         return readConfig()
       },
       setConfigData (data, { Result }) {
-        const old = readConfig({ strict: true })
-        const cfg = structuredClone(old)
+        const cfg = readRawConfig()
         for (const [key, val] of Object.entries(data || {})) {
           const parts = key.split('.')
-          if (parts.some(p => ['__proto__', 'prototype', 'constructor'].includes(p))) continue
-          if (parts.length === 2) {
-            cfg[parts[0]] = cfg[parts[0]] || {}
-            cfg[parts[0]][parts[1]] = val
-          } else if (['axis', 'gcsim', 'display', 'ai', 'rate'].includes(key) && val && typeof val === 'object') {
-            cfg[key] = { ...cfg[key], ...val }
-          } else {
-            cfg[key] = val
+          if (parts.length > 2 || !Object.hasOwn(DEFAULT_CONFIG, parts[0])) continue
+          const [section, field] = parts
+          const sectionDefaults = DEFAULT_CONFIG[section]
+          if (typeof sectionDefaults !== 'object') {
+            if (parts.length === 1) cfg[key] = val
+            continue
+          }
+          if (parts.length === 2 && !Object.hasOwn(sectionDefaults, field)) continue
+          const values = parts.length === 2 ? { [field]: val } : val
+          if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('配置组格式错误：' + section)
+          if (!cfg[section] || typeof cfg[section] !== 'object' || Array.isArray(cfg[section])) cfg[section] = {}
+          for (const [name, value] of Object.entries(values)) {
+            if (Object.hasOwn(sectionDefaults, name)) cfg[section][name] = value
           }
         }
         writeConfig(cfg)

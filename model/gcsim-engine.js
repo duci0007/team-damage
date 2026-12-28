@@ -20,9 +20,10 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { spawn, spawnSync } from 'node:child_process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { assetName, localName, nativeIssue } from './gcsim-fetch.js'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { Gcsim } from './gcsim.js'
+import { assetName, localName, nativeIssue, probeVersion } from './gcsim-fetch.js'
 
 const _dir = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_ROOT = path.join(_dir, '..')
@@ -47,52 +48,67 @@ function exeCandidates () {
 }
 
 const fileChecks = new Map()
-function checkExe (file, stat) {
-  const cached = fileChecks.get(file)
-  if (cached?.size === stat.size && cached.mtimeMs === stat.mtimeMs) return cached.issue
-  const issue = nativeIssue(file)
-  fileChecks.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, issue })
-  return issue
+function checkExe (file) {
+  try {
+    const stat = fs.statSync(file, { throwIfNoEntry: false })
+    if (!stat) return { issue: '文件不存在' }
+    const stamp = [file, stat.size, stat.mtimeMs, stat.ctimeMs].join(':')
+    const cached = fileChecks.get(file)
+    if (cached?.stamp === stamp) return cached
+    const result = { stamp, issue: nativeIssue(file), version: null }
+    if (!result.issue) {
+      if (process.platform !== 'win32') {
+        try { fs.accessSync(file, fs.constants.X_OK) } catch { fs.chmodSync(file, 0o755) }
+      }
+      const probe = probeVersion(file)
+      result.issue = probe.issue
+      result.version = EXE_TAG_HASHES[probe.hash] || null
+    }
+    fileChecks.set(file, result)
+    return result
+  } catch (err) { return { issue: err.message } }
 }
 
-/** 找到可用的 exe 路径（不存在返回 null） */
+/** 找到可用原生程序；更换文件后重新识别版本和角色支持。 */
+let exeStamp
 export function findExe () {
   for (const name of exeCandidates()) {
-    const p = path.join(BIN_DIR, name)
-    try {
-      const stat = fs.statSync(p, { throwIfNoEntry: false })
-      if (!stat || checkExe(p, stat)) continue
-      // Linux/macOS：拷贝/解压/checkout 过来的二进制可能没有可执行位，
-      // spawn 会 EACCES。这里顺手补一次 chmod +x（失败不影响返回值，让上层报真实错误）
-      if (process.platform !== 'win32') {
-        try { fs.accessSync(p, fs.constants.X_OK) } catch (_) {
-          try { fs.chmodSync(p, 0o755) } catch (_) {}
-        }
-      }
-      return p
-    } catch { /* 忽略 */ }
+    const file = path.join(BIN_DIR, name)
+    const info = checkExe(file)
+    if (info.issue) continue
+    if (exeStamp !== info.stamp) _exeUnsupported = null
+    exeStamp = info.stamp
+    return file
   }
   return null
 }
 
-/** 找到可用的 wasm 路径 */
-export function findWasm () {
-  const p = path.join(BIN_DIR, 'main.wasm')
-  try {
-    if (fs.existsSync(p) && fs.statSync(p).size > 1e6) return p
-  } catch { /* 忽略 */ }
-  return null
+/** 失败冷却仅针对同一份 WASM 和 Go 加载器；换文件后立即重试。 */
+export function wasmIssue () {
+  const { issue, stamp } = Gcsim.installation()
+  if (issue) return issue
+  if (_wasmErr && _wasmStamp === stamp && Date.now() - _wasmErrAt < WASM_RETRY_MS) return _wasmErr.message
+  return ''
 }
 
-/** 引擎状态（启动打印 / 帮助页用） */
+export function findWasm () {
+  return wasmIssue() ? null : path.join(BIN_DIR, 'main.wasm')
+}
+
+function fileInfo (file) {
+  if (!file) return null
+  const stat = fs.statSync(file, { throwIfNoEntry: false })
+  return stat ? { path: file, size: stat.size, mtimeMs: stat.mtimeMs } : null
+}
+
+/** 引擎状态（启动打印 / 帮助页 / 校准指纹） */
 export function engineStatus ({ prefer = preferred } = {}) {
-  const exe = findExe()
-  const wasm = findWasm()
+  const exe = prefer === 'wasm' ? null : fileInfo(findExe())
+  const wasm = prefer === 'exe' ? null : fileInfo(findWasm())
   const active = prefer !== 'wasm' && exe ? 'exe' : prefer !== 'exe' && wasm ? 'wasm' : 'none'
   return {
-    exe: exe ? { path: exe, size: fs.statSync(exe).size } : null,
-    wasm: wasm ? { path: wasm, size: fs.statSync(wasm).size } : null,
-    active, prefer, version: active === 'exe' ? detectExeVersion(exe) : null,
+    exe, wasm, active, prefer,
+    version: active === 'exe' ? fileChecks.get(exe.path)?.version : null,
     platform: process.platform + '-' + process.arch,
   }
 }
@@ -100,7 +116,7 @@ export function engineStatus ({ prefer = preferred } = {}) {
 function nativeHint () {
   for (const file of exeCandidates()) {
     const bin = path.join(BIN_DIR, file)
-    if (fs.existsSync(bin)) return 'bin/' + file + '：' + nativeIssue(bin)
+    if (fs.existsSync(bin)) return 'bin/' + file + '：' + checkExe(bin).issue
   }
   return '未找到 bin/' + localName() + '（' + process.platform + '-' + process.arch + '）'
 }
@@ -108,9 +124,9 @@ function nativeHint () {
 export function engineIssue ({ prefer = preferred } = {}) {
   if (prefer !== 'wasm' && findExe()) return ''
   if (prefer !== 'exe' && findWasm()) return ''
-  if (prefer === 'wasm') return '强制 WASM 但缺少 bin/main.wasm；请安装 WASM 或改用自动后端。'
+  if (prefer === 'wasm') return '强制 WASM：' + wasmIssue() + '；请检查 WASM 安装或改用自动后端。'
   if (prefer === 'exe') return '强制原生后端：' + nativeHint() + '；请检查引擎下载或手动安装。'
-  return nativeHint() + '，也缺少 bin/main.wasm；请确认引擎已下载。'
+  return nativeHint() + '；WASM：' + wasmIssue() + '。'
 }
 
 /* ============================== exe 后端 ============================== */
@@ -301,6 +317,7 @@ export function normalizeResult (raw) {
 /* ============================== WASM 后端 ============================== */
 
 let _wasm = null
+let _wasmStamp
 let _wasmErr = null
 let _wasmErrAt = 0
 let _creating = null
@@ -309,14 +326,18 @@ let _queue = Promise.resolve()
 const WASM_RETRY_MS = 30_000
 
 export async function getWasm () {
-  if (_wasm) return _wasm
   if (_creating) return _creating
-  if (!findWasm()) return null
-  if (_wasmErr && Date.now() - _wasmErrAt < WASM_RETRY_MS) return null
+  if (wasmIssue()) return null
+  const { stamp } = Gcsim.installation()
+  if (_wasm && _wasmStamp === stamp) return _wasm
+  if (_wasm) {
+    try { _wasm.dispose?.() } catch { /* 已释放 */ }
+    _wasm = null
+  }
+  _wasmStamp = stamp
   _creating = (async () => {
     try {
-      const mod = await import(pathToFileURL(path.join(PLUGIN_ROOT, 'model/gcsim.js')).href)
-      _wasm = await mod.Gcsim.create()
+      _wasm = await Gcsim.create()
       _wasmErr = null
       return _wasm
     } catch (err) {
@@ -337,7 +358,7 @@ export async function disposeWasm () {
 
 // WASM 聚合器属于实例而非单次请求。runIterations 会主动让出事件循环，
 // 因此必须串行运行，避免两个并发群聊请求共用同一个聚合器。
-async function runWasm (script, opts) {
+export async function withWasm (fn) {
   const before = _queue
   let release
   _queue = new Promise(done => { release = done })
@@ -345,7 +366,16 @@ async function runWasm (script, opts) {
   try {
     await before
     const sim = await getWasm()
-    if (!sim) return { error: _wasmErr?.message || '未找到 bin/main.wasm' }
+    if (!sim) throw new Error(wasmIssue() || 'WASM 初始化失败')
+    return await fn(sim)
+  } finally {
+    _pending--
+    release()
+  }
+}
+
+async function runWasm (script, opts) {
+  return withWasm(async sim => {
     const requested = opts.iterations ?? /\biteration\s*=\s*(\d+)/.exec(script)?.[1]
     const iterations = Math.max(1, Math.min(2000, Math.trunc(Number(requested) || 1)))
     // run() 只给单次伤害摘要，不包含 statistics；必须取聚合器 flush 的结果。
@@ -362,12 +392,7 @@ async function runWasm (script, opts) {
       } catch { /* 取样失败不丢弃统计结果 */ }
     }
     return out
-  } catch (err) {
-    return { error: err.message }
-  } finally {
-    _pending--
-    release()
-  }
+  }).catch(err => ({ error: err.message }))
 }
 
 /* ============================== 统一入口 ============================== */
@@ -392,7 +417,8 @@ export async function runEngine (script, opts = {}) {
     } else errors.push('exe: ' + nativeHint())
   }
   if (prefer !== 'exe') {
-    const r = await runWasm(script, opts)
+    // 若原生校准过面板，WASM 必须使用本后端的增量或真实圣遗物，而不是复用原生校准。
+    const r = await runWasm(opts.wasmScript || script, opts)
     if (!r.error) return { ...r, backend: 'wasm', errors }
     errors.push('wasm: ' + r.error)
   }
@@ -428,37 +454,13 @@ const EXE_VERSION_MISSING = {
   'v2.52.1': new Set(['kachina', 'nefer', 'lohen', 'vesna', 'anastasya', 'danica', 'mitya', 'valeriy']),
   'v2.52.1+patched': new Set([]),
 }
-let _exeVersion = undefined   // undefined=未检测，null=未知，string=版本
-let _exeStamp = ''
-let _exeVersionAt = 0
-const EXE_VERSION_TTL = 600_000
-
-/** 检测 exe 版本（`-version` 输出 git hash → tag），带缓存 */
-function detectExeVersion (exePath) {
-  const now = Date.now()
-  const stamp = exePath + ':' + fs.statSync(exePath).mtimeMs
-  if (_exeVersion !== undefined && _exeStamp === stamp && now - _exeVersionAt < EXE_VERSION_TTL) return _exeVersion
-  if (stamp !== _exeStamp) _exeUnsupported = null
-  _exeStamp = stamp
-  try {
-    const r = spawnSync(exePath, ['-version'], { timeout: 5000, windowsHide: true })
-    const hash = String(r.stdout || '').trim().split(/\s+/)[0]
-    _exeVersion = EXE_TAG_HASHES[hash] || null
-    _exeVersionAt = now
-  } catch (_) {
-    _exeVersion = null
-    _exeVersionAt = now
-  }
-  return _exeVersion
-}
-
 export async function canRun (gcsimName, opts = {}) {
   const name = String(gcsimName || '').toLowerCase()
   if (!name) return false
   const prefer = opts.prefer || preferred
   const exe = prefer !== 'wasm' && findExe()
   if (exe) {
-    const ver = detectExeVersion(exe)
+    const ver = fileChecks.get(exe)?.version
     if (!_exeUnsupported?.has(name) && !EXE_VERSION_MISSING[ver]?.has(name)) return true
   }
   // 清单是角色映射，不代表本机已安装 WASM；强制原生时也不能借用该清单。

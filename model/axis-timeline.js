@@ -21,11 +21,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { simulate } from './timeline.js'
-import { particleBase, requiredRecharge, checkRecharge } from './energy-calc.js'
+import { particleBase, checkRecharge } from './energy-calc.js'
+import { resolveMoveData } from './rotation.js'
+import { ELEM_ZH } from './element.js'
+import { getChar } from './calc72.js'
+import { listSkills, collectBuffs, applyAll } from './dmg-independent.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
-
-const log = () => globalThis.logger
 
 /* ============================== 动作时长表 ============================== */
 
@@ -80,48 +82,93 @@ export function timingOf (charName, act) {
   const animF = entry.animation
   const hitF = entry.hitmark ?? entry.cancelFastest
   const dur = animF > 0 ? animF / 60 : fb.duration
-  let hitAt = hitF > 0 ? hitF / 60 : fb.hitAt
-  // 命中帧不应晚于动画结束
-  if (hitAt > dur) hitAt = Math.max(0.05, dur * 0.6)
+  // 延迟伤害可在动作结束后才命中（例如茜特菈莉 Q）；只有缺少真实帧数据时才估时。
+  const hitAt = entry.hitmark > 0 ? entry.hitmark / 60
+    : hitF > 0 && hitF / 60 <= dur ? hitF / 60 : Math.min(fb.hitAt, dur * 0.6)
   return { duration: +dur.toFixed(3), hitAt: +hitAt.toFixed(3), source: 'frames' }
 }
 
-/** 解析「手法字符串」→ 动作列表 */
-export function parseRotation (text, members = [], opts = {}) {
-  const ACT_RE = /^(普攻|重击|下落|E|Q)(\d*)$/i
+/** 指令和字符串手法共用：按实际招式查附着量，按冷却标签及组别共享 ICD。 */
+export function actionHit (member, act, tm = timingOf(member.name, act)) {
+  const value = member.multOf?.(act) ?? 0
+  const d = typeof value === 'number' ? { mult: value } : value
+  const move = resolveMoveData(member.name, ({ E: 'Skill', Q: 'Burst' })[act] || act)
+  const group = move?.group || move?.icdRaw
+  const tag = move?.icdTag || move?.tag || act
+  const weaponHit = act === '普攻' || act === '重击'
+  return {
+    at: tm.hitAt, label: act,
+    mult: d.mult ?? 0, scaling: d.scaling || 'atk', terms: d.terms,
+    elem: ELEM_ZH[move?.elem] || member.element,
+    u: move?.U ?? 0,
+    icdGroup: group ? tag + '|' + group : null,
+    icdRule: group ? { reset: move.reset, seq: move.seq } : null,
+    blunt: !!move?.blunt || act === '下落' || (weaponHit && member.weaponType === 'claymore'),
+    ...d,
+  }
+}
+
+/** 这里只展开倍率表明确标出的同招多段，不把另一形态、协同攻击或命座追加伤害算进来。 */
+function segmentsFor (skills, act) {
+  const [slot, match] = {
+    普攻: ['a', /^(?:普通攻击)?一段伤害|^普通攻击伤害/],
+    重击: ['a', /^重击.*伤害|^满蓄力瞄准射击/],
+    下落: ['a', /^低空坠地冲击伤害|^下落攻击伤害/],
+    E: ['e', /伤害/], Q: ['q', /伤害/],
+  }[act]
+  const list = skills.filter(s => s.slot === slot && !s.reaction && match.test(s.name) && !/命|天赋|^开E|低血量/.test(s.name))
+  const first = list[0]
+  if (!first) return []
+  const stem = first.name.replace(/[(（]1[)）]$/, '')
+  const group = stem === first.name ? [first] : list.filter(s => s.name.replace(/[(（]\d+[)）]$/, '') === stem)
+  return group.flatMap(({ name, mult, terms, scaling }) => {
+    const count = Number(/[*×xX](\d+)$/.exec(name)?.[1]) || 1
+    return Array.from({ length: count }, () => ({ mult, terms, scaling }))
+  })
+}
+
+export function buildRotation (tokens, members) {
   const out = []
   let t = 0
-  for (const seg of String(text || '').split(/[,，+]/).map(s => s.trim()).filter(Boolean)) {
-    // 支持 "胡桃 E" 或 "胡桃E"
-    const m = /^(\S+?)\s*(普攻|重击|下落|E|Q)(\d*)$/i.exec(seg)
-    if (!m) continue
-    const [, owner, actRaw, timesStr] = m
-    const act = actRaw.toUpperCase() === 'E' ? 'E' : actRaw.toUpperCase() === 'Q' ? 'Q' : actRaw
-    const times = timesStr ? Math.max(1, parseInt(timesStr, 10)) : 1
-    const member = members.find(x => x.name === owner)
+  let infusionUntil = 0
+  for (const token of tokens) {
+    const member = token.owner ? members.find(m => m.name === token.owner) : members[out.length % members.length]
     if (!member) continue
-    // 真实帧数据优先（data/gcsim-frames.json），缺失才用兜底经验值
+    const owner = member.name
+    const act = token.act.toUpperCase()
     const tm = timingOf(owner, act)
-
+    const times = Math.min(1000, Math.max(1, Number(token.num) || 1))
+    if (owner !== '胡桃') infusionUntil = 0
     for (let i = 0; i < times; i++) {
-      out.push({
-        owner,
-        at: +t.toFixed(3),
-        name: `${act}${times > 1 ? i + 1 : ''}`,
-        duration: tm.duration,
-        isBurst: act === 'Q',
-        hits: [{
-          at: tm.hitAt,
-          label: `${act}`,
-          mult: member.multOf?.(act) ?? 0,
-          elem: member.element,
-          u: act === 'Q' ? 2 : 1,
-        }],
+      if (member.infusion && act === 'E') infusionUntil = t + member.infusion.seconds
+      const active = member.infusion && t + tm.hitAt < infusionUntil
+      const base = actionHit(member, act, tm)
+      const segments = member.segments?.[act] ?? [{}]
+      const hits = segments.map(part => {
+        const hit = { ...base, ...part }
+        if (active) hit.atkFlat = member.infusion.atk
+        if (member.physical?.includes(act) && !active) {
+          hit.elem = '物理'
+          hit.u = 0
+          hit.dmgBonus = (hit.dmgBonus || 0) + member.physicalCorrection
+        }
+        return hit
       })
+      out.push({ owner, at: +t.toFixed(3), name: act + (times > 1 ? i + 1 : ''), act,
+        duration: tm.duration, isBurst: act === 'Q', hits })
       t += tm.duration
     }
   }
   return out
+}
+
+export function parseRotation (text, members = []) {
+  const tokens = []
+  for (const seg of String(text || '').split(/[,，+]/)) {
+    const m = /^(\S+?)\s*(普攻|重击|下落|E|Q)(\d*)$/i.exec(seg.trim())
+    if (m) tokens.push({ owner: m[1], act: m[2], num: m[3] })
+  }
+  return buildRotation(tokens, members)
 }
 
 /* ============================== 主入口 ============================== */
@@ -137,19 +184,31 @@ export function parseRotation (text, members = [], opts = {}) {
  *   @param {number} [p.enemyLv]
  *   @param {number} [p.enemyRes]
  *   @param {string} [p.critMode]
- *   @param {Object} [p.energy]   {burstCost: {角色名: 能量}, particles: {角色名: {same,diff,none}}}
+ *   @param {Object} [p.energy]   {burstCost: {角色名: 能量}, particles: {角色名: {same,diff,none}}, burstsPerLoop: {角色名: 次数}}
  * @returns {Promise<Object>}
  */
 export async function runTimeline (p = {}) {
   const members = p.members || []
   const rotation = p.rotation || []
+  const notes = new Set()
+  for (const a of rotation) {
+    if (p.duration > 0 && a.at >= p.duration) continue
+    if (a.hits?.length > 1) notes.add('缺分段帧时按同一命中时间逐段判定附着。')
+    if (a.hits?.length === 0 && !(a.owner === '胡桃' && a.act === 'E')) notes.add(a.owner + a.act + ' 未计施放直伤。')
+    if (a.owner === '桑多涅' && a.act === '重击') notes.add('木偶重击按单次扫射；完整射线、星烁直伤与后台伤害请用 #队伍伤害。')
+  }
 
   // 轴长：默认到最后一个动作结束
   let duration = p.duration
   if (!duration) {
     let last = 0
-    for (const a of rotation) last = Math.max(last, (a.at || 0) + (a.duration || 0))
-    duration = Math.max(1, Math.ceil(last))
+    let lastHit = 0
+    for (const a of rotation) {
+      last = Math.max(last, (a.at || 0) + (a.duration || 0))
+      for (const h of a.hits || []) lastHit = Math.max(lastHit, (a.at || 0) + (h.at || 0))
+    }
+    // 时域为 [0, duration)，自动时长应包含延迟命中；用户指定轴长时不扩展。
+    duration = Math.max(1, Math.ceil(last), (Math.round(lastHit * 1000) + 1) / 1000)
   }
 
   const r = await simulate({
@@ -168,7 +227,8 @@ export async function runTimeline (p = {}) {
   if (p.energy?.burstCost) {
     for (const m of members) {
       const cost = p.energy.burstCost[m.name]
-      if (!cost) continue
+      const burstsPerLoop = p.energy.burstsPerLoop?.[m.name] ?? 1
+      if (!cost || burstsPerLoop <= 0) continue
       const parts = p.energy.particles?.[m.name] || {}
       const pb = particleBase(parts, {
         receiverElem: elemKey(m.element),
@@ -180,7 +240,8 @@ export async function runTimeline (p = {}) {
         burstCost: cost,
         particleBase: +pb.base.toFixed(2),
         currentRecharge: cur,
-        ...checkRecharge({ currentRecharge: cur, burstCost: cost, particleBase: pb.base }),
+        burstsPerLoop,
+        ...checkRecharge({ currentRecharge: cur, burstCost: cost, particleBase: pb.base, burstsPerLoop }),
       }
     }
   }
@@ -203,7 +264,7 @@ export async function runTimeline (p = {}) {
     energy,
     warnings: [
       ...(r.errors?.length ? [`${r.errors.length} 个事件执行失败`] : []),
-      ...(p.warnings || []),
+      ...notes, ...(p.warnings || []),
     ],
     engine: 'timeline',
   }
@@ -224,19 +285,55 @@ function elemKey (zh) {
  */
 export async function membersFromPanels (panels = [], opts = {}) {
   const out = []
-  for (const p of panels) {
-    if (!p || p.error) continue
-    const applied = opts.attrOverride?.[p.name] || p.attr
+  const team = panels.filter(p => p && !p.error)
+  const teamElems = team.map(p => ELEM_ZH[p.av?.elem] || '')
+  for (const p of team) {
+    const level = key => opts.talentLv?.[key] ?? p.av?.talent?.[key]?.level ?? p.av?.originalTalent?.[key] ?? 9
+    const cons = p.av?.cons ?? 0
+    const skills = await listSkills(p.name, { a: level('a'), e: level('e'), q: level('q') }, cons)
+    const segments = {}
+    const extraHits = {}
+    const cond = { skillActive: p.name === '胡桃', pyroRelated: ['pyro', 'hydro', 'cryo'].includes(p.av?.elem) }
+    const { buffs } = await collectBuffs(p, { teamElems, talentLv: opts.talentLv, cond })
+    const convert = buffs.find(b => b.key === 'atkFromHp' && b.source === 'passive')
+    const { attr, extra } = applyAll(p, buffs.filter(b => b !== convert), { cond, trustPanel: !!p.av })
+    const applied = opts.attrOverride?.[p.name] || attr
+    const infusion = convert && {
+      seconds: parseFloat(getChar(p.name)?.talents.元素战技.持续时间?.[level('e')]) || 9,
+      atk: Math.min(applied.hp * convert.value, convert.cap),
+    }
+    for (const act of ['普攻', '重击', '下落', 'E', 'Q']) {
+      const override = opts.multMap?.[p.name]?.[act]
+      const parts = override == null ? segmentsFor(skills, act) : [typeof override === 'number' ? { mult: override } : override]
+      segments[act] = parts
+      extraHits[act] = {
+        ...parts[0],
+        dmgBonus: (act === 'Q' ? extra.burstBonus : 0) + (act === 'Q' || act === 'E' ? extra.skillBurstBonus : 0),
+        ignoreDef: extra.ignoreDef + (act === 'Q' ? extra.burstIgnoreDef : 0),
+        ampBonus: extra.ampBonus, defReduction: extra.defReduction, resReduction: extra.resReduction,
+      }
+    }
+    // 开 E 不引爆血梅香，行秋的剑雨需普攻触发。只有动作明确包含的段数才计伤。
+    if (p.name === '胡桃' && !opts.multMap?.[p.name]?.E) segments.E = []
+    if (['纳西妲', '行秋'].includes(p.name) && !opts.multMap?.[p.name]?.Q) segments.Q = []
+    if (p.name === '奥黛塔' && !opts.multMap?.[p.name]?.Q) {
+      const end = skills.find(s => s.slot === 'q' && s.name === '爆发斩击最终段伤害')
+      if (end) segments.Q.push({ mult: end.mult, terms: end.terms, scaling: end.scaling })
+    }
+    const weaponType = p.weapon?.type
+    const physical = weaponType === 'bow' ? ['普攻', '下落']
+      : ['sword', 'polearm', 'claymore'].includes(weaponType) && p.name !== '桑多涅' ? ['普攻', '重击', '下落'] : []
     out.push({
-      name: p.name,
-      attr: applied,
-      element: p.av ? ({ pyro: '火', hydro: '水', anemo: '风', electro: '雷', dendro: '草', cryo: '冰', geo: '岩' })[p.av.elem] || '' : '',
-      white: p.white,
-      cons: p.av?.cons || 0,
-      multOf: (act) => opts.multMap?.[p.name]?.[act] ?? 0,
+      name: p.name, attr: applied, element: ELEM_ZH[p.av?.elem] || '',
+      level: p.av?.level || 90, weaponType, white: p.white, cons, infusion, segments, physical,
+      physicalCorrection: ((p.av?.attr?.phy || 0) - (applied.dmg || 0)) / 100,
+      cryoCrit: buffs.find(b => b.source === 'resonance' && b.cond === 'enemyCryoOrFrozen')?.value || 0,
+      conductCrit: buffs.find(b => b.key === 'cpct' && b.cond === 'enemySuperconduct')?.value || 0,
+      superconductBonus: extra.superconductBonus, directConductBonus: extra.directConductBonus,
+      multOf: act => extraHits[act] ?? 0,
     })
   }
   return out
 }
 
-export default { runTimeline, parseRotation, membersFromPanels, DEFAULT_TIMING }
+export default { runTimeline, parseRotation, actionHit, membersFromPanels, DEFAULT_TIMING }

@@ -1,13 +1,13 @@
 import { toGcsimChar } from './config.js'
 import { CHAR_TEMPLATES } from './rotation-templates.js'
+import { enablesConduct } from './stellar-conduct.js'
 
 export const starPool = '迪奥娜 七七 北斗 莱欧斯利 赛诺 八重神子 梦见月瑞希 奥黛塔 安娜丝塔夏 阿罗夏 达妮卡 薇斯纳 沃雅妮莎 瓦列里 米提亚 桑多涅 尼可 珐露珊 砂糖'.split(' ')
 export const carries = '梦见月瑞希 米提亚 桑多涅 安娜丝塔夏 达妮卡 薇斯纳 莱欧斯利 赛诺'.split(' ')
-const conduct = ['奥黛塔','安娜丝塔夏','米提亚','达妮卡','桑多涅']
 const swirl = ['奥黛塔','安娜丝塔夏','薇斯纳','桑多涅']
 export function channels (team) {
   const has = e => team.some(m => m.elem === e)
-  return { field: has('cryo') && has('electro') && team.some(m => conduct.includes(m.name)),
+  return { field: has('cryo') && has('electro') && team.some(m => enablesConduct(m.name)),
     swirl: has('cryo') && has('anemo') && team.some(m => swirl.includes(m.name)) }
 }
 export function needsField (name) { return ['莱欧斯利','赛诺'].includes(name) }

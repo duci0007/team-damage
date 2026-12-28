@@ -27,7 +27,9 @@
  *   sim.run()  →  { total, dps, hits[], timeline[], auras[] }
  */
 
-import { AuraState, IcdCounter, lookupIcd, attachDurability, resolveReaction } from './element.js'
+import { AuraState, IcdCounter, FROZEN_KEY, attachDurability, resolveReaction } from './element.js'
+import { calcHit, hitOptions, damageReactionKey, REACTIONS } from './dmg-core.js'
+import { enablesConduct, PolestarField, stellarStacksToFieldBonus } from './stellar-conduct.js'
 
 /** 中文元素 → element.js 内部键 */
 const ELEM_KEY = {
@@ -80,8 +82,9 @@ class EventQueue {
  * 属性用「基础快照 + 动态修正」表示：基础来自面板，动态来自当前生效的增益。
  */
 class CharRuntime {
-  constructor ({ name, attr = {}, baseSpeed = 0, element = '', cons = 0 }) {
+  constructor ({ name, attr = {}, level = 90, element = '', cons = 0 }) {
     this.name = name
+    this.level = Number(level) || 90
     this.baseAttr = { ...attr }
     this.element = element
     this.cons = cons
@@ -112,8 +115,11 @@ class CharRuntime {
         case 'mastery': a.mastery = (a.mastery || 0) + v; break
         case 'hpPct': a.hp = (a.hp || 0) + (b.whiteHp || 0) * v; break
         case 'defPct': a.def = (a.def || 0) + (b.whiteDef || 0) * v; break
-        case 'resReduction': a.resReduction = (a.resReduction || 0) + v; break
-        case 'ignoreDef': a.ignoreDef = (a.ignoreDef || 0) + v; break
+        case 'resReduction': case 'ignoreDef': case 'defReduction': case 'ampBonus':
+        case 'dmgBonus': case 'multBonus': case 'flatDmg': case 'flatReactionBonus':
+        case 'reactionBonus': case 'elevated': case 'fypct': case 'astralBonus':
+          a[b.key] = (a[b.key] || 0) + v; break
+        case 'stellarBonus': a.astralBonus = (a.astralBonus ?? a.stellarBonus ?? 0) + v; break
         default: break
       }
     }
@@ -151,9 +157,15 @@ export class TimelineSim {
     for (const c of opts.chars || []) {
       const rt = new CharRuntime(c)
       rt.white = c.white || {}
+      rt.cryoCrit = c.cryoCrit || 0
+      rt.conductCrit = c.conductCrit || 0
+      rt.superconductBonus = c.superconductBonus || 0
+      rt.directConductBonus = c.directConductBonus || 0
       this.chars.set(c.name, rt)
     }
 
+    this.field = [...this.chars.keys()].some(enablesConduct) ? new PolestarField() : null
+    this.superconductUntil = 0
     this.auras = new AuraState()
     this.icd = new IcdCounter()
 
@@ -191,7 +203,8 @@ export class TimelineSim {
       // 排入每一击
       for (const h of hits) {
         const hitMs = this.now + Math.round((h.at || 0) * MS_PER_SEC)
-        this.queue.push(Math.min(hitMs, this.duration - 1), PHASE.hit, `hit:${owner}:${h.label}`, () => {
+        if (hitMs >= this.duration) continue
+        this.queue.push(hitMs, PHASE.hit, `hit:${owner}:${h.label}`, () => {
           const r = this.resolveHit(owner, h, rec)
           if (r) rec.hits.push(r)
         })
@@ -253,84 +266,85 @@ export class TimelineSim {
     this.auras.tick(Math.max(0, nowSec - (this._lastAuraSec ?? 0)))
     this._lastAuraSec = nowSec
 
-    // ── 附着与反应 ──
+    // 只在命中时结算一次附着。预先声明的剧变事件自身不再施加元素。
+    const key = ELEM_KEY[elem] || elem
+    const fieldStacks = this.field?.beforeHit(this.now) ?? null
+    const benefits = key === 'cryo' || key === 'electro'
+    if (fieldStacks != null) {
+      if (benefits) attr.dmg = (attr.dmg || 0) + stellarStacksToFieldBonus(fieldStacks) * 100
+      attr.stellarStacks = fieldStacks
+    }
+    // 命中前的减抗状态决定幻灭四件套暴击率；同类减抗只刷新，不叠加。
+    const conductive = fieldStacks != null || this.now < this.superconductUntil
+    if (conductive) {
+      if (key === 'physical') attr.resReduction = (attr.resReduction || 0) + 0.4
+      if (rt.conductCrit) attr.cpct = Math.min(100, (attr.cpct || 0) + rt.conductCrit * 100)
+    }
+    const explicitTransform = REACTIONS[damageReactionKey(hit.reaction)]?.kind === 'transform'
+    const auraDescBefore = this.auras.describe()
+    const enemyCryoOrFrozen = this.assumeCryo || this.auras.has('cryo') || this.auras.has(FROZEN_KEY)
+    // 双冰看消耗前的附着；胡桃 E 的生命转攻击随附魔到期或换人失效。
+    if (enemyCryoOrFrozen && rt.cryoCrit) attr.cpct = Math.min(100, (attr.cpct || 0) + rt.cryoCrit * 100)
+    if (hit.atkFlat) attr.atk = (attr.atk || 0) + hit.atkFlat
     let reaction = hit.reaction || null
     let icdPass = true
-    let auraDescBefore = ''
-
-    if (elem && u > 0 && elem !== '物理') {
-      const icdKey = `${owner}|${hit.icdGroup || 'default'}`
-      const rule = hit.icdRule || null
-      if (rule) {
-        const mult = this.icd.willAttach(icdKey, rule, nowSec)
-        icdPass = mult > 0
-      }
-      auraDescBefore = this.auras.describe?.() || ''
-
-      // 反应判定（用当前附着；未过 ICD 则不反应）
+    let appliedU = 0
+    if (!explicitTransform && ((key && key !== 'physical' && u > 0) || hit.blunt)) {
+      const icdKey = owner + '|' + (hit.icdGroup || hit.label || 'default')
+      const factor = hit.icdRule ? this.icd.willAttach(icdKey, hit.icdRule, nowSec) : 1
+      icdPass = factor > 0
+      appliedU = key === 'physical' ? 0 : u * factor
       if (this._resolveReactionFn) {
         const rr = this._resolveReactionFn({
-          elem: ELEM_KEY[elem] || elem,
-          u,
-          icdPass,
-          aura: this.auras,
-          blunt: !!hit.blunt,
+          elem: key, u: appliedU, icdPass, aura: this.auras, blunt: !!hit.blunt,
         })
         if (rr?.reaction) reaction = rr.reaction
-        // 附着结算：过 ICD 才挂上新元素
-        if (icdPass) {
-          const d = attachDurability(u)
-          this.auras.attach(ELEM_KEY[elem] || elem, d.amount, d.decayPerSec)
-        }
-      } else if (icdPass) {
-        // 无反应引擎时只挂附着
-        try {
-          const d = attachDurability(u)
-          this.auras.attach(ELEM_KEY[elem] || elem, d.amount, d.decayPerSec)
-        } catch { /* 忽略 */ }
+      } else if (icdPass && appliedU > 0) {
+        const d = attachDurability(appliedU)
+        this.auras.attach(key, d.amount, d.decayPerSec)
       }
     }
 
-    // ── 条件判定（双冰需敌人冰附着/冻结；超导需反应触发）──
-    const enemyCryo = this.assumeCryo || this.auras.has?.('cryo') || reaction === 'superconduct' || reaction === 'stellarConduct'
+    if (benefits && appliedU > 0) this.field?.record(this.now, owner)
+    // 冰雷触发建域只保留触发招式的直伤，不再附送普通超导或虚构的满层星超导伤害。
+    const openedField = !!this.field && reaction === 'superconduct' && !explicitTransform
+    if (openedField) {
+      this.field.trigger(this.now)
+      reaction = 'stellarConduct'
+    } else if (reaction === 'superconduct') {
+      this.superconductUntil = this.now + 12000
+    }
     const cond = {
-      enemyCryoOrFrozen: enemyCryo,
-      enemySuperconduct: reaction === 'superconduct' || reaction === 'stellarConduct' || this.auras.has?.('cryo'),
-      lowHpEnemy: false, // 时序模拟默认木桩满血
+      enemyCryoOrFrozen,
+      enemySuperconduct: conductive || openedField || reaction === 'superconduct',
+      lowHpEnemy: false,
     }
 
-    // ── 伤害 ──
-    let dmg = null
-    try {
-      dmg = this._calcHit({
-        mult: hit.mult || 0,
-        attr,
-        elem,
-        reaction,
-        scaling: hit.scaling || 'atk',
-        charLv: 90,
-        enemyLv: this.enemyLv,
-        enemyRes: this.enemyRes,
-        resReduction: attr.resReduction || 0,
-        ignoreDef: attr.ignoreDef || 0,
-        critMode: this.critMode,
-        elevated: hit.elevated || 0,
-        stellarStacks: hit.stellarStacks ?? null,
-        dmgBonus: (hit.dmgBonus || 0),
-      })
-    } catch { /* dmg-core 未注入时只做时序 */ }
+    // 附着触发的剧变为技能直伤外的独立伤害，不吃本击的额外固定伤害、倍率或双暴。
+    // 显式反应事件 / 星月直伤和增幅、激化直接算一次，避免重复。
+    const damageKey = openedField ? null : damageReactionKey(reaction)
+    const opts = hitOptions({ ...hit, elem, reaction: damageKey }, {
+      ...attr, attr, charLv: rt.level, enemyLv: this.enemyLv, enemyRes: this.enemyRes,
+      critMode: this.critMode,
+    })
+    if (damageKey === 'superconduct') opts.reactionBonus += rt.superconductBonus
+    if (damageKey === 'stellarConduct' && opts.astralDirect) opts.reactionBonus += rt.directConductBonus
+    const proc = !explicitTransform && REACTIONS[damageKey]?.kind === 'transform'
+    const dmg = this._calcHit(proc ? { ...opts, reaction: null } : opts)
+    const extra = proc ? this._calcHit({ ...opts, flatDmg: 0, mult: 0, terms: undefined }) : null
 
     const rec = {
       t: nowSec,
       owner,
       label: hit.label || '',
       elem,
-      mult: hit.mult || 0,
+      mult: hit.mult || 0, terms: hit.terms,
       reaction,
-      icdPass,
+      icdPass, appliedU, fieldStacks,
       aura: auraDescBefore,
-      avg: dmg?.avg || 0,
-      crit: dmg?.crit || 0,
+      avg: (dmg?.avg || 0) + (extra?.avg || 0),
+      crit: (dmg?.crit || 0) + (extra?.crit || 0),
+      reactionAvg: extra?.avg ?? (damageKey ? dmg?.avg || 0 : 0),
       attr: { atk: Math.round(attr.atk), cpct: +((attr.cpct || 0).toFixed(1)), cdmg: +((attr.cdmg || 0).toFixed(1)) },
       action: actionRec?.name || '',
     }
@@ -341,7 +355,7 @@ export class TimelineSim {
     return rec
   }
 
-  /** 注入 dmg-core（避免 ESM 循环依赖） */
+  /** 允许注入其他单次伤害计算器 */
   useDamageCalc (fn) {
     this._calcHit = fn
     return this
@@ -362,7 +376,7 @@ export class TimelineSim {
     }
     while (this.queue.length) {
       const ev = this.queue.peek()
-      if (!ev || ev.time > this.duration) break
+      if (!ev || ev.time >= this.duration) break
       this.queue.shift()
       this.now = ev.time
       try { ev.fn() } catch (err) {
@@ -385,8 +399,10 @@ export class TimelineSim {
     const byElem = {}
     for (const h of this.hits) {
       byOwner[h.owner] = (byOwner[h.owner] || 0) + h.avg
-      const rk = h.reaction || 'none'
-      byReaction[rk] = (byReaction[rk] || 0) + h.avg
+      if (h.reaction) byReaction[h.reaction] = (byReaction[h.reaction] || 0) + h.reactionAvg
+      if (!h.reaction || h.avg !== h.reactionAvg) {
+        byReaction.none = (byReaction.none || 0) + (h.avg - h.reactionAvg)
+      }
       const ek = h.elem || 'phys'
       byElem[ek] = (byElem[ek] || 0) + h.avg
     }
@@ -422,10 +438,7 @@ export class TimelineSim {
  */
 export async function simulate (opts = {}) {
   const sim = new TimelineSim(opts)
-  const { calcHit } = await import('./dmg-core.js')
-  sim.useDamageCalc(calcHit)
-  const { resolveReaction: rr } = await import('./element.js')
-  sim.useReaction(rr)
+  sim.useDamageCalc(calcHit).useReaction(resolveReaction)
 
   for (const b of opts.buffs || []) sim.addBuff(b)
   for (const a of opts.rotation || []) sim.addAction(a)

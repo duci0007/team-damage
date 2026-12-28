@@ -21,7 +21,8 @@
  */
 
 import fs from 'node:fs'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { spawn, spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import { Readable, Transform } from 'node:stream'
@@ -70,13 +71,27 @@ export function nativeIssue (file) {
     const head = Buffer.alloc(64)
     if (fs.readSync(fd, head, 0, head.length, 0) !== head.length) return '文件头不完整'
     if (process.platform === 'win32') {
-      const pe = Buffer.alloc(6)
+      const pe = Buffer.alloc(24)
       if (head.toString('ascii', 0, 2) !== 'MZ' || fs.readSync(fd, pe, 0, pe.length, head.readUInt32LE(60)) !== pe.length || pe.readUInt32LE(0) !== 0x4550) return '不是有效的 Windows 可执行文件'
-      if (process.arch === 'x64' && pe.readUInt16LE(4) === 0xaa64) return 'ARM64 文件与 x64 系统不匹配'
+      const machine = { x64: 0x8664, arm64: 0xaa64 }[process.arch]
+      if (machine && pe.readUInt16LE(4) !== machine) return 'Windows 文件与 ' + process.arch + ' 架构不匹配'
+      // 被截断的 PE 仍可能保留 MZ/PE 头，逐段检查原始数据所在区间。
+      const count = pe.readUInt16LE(6)
+      const table = head.readUInt32LE(60) + pe.length + pe.readUInt16LE(20)
+      if (!count || count > 96 || table + count * 40 > stat.size) return 'PE 节表不完整'
+      const sections = Buffer.alloc(count * 40)
+      if (fs.readSync(fd, sections, 0, sections.length, table) !== sections.length) return 'PE 节表读取失败'
+      for (let off = 0; off < sections.length; off += 40) {
+        if (sections.readUInt32LE(off + 20) + sections.readUInt32LE(off + 16) > stat.size) return 'Windows 文件截断'
+      }
     } else if (process.platform === 'darwin') {
       if (![0xcffaedfe, 0xcafebabe, 0xcafebabf].includes(head.readUInt32BE(0))) return '不是有效的 macOS 二进制文件'
     } else if (process.platform === 'linux' || process.platform === 'android') {
       if (head.readUInt32BE(0) !== 0x7f454c46) return '不是有效的 Linux ELF 文件'
+      if (head[4] === 2 && head[5] === 1) {
+        const end = head.readBigUInt64LE(40) + BigInt(head.readUInt16LE(58) * head.readUInt16LE(60))
+        if (end > BigInt(stat.size)) return 'Linux 文件截断'
+      }
       const machine = { x64: 62, arm64: 183 }[process.arch]
       if (machine && head.readUInt16LE(18) !== machine) return 'ELF 文件与 ' + process.arch + ' 架构不匹配'
     }
@@ -124,20 +139,24 @@ export function candidateUrls (customUrl = '') {
  * @returns {Promise<{ok:boolean, size?:number, reason?:string}>}
  */
 async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null } = {}) {
-  const official = assetName() && url.endsWith('/genshinsim/gcsim/releases/download/' + GCSIM_VERSION + '/' + assetName())
+  const official = assetName() && MIRRORS.some(prefix => url === prefix + 'https://github.com/genshinsim/gcsim/releases/download/' + GCSIM_VERSION + '/' + assetName())
   const digest = official ? createHash('sha256') : null
-  const part = path.join(path.dirname(dest), 'gcsim_' + process.pid + '-' + Date.now() + (process.platform === 'win32' ? '.part.exe' : '.part'))
+  const part = path.join(path.dirname(dest), 'gcsim_' + randomUUID() + (process.platform === 'win32' ? '.part.exe' : '.part'))
   let timer = null
   try {
     const ac = new AbortController()
     // 超时覆盖响应体传输；只保护 fetch 首部会让卡住的下载永久挂起。
     timer = setTimeout(() => ac.abort(), timeoutMs)
     const resp = await fetch(url, { signal: ac.signal, redirect: 'follow' })
-    if (!resp.ok) return { ok: false, reason: `HTTP ${resp.status}` }
+    if (!resp.ok || resp.status === 206) {
+      await resp.body?.cancel()
+      return { ok: false, reason: 'HTTP ' + resp.status }
+    }
 
     const total = Number(resp.headers.get('content-length') || 0)
     // content-length 过小说明拿到的是 HTML 错误页而不是二进制
     if (total > 0 && total < 1_000_000) {
+      await resp.body?.cancel()
       return { ok: false, reason: `响应过小（${total} 字节，疑似错误页）` }
     }
 
@@ -158,8 +177,8 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
       },
     })
     await pipeline(Readable.fromWeb(resp.body), meter, fs.createWriteStream(part), { signal: ac.signal })
-    if (received < 1_000_000) {
-      try { fs.unlinkSync(part) } catch { /* 忽略 */ }
+    const encoded = resp.headers.get('content-encoding')
+    if (received < 1_000_000 || (total && (!encoded || encoded === 'identity') && received !== total)) {
       return { ok: false, reason: `下载不完整（仅 ${received} 字节）` }
     }
 
@@ -174,7 +193,6 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
     fs.renameSync(part, dest)
     return { ok: true, size: received }
   } catch (err) {
-    try { fs.unlinkSync(part) } catch { /* 忽略 */ }
     const msg = err.name === 'AbortError' ? `超时（${timeoutMs}ms）` : err.message
     return { ok: false, reason: msg }
   } finally {
@@ -188,6 +206,7 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
  *
  * @param {Object} [opts]
  * @param {string} [opts.customUrl]  用户自定义下载地址
+ * @param {number} [opts.timeoutMs] 单个下载源的超时时间（含正文）
  * @param {boolean} [opts.force]      即使已存在也重新下载
  * @param {Function} [opts.onProgress] (received, total)
  * @returns {Promise<{ok:boolean, path?:string, size?:number, reason?:string, tried?:string[]}>}
@@ -195,12 +214,22 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
 export async function ensureBinary (opts = {}) {
   const dest = path.join(BIN_DIR, localName())
 
-  // 已存在且大小合理 → 直接用
-  try {
-    if (!opts.force && !nativeIssue(dest)) {
-      return { ok: true, path: dest, size: fs.statSync(dest).size, cached: true }
+  // 两种文件名都接受。已存在的程序只做结构与可执行性检查，
+  // 不用官方摘要拒绝本地补丁构建；下载成功前绝不删改旧文件。
+  if (!opts.force) {
+    for (const name of [localName(), assetName()].filter(Boolean)) {
+      const bin = path.join(BIN_DIR, name)
+      if (nativeIssue(bin)) continue
+      try {
+        if (process.platform !== 'win32') {
+          try { fs.accessSync(bin, fs.constants.X_OK) } catch { fs.chmodSync(bin, 0o755) }
+        }
+        const checked = await verifyBinary(bin)
+        if (checked.ok) return { ok: true, path: bin, size: fs.statSync(bin).size, cached: true }
+        log()?.warn?.('[gcsim] 本地程序验证失败：' + checked.reason)
+      } catch (err) { log()?.warn?.('[gcsim] 本地程序不可用：' + err.message) }
     }
-  } catch { /* 忽略 */ }
+  }
 
   const tried = []
   const reasonList = []
@@ -209,7 +238,7 @@ export async function ensureBinary (opts = {}) {
     try { source = new URL(url).host } catch { /* 不在日志中输出私有下载地址 */ }
     tried.push(source)
     log()?.info?.('[gcsim] 下载二进制：' + source)
-    const r = await downloadTo(url, dest, { onProgress: opts.onProgress })
+    const r = await downloadTo(url, dest, { timeoutMs: opts.timeoutMs, onProgress: opts.onProgress })
     if (r.ok) {
       log()?.info?.(`[gcsim] 下载完成 ${(r.size / 1048576).toFixed(1)}MB → ${dest}`)
       return { ok: true, path: dest, size: r.size }
@@ -242,12 +271,22 @@ export function manualHint () {
 
 /* ============================== 验证 ============================== */
 
+/** 发现已有引擎和安装前使用同一个探针，允许能正常打印版本的自编译构建。 */
+export function probeVersion (file) {
+  const r = spawnSync(file, ['-version'], { timeout: 5000, windowsHide: true, encoding: 'utf8' })
+  if (r.error) return { issue: '原生程序无法启动：' + r.error.message }
+  if (r.status !== 0) return { issue: '版本检测失败：' + (r.signal || '退出码 ' + r.status) }
+  const hash = (r.stdout || '').trim().split(/\s+/)[0]
+  return hash ? { hash, issue: '' } : { issue: '未返回原生引擎版本' }
+}
+
 /**
  * 跑一个最小脚本验证二进制真的能执行（架构错/损坏会在这一步暴露）。
  * @returns {Promise<{ok:boolean, version?:string, reason?:string}>}
  */
 export async function verifyBinary (binPath) {
-  const { spawn } = await import('node:child_process')
+  const version = probeVersion(binPath)
+  if (version.issue) return { ok: false, reason: version.issue }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gcsim-verify-'))
   const cfg = path.join(tmp, 'c.txt')
   fs.writeFileSync(cfg, [
@@ -275,7 +314,7 @@ export async function verifyBinary (binPath) {
     })
     if (r.ok) {
       const m = /Average\s+([\d.]+)\s+damage/.exec(r.out || '')
-      return { ok: true, version: GCSIM_VERSION, sampleDamage: m ? Number(m[1]) : null }
+      return { ok: true, version: version.hash, sampleDamage: m ? Number(m[1]) : null }
     }
     return { ok: false, reason: r.reason }
   } finally {

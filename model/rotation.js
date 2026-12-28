@@ -9,6 +9,8 @@
  * 这些是 miao 单体伤害计算覆盖不到、但决定队伍强度的信息。
  */
 
+import { particleBase } from './energy-calc.js'
+import { enablesConduct } from './stellar-conduct.js'
 import { loadMoveData, loadGaugeData, lookupIcd, parseIcdRule, AuraState, IcdCounter, resolveReaction, ELEM_ZH, ZH_ELEM } from './element.js'
 
 /** 转出常用的附着数据接口，方便主插件只 import 一个模块 */
@@ -29,9 +31,9 @@ function toEn (e) {
  */
 const MOVE_KEYWORDS = {
   Normal: [/normal/i, /shootarrow/i, /attack_?0?\d/i, /sword_?normal/i, /^a\d?$/i, /bullet$/i],
-  Charged: [/charged/i, /crimsonplum/i, /aim/i, /sneakarrow/i, /breakthrough/i],
-  Skill: [/elementalart/i, /elementalskill/i, /skill/i, /_art/i, /summon/i],
-  Burst: [/elementalburst/i, /burst/i, /vermillionbite/i],
+  Charged: [/charged/i, /extraattack/i, /crimsonplum/i, /aim/i, /sneakarrow/i, /breakthrough/i],
+  Skill: [/elementalart/i, /elementalskill/i, /^skill(?:_|$)/i, /_art/i, /summon/i],
+  Burst: [/elementalburst/i, /burst/i, /vermil+ionbite/i],
   Plunge: [/fallinganthem/i, /plunge/i, /falling/i],
 }
 
@@ -48,20 +50,28 @@ const MOVE_KEYWORDS = {
 function resolveMoveData (charName, moveKey, override = {}) {
   const key = String(moveKey || 'Normal')
   // 调用方可能传英文键（Normal/Charged/Plunge）或中文动作名（普攻/重击/下落），统一成英文再查
-  const ZH_KEY = { 普攻: 'Normal', 重击: 'Charged', 下落: 'Plunge', 战技: 'Skill', 爆发: 'Burst' }
+  const ZH_KEY = { E: 'Skill', Q: 'Burst', 普攻: 'Normal', 重击: 'Charged', 下落: 'Plunge', 战技: 'Skill', 爆发: 'Burst' }
   const keyEn = ZH_KEY[key] || key
   const isWeaponAttack = /^(Normal|Charged|Plunge)$/i.test(keyEn)
-  // 角色自身元素（lunaris 的 info.element）——武器攻击的元素来源
-  const selfElem = loadMoveData()[charName]?.elem || null
+  // 胡桃 E 施放时只开状态，不是战技「血梅香」的延迟火伤。
+  if (charName === '胡桃' && keyEn === 'Skill') {
+    return { tag: '蝶引来生', source: 'gcsim', elem: toEn(override.elem || 'pyro'), U: override.u ?? 0 }
+  }
+  // 部分招式由技能赋予元素，招式表为空时再用角色元素兜底。
+  const mv = loadMoveData()[charName]
+  const selfElem = mv?.elem || null
+  const attack = matchAttack(mv, keyEn)
+  const blunt = attack?.strike === 'Blunt' || keyEn === 'Plunge'
 
   const fromBili = () => {
     const g = loadGaugeData().moves[charName]
     if (!g?.length) return null
     // 中文动作词 → biligame 条目名
     const zh = { Normal: '普通攻击', Charged: '重击', Plunge: '下落攻击的落地攻击', Skill: '战技', Burst: '爆发' }[keyEn]
-    if (!zh) return null
-    let row = g.find(m => m.move === zh)
-    if (!row) row = g.find(m => m.move.startsWith(zh))
+    const name = zh || keyEn
+    let row = g.find(m => m.move === name) || g.find(m => m.move.startsWith(name))
+    if (!row && keyEn === 'Charged') row = g.find(m => m.move === '瞄准射击')
+    if (!row) row = g.find(m => m.move.includes(name))
     if (!row) return null
     const icd = lookupIcd(row.group)
     return {
@@ -70,7 +80,9 @@ function resolveMoveData (charName, moveKey, override = {}) {
       elem: selfElem,
       U: row.U,
       icdRaw: row.group || null,
-      // ICD 组别：同一组内的招式（如普攻/重击）共享计数序列，tag 只用于展示
+      // 同一角色、冷却标签、冷却组同时相同才共享序列。
+      icdTag: row.tag || row.move,
+      blunt,
       group: row.group || null,
       reset: icd?.r ?? 2.5,
       seq: icd?.seq || [1],
@@ -80,10 +92,8 @@ function resolveMoveData (charName, moveKey, override = {}) {
   }
 
   const fromLunaris = () => {
-    const mv = loadMoveData()[charName]
-    if (!mv) return null
-    const hit = matchAttack(mv, keyEn)
-    if (!hit) return null
+    const hit = attack
+    if (!hit?.elem) return null
     const parsed = parseIcdRule(hit.icd)
     return {
       elem: hit.elem,
@@ -95,6 +105,8 @@ function resolveMoveData (charName, moveKey, override = {}) {
       reset: parsed?.reset ?? 2.5,
       seq: parsed?.seq || [1],
       tag: hit.name,
+      icdTag: hit.icdGroup || hit.name,
+      blunt,
       source: 'lunaris',
     }
   }
@@ -103,7 +115,7 @@ function resolveMoveData (charName, moveKey, override = {}) {
   if (!primary) return null
   return {
     ...primary,
-    elem: override.elem || primary.elem,
+    elem: toEn(override.elem || primary.elem),
     U: override.u ?? primary.U,
   }
 }
@@ -113,19 +125,12 @@ function matchAttack (mv, actionQuery) {
   const q = String(actionQuery || 'Normal')
   const kws = MOVE_KEYWORDS[q] || null
 
-  let pool = all
-  if (kws) {
-    const hit = all.filter(a => kws.some(re => re.test(String(a.name))))
-    // 关键词命中且带元素的优先；没有带元素的就用命中里 U 最大的
-    const withElem = hit.filter(a => a.elem)
-    if (withElem.length) pool = withElem
-    else if (hit.length) pool = hit
-  }
-  if (!pool.length) pool = all
-
-  // 先只保留带元素的（无元素的打不出反应，也没附着量）；都没有才退回全池
-  const withElem = pool.filter(a => a.elem)
-  if (withElem.length) pool = withElem
+  // 未匹配时不能回退到该角色其他动作的最大附着量（例如将迪卢克 E 取成 Q）。
+  const exact = all.filter(a => String(a.name).toLowerCase() === q.toLowerCase())
+  const hits = exact.length ? exact : kws ? all.filter(a => kws.some(re => re.test(String(a.name)))) : []
+  if (!hits.length) return null
+  const typed = hits.filter(a => a.elem)
+  const pool = typed.length ? typed : hits
 
   // 元素量取最大的那条（代表该动作最强的附着形态）
   return pool.reduce((best, a) => {
@@ -135,25 +140,32 @@ function matchAttack (mv, actionQuery) {
   }, null)
 }
 
-/**
- * 从招式名猜该招式属于 E 还是 Q（用于挑对应的产球条目）。
- * lunaris 的 energy 表只给「来源」不给招式名，用关键词匹配。
- */
+// 同一次 E 的互斥分支和产球共用冷却不能直接相加。按 gcsim internal/characters/*/skill.go
+// 中单次命中、未计命座和额外被动时的粒子期望值：[点按, 长按]；未指定动作方式时取点按。
+const SKILL_PARTICLES = {
+  班尼特: [2.25, 3], 枫原万叶: [3, 4], 温迪: [3, 4], 申鹤: [3, 4], 夏洛蒂: [3, 5],
+  雷泽: [3, 4], 优菈: [1.5, 2.5], 丽莎: [0, 5], 北斗: [2], 可莉: [4], 神里绫华: [4.5], 菲米尼: [2],
+}
+
 function pickEnergyEntries (charName, move) {
   const mv = loadMoveData()[charName]
   if (!mv || !mv.energy?.length) return []
-  const m = String(move || '').toLowerCase()
-  const isBurst = /q|burst|爆发|元素爆发/.test(m)
-  const isSkill = /e|skill|战技|元素战技/.test(m)
-  // 来源名里带 Skill/Burst/ElementalBurst 等线索；无线索时全给
-  return mv.energy.filter(e => {
-    const s = String(e.src || '').toLowerCase()
-    if (isBurst && /burst|q_|_q|ultimate/.test(s)) return true
-    if (isSkill && /skill|e_|_e|elementalart/.test(s)) return true
-    if (!isBurst && !isSkill) return true
-    // 无明确线索的来源（Ball / DropBall_Handler）按通用产球处理
-    return /ball|handler|generate|elementball/.test(s) && !/extra/.test(s)
-  })
+  const m = String(move || '').trim()
+  const isBurst = /^(?:q|burst|(?:元素)?爆发)$/i.test(m)
+  const isSkill = /^(?:e|skill|(?:元素)?战技|短e|长e|长按e)$/i.test(m)
+  if (!isBurst && !isSkill) return m ? [] : mv.energy
+  // Ball/DropBall 等未标来源的记录只归 E；不能在 E 和 Q 各记一遍。
+  // 战技内部也会出现 Burst（按住/爆炸），只有明确标注元素爆发的来源才归 Q。
+  let entries = mv.energy.filter(e => /elemental_?burst|(?:^|_)q(?:_|$)|ultimate/i.test(e.src) === isBurst)
+  if (isSkill) {
+    const hold = /^长/.test(m)
+    const counts = SKILL_PARTICLES[charName]
+    if (counts) return [{ src: hold ? '长按战技' : '战技', n: (hold ? counts[1] : null) ?? counts[0], chance: 1 }]
+    const tapRows = entries.filter(e => /(?:^|_)(?:Click|L)(?:_|$)/i.test(e.src))
+    const holdRows = entries.filter(e => /(?:^|_)(?:Hold|H|Burst)(?:_|$)/i.test(e.src))
+    if (tapRows.length && holdRows.length) entries = hold ? holdRows : tapRows
+  }
+  return entries
 }
 
 /**
@@ -207,23 +219,12 @@ export function calcParticles (charName, move, teamElems = []) {
  *
  * 球 → 能量（原神实测 / gcsim 常量）：
  *   前台：同色球 3 / 异色球 1 / 无色球 2
- *   后台：按 60% 结算（同色 1.8 / 异色 0.6 / 无色 1.2）——原实现的 80% 是错的
+ *   后台：按队伍人数结算（四人队为 60%）
  *   元素充能效率直接乘在回能上
  */
-export function estimateRecharge ({ charName, particles, rechargePct = 100, burstCost = 0, onField = true }) {
-  const p = particles || {}
-  const none = Number(p.none) || 0
-  let same = Number(p.same) || 0
-  let diff = Number(p.diff) || 0
-  // 同色球只对「与球同元素」的吃球角色全额：按收球角色自身元素重新分同色/异色
-  if (p.byElem) {
-    const elemTotal = Object.values(p.byElem).reduce((s, v) => s + v, 0)
-    const recvElem = toEn(loadMoveData()[charName]?.elem)
-    same = recvElem ? (p.byElem[recvElem] || 0) : 0
-    diff = elemTotal - same
-  }
-  const factor = onField ? 1 : 0.6
-  const base = (same * 3 + diff * 1 + none * 2) * factor
+export function estimateRecharge ({ charName, elem, particles, rechargePct = 100, burstCost = 0, onField = true, teamSize = 4 }) {
+  const receiverElem = toEn(elem || loadMoveData()[charName]?.elem)
+  const { base } = particleBase(particles || {}, { receiverElem, onField, teamSize })
   const gained = base * (rechargePct / 100)
   const remain = burstCost > 0 ? Math.max(0, burstCost - gained) : 0
   return {
@@ -252,6 +253,7 @@ export function analyzeRotation (rotation = []) {
   let lastT = 0
   let unmatched = 0
 
+  const stellar = rotation.some(st => enablesConduct(st.char))
   const sorted = [...rotation].sort((a, b) => (a.at || 0) - (b.at || 0))
 
   for (const st of sorted) {
@@ -271,30 +273,34 @@ export function analyzeRotation (rotation = []) {
       elem = info.elem
       tag = info.tag
       icdRule = { reset: info.reset, seq: info.seq, independent: !info.icdRaw }
-      // 按 ICD 组别计数：同一组内的普攻/重击共享序列，tag 只用于展示
-      icdKey = `${st.char}|${info.group || info.icdRaw || 'none'}`
+      icdKey = [st.char, info.icdTag || info.tag, info.group || info.icdRaw || 'none'].join('|')
       matched = !!info.elem
     }
     // 未匹配到招式时不给默认 1U（会凭空伪造附着/反应），只认显式 u
     let u = st.u ?? info?.U ?? 0
-    if (!matched) unmatched++
+    if (!matched && !(elem && st.u != null)) unmatched++
 
     let icdPass = true
     let icdFactor = 1
-    if (icdRule) {
+    if (icdRule && u > 0 && elem !== 'physical') {
       // willAttach 返回序列位倍率：0 = 不附着 / 1 = 常规 / 1.5 = 强化附着（如纳西妲连续普攻）
       icdFactor = Number(icd.willAttach(icdKey, icdRule, t)) || 0
       icdPass = icdFactor > 0
     }
-    if (u > 0 && icdFactor > 1) u = u * icdFactor
+    u *= icdFactor
 
     let res = { reaction: null, mult: 1, consumed: 0, leftover: 0, detail: '' }
-    if (elem && u > 0) {
-      res = resolveReaction({ elem, u, icdPass, aura })
+    const blunt = st.blunt ?? info?.blunt ?? false
+    if ((elem && u > 0) || blunt || elem === 'geo') {
+      res = resolveReaction({ elem: elem || 'physical', u, icdPass, aura, blunt })
     } else if (icdPass && elem) {
       res = { reaction: null, mult: 1, consumed: 0, leftover: 0, detail: '元素量为 0（不附着）' }
     }
 
+    if (stellar && res.reaction === 'superconduct') {
+      res.reaction = 'stellarConduct'
+      res.detail = res.detail.replace('超导', '星超导（创建或刷新极星辉域）')
+    }
     steps.push({
       t,
       char: st.char,

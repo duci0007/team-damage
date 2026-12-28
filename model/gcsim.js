@@ -266,12 +266,16 @@ function getDecode () {
   ]
   for (const p of candidates) {
     if (fs.existsSync(p)) {
-      _decode = require_(p).decode
-      return _decode
+      try {
+        const decode = require_(p)?.decode
+        if (typeof decode === 'function') { _decode = decode; return _decode }
+      } catch (_) { /* 继续尝试 */ }
     }
   }
   throw new Error('缺少 @msgpack/msgpack（结果解码需要）。请查看 plugins/team-damage/README.md 的安装说明。')
 }
+
+let wasmCheck
 
 export class Gcsim {
   constructor (sandbox, inst) {
@@ -280,17 +284,34 @@ export class Gcsim {
     this._runs = 0
   }
 
-  /** 是否可用（文件齐备） */
-  static available () {
-    return fs.existsSync(path.join(BIN, 'main.wasm')) &&
-      fs.existsSync(path.join(BIN, 'wasm_exec.js'))
+  /** 不实例化 Go；文件未变时复用格式校验结果。缺解码依赖不缓存，可在安装后重试。 */
+  static installation () {
+    try {
+      const file = path.join(BIN, 'main.wasm')
+      const js = path.join(BIN, 'wasm_exec.js')
+      const wasm = fs.statSync(file, { throwIfNoEntry: false })
+      if (!wasm?.isFile()) return { issue: '缺少 bin/main.wasm' }
+      if (wasm.size < 1_000_000) return { issue: 'bin/main.wasm 文件过小或不完整' }
+      const loader = fs.statSync(js, { throwIfNoEntry: false })
+      if (!loader?.isFile() || !loader.size) return { issue: '缺少或损坏 bin/wasm_exec.js' }
+      const stamp = [wasm.size, wasm.mtimeMs, loader.size, loader.mtimeMs].join(':')
+      if (wasmCheck?.stamp !== stamp) {
+        fs.accessSync(js, fs.constants.R_OK)
+        // validate 同时验证 magic、版本和各段边界，避免把只有正确文件头的截断文件判为可用。
+        const valid = WebAssembly.validate(fs.readFileSync(file))
+        wasmCheck = { stamp, issue: valid ? '' : 'bin/main.wasm 格式错误、文件截断或当前 Node 不支持' }
+      }
+      if (!wasmCheck.issue) getDecode()
+      return wasmCheck
+    } catch (err) { return { issue: err.message } }
   }
+
+  static available () { return !Gcsim.installation().issue }
 
   /** 启动一个实例（约 1.5–2.5 秒；实例可复用，建议常驻） */
   static async create ({ timeoutMs = 90000 } = {}) {
-    if (!Gcsim.available()) {
-      throw new Error('gcsim WASM 未就绪：缺少 bin/main.wasm 或 bin/wasm_exec.js')
-    }
+    const { issue } = Gcsim.installation()
+    if (issue) throw new Error('gcsim WASM 未就绪：' + issue)
     const src = fs.readFileSync(path.join(BIN, 'wasm_exec.js'), 'utf8')
     const sandbox = {
       console,

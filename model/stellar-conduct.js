@@ -16,6 +16,46 @@ export function stellarStacksToFieldBonus (stacks) {
 
 const SSC_MAX_STACKS = 12
 
+// 转换角色清单供排轴、附着分析与本地时序共用。仅靠冰雷队友不能开启辉域。
+const conductEnablers = new Set(['奥黛塔', '安娜丝塔夏', '米提亚', '达妮卡', '桑多涅'])
+export const enablesConduct = name => conductEnablers.has(name)
+
+/** 本地单目标近似：时间单位毫秒。附着发生在反应前，建域一击本身不计入新域。
+ * 域内每人独立 100ms 记录冷却；每 4s 结算上一个窗口，刷新寿命不重置结算时钟。
+ */
+export class PolestarField {
+  expires = 0
+  next = 0
+  stacks = 0
+  stored = 0
+  ready = new Map()
+
+  beforeHit (now) {
+    if (now >= this.expires) return null
+    while (this.next <= now) {
+      this.stacks = this.stored
+      this.stored = 0
+      this.next += 4000
+    }
+    return this.stacks
+  }
+
+  record (now, owner) {
+    if (now >= this.expires || now < (this.ready.get(owner) || 0)) return
+    this.ready.set(owner, now + 100)
+    this.stored = Math.min(SSC_MAX_STACKS, this.stored + 1)
+  }
+
+  trigger (now) {
+    if (now >= this.expires) {
+      this.stacks = this.stored = 0
+      this.next = now + 4000
+      this.ready.clear()
+    }
+    this.expires = now + 6000
+  }
+}
+
 // refreshBuffs 包括建域时的首次结算。仅统计生效快照，不把储存层或固有技能伤害当作开域。
 export function simulatePolestarStacks (logs) {
   const timeline = []

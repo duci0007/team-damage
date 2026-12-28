@@ -15,6 +15,7 @@
  */
 
 import fs from 'node:fs'
+import { DEFAULT_CONFIG } from './defaults.js'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -29,16 +30,7 @@ const log = () => globalThis.logger
 
 /* ============================== 运行配置（由 index.js 注入） ============================== */
 
-let RATE_CFG = {
-  enabled: true,
-  llmUrl: '',
-  llmKey: '',
-  llmModel: 'deepseek-v4.1-flash',
-  llmTimeoutSec: 240,
-  tavilyKeys: [],
-  tavilyDepth: 'advanced',
-  cooldown: 30,
-}
+let RATE_CFG = structuredClone(DEFAULT_CONFIG.rate)
 /** 被 index.js 在加载与热重载时调用 */
 export function configureRate (cfg = {}) {
   RATE_CFG = { ...RATE_CFG, ...cfg }

@@ -11,15 +11,38 @@
     "startEnergy": -1,
     "ignoreBurstEnergy": false,
     "dualCaliber": true,
-    "useKqm": false
+    "useKqm": false,
+    "enemyResPct": 10,
+    "swapDelay": 12,
+    "extraEnergy": false
   },
   "gcsim": {
     "backend": "auto",
     "autoDownload": true,
     "downloadUrl": "",
-    "timeoutSec": 180
+    "timeoutSec": 180,
+    "downloadTimeoutSec": 120,
+    "retrySec": 60
   },
-  "stellarConductStacks": 0,
+  "recommend": {
+    "budget": 24,
+    "deepBudget": 96
+  },
+  "display": {
+    "showOverview": true,
+    "showMaxHit": true,
+    "showCritCaliber": true,
+    "showDistribution": true,
+    "showRotation": true,
+    "showShareStack": true,
+    "showMembers": true,
+    "showAbilityRows": true,
+    "showTimeline": true,
+    "showHistogram": true,
+    "showSources": false,
+    "showHeader": true,
+    "showStellarStacks": true
+  },
   "ai": {
     "enabled": false,
     "tavilyKeys": [],
@@ -33,28 +56,9 @@
     "duration": 0,
     "hint": ""
   },
-  "display": {
-    "showHeader": true,
-    "showOverview": true,
-    "showMaxHit": true,
-    "showCritCaliber": true,
-    "showDistribution": true,
-    "showRotation": true,
-    "showShareStack": true,
-    "showMembers": true,
-    "showAbilityRows": true,
-    "showHitLog": true,
-    "hitLogWithBuffs": true,
-    "hitLogSort": "time",
-    "hitLogLimit": 40,
-    "showTimeline": true,
-    "showHistogram": true,
-    "showSources": false,
-    "showStellarStacks": true
-  },
   "rate": {
     "enabled": true,
-    "llmUrl": "https://api.example.com/v1/chat/completions",
+    "llmUrl": "",
     "llmKey": "",
     "llmModel": "deepseek-v4.1-flash",
     "llmTimeoutSec": 240,

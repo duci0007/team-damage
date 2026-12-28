@@ -40,7 +40,7 @@ export async function ensureMiao () {
   if (_miaoInjected) return true
   try {
     const m = await import(pathToFileURL(path.join(MIAO_ROOT, 'models/index.js')).href)
-    injectMiao({ Weapon: m.Weapon, Character: m.Character, Player: m.Player })
+    injectMiao({ Weapon: m.Weapon, Character: m.Character, Player: m.Player, ArtifactSet: m.ArtifactSet })
     _miaoInjected = true
     return true
   } catch (_) { return false }
@@ -122,8 +122,7 @@ export function segsToGcsimScript (segs, { warnings = null, pickup = null } = {}
  *   · target 的 pos/radius 必须统一（否则玛薇卡这类冲撞技会打空）
  * char / add 行也会剥掉：角色等级、命座、武器、圣遗物与词条由当前 UID 面板生成，
  * 避免保存脚本把原作者面板带进另一位玩家的计算。
- * energy 行默认保留：用户自定义的能量掉落是手法的一部分；只有调用方显式
- * 用 start_energy 覆盖时才丢弃（runGcsimAxis 会补一条标准掉落）。
+ * 自定义脚本仅在开启额外回能时保留 energy 行；自动搜索按统一环境比较。
  * active 是用户脚本的一部分（决定开场角色与首条指令），必须保留；
  * 如果用户没写，后面会补一条。
  * 其余行（含 fn 定义、for/while 循环、注释）原样保留。
@@ -187,15 +186,13 @@ export function actionToGcsim (action) {
  */
 export async function buildCharSections (calcable) {
   await ensureMiao()
-  // 面板校准（model/calibrate.js）是可选的：它给出的 stats 行直接对齐 miao 面板，
-  // 比 delta 反推更准。导出缺失（并行开发中）或校准失败时静默退回 delta，不阻断主路径。
-  let calibratedStats = null
-  try {
-    const mod = await import('./calibrate.js')
-    if (typeof mod.loadCalibratedStats === 'function') {
-      calibratedStats = mod.loadCalibratedStats(calcable, { uid: calcable[0]?.uid ?? null })
-    }
-  } catch (_) { calibratedStats = null }
+  // 校准只对生成它的后端有效。自动回退时另取 WASM 校准，未命中则用原始圣遗物。
+  const { loadCalibratedStats } = await import('./calibrate.js')
+  const uid = calcable[0]?.uid ?? null
+  const { active, prefer, wasm } = engineStatus()
+  const calibratedStats = loadCalibratedStats(calcable, { uid, backend: active })
+  const wasmCharLines = prefer === 'auto' && active === 'exe' && wasm && Object.keys(calibratedStats).length ? [] : null
+  const wasmStats = wasmCharLines && loadCalibratedStats(calcable, { uid, backend: 'wasm' })
   const lines = []
   const unsupported = []
   const issues = []
@@ -219,9 +216,10 @@ export async function buildCharSections (calcable) {
       continue
     }
     lines.push(...sec, '')
+    if (wasmCharLines) wasmCharLines.push(...charSection(m, { calibratedStats: wasmStats[m.name] }), '')
     charMap[m.name] = gName
   }
-  return { lines, unsupported, issues, charMap, warnings }
+  return { lines, wasmCharLines, unsupported, issues, charMap, warnings }
 }
 
 /** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */
@@ -384,6 +382,46 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
   }
 }
 
+/** 只在延长有明确原时长的脚本时续轴。不可把声明、函数和手写控制流塞进新循环。 */
+function extendScript (body, fromSec, toSec, danicaOffField) {
+  const frames = Math.round(toSec * 60)
+  const original = Math.round(fromSec * 60)
+  if (!(original > 0 && frames > original)) return body
+
+  // 只延长最外层、末尾且帧数与原时长吻合的整轴 while。函数内等待或阶段边界保持原样。
+  const lines = body.split(/\r?\n/)
+  const code = lines.map(line => line.replace(/(?:#|\/\/).*$/, '').trim())
+  let depth = 0
+  let loop = -1
+  for (const [i, line] of code.entries()) {
+    if (!line) continue
+    if (depth === 0) {
+      const m = /^while\s+f\(\)\s*<\s*(\d+)\s*\{/.exec(line)
+      loop = Number(m?.[1]) === original ? i : -1
+    }
+    const braces = line.replace(/"(?:\\.|[^"\\])*"/g, '')
+    depth += (braces.match(/\{/g)?.length || 0) - (braces.match(/\}/g)?.length || 0)
+  }
+  if (loop >= 0 && depth === 0) {
+    lines[loop] = lines[loop].replace(/(f\(\)\s*<\s*)\d+/, (_, prefix) => prefix + frames)
+    return lines.join('\n')
+  }
+
+  const drops = []
+  const actions = []
+  for (const line of code.filter(Boolean)) {
+    if (/^energy\s+[^;]+;$/.test(line)) { drops.push(line); continue }
+    if (!/^active\s+\w+;$/.test(line)) {
+      const m = /^\w+\s+([^;{}]+);$/.exec(line)
+      if (!m || !splitActionTokens(m[1]).every(a => /^(?:skill|burst|attack|charge|dash|jump|aim|low_plunge|high_plunge|walk|sprint)(?:\[[^\]]*\])?(?::\d+)?$/.test(a))) return body
+    }
+    actions.push(line)
+  }
+  if (!actions.some(line => !/^active\s/.test(line))) return body
+  const wrapped = wrapEnergyAwareLoop(actions.join('\n'), toSec, { danicaOffField })
+  return [...drops, wrapped.scriptBody].join('\n')
+}
+
 /** 生成页面「手法」文本；后台副C的达妮卡 E 是放锚、Q 是护持之志（御前护卫）后的爆发。 */
 export function formatRotationText (auto, { danicaOffField = false, danicaC2 = true } = {}) {
   const items = auto?.timeline || []
@@ -410,7 +448,30 @@ export function formatRotationText (auto, { danicaOffField = false, danicaC2 = t
   }).join(' → ')
 }
 
-export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ignoreBurstEnergy }, engine = runEngine) {
+/** 初筛、复验和最终模拟使用同一目标、切人延迟与额外掉落，开局能量只改变开局状态。 */
+function axisScript ({ charLines, enemyLv = 100, enemyResPct = 10, swapDelay = 12, extraEnergy = false,
+  ignoreBurstEnergy = false }, body, count = 1, duration = null) {
+  const options = ['iteration=' + count, 'workers=1', 'swap_delay=' + swapDelay]
+  if (duration > 0) options.push('duration=' + duration)
+  if (ignoreBurstEnergy) options.push('ignore_burst_energy=true')
+  const drops = extraEnergy && !/^\s*energy\b/im.test(body) ? 'energy every interval=120,180 amount=1;' : ''
+  return [
+    'options ' + options.join(' ') + ';', '', ...charLines,
+    'target lvl=' + enemyLv + ' resist=' + (enemyResPct / 100) + ' pos=0,2.4 radius=2;',
+    drops, '', body,
+  ].join('\n')
+}
+
+function scriptsForBackend (settings, body, count, duration) {
+  const script = axisScript(settings, body, count, duration)
+  const wasmScript = settings.wasmCharLines
+    ? axisScript({ ...settings, charLines: settings.wasmCharLines }, body, count, duration)
+    : null
+  return { script, wasmScript }
+}
+
+export function createAxisEvaluator (settings, engine = runEngine) {
+  const { startEnergy } = settings
   // 每次排轴独享面板和环境，只缓存分数和取样摘要，不保留原始日志。
   const cache = new Map()
   const stats = { runs: 0, reused: 0 }
@@ -420,21 +481,20 @@ export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ig
     firstError ||= String(reason).replace(/\s+/g, ' ').slice(0, 320)
     return null
   }
-  const energyLine0 = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
   const evaluate = async (candidateBody, candidateDuration, count, sample = false, fieldIndex = -1) => {
     const candidateUseDur = Number(candidateDuration) > 0 ? Number(candidateDuration) : null
     const key = JSON.stringify([candidateBody, candidateUseDur, count, sample])
     let score = cache.get(key)
     if (!score) {
       stats.runs++
-      const candidateScript = [
-        `options iteration=${count} workers=1 swap_delay=12${candidateUseDur ? ` duration=${candidateUseDur}` : ''}${ignoreBurstEnergy ? ' ignore_burst_energy=true' : ''};`, '',
-        ...charLines,
-        `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`,
-        energyLine0, '', candidateBody,
-      ].filter(x => x != null).join('\n')
+      const { script, wasmScript } = scriptsForBackend(settings, candidateBody, count, candidateUseDur)
       let result
-      try { result = await engine(applyStartEnergy(candidateScript, startEnergy), { iterations: count, sample }) } catch (err) { return fail(err.message || err) }
+      try {
+        result = await engine(applyStartEnergy(script, startEnergy), {
+          iterations: count, sample,
+          ...(wasmScript && { wasmScript: applyStartEnergy(wasmScript, startEnergy) }),
+        })
+      } catch (err) { return fail(err.message || err) }
       const dps = Number(result?.stats?.dps?.mean ?? result?.stats?.dps ?? result?.raw?.statistics?.dps?.mean)
       if (result?.error) return fail(result.error)
       if (!Number.isFinite(dps) || dps <= 0) return null
@@ -448,24 +508,25 @@ export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ig
   return Object.assign(evaluate, { stats, failure: () => firstError })
 }
 
-export async function probeTeam (members) {
-  const { lines, unsupported } = await buildCharSections(members)
+export async function probeTeam (members, settings = {}) {
+  const duration = settings.duration || 120
+  const { lines, wasmCharLines, unsupported } = await buildCharSections(members)
   if (unsupported.length) return null
   const names = members.map(m => m.name)
   const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
-  const plans = lunarPlans(names, 120, consMap)
+  const evaluate = createAxisEvaluator({ ...settings, charLines: lines, wasmCharLines })
+  const plans = lunarPlans(names, duration, consMap)
   if (plans.length) {
-    const evaluate = createAxisEvaluator({ charLines: lines })
     let best = 0
     // 初筛使用两种相反的辅助顺序。完整比较留给正式复验。
     for (const plan of new Set([plans[0], plans[5], ...plans.filter(p => p.probe)].filter(Boolean))) {
-      const score = await evaluate(plan.body, 120, 5)
+      const score = await evaluate(plan.body, duration, 5)
       if (score) best = Math.max(best, score.dps)
     }
     if (best) return best
   }
   const result = await buildAutoBest(names, await loadFrames(), lines, {
-    members, duration: 120, quick: true, consMap
+    members, duration, evaluate, quick: true, consMap
   })
   return result?.dps || null
 }
@@ -654,16 +715,18 @@ export async function runGcsimAxis ({
   calcable, rotation = null, enemyLv = 100, duration = null,
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
   dualCaliber = false, onProgress = null, useKqm = false,
+  enemyResPct = 10, swapDelay = 12, extraEnergy = false,
 }) {
   const issue = engineIssue()
   if (issue) return { ok: false, reason: issue }
-  const { lines: charLines, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
+  const { lines: charLines, wasmCharLines, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
   if (unsupported.length) {
     const { active, version } = engineStatus()
     const label = [active, version].filter(Boolean).join(' ')
     return { ok: false, unsupported, reason: label + '：' + issues.join('；') }
   }
-  const evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy })
+  const settings = { charLines, wasmCharLines, enemyLv, enemyResPct, swapDelay, extraEnergy, startEnergy, ignoreBurstEnergy }
+  const evaluate = createAxisEvaluator(settings)
   const names = calcable.map(m => m.name)
   // 有其他主C时达妮卡按后台副C处理；无其他主C则保留她自己的前台循环（队内有 driver 驾驶员同样按后台）。
   const danicaOffField = names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
@@ -681,14 +744,14 @@ export async function runGcsimAxis ({
     // 用户直接粘 gcsim 脚本（可含 fn / for / while / pick_up_crystallize 等高级语法）。
     // 只抽走 options / target 这类全局行由本函数统一重写，其余原样保留，
     // 否则用户脚本里的 target 位置会和我们的冲突。
-    // energy 行：start_energy 显式覆盖时丢弃（下面补标准掉落），否则保留用户设定。
-    const cleaned = stripGlobalLines(rotation.rawScript, { keepEnergy: startEnergy == null })
+    const cleaned = stripGlobalLines(rotation.rawScript, { keepEnergy: extraEnergy })
     // 用户没写 active 时补一条（gcsim 要求先声明场上角色）
     const hasActive = /^\s*active\s+\w+/m.test(cleaned)
     const firstG = charMap[names[0]] || toGcsimChar(names[0])
     scriptBody = hasActive ? cleaned : `active ${firstG};\n\n${cleaned}`
     rotationText = rotation.summary || '自定义 gcsim 脚本'
-    autoDur = rotation.durationSec ?? null
+    autoDur = rotation.durationSec ?? parseScriptDuration(rotation.rawScript)
+    scriptBody = extendScript(scriptBody, autoDur, duration, danicaOffField)
   } else if (rotation?.list?.length) {
     // 显式手法：角色:动作xN
     const segs = []
@@ -760,7 +823,7 @@ export async function runGcsimAxis ({
 
     for (const local of localCandidates) {
       const body = /^\s*active\s+/m.test(local.body) ? local.body : `active ${charMap[names[0]] || toGcsimChar(names[0])};\n${local.body}`
-      const result = await evaluateCandidate(body, commonDuration || auto.totalSec)
+      const result = await evaluateCandidate(extendScript(body, local.duration, autoDuration, danicaOffField), autoDuration)
       if (result) candidates.push({ ...result, source: local.source, text: local.text })
       else warnings.push(`${local.source} 实跑失败，跳过该候选`)
     }
@@ -772,8 +835,9 @@ export async function runGcsimAxis ({
     }
 
     for (const h of validHits) {
-      const body = extractRotationBody(h.config, { keepEnergy: false })
-      const result = await evaluateCandidate(body, commonDuration || auto.totalSec)
+      const cleaned = extractRotationBody(h.config, { keepEnergy: false })
+      const body = /^\s*active\s+/m.test(cleaned) ? cleaned : `active ${charMap[names[0]]};\n${cleaned}`
+      const result = await evaluateCandidate(extendScript(body, parseScriptDuration(h.config) || h.duration, autoDuration, danicaOffField), autoDuration)
       if (result) {
         candidates.push({
           ...result,
@@ -830,17 +894,17 @@ export async function runGcsimAxis ({
     // 固定同一面板，分别比较每个可站场角色；不按命座预先淘汰其他主C。
     if (duration !== 0 && autoDuration >= 60 && names.length === 4 && names.every(n => starPool.includes(n))) {
       for (const main of drivers(calcable)) {
-        const trials = []
+        // 每位主 C 最多 6 个队友排列 × 2 个动作变体。逐条同预算比较，避免十次暴击抽样
+        // 在初筛中淘汰另一条有效轴，再只给幸存的两条加迭代。
         const fieldIndex = needsField(main) ? names.indexOf(main) : -1
+        let valid = 0
         for (const plan of starPlans(calcable, main, autoDuration, wrapEnergyAwareLoop)) {
-          const r = await evaluateCandidate(plan.body, autoDuration, 10, false, fieldIndex)
-          if (r) trials.push({ ...plan, ...r })
-        }
-        for (const plan of trials.sort((a,b) => b.dps - a.dps).slice(0, 2)) {
           const r = await evaluateCandidate(plan.body, autoDuration, compareIterations, false, fieldIndex)
-          if (r) candidates.push({ ...plan, ...r, source: '星反应分支 ' + main })
+          if (!r) continue
+          valid++
+          candidates.push({ ...plan, ...r, source: '星反应分支 ' + main })
         }
-        warnings.push(main + '站场有效候选 ' + trials.length + (fieldIndex >= 0 ? '（要求本人星超导伤害）' : ''))
+        warnings.push(main + '站场有效候选 ' + valid + '，各 ' + compareIterations + ' 次' + (fieldIndex >= 0 ? '（要求本人星超导伤害）' : ''))
       }
     }
     let best = chooseBestRotationCandidate(candidates)
@@ -873,16 +937,6 @@ export async function runGcsimAxis ({
   // "no valid targets within flamestrider area" 让整条 gcsim 路径失败。
   // 这里统一放在角色前方 2.4 格（gcsim 官方模板的站位），单体木桩半径 2。
   //
-  // energy 行只在「显式要求开局低能量」时才加：默认（startEnergy=null）走
-  // gcsim 的满能量开局，否则 20s 轴内香菱/行秋这类 80 能量的角色根本放不出 Q，
-  // 整队直接少一半伤害（实测 12 万 vs 322 万）。
-  //
-  // ⚠️ 产球密度不能太低：实测木偶队 120s / 0 能量开局，
-  //   interval=480,720（8-12 秒 1 球）→ 桑多涅与阿罗夏 DPS 直接为 0（大招放不出）
-  //   interval=180,240（3-4 秒 1 球）  → 228 万
-  //   interval=120,180（2-3 秒 1 球）  → 526 万（接近实战：4 人轮流产球）
-  // 实战 4 人队各角色 E 轮流产球，平均 2~3 秒 1 颗，取 120,180。
-  const energyLine = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
   // ── 长轴：用 while f() < 轴长帧 循环，直到整段时间结束 ──
   // 旧实现按单轮×1.15 取整，120s 只排 4 轮（约96.9s），后面 23s 空转；
   // 现在按真实帧计时持续续轮，第 5 轮会继续排到 120s 截止。
@@ -891,7 +945,7 @@ export async function runGcsimAxis ({
   // 低贡献角色的 Q 在未就绪时自然跳过，不阻塞主要输出。
   //
   // ⚠️ 三种情况**不能**自动包循环：
-  //   ① 用户 rawScript（自己可能已有循环）
+  //   ① 用户 rawScript（已由 extendScript 单独处理）
   //   ② 预设 scriptFile（脚本自带 for + fn 定义，外层再包会把 fn 定义
   //      也一起套进循环体，且轮数翻倍 —— 实测火神队 934 万被拉成 1423 万）
   //   ③ 脚本体内已经出现 `for let i` / `while`
@@ -907,19 +961,13 @@ export async function runGcsimAxis ({
     }
   }
 
-  const script = [
-    'options iteration=1 workers=1 swap_delay=12;', '',
-    ...charLines,
-    `target lvl=${enemyLv} resist=0.1 pos=0,2.4 radius=2;`,
-    energyLine, '',
-    scriptBody,
-  ].filter(s => s !== null && s !== undefined).join('\n')
+  const { script, wasmScript } = scriptsForBackend(settings, scriptBody)
   const auditLunar = names.some(n => ['奈芙尔', '兹白', '菲林斯'].includes(n))
   const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress, sample: true }
 
   // ── 跑模拟 ──
   // 引擎一次迭代也会返回完整的统计表，始终按相同的角色索引处理。
-  const simResult = await (dualCaliber ? runDualCaliber : runIterations)({ script, iterations, ...opts })
+  const simResult = await (dualCaliber ? runDualCaliber : runIterations)({ script, wasmScript, iterations, ...opts })
   if (simResult.error) return { ok: false, reason: simResult.error, script, warnings }
   const primary = simResult.expect || simResult
   const crit = simResult.fullCrit
@@ -1101,8 +1149,8 @@ export async function runGcsimAxis ({
     // total_damage 是 DescriptiveStats，只有 min/max/mean/sd（result.pb.go:813-821），
     // 没有 q1/q2/q3（四分位只在 OverviewStats 里），不要输出恒 undefined 的键。
     distribution: td ? { min: td.min, max: td.max, mean: td.mean, sd: td.sd } : null,
-    startEnergy,
-    ignoreBurstEnergy,
+    startEnergy, ignoreBurstEnergy, enemyResPct, swapDelay,
+    extraEnergy: /^\s*energy\b/im.test(script),
   }
 
   // 全暴击口径

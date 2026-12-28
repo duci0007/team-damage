@@ -121,12 +121,16 @@ export async function available (player, Character) {
   return roster
 }
 
-export async function recommend (roster, name, { budget = 24, probe = probeTeam, simulate = runGcsimAxis } = {}) {
+export async function recommend (roster, name, {
+  budget = 24, regularBudget = 24, probe = probeTeam, simulate = runGcsimAxis,
+  duration = 120, iterations = 100, enemyLv = 100, enemyResPct = 10, swapDelay = 12,
+  startEnergy = null, ignoreBurstEnergy = false, extraEnergy = false,
+} = {}) {
   const baseline = reference(roster, name)
   const requireWater = lunarPartner[name] && roster.some(isHydro)
   const trials = []
   const attempted = new Set()
-  const settings = { duration: 120, enemyLv: 100, ignoreBurstEnergy: false }
+  const settings = { duration, enemyLv, enemyResPct, swapDelay, startEnergy, ignoreBurstEnergy, extraEnergy }
   const valid = (r, n) => r?.ok && !r.failedIterations && Number.isFinite(r.dps) && r.dps > 0 &&
     Math.abs(r.durationSec - settings.duration) <= 0.2 && (r.stats?.iterations ?? r.iterations ?? n) === n
   const keyOf = team => team.map(m => m.name).sort().join('/')
@@ -136,11 +140,11 @@ export async function recommend (roster, name, { budget = 24, probe = probeTeam,
     if (attempted.has(key) || attempted.size >= budget) return
     attempted.add(key)
     try {
-      const dps = await probe(team)
+      const dps = await probe(team, settings)
       if (Number.isFinite(dps) && dps > 0) trials.push({ team, dps })
     } catch { /* 跳过无效脚本 */ }
   }
-  for (const team of candidates(roster, name, Math.min(24, budget))) await screen(team)
+  for (const team of candidates(roster, name, Math.min(regularBudget, budget))) await screen(team)
   const finals = []
   const replay = new Map()
   const seen = new Set()
@@ -153,9 +157,9 @@ export async function recommend (roster, name, { budget = 24, probe = probeTeam,
       if (seen.has(key)) continue
       seen.add(key)
       try {
-        const r = await simulate({ ...settings, calcable: team, iterations: 100 })
-        if (valid(r, 100)) {
-          const row = { team: team.map(m => m.name), dps: r.dps, total: r.total, rotation: r.rotationText, iterations: 100 }
+        const r = await simulate({ ...settings, calcable: team, iterations })
+        if (valid(r, iterations)) {
+          const row = { team: team.map(m => m.name), dps: r.dps, total: r.total, rotation: r.rotationText, iterations, warnings: r.warnings || [] }
           finals.push(row)
           if (r.rotationBody) replay.set(row, { calcable: team, rotation: { rawScript: r.rotationBody } })
         }
@@ -164,7 +168,7 @@ export async function recommend (roster, name, { budget = 24, probe = probeTeam,
     finals.sort((a, b) => b.dps - a.dps)
   }
   await confirm(3 + Number(!!baseline))
-  if (budget > 24) {
+  if (budget > regularBudget) {
     const more = candidates(roster, name, budget)
     // 先保留普通搜索的复验结果，再用高分队换人探索未入围角色。
     if (finals.length) {
@@ -182,7 +186,7 @@ export async function recommend (roster, name, { budget = 24, probe = probeTeam,
     await confirm(6 + Number(!!baseline))
   }
   // 月反应队伍分数接近时固定各自胜出的轴再跑，不用低迭代的暴击波动决定名次。
-  if (lunarPairs[name] && finals.length > 1) {
+  if (iterations < 1000 && lunarPairs[name] && finals.length > 1) {
     const close = finals.filter(row => row.dps >= finals[0].dps * 0.98)
     if (close.length > 1 && close.every(row => replay.has(row))) {
       const results = []

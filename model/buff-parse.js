@@ -228,16 +228,17 @@ const KNOWN_SETS = {
     2: [{ key: 'atkPct', value: 0.18, note: '2件套攻击力+18%' }],
     4: [
       { key: 'cpct', value: 0.16, cond: 'enemySuperconduct', note: '4件套：攻击超导/星超导敌人暴击率+16%' },
-      { key: 'stellarBonus', value: 0.40, cond: 'enemySuperconduct', note: '4件套：星超导反应伤害+40%' },
+      { key: 'superconductBonus', value: 0.80, note: '4件套：超导反应伤害+80%' },
+      { key: 'directConductBonus', value: 0.40, note: '4件套：星超导直伤+40%' },
     ],
   },
   绝缘之旗印: {
     2: [{ key: 'recharge', value: 0.20, note: '2件套充能+20%' }],
-    4: [{ key: 'dmgFromRecharge', value: 0.25, note: '4件套按充能转增伤（上限75%）' }],
+    4: [{ key: 'burstFromRecharge', value: 0.25, note: '4件套按充能转爆发增伤（上限75%）' }],
   },
   炽烈的炎之魔女: {
     2: [{ key: 'dmg', value: 0.15, note: '2件套火伤+15%' }],
-    4: [{ key: 'dmg', value: 0.15, cond: 'pyroRelated', note: '4件套反应增伤' }],
+    4: [{ key: 'ampBonus', value: 0.15, cond: 'pyroRelated', note: '4件套：蒸发、融化增伤' }],
   },
   翠绿之影: {
     2: [{ key: 'dmg', value: 0.15, note: '2件套风伤+15%' }],
@@ -245,7 +246,7 @@ const KNOWN_SETS = {
   },
   绝缘: {
     2: [{ key: 'recharge', value: 0.20 }],
-    4: [{ key: 'dmgFromRecharge', value: 0.25 }],
+    4: [{ key: 'burstFromRecharge', value: 0.25 }],
   },
   // 7.4 新套装（wiki meta-gs/artifact/calc.js 已收录）
   肇史之遗: {
@@ -254,7 +255,7 @@ const KNOWN_SETS = {
   },
   遥天奉翠华引: {
     2: [{ key: 'recharge', value: 0.20, note: '2件套充能+20%' }],
-    4: [{ key: 'dmg', value: 0.25, note: '4件套：元素战技与元素爆发伤害+25%' }],
+    4: [{ key: 'skillBurstBonus', value: 0.25, note: '4件套：元素战技与元素爆发伤害+25%' }],
   },
 }
 
@@ -305,7 +306,7 @@ export function parseResonance (elems = []) {
     notes.push('双冰共鸣（需敌人冰附着/冻结）')
   }
   if ((count.火 || 0) >= 2) {
-    buffs.push({ key: 'atkPct', value: 0.25, cond: 'enemyPyro', source: 'resonance', note: '双火共鸣：攻击力+25%' })
+    buffs.push({ key: 'atkPct', value: 0.25, source: 'resonance', note: '双火共鸣：攻击力+25%' })
     notes.push('双火共鸣')
   }
   if ((count.水 || 0) >= 2) {
@@ -328,11 +329,8 @@ export function parseResonance (elems = []) {
   }
 
   // 元素种类 ≥4 种 → 「万金油」
-  const kinds = Object.keys(count).length
-  if (kinds >= 4) {
-    buffs.push({ key: 'resReduction', value: 0.15, source: 'resonance', note: '四元素共鸣：敌人全抗-15%' })
-    notes.push('四元素共鸣')
-  }
+  // 四元素共鸣提升己方抗性，不给敌人施加减抗。
+  if (Object.keys(count).filter(Boolean).length >= 4) notes.push('四元素共鸣（自身抗性，不影响伤害）')
 
   return { buffs, notes }
 }

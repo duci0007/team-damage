@@ -37,33 +37,20 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { charSection, toGcsimChar } from './config.js'
-import { findExe } from './gcsim-engine.js'
+import { findExe, engineStatus, engineIssue, withWasm } from './gcsim-engine.js'
 
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-/**
- * 版本 4：签名加入引擎指纹（bin/main.wasm 的 size+mtime）。
- * 版本 3 起探针改为 print-only 直读（不执行动作）；旧版本的攻击探针会触发
- * 武器/套装/技能效果，测到的不是基础面板，必须全部失效。
- * wasm 重新编译/换版本后 gcsim 自带的基础值可能变化 → 旧缓存一并失效。
- */
-const CACHE_VERSION = 4
+// v5 按实际后端、安装文件和突破阶段区分缓存；v4 固定读 main.wasm，可能混用两个版本。
+const CACHE_VERSION = 5
 
-/**
- * 引擎指纹：main.wasm 变化（重编译、换 gcsim 版本）后校准缓存必须重算。
- * 单进程内 wasm 不会变，算一次即可；文件缺失时退回 'unknown'（不阻塞校准）。
- */
-let _engineStamp = null
-function engineStamp () {
-  if (_engineStamp) return _engineStamp
-  try {
-    const s = fs.statSync(path.join(PLUGIN_ROOT, 'bin', 'main.wasm'))
-    _engineStamp = `${s.size}:${Math.round(s.mtimeMs)}`
-  } catch (_) {
-    _engineStamp = 'unknown'
-  }
-  return _engineStamp
+function engineStamp (prefer) {
+  const state = engineStatus({ prefer })
+  const file = state[state.active]
+  if (!file) return null
+  return [state.active, path.basename(file.path), file.size, file.mtimeMs]
 }
 
 /** 二分收敛精度（相对值） */
@@ -171,6 +158,8 @@ export class PanelCalibrator {
    */
   constructor (sim, { uid = 'unknown', cacheFile = path.join(PLUGIN_ROOT, 'data', 'panel-calibration.json'), quiet = false } = {}) {
     this.sim = sim
+    this.backend = sim ? 'wasm' : 'exe'
+    this.saved = false
     this.uid = uid
     this.cacheFile = cacheFile
     this.quiet = quiet
@@ -205,9 +194,9 @@ export class PanelCalibrator {
    */
   _saveCache () {
     if (!this.cacheFile) return false
+    const tmp = this.cacheFile + '.' + randomUUID() + '.tmp'
     try {
       fs.mkdirSync(path.dirname(this.cacheFile), { recursive: true })
-      const tmp = `${this.cacheFile}.tmp`
       fs.writeFileSync(tmp, JSON.stringify(this.cache, null, 1), 'utf8')
       fs.renameSync(tmp, this.cacheFile)
       return true
@@ -215,22 +204,24 @@ export class PanelCalibrator {
       // 写失败不打断校准，但必须可见：否则下次启动仍是「未校准」，用户会以为校准没跑
       this._log(`[校准] 缓存写入失败（${this.cacheFile}）: ${e.message}`)
       return false
+    } finally {
+      try { fs.unlinkSync(tmp) } catch { /* 未创建或已改名 */ }
     }
   }
 
   /** 装备指纹：任一变化都会让缓存自动失效（含引擎指纹） */
-  static signature (member, gName) {
+  static signature (member, gName, backend) {
     const av = member?.av || {}
     const a = av.attr || {}
     return JSON.stringify([
       gName,
-      av.level, av.cons,
+      av.level, av.promote, av.cons,
       av.talent?.a?.original, av.talent?.e?.original, av.talent?.q?.original,
-      av.weapon?.name, av.weapon?.affix, av.weapon?.level,
+      av.weapon?.name, av.weapon?.affix, av.weapon?.level, av.weapon?.promote,
       member?.sets || {},
       [a.hp, a.atk, a.def, a.mastery, a.cpct, a.cdmg, a.recharge].map((v) => (v == null ? null : Math.round(v * 1000) / 1000)),
       // 引擎变了，gcsim 自带的基础值可能一起变 → 旧校准值不再成立
-      engineStamp(),
+      engineStamp(backend),
     ])
   }
 
@@ -275,23 +266,8 @@ export class PanelCalibrator {
       script,
     ].join('\n')
 
-    // 后端选择：先试 WASM（常驻实例、快），WASM 不认的角色（如 sandrone 等新角色）
-    // 自动走 exe 的 `-nr -sample` 差量直读：exe 的 sample 不执行动作，只输出开局
-    // 状态与 print 日志，口径与 WASM 的 print-only 探针一致。
-    let data = null
-    let wasmErr = null
-    try {
-      data = this._readStatsWasm(cfg)
-    } catch (e) {
-      wasmErr = e
-    }
-    if (!data) {
-      try {
-        data = this._readStatsExe(cfg)
-      } catch (e) {
-        throw wasmErr || e
-      }
-    }
+    // 与整轴使用相同后端：原生探针不创建 WASM，强制 WASM 也不会偷换到 exe。
+    const data = this.sim ? this._readStatsWasm(cfg) : this._readStatsExe(cfg)
     this.counters.probes++
 
     const out = {}
@@ -378,7 +354,7 @@ export class PanelCalibrator {
     const gName = toGcsimChar(name)
     if (!gName) return { name, error: `未收录角色：${name}` }
 
-    const sig = PanelCalibrator.signature(member, gName)
+    const sig = PanelCalibrator.signature(member, gName, this.backend)
     const key = `${this.uid}:${gName}`
 
     if (!force) {
@@ -396,7 +372,8 @@ export class PanelCalibrator {
 
     // 目标值 = 面板 + 面板外常驻被动
     const targets = panelTarget(member.av)
-    const bonusFn = TALENT_STAT_BONUS[gName]
+    const hasA4 = member.av?.promote != null ? member.av.promote >= 4 : (member.av?.level || 90) > 60
+    const bonusFn = hasA4 && TALENT_STAT_BONUS[gName]
     const talentBonus = bonusFn ? (bonusFn({ panel: { atk: member.av?.attr?.atk || 0, hp: member.av?.attr?.hp || 0, def: member.av?.attr?.def || 0 }, cons: member.av?.cons || 0 }) || {}) : {}
     for (const [k, v] of Object.entries(talentBonus)) {
       if (targets[k] == null) targets[k] = 0
@@ -493,7 +470,7 @@ export class PanelCalibrator {
         out.set(name, { name, error: e?.message || String(e) })
       }
     }
-    this._saveCache()
+    this.saved = this._saveCache()
     return out
   }
 
@@ -562,7 +539,7 @@ function findCacheEntry (entries, uid, gName) {
  *   uid 为 null 时不按 UID 过滤（取最新一条，见 findCacheEntry）
  * @returns {{ [角色名: string]: string[] }} 插件角色名 → ["atk%=1.0898", ...]
  */
-export function loadCalibratedStats (members, { uid = null, cacheFile } = {}) {
+export function loadCalibratedStats (members, { uid = null, cacheFile, backend } = {}) {
   const map = {}
   try {
     if (!Array.isArray(members) || !members.length) return map
@@ -577,7 +554,7 @@ export function loadCalibratedStats (members, { uid = null, cacheFile } = {}) {
         const gName = name ? toGcsimChar(name) : null
         if (!name || !gName) continue
         const hit = findCacheEntry(d.entries, uid, gName)
-        if (!hit?.converged || hit.sig !== PanelCalibrator.signature(member, gName)) continue
+        if (!hit?.converged || hit.sig !== PanelCalibrator.signature(member, gName, backend)) continue
         if (!Array.isArray(hit.stats) || !hit.stats.length) continue
         map[name] = hit.stats
       } catch (_) { /* 单个角色异常不影响其它角色 */ }
@@ -589,10 +566,8 @@ export function loadCalibratedStats (members, { uid = null, cacheFile } = {}) {
 /**
  * 便捷入口：校准一队（供 #队伍校准 指令用），返回结构化摘要。
  *
- * 与 calibrateTeam(sim, ...) 的区别：本函数**自行懒加载** gcsim WASM
- * （复用 gcsim-runner 的单例，带失败冷却与 10 分钟空闲回收），调用方不需要
- * 持有 sim；并且**绝不抛错** —— 引擎不可用、单角色失败都收进 warnings，
- * 指令可以直接把 warnings 回显给用户，而不是整条报错。
+ * 原生探针不依赖 WASM；WASM 探针与整轴共用队列，避免污染正在聚合的结果。
+ * 引擎不可用、单角色失败会收进 error/warnings，供指令直接回显。
  *
  * @param {Array} members 成员数组（与校准端同构：含 name / char.name 与 av / sets）
  * @param {{
@@ -603,7 +578,7 @@ export function loadCalibratedStats (members, { uid = null, cacheFile } = {}) {
  *   force 为 true 时忽略缓存强制重测
  *   sim 可注入已创建的引擎（测试用），缺省则懒加载
  * @returns {Promise<{
- *   ok: boolean, total: number, matched: number, failed: number,
+ *   ok: boolean, total: number, matched: number, failed: number, backend: string, saved: boolean,
  *   entries: { [角色名: string]: { gcsimName: string, stats: string[], at: string|null, cached: boolean, converged: boolean } },
  *   statsMap: { [角色名: string]: string[] },
  *   warnings: string[], error?: string, cacheFile: string, elapsedMs: number
@@ -613,7 +588,7 @@ export async function calibrateTeamFromMembers (members, { uid = null, cacheFile
   const t0 = Date.now()
   const file = cacheFile === undefined ? path.join(PLUGIN_ROOT, 'data', 'panel-calibration.json') : cacheFile
   const summary = {
-    ok: false, total: 0, matched: 0, failed: 0,
+    ok: false, total: 0, matched: 0, failed: 0, backend: 'none', saved: false,
     entries: {}, statsMap: {}, warnings: [], cacheFile: file, elapsedMs: 0,
   }
   if (!Array.isArray(members) || !members.length) {
@@ -622,24 +597,25 @@ export async function calibrateTeamFromMembers (members, { uid = null, cacheFile
   }
   summary.total = members.length
 
-  let engine = sim
-  let runner = null
-  try {
-    runner = await import('./gcsim-runner.js')
-    if (!engine) engine = await runner.getGcsim()
-  } catch (e) {
-    summary.error = `加载 gcsim 引擎失败：${e?.message || String(e)}`
+  const bucket = uid == null ? 'unknown' : String(uid)
+  let calibrator
+  let calibration
+  const probe = engine => {
+    calibrator = new PanelCalibrator(engine, { uid: bucket, cacheFile: file, quiet })
+    calibration = calibrator.calibrateTeam(members, { force })
+    summary.saved = calibrator.saved
   }
-  if (!engine) {
-    summary.error = summary.error || runner?.gcsimError() || 'gcsim 引擎未就绪'
+  try {
+    summary.backend = sim ? 'wasm' : engineStatus().active
+    if (summary.backend === 'none') throw new Error(engineIssue() || 'gcsim 引擎未就绪')
+    if (!sim && summary.backend === 'wasm') await withWasm(probe)
+    else probe(sim)
+  } catch (err) {
+    summary.error = '校准失败：' + (err?.message || String(err))
     summary.elapsedMs = Date.now() - t0
     return summary
   }
 
-  // uid=null 归入 'unknown' 桶（PanelCalibrator 默认），写入安全由 signature 保证
-  const bucket = uid == null ? 'unknown' : String(uid)
-  const calibrator = new PanelCalibrator(engine, { uid: bucket, cacheFile: file, quiet })
-  const calibration = calibrator.calibrateTeam(members, { force })
   for (const [name, r] of calibration) {
     if (r?.error) {
       summary.failed++

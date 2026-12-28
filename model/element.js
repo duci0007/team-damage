@@ -1,11 +1,11 @@
 /**
  * 元素附着 / 反应引擎
  *
- * 实现原神的「元素量」体系（常称附着论），与 gcsim（pkg/reactable）逐条对齐：
+ * 实现原神的「元素量」体系（常称附着论），参照 gcsim（pkg/reactable）对单次命中建模：
  *
  *   1. 附着量：攻击自带元素量 U（1U 弱 / 2U 强 / 4U 超强）
  *   2. 实际附着 = 元素量 × 0.8（gcsim attachOrRefillNormalEle）
- *   3. 衰减：附着后按 附着量 / (6U + 420帧) 线性衰减（60帧=1秒 → 1U 约 9.5 秒耗完）
+ *   3. 衰减：附着后按 附着量 / (6×25U + 420帧) 线性衰减（60帧=1秒 → 1U 约 9.5 秒耗完）
  *   4. 反应消耗：按下表从「已有附着」里扣，扣完为止，剩余量继续附着（残留）
  *   5. 附着冷却（ICD）：每招式有冷却标签+组别，组别给出「元素量序列」与重置时限，
  *      序列里某位为 0 表示这一下不产生附着（也就是不触发反应）
@@ -14,10 +14,10 @@
  *   蒸发  火打水 factor=0.5 → 消耗 0.5×攻击量，倍率 1.5
  *         水打火 factor=2   → 消耗 2×攻击量，倍率 2.0
  *   融化  火打冰 factor=2   → 倍率 2.0；冰打火 factor=0.5 → 倍率 1.5
- *   超载/超导 factor=1；感电、结晶、扩散 factor=0.5；绽放 水打草 factor=2、草打水 factor=0.5
- *   原激化 双向 factor=1（转成「激化槽」）；超激化/蔓激化 打「激化槽」factor=1
+ *   超载/超导 factor=1；结晶、扩散 factor=0.5；绽放 水打草 factor=0.5、草打水 factor=2
+ *   原激化 双向 factor=1（转成「激化槽」）；超激化/蔓激化不消耗「激化槽」
  *   燃烧 火草双向 factor=1（一次性的触发消耗；0.4U/s 的持续消耗与 DoT 未建模）
- *   碎冰 钝击打「冻结槽」factor=1（冻结槽由冻结反应生成）
+ *   碎冰 钝击或岩命中优先扣除至多 8U 冻结槽；感电单次消耗水雷各 0.4U，不追踪后续跳伤
  *
  * 重要：本引擎只负责「哪一下能打反应、带什么倍率、场上有多少残留」，
  * 伤害乘区仍由 miao 引擎算（传入反应类型即可），不做重复实现。
@@ -52,16 +52,15 @@ const QUICKEN_KEY = '_quicken'
 const FROZEN_KEY = '_frozen'
 const PSEUDO_ZH = { [QUICKEN_KEY]: '激化槽', [FROZEN_KEY]: '冻结槽' }
 
-/**
- * 给伪槽（激化槽 / 冻结槽）记量。
- * 衰减沿用「附着时长 = 6×(量×25)+420 帧」这条与元素附着相同的线性公式（1U ≈ 9.5s），
- * 真实激化/冻结槽有各自的独立参数，这里只是与本引擎其它量纲保持一致的模型近似。
- */
-function attachPseudo (aura, key, amount) {
-  if (amount <= 1e-9) return
-  const frames = 6 * (amount * GCSIM_PER_U) + 420
-  const decayPerSec = amount / (frames / FPS)
-  aura.attach(key, amount, decayPerSec)
+// gcsim：激化按消耗量持续 (12 × dur + 360) 帧；冻结槽按 2 倍反应量生成，单独加速衰减。
+const FREEZE_MIN_DECAY = 10 / GCSIM_PER_U
+const FREEZE_ACCEL = 2.5 / GCSIM_PER_U
+
+function attachNormal (aura, elem, u) {
+  // 风、岩本身不留常规元素附着。
+  if (!ELEM_ZH[elem] || elem === 'anemo' || elem === 'geo' || !(u > 0)) return
+  const { amount, decayPerSec } = attachDurability(u)
+  aura.attach(elem, amount, decayPerSec)
 }
 
 /** 反应消耗比例（factor）与增幅倍率 */
@@ -71,7 +70,7 @@ const REACTION_RULES = {
     hydro: { on: 'pyro', factor: 2, mult: 2.0 }, // 水打火
   },
   melt: { // 融化
-    pyro: { on: 'cryo', factor: 2, mult: 2.0 }, // 火打冰
+    pyro: { on: ['cryo', FROZEN_KEY], factor: 2, mult: 2.0 }, // 火打冰
     cryo: { on: 'pyro', factor: 0.5, mult: 1.5 }, // 冰打火
   },
   overload: { // 超载（剧变）
@@ -80,25 +79,25 @@ const REACTION_RULES = {
   },
   superconduct: { // 超导（剧变）
     cryo: { on: 'electro', factor: 1 },
-    electro: { on: 'cryo', factor: 1 },
+    electro: { on: ['cryo', FROZEN_KEY], factor: 1 },
   },
-  electroCharged: { // 感电
-    hydro: { on: 'electro', factor: 0.5 },
-    electro: { on: 'hydro', factor: 0.5 },
+  electroCharged: { // 水雷共存；单次跳伤各扣 10 个内部单位，不用触发元素量作乘数
+    hydro: { on: 'electro', drain: 10 / GCSIM_PER_U },
+    electro: { on: 'hydro', drain: 10 / GCSIM_PER_U },
   },
   freeze: { // 冻结
     hydro: { on: 'cryo', factor: 1 },
     cryo: { on: 'hydro', factor: 1 },
   },
   swirl: { // 扩散
-    anemo: { on: ['pyro', 'hydro', 'electro', 'cryo'], factor: 0.5 },
+    anemo: { on: ['electro', 'pyro', 'hydro', 'cryo', FROZEN_KEY], factor: 0.5 },
   },
   crystallize: { // 结晶
-    geo: { on: ['pyro', 'hydro', 'electro', 'cryo'], factor: 0.5 },
+    geo: { on: ['electro', 'hydro', 'cryo', 'pyro', FROZEN_KEY], factor: 0.5 },
   },
   bloom: { // 绽放
-    hydro: { on: 'dendro', factor: 2 },
-    dendro: { on: 'hydro', factor: 0.5 },
+    hydro: { on: ['dendro', QUICKEN_KEY], factor: 0.5 },
+    dendro: { on: 'hydro', factor: 2 },
   },
   quicken: { // 原激化（雷草）
     electro: { on: 'dendro', factor: 1 },
@@ -109,15 +108,9 @@ const REACTION_RULES = {
     pyro: { on: 'dendro', factor: 1 },
     dendro: { on: 'pyro', factor: 1 },
   },
-  aggravate: { // 超激化（雷打「激化槽」，factor=1 见 docs 反应消耗表「原激化 双向 1 转为激化槽」）
-    electro: { on: QUICKEN_KEY, factor: 1 },
-  },
-  spread: { // 蔓激化（草打「激化槽」）
-    dendro: { on: QUICKEN_KEY, factor: 1 },
-  },
-  shatter: { // 碎冰（钝击打「冻结槽」）：物理攻击自身不附着，只按 1:1 消耗冻结槽
-    physical: { on: FROZEN_KEY, factor: 1 },
-  },
+  aggravate: { electro: { on: QUICKEN_KEY, factor: 0 } },
+  spread: { dendro: { on: QUICKEN_KEY, factor: 0 } },
+  shatter: { physical: { on: FROZEN_KEY, drain: 200 / GCSIM_PER_U } },
 }
 
 /**
@@ -149,7 +142,7 @@ const REACTION_ZH = {
   vaporize: '蒸发', melt: '融化', overload: '超载', superconduct: '超导',
   electroCharged: '感电', freeze: '冻结', shatter: '碎冰', swirl: '扩散',
   crystallize: '结晶', burning: '燃烧', bloom: '绽放', burgeon: '烈绽放',
-  hyperBloom: '超绽放', quicken: '原激化', aggravate: '超激化', spread: '蔓激化',
+  hyperBloom: '超绽放', stellarConduct: '星超导', quicken: '原激化', aggravate: '超激化', spread: '蔓激化',
 }
 
 /**
@@ -201,7 +194,7 @@ function loadMoveData () {
 
 /**
  * 解析 lunaris 的 icd_rule 文本 → ICD 组别参数。
- *   'Independent'                 → null（无冷却，每次都附着）
+ *   'Independent'                 → 独立附着（无冷却，每次都附着）
  *   'Standard (3h/2.5s)'          → 默认组别（[1,0,0] 每 2.5s 重置）
  *   '2 hits / 1.5s'               → 2 次内第 1 下附着，1.5s 重置
  *   '24 hits / 0.5s'              → 24 次内第 1 下附着，0.5s 重置
@@ -227,9 +220,10 @@ function parseIcdRule (rule) {
   const m = /(\d+)\s*hits?\s*\/\s*([\d.]+)\s*s/i.exec(s)
   if (m) {
     const hits = Math.max(1, parseInt(m[1]))
-    const reset = parseFloat(m[2]) || 2.5
-    const seq = []
-    for (let i = 0; i < Math.max(hits, 1); i++) seq.push(i === 0 ? 1 : 0)
+    // 数据由浮点秒数导出，按原始 60 帧时间轴还原，避免 0.3000000119s 在第 18 帧仍不重置。
+    const reset = Math.round(Number(m[2]) * FPS) / FPS
+    // N hits 组每 N 击循环；不是第 N 击之后一直禁用，例：夜兰水箭第 1、4、7 击。
+    const seq = Array.from({ length: Math.max(hits, 24) }, (_, i) => i % hits === 0 ? 1 : 0)
     return { reset, seq }
   }
   return null
@@ -271,7 +265,7 @@ function lookupMove (charName, moveName) {
         group: parsed?.independent ? null : (hit.icd || null),
         reset: parsed?.reset ?? 2.5,
         seq: parsed?.seq || [1],
-        tag: hit.name,
+        tag: hit.name, icdTag: hit.icdGroup || hit.name, blunt: hit.strike === 'Blunt',
         source: 'lunaris',
         icdRaw: hit.icd,
       }
@@ -284,12 +278,12 @@ function lookupMove (charName, moveName) {
   const list = data.moves[charName]
   if (!list || !list.length) return null
   const elem = charElem(charName)
-  if (!want) { const f = list[0]; return { U: f.U, elem, group: f.group, ...icdOf(f.group), tag: f.move, source: 'biligame' } }
+  if (!want) { const f = list[0]; return { U: f.U, elem, group: f.group, ...icdOf(f.group), tag: f.move, icdTag: f.tag || f.move, source: 'biligame' } }
   let row = list.find(m => normMove(m.move) === want)
   if (!row) row = list.find(m => normMove(m.move).startsWith(want) || want.startsWith(normMove(m.move)))
   if (!row) row = list.find(m => normMove(m.move).includes(want) || want.includes(normMove(m.move)))
   if (!row) return null
-  return { U: row.U, elem, group: row.group, ...icdOf(row.group), tag: row.move, source: 'biligame' }
+  return { U: row.U, elem, group: row.group, ...icdOf(row.group), tag: row.move, icdTag: row.tag || row.move, source: 'biligame' }
 }
 
 function icdOf (group) {
@@ -312,11 +306,11 @@ function lookupIcd (group) {
  * 规则（照 biligame 元素附着论/原理）：
  *   - 每个冷却组别有 Element量序列 与 重置时限
  *   - 命中一次消耗序列一位；序列位为 1 → 该次提供附着，为 0 → 不附着（不触发反应）
- *   - 距上次计数超过重置时限，计数归零重新从序列第 1 位开始
+ *   - 自窗口第一击起达到重置时限，计数归零重新从序列第 1 位开始
  */
 class IcdCounter {
   constructor () {
-    this.state = new Map() // key → { idx, lastHit }
+    this.state = new Map() // key → { idx, start }
   }
 
   /**
@@ -327,20 +321,14 @@ class IcdCounter {
    */
   willAttach (key, rule, timeSec) {
     if (!rule || !rule.seq || !rule.seq.length) return 1 // 无规则 → 每次都附着
-    const now = timeSec
     const seq = rule.seq
-    // 独立附着 / 序列只有一位（如 [1]）：等价无 ICD，每次命中都附着，不能按「序列耗尽」处理
-    if (rule.independent || seq.length === 1) {
-      this.state.set(key, { idx: 0, lastHit: now })
-      return Number(seq[0]) || 1
-    }
+    if (rule.independent || seq.length === 1) return Number(seq[0]) || 0
     let st = this.state.get(key)
-    // 超过重置时限 → 计数归零（重新用序列第 1 位）
-    if (!st || (rule.reset > 0 && now - st.lastHit > rule.reset)) st = { idx: 0, lastHit: now }
-    // 序列用完后本次不附着（等重置时限归零），不能一直复用末位——末位是 1/1.5 时会白送附着
-    const factor = st.idx < seq.length ? (Number(seq[st.idx]) || 0) : 0
-    st.idx += 1
-    st.lastHit = now
+    // 重置计时器由首个命中开启，期间的命中只推进计数，不延长时限。
+    if (!st || timeSec < st.start || (rule.reset > 0 && timeSec - st.start + 1e-9 >= rule.reset)) {
+      st = { idx: 0, start: timeSec }
+    }
+    const factor = Number(seq[Math.min(st.idx++, seq.length - 1)]) || 0
     this.state.set(key, st)
     return factor
   }
@@ -358,6 +346,7 @@ class AuraState {
   constructor () {
     /** elem → { amount, decayPerSec, frozen } */
     this.auras = new Map()
+    this.freezeDecay = FREEZE_MIN_DECAY
   }
 
   has (elem) {
@@ -373,21 +362,29 @@ class AuraState {
   /** 时间推进：按衰减率扣量（分段推进以保证精度） */
   tick (dt) {
     if (dt <= 0) return
+    // 冻结每帧先提升衰减率再扣量，解冻后以两倍加速度恢复最低衰减率。
+    const frozen = this.get(FROZEN_KEY)
+    const rate = this.freezeDecay + FREEZE_ACCEL / (2 * FPS)
+    const untilThaw = 2 * frozen / (Math.sqrt(rate * rate + 2 * FREEZE_ACCEL * frozen) + rate)
+    const active = Math.min(dt, untilThaw)
+    if (active > 0) this.consume(FROZEN_KEY, active * (rate + FREEZE_ACCEL * active / 2))
+    this.freezeDecay = Math.max(FREEZE_MIN_DECAY, this.freezeDecay + FREEZE_ACCEL * (active - 2 * (dt - active)))
     for (const [elem, a] of this.auras) {
+      if (elem === FROZEN_KEY) continue
       a.amount -= a.decayPerSec * dt
       if (a.amount <= 1e-9) this.auras.delete(elem)
     }
   }
 
-  /** 施加附着：同元素取较大值（刷新，不叠加） */
+  /** 同元素补量取较大值。只有火附着和激化槽在覆盖时重设衰减率。 */
   attach (elem, amount, decayPerSec) {
-    if (amount <= 1e-9) return
+    if (!(amount > 1e-9)) return
     const cur = this.auras.get(elem)
-    if (!cur || amount >= cur.amount) {
+    if (!cur) {
       this.auras.set(elem, { amount, decayPerSec })
-    } else {
-      // 已有更大量：只刷新衰减率（更慢的一方获胜，避免小附着加速耗干）
-      cur.decayPerSec = Math.min(cur.decayPerSec, decayPerSec)
+    } else if (amount >= cur.amount) {
+      cur.amount = amount
+      if (elem === 'pyro' || elem === QUICKEN_KEY) cur.decayPerSec = decayPerSec
     }
   }
 
@@ -437,72 +434,52 @@ function resolveReaction ({ elem, u, icdPass, aura, blunt = false }) {
   // 本次攻击理论上可能触发、但本引擎未建模的反应，显式回传，不再静默跳过
   const unsupported = order.filter(r => UNSUPPORTED_REACTIONS[r])
   const none = { reaction: null, mult: 1, consumed: 0, leftover: 0, detail: '', unsupported }
-  if (!icdPass || u <= 0) return none
-  const isPhysical = !ELEM_ZH[elem]
-  // 物理 / 未知元素只可能触发「钝击打冻结 → 碎冰」，其余一律不反应
-  if (isPhysical && !blunt) return none
-  const list = isPhysical ? (REACTION_PRIORITY.physical || []) : order
-  for (const reaction of list) {
-    const rule = REACTION_RULES[reaction]
-    if (!rule) continue
-    const spec = rule[elem] || (isPhysical ? rule.physical : null)
+  // 碎冰在元素 ICD 之前判定，物理钝击没有附着量也能击碎冻结槽。
+  if ((blunt || elem === 'geo') && aura.has(FROZEN_KEY)) {
+    const consumed = aura.consume(FROZEN_KEY, REACTION_RULES.shatter.physical.drain)
+    if (icdPass) attachNormal(aura, elem, u)
+    return { ...none, reaction: 'shatter', consumed, leftover: aura.get(FROZEN_KEY), detail: '击碎冻结槽 → 碎冰' }
+  }
+  if (!icdPass || !(u > 0) || !ELEM_ZH[elem]) return none
+  for (const reaction of order) {
+    const spec = REACTION_RULES[reaction]?.[elem]
     if (!spec) continue
     const candidates = Array.isArray(spec.on) ? spec.on : [spec.on]
-    for (const target of candidates) {
-      if (!aura.has(target)) continue
-      // 命中：按 factor 消耗目标附着
+    const target = candidates.find(k => aura.has(k))
+    if (!target) continue
+    let consumed = 0
+    if (spec.factor === 0) {
+      // 激化加值不吃激化槽；只有在对向元素也存在时，另行结算原激化刷新。
+      const other = elem === 'electro' ? 'dendro' : 'electro'
+      const refresh = aura.consume(other, u)
+      if (refresh) aura.attach(QUICKEN_KEY, refresh, refresh / (6 + 5 * refresh))
+      else attachNormal(aura, elem, u)
+    } else if (reaction === 'electroCharged') {
+      if (aura.has(FROZEN_KEY)) continue
+      attachNormal(aura, elem, u)
+      consumed = aura.consume(target, spec.drain)
+      aura.consume(elem, spec.drain)
+    } else {
       const want = u * spec.factor
-      const consumed = aura.consume(target, want)
-      if (consumed <= 0) continue
-      const rawU = spec.factor > 0 ? consumed / spec.factor : 0
-      // 残留：攻击量扣掉「被吃掉的等效量」后若有剩，则把攻击元素附着上去（物理伤害不附着）
-      const leftover = isPhysical ? 0 : Math.max(0, u - rawU)
-      if (leftover > 1e-9) {
-        const { amount, decayPerSec } = attachDurability(leftover)
-        aura.attach(elem, amount, decayPerSec)
-      }
-      // 原激化 / 冻结会把消耗掉的量转成对应伪槽，供后续超激化、蔓激化、碎冰判定
-      if (reaction === 'quicken') attachPseudo(aura, QUICKEN_KEY, consumed)
-      if (reaction === 'freeze') attachPseudo(aura, FROZEN_KEY, consumed)
-      const targetZh = ELEM_ZH[target] || PSEUDO_ZH[target] || target
-      const onSuffix = PSEUDO_ZH[target] ? '' : '附着'
-      const detail = consumed < want
-        ? `${ELEM_ZH[elem] || '物理'}打${targetZh}${onSuffix}（附着量不足，消耗${consumed.toFixed(2)}U）`
-        : `${ELEM_ZH[elem] || '物理'}打${targetZh}${onSuffix}`
-      return {
-        reaction,
-        mult: spec.mult || 1,
-        consumed,
-        leftover,
-        detail: `${detail} → ${REACTION_ZH[reaction] || reaction}${leftover > 1e-9 ? `，残留${leftover.toFixed(2)}U` : ''}${reaction === 'bloom' ? '（草原核未建模）' : ''}`,
-        unsupported,
-      }
+      consumed = aura.consume(target, want)
+      // 火打冰/冻结、水打草/激化会同时扣两槽，按较大的消耗计；超导则先扣冰再扣冻结。
+      if (reaction === 'melt' && target === 'cryo') consumed = Math.max(consumed, aura.consume(FROZEN_KEY, want))
+      if (reaction === 'bloom' && target === 'dendro') consumed = Math.max(consumed, aura.consume(QUICKEN_KEY, want))
+      if (reaction === 'superconduct' && target === 'cryo') consumed += aura.consume(FROZEN_KEY, want - consumed)
+      if (reaction === 'quicken') aura.attach(QUICKEN_KEY, consumed, consumed / (6 + 5 * consumed))
+      if (reaction === 'freeze') aura.attach(FROZEN_KEY, 2 * consumed, 0)
     }
+    // 普通反应之后残留的是目标原有的附着；触发元素不能用余量再次挂上。
+    const leftover = aura.get(target)
+    const targetZh = ELEM_ZH[target] || PSEUDO_ZH[target]
+    const detail = ELEM_ZH[elem] + '打' + targetZh + ' → ' + REACTION_ZH[reaction] +
+      (leftover > 0 ? '，' + targetZh + '残留' + leftover.toFixed(2) + 'U' : '') +
+      (reaction === 'bloom' ? '（草原核未建模）' : '')
+    return { reaction, mult: spec.mult || 1, consumed, leftover, detail, unsupported }
   }
-  // 元素攻击没命中元素反应、但是钝击且敌人冻着 → 碎冰
-  if (blunt && !isPhysical && aura.has(FROZEN_KEY)) {
-    const consumed = aura.consume(FROZEN_KEY, u)
-    if (consumed > 0) {
-      const leftover = Math.max(0, u - consumed)
-      if (leftover > 1e-9) {
-        const { amount, decayPerSec } = attachDurability(leftover)
-        aura.attach(elem, amount, decayPerSec)
-      }
-      return {
-        reaction: 'shatter',
-        mult: 1,
-        consumed,
-        leftover,
-        detail: `钝击打冻结槽（消耗${consumed.toFixed(2)}U） → 碎冰${leftover > 1e-9 ? `，残留${leftover.toFixed(2)}U` : ''}`,
-        unsupported,
-      }
-    }
-  }
-  if (isPhysical) return none
-  // 无反应：直接附着
-  const { amount, decayPerSec } = attachDurability(u)
-  aura.attach(elem, amount, decayPerSec)
-  return { reaction: null, mult: 1, consumed: 0, leftover: u, detail: `附着${ELEM_ZH[elem]} ${u}U`, unsupported }
+  attachNormal(aura, elem, u)
+  const leftover = aura.get(elem)
+  return { ...none, leftover, detail: leftover ? '附着' + ELEM_ZH[elem] + ' ' + leftover.toFixed(2) + 'U' : '不附着' }
 }
 
 /* ============================ 导出 ============================ */

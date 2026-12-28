@@ -38,7 +38,7 @@ const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url))
 /** 元素附着/反应引擎（自实现，数据来自 lunaris + biligame + gcsim 常量） */
 import {
   analyzeRotation, calcParticles, estimateRecharge,
-  loadMoveData, lookupMove,
+  loadMoveData,
 } from './model/rotation.js'
 import { ELEM_ZH as EL_ZH, REACTION_ZH } from './model/element.js'
 import {
@@ -49,6 +49,7 @@ import { buildAutoRotation, actionDuration } from './model/rotations.js'
 import { buildScheduler, isScheduledBuff } from './model/buffs.js'
 import { collectTalentVals } from './model/mechanics.js'
 import { abilityZh } from './model/ability-zh.js'
+import { getChar } from './model/calc72.js'
 import { DEFAULT_CONFIG } from './model/defaults.js'
 import { readConfig as loadConfig, onConfigSaved } from './model/plugin-config.js'
 import { configureEngine, engineIssue, engineStatus } from './model/gcsim-engine.js'
@@ -91,39 +92,51 @@ const ProfileDmg = _miao?.ProfileDmg || class {}
 const DmgBuffs = _miao?.DmgBuffs || { getBuffs: (p, b = []) => b }
 const Data = _miao?.Data || {}
 
-const CONFIG = loadConfig()
+const CONFIG = loadConfig({ sync: true })
 configureEngine(CONFIG.gcsim)
 // 评价模块的运行配置与本插件同一份 config.json（rate 段），加载即注入
 configureRate({ ...CONFIG.rate, enabled: CONFIG.rate?.enabled !== false })
 
-/** 异步准备当前选定的后端。强制 WASM 时不下载用不上的原生程序。 */
+/** 启动不阻塞云崽。失败后只在下一次需要引擎的命令到来时重试，所有请求共用一次下载。 */
 let downloading = null
-let downloadFailed = false
-function prepareEngine () {
-  if (!CONFIG.enabled || CONFIG.axis.engine === 'miao') return
+let retryAt = 0
+function prepareEngine ({ request = false } = {}) {
+  if (!CONFIG.enabled || (!request && CONFIG.axis.engine === 'miao')) return ''
   const st = engineStatus()
   if (st.active !== 'none') {
-    logger.info('[队伍伤害] gcsim 引擎就绪：' + [st.active, st.version].filter(Boolean).join(' '))
-    return
+    retryAt = 0
+    if (!request) logger.info('[队伍伤害] gcsim 引擎就绪：' + [st.active, st.version].filter(Boolean).join(' '))
+    return ''
   }
-  const { autoDownload, downloadUrl } = CONFIG.gcsim
+  const { autoDownload, downloadUrl, downloadTimeoutSec, retrySec } = CONFIG.gcsim
+  const issue = engineIssue()
   if (st.prefer === 'wasm' || !autoDownload) {
-    logger.warn('[队伍伤害] ' + engineIssue())
-    return
+    if (!request) logger.warn('[队伍伤害] ' + issue)
+    return issue
   }
-  if (downloading) return
-  downloadFailed = false
-  logger.info('[队伍伤害] 后台下载 gcsim 引擎中…')
-  downloading = import('./model/gcsim-fetch.js').then(async mod => {
-    const r = await mod.ensureBinary({ customUrl: downloadUrl || '' })
-    if (!r.ok) throw new Error(r.reason + '\n' + mod.manualHint())
-    logger.info('[队伍伤害] gcsim 下载及校验完成')
-  }).catch(err => {
-    downloadFailed = true
-    logger.error('[队伍伤害] gcsim 下载失败：' + err.message)
-  }).finally(() => { downloading = null })
+  if (retryAt > Date.now()) {
+    return issue + ' 自动下载失败，请检查云崽日志，' + Math.ceil((retryAt - Date.now()) / 1000) + ' 秒后可重试。'
+  }
+  if (!downloading) {
+    logger.info('[队伍伤害] 后台下载 gcsim 原生引擎中…')
+    downloading = import('./model/gcsim-fetch.js').then(async mod => {
+      const r = await mod.ensureBinary({ customUrl: downloadUrl, timeoutMs: downloadTimeoutSec * 1000 })
+      if (!r.ok) throw new Error(r.reason + '\n' + mod.manualHint())
+      if (!engineStatus({ prefer: 'exe' }).exe) throw new Error(engineIssue({ prefer: 'exe' }))
+      logger.info('[队伍伤害] gcsim 原生引擎已就绪')
+    }).catch(err => {
+      retryAt = Date.now() + retrySec * 1000
+      logger.error('[队伍伤害] gcsim 下载失败：' + err.message)
+    }).finally(() => { downloading = null })
+  }
+  return '正在下载并校验 gcsim 原生引擎，完成后请重试。'
 }
 prepareEngine()
+
+function axisEnvironment () {
+  const { enemyResPct, swapDelay, extraEnergy } = CONFIG.axis
+  return { enemyResPct, swapDelay, extraEnergy }
+}
 
 /**
  * 热重载配置（Guoba 面板保存后调用）。
@@ -134,7 +147,8 @@ prepareEngine()
 // 而此处 new 出来的对象是 CONFIG（无 task 字段），导致 collectTask 读 undefined.cron 抛错。
 // 箭头函数无 .prototype，加载器会跳过；Guoba 面板通过 mod.reloadConfig?.() 调用不受影响。
 export const reloadConfig = () => {
-  const fresh = loadConfig()
+  const fresh = loadConfig({ sync: true, strict: true })
+  if (fresh.gcsim.downloadUrl !== CONFIG.gcsim.downloadUrl || !CONFIG.gcsim.autoDownload) retryAt = 0
   for (const k of Object.keys(CONFIG)) {
     if (!(k in fresh)) delete CONFIG[k]
   }
@@ -912,6 +926,8 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   let fallbackReason = ''
   if (preferGcsim) {
     try {
+      const issue = prepareEngine({ request: true })
+      if (issue) throw new Error(issue)
       const { runGcsimAxis } = await import('./model/axis-gcsim.js')
       const { members: loaded, missing, unknown } = loadedTeam
       if (loaded.length) {
@@ -921,7 +937,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
         // 直接回退到机制库，再把没有匹配到伤害项的角色过滤掉，表现为卡片漏人。
         if (ctx.members.length) {
           const g = await runGcsimAxis({
-            calcable: ctx.members, rotation, enemyLv,
+            ...axisEnvironment(), calcable: ctx.members, rotation, enemyLv,
             duration: opts.duration ?? null,   // 0 = 单轮
             iterations: opts.iterations ?? 1,
             startEnergy: opts.startEnergy ?? null,
@@ -971,7 +987,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
                 ...(g.lunarBuffs || []).map(row => row.note),
                 g.distribution ? `期望分布：${fmtInt(g.distribution.min)} ~ ${fmtInt(g.distribution.max)}（sd ${fmtInt(g.distribution.sd)}）` : '',
                 g.failedIterations ? `有 ${g.failedIterations} 次迭代模拟失败（已排除出统计）` : '',
-                g.warnings?.length ? `动作降级：${g.warnings.slice(0, 4).join('；')}${g.warnings.length > 4 ? ` 等 ${g.warnings.length} 条` : ''}` : '',
+                g.warnings?.length ? `排轴与模拟提示：${g.warnings.slice(0, 4).join('；')}${g.warnings.length > 4 ? ` 等 ${g.warnings.length} 条` : ''}` : '',
               ].filter(Boolean),
             }
           }
@@ -982,10 +998,6 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
       fallbackReason = 'gcsim 运行异常：' + err.message
     }
     fallbackReason ||= '没有可用于模拟的角色面板'
-    if (engineIssue() && CONFIG.gcsim.backend !== 'wasm') {
-      if (downloading) fallbackReason = '正在下载原生引擎，完成后请重试。'
-      else if (downloadFailed && CONFIG.gcsim.autoDownload) fallbackReason += ' 自动下载失败，请检查云崽日志。'
-    }
     if (engine === 'gcsim') {
       return { ok: false, engine, reason: fallbackReason }
     }
@@ -1263,6 +1275,16 @@ function buildPanelStats (m) {
 
 function buildAxisView (result) {
   const fmtSec = s => (Number.isFinite(s) ? s.toFixed(2).replace(/\.?0+$/, '') : '-')
+  // gcsim 的 failed_actions 已按 60 帧/秒换算为秒；取期望口径，各角色相加即可。
+  const waits = []
+  const counters = result.stats?.failed_actions
+  if (Array.isArray(counters)) {
+    for (const [key, label] of Object.entries({ swap_cd: '换人冷却', skill_cd: '战技冷却', burst_cd: '爆发冷却',
+      insufficient_energy: '能量不足', insufficient_stamina: '体力不足', dash_cd: '冲刺冷却' })) {
+      const sec = counters.reduce((sum, row) => sum + (Number(row?.[key]?.mean) || 0), 0)
+      if (sec >= 0.01) waits.push(label + ' ' + fmtSec(sec) + ' 秒')
+    }
+  }
   // 显示开关（锅巴可改）。模板里每个区块都套一个 show.xxx，关掉即不渲染
   const d = displayCfg()
   return {
@@ -1282,7 +1304,7 @@ function buildAxisView (result) {
       stellarStacks: d.showStellarStacks,
     },
     uid: result.uid,
-    enemyText: `Lv${result.enemyLv}`,
+    enemyText: `Lv${result.enemyLv}` + (result.enemyResPct != null ? ` · 抗性${result.enemyResPct}%` : ''),
     engineLabel: result.engine === 'gcsim' ? 'gcsim 真状态机' + (result.backend ? '（' + result.backend + '）' : '') : 'miao 机制库（近似）',
     engineFallback: result.engine !== 'gcsim',
     iterations: result.stats?.iterations ?? result.iterations ?? 1,
@@ -1430,12 +1452,15 @@ function buildAxisView (result) {
       ...(result.warnings || []).filter(s => s.startsWith('最终轴单次样本：')),
     ].filter(Boolean),
     alerts: [
+      ...(waits.length ? ['平均等待（已计入轴长）：' + waits.join('、')] : []),
+      ...(result.extraEnergy ? ['包含额外能量掉落，非纯技能回能。'] : []),
+      ...(result.ignoreBurstEnergy ? ['本次已忽略爆发能量限制。'] : []),
       ...(result.fallbackReason ? ['gcsim 回退原因：' + result.fallbackReason] : []),
       ...(result.missing?.length ? ['缺少面板：' + result.missing.join('、')] : []),
       ...(result.noRule?.length ? ['无伤害规则：' + result.noRule.join('、')] : []),
       ...(result.unknown?.length ? ['未识别：' + result.unknown.join('、')] : []),
       ...(result.notes || []).filter(n => /未识别角色|无「|已忽略|未匹配到伤害项/.test(n)),
-      ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径/.test(n)).slice(0, 3),
+      ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径|默认手法未收录/.test(n)),
     ],
     notes: [
       result.engine === 'gcsim'
@@ -1759,7 +1784,7 @@ function moveQuery (charName, action) {
 }
 
 /** 各角色的默认间隔（秒）——无间隔信息时按此排轴 */
-const DEFAULT_INTERVAL = { 普攻: 0.9, 重击: 1.0, E: 1.2, Q: 2.0, 下落: 1.2 }
+const DEFAULT_INTERVAL = { Normal: 0.9, Charged: 1, Skill: 1.2, Burst: 2, Plunge: 1.2 }
 
 /**
  * 解析「队伍反应」指令：
@@ -1769,16 +1794,14 @@ const DEFAULT_INTERVAL = { 普攻: 0.9, 重击: 1.0, E: 1.2, Q: 2.0, 下落: 1.2
  *   - 支持「等待1.5」「等0.5」插入间隔
  */
 function parseReactionInput (raw) {
-  const segs = String(raw || '').split(/[|｜]/).map(s => s.trim()).filter(Boolean)
+  const segs = String(raw || '').split(/[|｜;；]/).map(s => s.trim()).filter(Boolean)
   const steps = []
   let t = 0
-  let lastChar = null
 
   for (const seg of segs) {
     // 段内按逗号/空格切
     const tokens = seg.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean)
     let curChar = null
-    let interval = DEFAULT_INTERVAL.普攻
 
     for (const tk of tokens) {
       // 等待
@@ -1802,7 +1825,7 @@ function parseReactionInput (raw) {
       if (charName) curChar = charName
       if (!curChar) continue // 段内第一个必须是角色名
 
-      const { query, label } = moveQuery(curChar, action)
+      const { query, label } = moveQuery(curChar, charName ? action : tk)
       // 附着量/ICD 交给 rotation 引擎自己匹配（它认 lunaris 内部招式名），
       // 这里只把「角色 + 动作类别」传下去
       steps.push({
@@ -1811,20 +1834,24 @@ function parseReactionInput (raw) {
         move: query,
         label: label || query,
       })
-      t += interval
+      t += DEFAULT_INTERVAL[query] ?? 0.9
     }
   }
   return { steps }
 }
 
-/** 元素爆发能量需求（常用角色；缺省时只列产球不做判断） */
-const BURST_COST = {
-  胡桃: 60, 钟离: 40, 夜兰: 70, 莫娜: 60, 班尼特: 60, 香菱: 80, 行秋: 80,
-  那维莱特: 70, 芙宁娜: 60, 希诺宁: 60, 枫原万叶: 60, 砂糖: 80, 魈: 70,
-  纳西妲: 50, 申鹤: 80, 云堇: 60, 闲云: 70, 珐露珊: 80, 五郎: 80,
-  九条裟罗: 80, 迪奥娜: 80, 托马: 80, 北斗: 80, 茜特菈莉: 60, 夏沃蕾: 60,
-  妮露: 70, 雷电将军: 90, 神里绫华: 80, 甘雨: 60, 可莉: 60, 刻晴: 40,
-  八重神子: 90, 达达利亚: 60, 里见灯: 60,
+/** 爆发消耗来自同一份天赋表，战意等特殊资源不换算成元素能量。 */
+function burstEnergy (name) {
+  return Number(getChar(name)?.talents?.元素爆发?.元素能量?.[1]) || 0
+}
+
+function sumParticles (parts) {
+  const agg = { byElem: {}, none: 0 }
+  for (const p of parts) {
+    agg.none += p.none || 0
+    for (const [e, v] of Object.entries(p.byElem || {})) agg.byElem[e] = (agg.byElem[e] || 0) + v
+  }
+  return agg
 }
 
 /* ============================ 插件 ============================ */
@@ -1888,7 +1915,7 @@ export class teamDamageLocal extends plugin {
         {
           title: '配队与整轴伤害', sub: '角色之间用逗号或空格分隔',
           examples: [
-            ['#队伍推荐 奈芙尔 深搜', '从绑定账号配队，120 秒复验；去掉「深搜」可加快搜索。'],
+            ['#队伍推荐 奈芙尔 深搜', '从绑定账号配队，' + (axis.duration || DEFAULT_CONFIG.axis.duration) + ' 秒复验；去掉「深搜」可加快搜索。'],
             ['#队伍伤害 胡桃,钟离,夜兰,行秋 轴长120 迭代100', '自动排轴，比较整队总伤、平均 DPS 与伤害占比；可加 UID。'],
             ['#队伍伤害 夜兰:E+Q,胡桃:E+重击x8+Q', '指定手法：用 + 连接动作，x 表示次数。支持普攻、重击、跳、下落、冲刺。'],
           ],
@@ -1902,7 +1929,7 @@ export class teamDamageLocal extends plugin {
             { k: '优化手法', v: '本地搜索手法；优化6 表示每代 6 个候选（2～8）。', wrap: true },
             { k: '社区', v: '联网查社区手法；「本地排轴」关闭社区查询。' },
             { k: '生成手法', v: 'AI 生成并校验，需配置搜索和模型接口。' },
-            { k: '脚本火神队', v: '运行 config/scripts 下的同名脚本，队员必须匹配。', wrap: true },
+            { k: '脚本火神队', v: '运行 config/scripts 下的同名脚本；轴长按指令、脚本声明、配置依次取值。', wrap: true },
           ],
         },
         {
@@ -1919,7 +1946,7 @@ export class teamDamageLocal extends plugin {
           examples: [
             ['#队伍反应 夜兰Q,水箭 | 胡桃E,重击,等待1.5,重击', '逐击查看元素量、附着冷却、触发反应及剩余附着。用 | 分角色。'],
             ['#队伍循环 胡桃,钟离,夜兰,行秋', '估算产球、前后台回能与充能需求。'],
-            ['#队伍时序 夜兰Q,胡桃重击5 轴长20', '本地推演动作、反应和伤害分布，不是整轴最优手法。'],
+            ['#队伍时序 夜兰Q,胡桃E,胡桃重击5 轴长20', '本地推演动作、反应和伤害分布，不是整轴最优手法。'],
             ['#队伍校准 胡桃,钟离,夜兰,行秋', '对齐喵喵面板与 gcsim 属性，缓存结果；时序和校准都可加 UID。'],
             ['#角色评价 胡桃', 'AI 分析绑定角色的武器、圣遗物与提升方向。' + (ready ? '' : '需启用并配置评价接口。')],
           ],
@@ -1948,15 +1975,14 @@ export class teamDamageLocal extends plugin {
     }
     const analysis = analyzeRotation(parsed.steps)
     // 暖色信息卡：逐击表格 + 反应统计
-    const RN = { vaporize: '蒸发', melt: '融化', overload: '超载', superconduct: '超导', electroCharged: '感电', freeze: '冻结', swirl: '扩散', crystallize: '结晶', bloom: '绽放', quicken: '原激化' }
     const chars = [...new Set(analysis.steps.map(s => s.char))]
-    const table = analysis.steps.map(s => {
+    const table = analysis.steps.map((s, tableIndex) => {
       const aura = Object.entries(s.auraAfter).map(([k, v]) => `${EL_ZH[k]}${v.toFixed(2)}`).join(' ') || '—'
-      const rn = s.reaction ? (RN[s.reaction] || s.reaction) : '—'
+      const rn = s.reaction ? (REACTION_ZH[s.reaction] || s.reaction) : '—'
       return [
         { v: `${s.t.toFixed(1)}s`, cls: 'num' },
         s.char,
-        s.move,
+        parsed.steps[tableIndex].label || s.move,
         { v: s.elem ? `${s.u}U${s.elemZh || ''}` : '—', cls: 'num' },
         { v: s.icdPass ? '过' : '冷却' },
         { v: rn, cls: s.reaction ? 'rx' : '' },
@@ -1965,14 +1991,14 @@ export class teamDamageLocal extends plugin {
     })
     const statLines = []
     for (const [c, v] of Object.entries(analysis.byChar)) {
-      statLines.push(`${c}：${v.reacted}/${v.total} 击触发反应${Object.keys(v.reactions).length ? '（' + Object.entries(v.reactions).map(([k, n]) => `${RN[k] || k}×${n}`).join(' ') + '）' : ''}`)
+      statLines.push(`${c}：${v.reacted}/${v.total} 击触发反应${Object.keys(v.reactions).length ? '（' + Object.entries(v.reactions).map(([k, n]) => `${REACTION_ZH[k] || k}×${n}`).join(' ') + '）' : ''}`)
     }
-    if (analysis.unmatched) statLines.push(`注：${analysis.unmatched} 个动作未匹配到带元素招式，按 1U 估算`)
+    if (analysis.unmatched) statLines.push(`注：${analysis.unmatched} 个动作未匹配到带元素招式，不作元素附着`)
     return this.replyInfoCard({
       title: '元素附着·反应推演',
       subtitle: `${chars.join('、')}`,
       badge: `${analysis.steps.length} 击 · ${analysis.duration.toFixed(1)}s`,
-      footer: 'team-damage · 本地附着推演，未匹配招式按 1U 估算',
+      footer: 'team-damage · 本地附着推演，未匹配招式不作元素附着',
       sections: [
         {
           title: '逐击明细',
@@ -1990,34 +2016,30 @@ export class teamDamageLocal extends plugin {
     if (!CONFIG.enabled) return false
     if (!hasMiao) return this.replyNoMiao()
     const e = this.e
-    const rest = String(e.msg || '').replace(/^\s*#队伍循环/, '').trim()
-      .replace(/(^|[^\d])((?:18|[1-9])\d{8})(?!\d)/, ' ').trim()
+    const input = String(e.msg || '').replace(/^\s*#队伍循环/, '').trim()
+    const supplied = /(^|[^\d])((?:18|[1-9])\d{8})(?!\d)/.exec(input)?.[2]
+    const rest = supplied ? input.replace(supplied, ' ') : input
     const { specs, unknown } = parseTeamInput(rest)
     if (unknown.length) return this.notice('未识别：' + unknown.join('、'))
     if (!specs.length) return this.help()
-    const uid = await resolveUid(e)
+    const uid = supplied || await resolveUid(e)
     const player = uid && hasMiao ? Player.create(String(uid)) : null
-    const teamElems = []
+    if (specs.length > CONFIG.maxMembers || new Set(specs.map(sp => sp.name)).size !== specs.length) return this.notice('请检查人数或重复的队伍成员。')
     const memberRows = []
-    for (const sp of specs) {
-      const c = Character.get(sp.name, 'gs')
-      if (c) teamElems.push(c.elem)
-    }
-    for (const sp of specs) {
-      const c = Character.get(sp.name, 'gs')
-      if (!c) { memberRows.push({ k: sp.name, v: '未识别' }); continue }
-      const mv = loadMoveData()[c.name]
-      if (!mv) { memberRows.push({ k: sp.name, v: '无附着/微粒数据' }); continue }
-      const eP = calcParticles(c.name, 'Skill', teamElems)
-      const qP = calcParticles(c.name, 'Burst', teamElems)
-      let av = player?.getProfile?.(c.id)
+    const amounts = specs.map(sp => ({
+      c: sp.char, eP: calcParticles(sp.name, 'Skill'), qP: calcParticles(sp.name, 'Burst'),
+    }))
+    const particles = sumParticles(amounts.flatMap(m => [m.eP, m.qP]))
+    for (const { c, eP, qP } of amounts) {
+      if (!loadMoveData()[c.name]) memberRows.push({ k: c.name, v: '无产球数据，本次仅估算队友回能' })
+      const av = player?.getProfile?.(c.id)
       const rechargePct = av?.attr?.recharge || 100
-      const burstCost = BURST_COST[c.name] || 0
-      const est = burstCost ? estimateRecharge({ charName: c.name, particles: qP, rechargePct, burstCost, onField: true }) : null
+      const burstCost = burstEnergy(c.name)
+      const est = burstCost ? estimateRecharge({ charName: c.name, elem: c.elem, particles, teamSize: specs.length, rechargePct, burstCost, onField: true }) : null
       memberRows.push({ k: `${c.name} · 充能 ${Math.round(rechargePct)}%`, v: `E 产球 ${eP.total || 0} 个（同色 ${eP.same}/异色 ${eP.diff}/无色 ${eP.none || 0}）`, hi: true })
-      if (qP.total) memberRows.push({ k: `${c.name} · Q 产球`, v: `${qP.total} 个（与 E 同组）` })
+      if (qP.total) memberRows.push({ k: `${c.name} · Q 产球`, v: `${qP.total} 个` })
       if (est) {
-        const back = estimateRecharge({ charName: c.name, particles: qP, rechargePct, burstCost, onField: false })
+        const back = estimateRecharge({ charName: c.name, elem: c.elem, particles, teamSize: specs.length, rechargePct, burstCost, onField: false })
         memberRows.push({ k: `${c.name} · ${burstCost} 能量`, v: `${est.note}；后台吃球 ${back.note}`, wrap: true })
       } else memberRows.push({ k: `${c.name}`, v: '（无爆发能量数据，仅列产球）' })
     }
@@ -2025,7 +2047,7 @@ export class teamDamageLocal extends plugin {
       title: '元素微粒·充能估算',
       subtitle: specs.map(s => s.name).join(' / '),
       badge: uid ? `UID${uid}` : '',
-      footer: '同色 3 / 异色 1 / 无色 2 能量每球（简化模型）；后台按 60% 计入；Q 回能估算偏乐观',
+      footer: '假定全队各施放一次 E 和 Q，分别估算全程前台和后台吃球；不含武器与其他固定回能。',
       sections: [
         { title: '产球与回能', rows: memberRows },
       ],
@@ -2060,21 +2082,19 @@ export class teamDamageLocal extends plugin {
     // 把 UID 从输入里清掉，避免被当成角色名
     if (uidInMsg) rest = rest.replace(uidInMsg, ' ').trim()
 
-    // 先分离「动作序列」与「角色列表」：动作关键字从原文里抽出来，剩下的才是角色
-    // 支持 `胡桃,夜兰 E Q 重击3` 与 `胡桃E,夜兰Q,重击3` 两种写法
+    // 逐个处理，避免先抽取「角色Q」再抽独立动作导致乱序。数字别名（如 77Q）也经喵喵解析。
     const actTokens = []
-    let charPart = rest
-    // 写法 A：角色后直接跟动作（胡桃E）→ 拆成 胡桃 与 E
-    charPart = charPart.replace(/([\u4e00-\u9fa5]{2,6}?)\s*(普攻|重击|下落|E|Q)(\d*)/gi, (m, nm, act, num) => {
-      actTokens.push({ owner: nm, act, num })
-      return nm
-    })
-    // 写法 B：独立的动作 token（E Q 重击3）
-    charPart = charPart.split(/[\s,，、。|;；]+/).filter(Boolean).map(tok => {
-      const m = /^(普攻|重击|下落|E|Q)(\d*)$/i.exec(tok)
-      if (m) { actTokens.push({ owner: null, act: m[1], num: m[2] }); return '' }
-      return tok
-    }).filter(Boolean).join(',')
+    const roster = []
+    for (const tk of rest.split(/[\s,，、。|;；+]+/).filter(Boolean)) {
+      const match = /^(.*?)(普攻|重击|下落|E|Q)(\d*)$/i.exec(tk)
+      if (!match) { roster.push(tk); continue }
+      const [, owner, act, num] = match
+      if (owner) roster.push(owner)
+      const charName = owner ? Character.get(owner.split('换')[0], 'gs')?.name : null
+      if (owner && !charName) return this.notice('未识别到动作所属角色：' + owner)
+      actTokens.push({ owner: charName, act, num })
+    }
+    const charPart = roster.join(',')
 
     // 拆分「角色列表」与「手法」
     if (actTokens.reduce((sum, tok) => sum + Number(tok.num || 1), 0) > 1000) return this.notice('动作总次数请控制在 1000 次以内。')
@@ -2082,6 +2102,7 @@ export class teamDamageLocal extends plugin {
     if (parsed.unknown.length) return this.notice('无法识别：' + parsed.unknown.join('、'))
     let team
     try { team = await loadTeamMembers(uid, parsed.specs) } catch (err) { return this.notice(err.message) }
+    if (team.unknown.length) return this.notice(team.unknown.join('、'))
     const { members: loaded, missing } = team
     if (missing.length || !loaded.length) {
       await this.notice(`缺少面板${missing?.length ? `：${missing.join('、')}` : ''}\n请先 #更新面板`)
@@ -2094,115 +2115,32 @@ export class teamDamageLocal extends plugin {
     try {
       const TL = await import('./model/axis-timeline.js')
       const IND = await import('./model/dmg-independent.js')
-      const C72 = await import('./model/calc72.js')
 
-      // 构造 members（面板属性 + 动作倍率）
-      const members = []
-      const panels = []
-      for (const m of loaded) {
-        const nm = nameOf(m)
-        if (!nm) continue
-        const p = await IND.loadPanel(uid, nm)
-        panels.push(p)
-        const elemZh = ({ pyro: '火', hydro: '水', anemo: '风', electro: '雷', dendro: '草', cryo: '冰', geo: '岩' })[m.char?.elem] || ''
-        // 动作倍率：用 talentDamage 解析「数值 + 缩放属性」
-        // （夜兰 E 是 "38.4%生命值上限" → mult 0.384, scaling hp；
-        //   直接读数字会拿到 null，导致伤害显示 0）
-        const lvOf = (blk) => {
-          const lvKey = blk === '普通攻击' ? 'a' : blk === '元素战技' ? 'e' : 'q'
-          return m.av?.originalTalent?.[lvKey] ?? 9
-        }
-        /** 在指定段内找第一个可用的伤害倍率 */
-        const inBlock = (blk, re) => {
-          const lv = lvOf(blk)
-          for (const k of Object.keys(C72.getChar(nm)?.talents?.[blk] || {})) {
-            if (!re.test(k)) continue
-            const d = C72.talentDamage(nm, blk, k, lv)
-            if (d?.mult > 0) return d
-          }
-          return { mult: 0, scaling: 'atk' }
-        }
-        const multMap = {
-          E: inBlock('元素战技', /技能伤害|战技伤害|伤害/),
-          Q: inBlock('元素爆发', /技能伤害|爆发伤害|伤害/),
-          重击: inBlock('普通攻击', /重击伤害/),
-          普攻: inBlock('普通攻击', /^一段伤害|^普通攻击伤害/),
-          下落: inBlock('普通攻击', /下坠期间伤害|坠地冲击伤害/),
-        }
-        members.push({
-          name: nm,
-          attr: p.attr,
-          element: elemZh,
-          white: p.white,
-          cons: m.av?.cons || 0,
-          multOf: (act) => multMap[act] ?? 0,
-        })
-      }
-
-      // 手法：用前面解析出的 actTokens（已区分「写了角色名」与「未写」两种）
-      let rotation = []
-      if (actTokens.length) {
-        const byName = new Map(members.map(m => [m.name, m]))
-        let t = 0
-        for (const tok of actTokens) {
-          const actRaw = /^e$/i.test(tok.act) ? 'E' : /^q$/i.test(tok.act) ? 'Q' : tok.act
-          const times = tok.num ? Math.max(1, parseInt(tok.num, 10)) : 1
-          // 指定了角色名就用它；否则按「队伍顺序轮流」分配（第 i 个动作归第 i%人数 位）
-          const member = tok.owner
-            ? (byName.get(tok.owner) || [...byName.values()].find(m => m.name.includes(tok.owner) || tok.owner.includes(m.name)))
-            : members[rotation.length % members.length]
-          if (!member) continue
-          // 真实帧数据优先（gcsim 源码解析而来），缺失才用经验值
-          const tm = TL.timingOf(member.name, actRaw)
-          for (let k = 0; k < times; k++) {
-            rotation.push({
-              owner: member.name,
-              at: +t.toFixed(3),
-              name: `${actRaw}${times > 1 ? k + 1 : ''}`,
-              duration: tm.duration,
-              isBurst: actRaw === 'Q',
-              hits: (() => {
-                const d = member.multOf(actRaw) || {}
-                return [{ at: tm.hitAt, label: actRaw, mult: d.mult || 0, scaling: d.scaling || 'atk', elem: member.element, u: actRaw === 'Q' ? 2 : 1 }]
-              })(),
-            })
-            t += tm.duration
-          }
-        }
-      }
-      if (!rotation.length) {
-        // 没写手法 → 每人一套 E→Q→重击3
-        let t = 0
-        for (const m of members) {
-          for (const act of ['E', 'Q', '重击', '重击', '重击']) {
-            const tm = TL.timingOf(m.name, act)
-            const d = m.multOf(act) || {}
-            rotation.push({
-              owner: m.name, at: +t.toFixed(3), name: act, duration: tm.duration, isBurst: act === 'Q',
-              hits: [{ at: tm.hitAt, label: act, mult: d.mult || 0, scaling: d.scaling || 'atk', elem: m.element, u: act === 'Q' ? 2 : 1 }],
-            })
-            t += tm.duration
-          }
-        }
-      }
-
+      const panels = await Promise.all(loaded.map(m => IND.loadPanel(uid, nameOf(m), m.av)))
+      const members = await TL.membersFromPanels(panels)
+      // 与字符串手法共用排程；同一角色重复出现不重复计队伍共鸣。
+      const actions = actTokens.length ? actTokens : members.flatMap(({ name: owner }) => [
+        { owner, act: 'E' }, { owner, act: 'Q' }, { owner, act: '重击', num: 3 },
+      ])
+      const rotation = TL.buildRotation(actions, members)
       const r = await TL.runTimeline({
         members, rotation, duration: duration || 0,
-        enemyLv: await readEnemyLv(e), critMode: 'expect',
+        enemyLv: await readEnemyLv(e), enemyRes: CONFIG.axis.enemyResPct / 100, critMode: 'expect',
         energy: (() => {
-          // 全队产球汇总：每个角色吃到的是「全队 E+Q 产球」，按球色分元素统计，
-          // 再由 particleBase 按吃球者自身元素重算同色/异色（直接加 same/diff 会串味）。
-          // 原来只算自己 E 的球，导致反推需求虚高到 1000%。
-          const agg = { byElem: {}, none: 0 }
-          for (const src of members) {
-            for (const move of ['Skill', 'Burst']) {
-              const p = calcParticles(src.name, move, members.map(x => x.element))
-              agg.none += p.none || 0
-              for (const [e, v] of Object.entries(p.byElem || {})) agg.byElem[e] = (agg.byElem[e] || 0) + v
-            }
+          // 只算时限内实际施放的技能，不为未释放的 E/Q 凭空产球。
+          const burstsPerLoop = Object.fromEntries(members.map(m => [m.name, 0]))
+          const parts = []
+          for (const action of rotation) {
+            if (duration > 0 && action.at >= duration) continue
+            const act = action.act
+            if (act !== 'E' && act !== 'Q') continue
+            if (act === 'Q') burstsPerLoop[action.owner] = (burstsPerLoop[action.owner] || 0) + 1
+            parts.push(calcParticles(action.owner, act === 'Q' ? 'Burst' : 'Skill'))
           }
+          const agg = sumParticles(parts)
           return {
-            burstCost: Object.fromEntries(members.map(m => [m.name, BURST_COST[m.name] || 0])),
+            burstsPerLoop,
+            burstCost: Object.fromEntries(Object.keys(burstsPerLoop).map(n => [n, burstEnergy(n)])),
             particles: Object.fromEntries(members.map(m => [m.name, agg])),
           }
         })(),
@@ -2213,7 +2151,7 @@ export class teamDamageLocal extends plugin {
         k: n, v: `${fmtInt(v.total)}（${(v.share * 100).toFixed(1)}%，${v.count} 击）`, hi: true,
       }))
       const rxn = Object.entries(r.byReaction).filter(([k]) => k !== 'none').sort((a, b) => b[1] - a[1])
-      const rxnRows = rxn.map(([k, v]) => ({ k: REACTION_ZH[k] || k, v: `${fmtInt(v)}（${(v / r.total * 100).toFixed(1)}%）` }))
+      const rxnRows = rxn.map(([k, v]) => ({ k: REACTION_ZH[k] || k, v: `${fmtInt(v)}（${(r.total ? v / r.total * 100 : 0).toFixed(1)}%）` }))
       const energyRows = Object.entries(r.energy).filter(([, en]) => en.burstCost)
         .map(([n, en]) => ({ k: n, v: `${en.ok ? '✓ 充足' : '✗ 不足'} ${en.detail}`, wrap: true }))
       const hitTable = r.hits.slice(0, 8).map(h => [
@@ -2294,6 +2232,8 @@ export class teamDamageLocal extends plugin {
       return true
     }
 
+    const issue = prepareEngine({ request: true })
+    if (issue) return this.notice(issue)
     await this.notice(`正在校准 ${loaded.length} 人…`)
     let summary
     try {
@@ -2325,8 +2265,8 @@ export class teamDamageLocal extends plugin {
     return this.replyInfoCard({
       title: '队伍校准完成',
       subtitle: `UID ${uid}`,
-      badge: `${calRows.length} 人`,
-      footer: `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（整轴计算仅复用校准已收敛的面板）`,
+      badge: `${calRows.length} 人 · ${summary.backend}`,
+      footer: summary.saved ? `已写入 ${path.relative(PLUGIN_ROOT, summary.cacheFile)}（仅复用收敛的面板）` : '校准缓存未写入，请检查目录权限。',
       sections: [
         { title: '校准结果', rows: calRows },
         ...(summary.warnings?.length ? [{ title: '注意', lines: summary.warnings.slice(0, 8) }] : []),
@@ -2353,20 +2293,30 @@ export class teamDamageLocal extends plugin {
     const uid = await resolveUid(e)
     if (!uid) return this.notice('请先绑定原神 UID')
     if (recommending) return this.notice('已有配队模拟运行中，请稍后再试')
+    const issue = prepareEngine({ request: true })
+    if (issue) return this.notice(issue)
     recommending = true
     try {
       const { available, recommend } = await import('./model/recommend.js')
       const roster = await available(Player.create(String(uid)), Character)
       if (!roster.some(m => m.name === name)) return this.notice(name + ' 缺少有效面板或引擎尚未支持')
       if (roster.length < 4) return this.notice('可模拟面板不足四人，请更新面板')
-      await this.notice('正在从 ' + roster.length + ' 人中为' + name + '配队，按120秒循环复验。')
-      const { tested, finals } = await recommend(roster, name, { budget: deep ? 96 : 24 })
+      const { budget, deepBudget } = CONFIG.recommend
+      const { iterations, startEnergy, ignoreBurstEnergy } = CONFIG.axis
+      const duration = CONFIG.axis.duration || DEFAULT_CONFIG.axis.duration
+      const enemyLv = await readEnemyLv(e)
+      await this.notice('正在从 ' + roster.length + ' 人中为' + name + '配队，按 ' + duration + ' 秒循环复验。')
+      const { tested, finals } = await recommend(roster, name, {
+        ...axisEnvironment(), enemyLv, duration, iterations, ignoreBurstEnergy,
+        startEnergy: startEnergy >= 0 ? startEnergy : null,
+        budget: deep ? Math.max(budget, deepBudget) : budget, regularBudget: budget,
+      })
       const best = finals[0]
-      if (!best) return this.notice('没有通过120秒复验的队伍，请检查面板和模拟器')
+      if (!best) return this.notice('没有通过 ' + duration + ' 秒复验的队伍，请检查面板和模拟器')
       return this.replyInfoCard({
         title: '队伍推荐 · ' + name, subtitle: 'UID ' + uid, badge: deep ? '深搜' : '普通搜索',
         sections: [
-          { title: '候选最高平均 DPS', sub: '120 秒 × ' + best.iterations + ' 次',
+          { title: '候选最高平均 DPS', sub: duration + ' 秒 × ' + best.iterations + ' 次 · 敌人 Lv' + enemyLv,
             rows: [
               { k: '队伍', v: best.team.join(' / '), wrap: true },
               { k: '平均 DPS', v: fmtInt(best.dps), hi: true },
@@ -2418,6 +2368,7 @@ export class teamDamageLocal extends plugin {
     } else if (opt.scriptName) {
       rotation = loadUserScript(opt.scriptName)
       if (rotation.error) return this.notice(rotation.error)
+      if (!opt.explicitDuration && rotation.durationSec > 0) opt.duration = rotation.durationSec
     }
     const { specs, unknown } = parseTeamInput(teamRest)
     if (unknown.length) return this.notice('未识别的角色或参数：' + unknown.join('、'))
@@ -2434,6 +2385,13 @@ export class teamDamageLocal extends plugin {
     try { team = await loadTeamMembers(uid, specs) } catch (err) { return this.notice(err.message) }
     if (team.missing.length) return this.notice('缺少面板：' + team.missing.join('、') + '，请先更新面板。')
     if (team.unknown.length) return this.notice(team.unknown.join('、'))
+
+    if (wantOpt || wantAI || opt.scriptName) {
+      if (opt.engine === 'miao') return this.notice('本地机制库不执行 gcsim 脚本，请将整轴引擎设为自动或强制 gcsim。')
+      opt.engine = 'gcsim'
+      const issue = prepareEngine({ request: true })
+      if (issue) return this.notice(issue)
+    }
 
     // ── 优化手法：KQM 套用 → 变异搜索（全程真实仿真，零 LLM token）──
     //   #队伍伤害 桑多涅,奥黛塔,八重神子,七七 优化手法
@@ -2465,7 +2423,7 @@ export class teamDamageLocal extends plugin {
         const ropt = await import('./model/rotation-optimize.js')
         const { runGcsimAxis } = await import('./model/axis-gcsim.js')
         // 候选收集：先用本 UID 实跑出的最优轴作种子，KQM 仅在显式开启时作为额外选择
-        const localSeedRun = await runGcsimAxis({ calcable, enemyLv, duration: opt.duration ?? null,
+        const localSeedRun = await runGcsimAxis({ ...axisEnvironment(), calcable, enemyLv, duration: opt.duration ?? null,
           iterations: 30, startEnergy: opt.startEnergy, ignoreBurstEnergy: opt.ignoreBurstEnergy, useKqm: false })
         const localSeed = localSeedRun.ok && localSeedRun.rotationBody
           ? { script: localSeedRun.rotationBody, desc: localSeedRun.rotationText || '本 UID 实测最优轴', duration: localSeedRun.durationSec }
@@ -2487,8 +2445,8 @@ export class teamDamageLocal extends plugin {
           try {
             const dur = durOverride !== undefined ? durOverride : (opt.duration ?? candDur.get(script) ?? null)
             const g = await runGcsimAxis({
-              calcable,
-              rotation: { rawScript: script, summary: '优化候选', durationSec: null },
+              ...axisEnvironment(), calcable,
+              rotation: { rawScript: script, summary: '优化候选', durationSec: candDur.get(script) ?? null },
               enemyLv,
               iterations: iters || 30,
               duration: dur,
@@ -2569,8 +2527,8 @@ export class teamDamageLocal extends plugin {
           rotation = { rawScript: winner.script, summary: finalCompared && seedBestDps > 0 ? `优化手法（+${((winnerDps / seedBestDps - 1) * 100).toFixed(1)}%）` : '优化手法（复验未确认）', durationSec: winner.dur ?? null }
           if (!opt.explicitDuration) opt.duration = winner.dur ?? null
         } else {
-          rotation = { rawScript: seeds[0], summary: '候选种子最优', durationSec: null }
-          if (!opt.explicitDuration) opt.duration = null
+          rotation = { rawScript: seeds[0], summary: '候选种子最优', durationSec: candDur.get(seeds[0]) ?? null }
+          if (!opt.explicitDuration) opt.duration = candDur.get(seeds[0]) ?? null
         }
       } catch (err) {
         logger.error(`[队伍整轴] 优化手法失败: ${err.stack || err.message}`)
@@ -2614,8 +2572,8 @@ export class teamDamageLocal extends plugin {
           for (const c of exactOnly) {
             const { runGcsimAxis } = await import('./model/axis-gcsim.js')
             const g = await runGcsimAxis({
-              calcable,
-              rotation: { rawScript: c.script, summary: `KQM ${c.id?.slice(0, 14)}`, durationSec: null },
+              ...axisEnvironment(), calcable,
+              rotation: { rawScript: c.script, summary: `社区 ${c.id?.slice(0, 14)}`, durationSec: c.kqmDuration ?? null },
               enemyLv,
               iterations: 50,
               duration: opt.explicitDuration ? opt.duration : (aiCfg.duration || null),
@@ -2650,7 +2608,7 @@ export class teamDamageLocal extends plugin {
           saved ? `已存为脚本「${saved}」，可直接：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
           `想在此基础上找更优轴：#队伍伤害 ${names.join(',')} 优化手法`,
         ].filter(Boolean).join('\n'))
-        rotation = { rawScript: kqmHit.cand.script, summary: `KQM 手法（${kqmHit.cand.id?.slice(0, 14)}）`, durationSec: null }
+        rotation = { rawScript: kqmHit.cand.script, summary: `社区手法（${kqmHit.cand.id?.slice(0, 14)}）`, durationSec: kqmHit.cand.kqmDuration ?? null }
         if (!opt.explicitDuration) opt.duration = null
         return this.axisResult({ uid, specs, enemyLv, rotation, team, opts: opt })
       }
@@ -2704,7 +2662,7 @@ export class teamDamageLocal extends plugin {
           runner: async (script) => {
             const { runGcsimAxis } = await import('./model/axis-gcsim.js')
             const g = await runGcsimAxis({
-              calcable,
+              ...axisEnvironment(), calcable,
               rotation: { rawScript: script, summary: 'AI 生成', durationSec: aiCfg.duration || null },
               enemyLv,
               iterations: 30,
@@ -2815,15 +2773,15 @@ export class teamDamageLocal extends plugin {
     if (!charName) return this.help()
 
     const cdKey = `Yz:ai-rate:cd:${this.e.user_id}`
-    if (await redis.get(cdKey)) {
-      await this.notice(`评价冷却中，${cfg.cooldown || 30} 秒后再试`)
+    if (cfg.cooldown > 0 && await redis.get(cdKey)) {
+      await this.notice(`评价冷却中，${cfg.cooldown} 秒后再试`)
       return true
     }
     if (!cfg.llmUrl || !(cfg.llmKey || process.env.MIAO_RATE_LLM_KEY)) {
       await this.notice('未配置评价接口：锅巴 → AI 面板评价 → 接口地址 / 模型 / Key')
       return true
     }
-    await redis.set(cdKey, '1', { EX: cfg.cooldown || 30 })
+    if (cfg.cooldown > 0) await redis.set(cdKey, '1', { EX: cfg.cooldown })
 
     // 1) 当前绑定 UID（与 miao 同源）
     const uid = await resolveUid(this.e)

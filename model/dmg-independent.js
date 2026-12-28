@@ -18,11 +18,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { calcHit, calcHits, calcTeamDps, defenseZone, resistanceZone } from './dmg-core.js'
+import { calcHits, defenseZone, resistanceZone } from './dmg-core.js'
 import { parseWeaponSkill, applyBuffs, parseSetBonus, parseResonance } from './buff-parse.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
-const log = () => globalThis.logger
 
 /* ============================== 7.2 数据访问 ============================== */
 
@@ -46,24 +45,22 @@ const ELEM_ZH = { pyro: '火', hydro: '水', anemo: '风', electro: '雷', dendr
  */
 const CHAR_PASSIVES = {
   桑多涅: [
-    { name: '天赋·星超导基础增伤', cond: 'stellar', buffs: [{ key: 'fypct', value: 0.14 }] },
+    { name: '天赋·星超导基础增伤', cond: 'stellar', buffs: [{ key: 'stellarFromAtk', value: 0.007, cap: 0.14 }] },
     { name: '天赋·攻击转精通', cond: null, buffs: [{ key: 'masteryFromAtk', value: 0.08, cap: 160 }] },
     { name: '1命·星超导+30%', cond: 'stellar', cons: 1, buffs: [{ key: 'stellarBonus', value: 0.30 }] },
-    { name: '2命·重击射线暴伤+100%', cond: 'charged', cons: 2, buffs: [{ key: 'cdmg', value: 1.0 }] },
     { name: '6命·星超导擢升+20%', cond: 'stellar', cons: 6, buffs: [{ key: 'elevated', value: 0.20 }] },
   ],
   奥黛塔: [
-    { name: '天赋·星烁反应基础增伤', cond: 'stellar', buffs: [{ key: 'fypct', value: 0.14 }] },
-    { name: 'Q·雪鹄之梦（星烁增伤+50%）', cond: 'stellar', buffs: [{ key: 'stellarBonus', value: 0.50 }] },
+    { name: '天赋·星烁反应基础增伤', cond: 'stellar', buffs: [{ key: 'stellarFromAtk', value: 0.007, cap: 0.14 }] },
     { name: '2命·冰雷风减抗20%', cond: null, cons: 2, buffs: [{ key: 'resReduction', value: 0.20 }] },
   ],
   胡桃: [
     { name: '天赋·血之灶火（生命<50%）', cond: 'halfBlood', buffs: [{ key: 'dmg', value: 0.33 }] },
-    { name: 'E·彼岸蝶舞（攻击转生命）', cond: 'skillActive', buffs: [{ key: 'atkFromHp', value: 0.0626, cap: 400 }] },
     { name: '1命·重击不耗体力', cond: 'charged', cons: 1, buffs: [] },
   ],
   雷电将军: [
-    { name: '天赋·充能转雷伤', cond: null, buffs: [{ key: 'dmgFromRecharge', value: 0.4, cap: 0.8 }] },
+    { name: '天赋·充能转雷伤', cond: null, buffs: [{ key: 'dmgFromRecharge', value: 0.4 }] },
+    { name: '2命·爆发无视60%防御', cons: 2, buffs: [{ key: 'burstIgnoreDef', value: 0.60 }] },
   ],
 }
 
@@ -73,18 +70,20 @@ const CHAR_PASSIVES = {
  * 取角色面板。
  * @param {string} uid
  * @param {string} charName
- * @returns {{source, attr, char, av, artis, warnings}}
+ * @param {Object} [avatarOverride] 本次换装/天赋变体；不得再从 UID 读出原面板覆盖。
+ * @returns {{attr, white, av, artis, warnings}}
  */
-export async function loadPanel (uid, charName) {
+export async function loadPanel (uid, charName, avatarOverride = null) {
   const warnings = []
-  let av = null
-  try {
-    const models = await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/models/index.js')).href)
-    const { Player, Character } = models
-    const char = Character.get(charName)
-    if (char) av = Player.create(String(uid), 'gs').getProfile(char.id)
-  } catch (err) {
-    warnings.push(`miao 面板读取失败：${err.message}`)
+  let av = avatarOverride
+  if (!av) {
+    try {
+      const { Player, Character } = await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/models/index.js')).href)
+      const char = Character.get(charName, 'gs')
+      if (char) av = Player.create(String(uid), 'gs').getProfile(char.id)
+    } catch (err) {
+      warnings.push('miao 面板读取失败：' + err.message)
+    }
   }
 
   const C = await c72()
@@ -102,18 +101,19 @@ export async function loadPanel (uid, charName) {
     // 无面板：只用基础三围（伤害会显著偏低，明确标注）
     attr = {
       atk: base.atk || 0, hp: base.hp || 0, def: base.def || 0,
-      mastery: 0, cpct: 5, cdmg: base.cdmg || 50, recharge: 100, dmg: 0,
+      mastery: 0, cpct: base.cpct ?? 5, cdmg: base.cdmg ?? 50, recharge: 100, dmg: 0,
     }
-    warnings.push('无面板数据：仅用 7.2 基础三围，伤害显著偏低（缺圣遗物/武器）')
+    warnings.push('无面板数据：仅用 7.3 基础三围，伤害显著偏低（缺圣遗物/武器）')
   }
 
   // 白值（百分比增益的基数）
   const weaponName = av?.weapon?.name
-  const weaponType = av ? (await import(pathToFileURL(path.join(_dirname, '../../miao-plugin/models/index.js')).href)).Character.get(charName)?.weaponType : null
-  const w72 = weaponName ? C.weaponStats(weaponName, weaponType, 90) : null
-  const whiteAtk = (base.atk || 0) + (w72?.atk || 0)
-  const whiteHp = base.hp || 0
-  const whiteDef = base.def || 0
+  const weaponType = av?.weapon?.type || av?.char?.weaponType || null
+  const w72 = weaponName ? C.weaponStats(weaponName, weaponType, av?.weapon?.level || 90) : null
+  // 实际等级和突破前后的白值由 miao 面板决定；静态表只在这些字段缺失时兜底。
+  const whiteAtk = av?.attr?.atkBase ?? ((base.atk || 0) + (w72?.atk || 0))
+  const whiteHp = av?.attr?.hpBase ?? base.hp ?? 0
+  const whiteDef = av?.attr?.defBase ?? base.def ?? 0
 
   return {
     uid: String(uid), name: charName, av, charName,
@@ -145,10 +145,10 @@ export async function collectBuffs (panel, ctx = {}) {
   }
 
   // 2) 套装
-  const setCount = {}
-  try {
+  const setCount = { ...panel.artis?.sets }
+  if (!Object.keys(setCount).length) {
     panel.artis?.forEach?.(a => { if (a?.set) setCount[a.set] = (setCount[a.set] || 0) + 1 })
-  } catch { /* 忽略 */ }
+  }
   for (const [name, n] of Object.entries(setCount)) {
     if (n < 2) continue
     const r = parseSetBonus(name, n >= 4 ? 4 : 2)
@@ -173,6 +173,21 @@ export async function collectBuffs (panel, ctx = {}) {
     buffs.push(...p.buffs.map(b => ({ ...b, source: 'passive', note: p.name })))
   }
 
+  const level = key => ctx.talentLv?.[key] ?? panel.av?.talent?.[key]?.level ?? panel.av?.originalTalent?.[key] ?? 9
+  if (panel.name === '桑多涅' && cons >= 2 && ctx.cond?.charged && ctx.cond?.stellar) {
+    // 只计本次发射前已累积的层数，不借用极星辉域层数，也不默认满层。
+    const stacks = Math.max(0, Math.min(3, Math.trunc(Number(ctx.cond.stacks) || 0)))
+    buffs.push({ key: 'rayCdmg', value: (40 + 20 * stacks) / 100, source: 'passive', note: '2命·星超导冷凝射线暴伤（' + stacks + '层）' })
+  }
+  if (panel.name === '胡桃' && ctx.cond?.skillActive) {
+    const rate = (await c72()).talentDamage(panel.name, '元素战技', '攻击力提高', level('e'))?.mult
+    if (rate) buffs.push({ key: 'atkFromHp', value: rate, cap: (panel.white?.atk || 0) * 4, source: 'passive', note: 'E·彼岸蝶舞（生命转攻击）' })
+  }
+  if (panel.name === '奥黛塔' && ctx.cond?.stellar && ctx.cond?.burstActive) {
+    const rate = (await c72()).talentDamage(panel.name, '元素爆发', '雪鹄之梦星烁反应伤害提升', level('q'))?.mult
+    if (rate) buffs.push({ key: 'stellarBonus', value: rate, source: 'passive', note: 'Q·雪鹄之梦' })
+  }
+
   // 独立单击只有在调用方提供时间线和命中时间时才能确定层数，不能默认满层。
   const huacai = Number.isFinite(ctx.at) && ctx.scheduler?.huacaiAt?.(ctx.at, panel.name)
   if (huacai) {
@@ -185,10 +200,6 @@ export async function collectBuffs (panel, ctx = {}) {
 }
 
 /* ============================== 应用增益 ============================== */
-
-/** applyBuffs 认识的直接属性字段 */
-const APPLY_KEYS = new Set(['atkPct', 'hpPct', 'defPct', 'cpct', 'cdmg', 'dmg', 'mastery', 'recharge'])
-const applyBuffsKnows = k => APPLY_KEYS.has(k)
 
 /**
  * 把增益应用到面板属性上。
@@ -208,7 +219,11 @@ const applyBuffsKnows = k => APPLY_KEYS.has(k)
  */
 export function applyAll (panel, buffs, ctx = {}) {
   const warnings = []
-  const extra = { elevated: 0, stellarBonus: 0, fypct: 0, resReduction: 0, ignoreDef: 0, defReduction: 0 }
+  const extra = {
+    elevated: 0, stellarBonus: 0, fypct: 0, resReduction: 0, ignoreDef: 0, defReduction: 0,
+    ampBonus: 0, reactionBonus: 0, burstBonus: 0, skillBurstBonus: 0, burstIgnoreDef: 0, rayCdmg: 0,
+    superconductBonus: 0, directConductBonus: 0,
+  }
   // trustPanel 默认 true：面板来自游戏，已含无条件加成
   const trustPanel = ctx.trustPanel !== false
 
@@ -217,9 +232,9 @@ export function applyAll (panel, buffs, ctx = {}) {
   const normal = []
   const skippedUncond = []
   for (const b of buffs) {
-    const isSpecial = ['elevated', 'stellarBonus', 'fypct', 'resReduction', 'ignoreDef', 'defReduction', 'masteryFromAtk', 'atkFromHp', 'dmgFromRecharge'].includes(b.key)
+    const isSpecial = Object.hasOwn(extra, b.key) || ['masteryFromAtk', 'atkFromHp', 'dmgFromRecharge', 'burstFromRecharge', 'stellarFromAtk'].includes(b.key)
     // 无条件 + 面板可信 → 该增益已在面板里，跳过
-    if (trustPanel && !b.cond && (b.source === 'weapon' || b.source === 'set')) {
+    if (trustPanel && !b.cond && (b.source === 'weapon' || (b.source === 'set' && !isSpecial))) {
       skippedUncond.push(b)
       continue
     }
@@ -231,37 +246,24 @@ export function applyAll (panel, buffs, ctx = {}) {
       skippedUncond.map(b => `${b.key}+${b.value}`).join('、'))
   }
 
-  // 转化类先处理（它们依赖 attr 原值或白值）
-  const converted = []
-  for (const b of special) {
-    if (b.cond && !(ctx.cond?.[b.cond])) continue
-    if (b.key === 'atkFromHp') {
-      const v = (panel.attr.hp || 0) * b.value
-      converted.push({ key: 'atkFlat', value: b.cap ? Math.min(v, b.cap) : v, source: b.source, note: b.note })
-    } else if (b.key === 'masteryFromAtk') {
-      const v = (panel.attr.atk || 0) * b.value
-      converted.push({ key: 'masteryFlat', value: b.cap ? Math.min(v, b.cap) : v, source: b.source, note: b.note })
-    } else if (b.key === 'dmgFromRecharge') {
-      const v = ((panel.attr.recharge || 100) / 100) * b.value
-      converted.push({ key: 'dmg', value: b.cap ? Math.min(v, b.cap) : v, source: b.source, note: b.note })
-    } else {
-      extra[b.key] = (extra[b.key] || 0) + b.value
-    }
-  }
-
-  const all = [...normal, ...converted.filter(c => applyBuffsKnows(c.key))]
-  // 注意字段名映射：panel.white 是 {atk,hp,def}，applyBuffs 期望 {whiteAtk,whiteHp,whiteDef}
+  // 先结算常规加成，再按受益后的生命、充能、攻击等值计算转化。
   const r = applyBuffs(panel.attr, {
     whiteAtk: panel.white?.atk || 0,
     whiteHp: panel.white?.hp || 0,
     whiteDef: panel.white?.def || 0,
     cond: ctx.cond,
-  }, all)
-
-  // atkFlat / masteryFlat 是 applyBuffs 不认的字段，单独补
-  for (const c of converted) {
-    if (c.key === 'atkFlat') r.attr.atk = (r.attr.atk || 0) + c.value
-    if (c.key === 'masteryFlat') r.attr.mastery = (r.attr.mastery || 0) + c.value
+  }, normal)
+  const a = r.attr
+  for (const b of special) {
+    if (b.cond && !ctx.cond?.[b.cond]) continue
+    const cap = b.cap ?? Infinity
+    if (b.key === 'atkFromHp') a.atk = (a.atk || 0) + Math.min((a.hp || 0) * b.value, cap)
+    else if (b.key === 'masteryFromAtk') a.mastery = (a.mastery || 0) + Math.min((a.atk || 0) * b.value, cap)
+    else if (b.key === 'stellarFromAtk') extra.fypct += Math.min((a.atk || 0) / 100 * b.value, cap)
+    else if (b.key === 'dmgFromRecharge') a.dmg = (a.dmg || 0) + Math.max((a.recharge || 100) - 100, 0) * b.value
+    else if (b.key === 'burstFromRecharge') extra.burstBonus += Math.min((a.recharge || 100) / 100 * b.value, 0.75)
+    else extra[b.key] += b.value
+    r.applied.push(b)
   }
 
   warnings.push(...(r.skipped || []).map(s => `增益跳过：${s.note || s.key}（${s.reason}）`))
@@ -270,28 +272,26 @@ export function applyAll (panel, buffs, ctx = {}) {
 
 /* ============================== 技能列表 ============================== */
 
-/** 技能名 → 缩放属性 / 技能类型（用于增伤分类） */
-const SKILL_META = [
-  { re: /^一段|^二段|^三段|^四段|^五段|^六段|^普通攻击|^重击|^下坠|^低空|^高空/, slot: 'a', scaling: 'atk' },
-  { re: /战技|E|棱晶|技能伤害/, slot: 'e', scaling: 'atk' },
-  { re: /爆发|Q|轰炸|斩击|聚能/, slot: 'q', scaling: 'atk' },
-]
+/** 7.3 数据里既有攻击倍率也有增益数值，增益不能本身当作一次直接伤害。 */
+export function isDamageSkill (name, cons = 6) {
+  // 「持续伤害」「每层能量伤害」「消耗1人…伤害」「护盾破碎伤害」均为真正的倍率。
+  if (/持续时间|冷却|CD|体力|间隔|治疗|回复|抗性|概率|伤害吸收|吸收量|倍率$/.test(name)) return false
+  if (!/伤害|直伤/.test(name) && /能量|持续|上限|层数|次数|消耗|护盾/.test(name)) return false
+  if (/提高|提升|加成|增伤|擢升|减.{0,1}抗|恢复生命|损失生命|回血|段数|触发门槛|无视防御|减伤比例/.test(name)) return false
+  return !Array.from(name.matchAll(/([1-6])命/g)).some(([, required]) => Number(required) > cons)
+}
 
-/** 从 7.2 天赋表列出可计算的伤害技能 */
-export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }) {
+export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }, cons = 6) {
   const C = await c72()
   const out = []
   for (const [block, key] of [['普通攻击', 'a'], ['元素战技', 'e'], ['元素爆发', 'q']]) {
     const names = C.talentNames(charName, block)
     for (const n of names) {
-      // 排除非伤害项：只排除明确属于「参数/资源/时间」的词，
-      // 不能把「提升/增加」也排除——很多伤害条目叫「XX伤害提升」
-      if (/能量|持续|上限|层数|次数|消耗|冷却|CD|体力|间隔|治疗|回复|护盾|抗性|倍率$|概率/.test(n)) continue
+      if (!isDamageSkill(n, cons)) continue
       // 用 talentDamage：7.2 里很多倍率是带单位的字符串（"172.8%元素精通"、"137.5%攻击力+275%元素精通"），
       // talentValue 对字符串返回 null，会漏掉月/星体系与生命/防御系技能
       const d = C.talentDamage(charName, block, n, talentLv[key] || 9)
       if (!d || typeof d.mult !== 'number' || d.mult <= 0) continue
-      const meta = SKILL_META.find(m => m.re.test(n)) || { slot: key, scaling: 'atk' }
       // 星超导/星扩散/月反应类 → 星月直伤（角色技能自带的直伤，走 astralDirectHit）
       const rxn = /星超导/.test(n) ? 'stellarConduct'
         : /星扩散/.test(n) ? 'stellarSwirl'
@@ -300,9 +300,9 @@ export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }) {
               : /月结晶/.test(n) ? 'lunarCrystallize'
                 : null
       out.push({
-        name: n, block, slot: meta.slot,
-        scaling: d.scaling || meta.scaling,
-        mult: d.mult,
+        name: n, block, slot: key,
+        scaling: d.scaling || 'atk',
+        mult: d.mult, terms: d.terms,
         reaction: rxn,
         isReactionSkill: !!rxn,
         astralDirect: !!rxn,
@@ -324,7 +324,7 @@ export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }) {
  * @returns {{panel, attr, skills, total, totalCrit, warnings, notes, buffs}}
  */
 export async function calcCharDamage (uid, charName, opts = {}) {
-  const panel = await loadPanel(uid, charName)
+  const panel = await loadPanel(uid, charName, opts.avatarOverride)
   const cond = {
     lowHpEnemy: opts.lowHpEnemy ?? false,
     // 双冰共鸣只在「敌人处于冰元素附着或冻结」时生效，默认 false（不假设）
@@ -336,34 +336,36 @@ export async function calcCharDamage (uid, charName, opts = {}) {
     noShield: opts.noShield ?? true,
     halfBlood: opts.halfBlood ?? false,
     skillActive: opts.skillActive ?? true,
+    burstActive: opts.burstActive ?? true,
     stellar: opts.stellar ?? true,
     charged: opts.charged ?? true,
     stacks: opts.stacks ?? 0,
     ...(opts.cond || {}),
   }
 
-  const collected = await collectBuffs(panel, { teamElems: opts.teamElems, cond, scheduler: opts.scheduler, at: opts.at })
+  const collected = await collectBuffs(panel, { teamElems: opts.teamElems, talentLv: opts.talentLv, cond, scheduler: opts.scheduler, at: opts.at })
   const applied = applyAll(panel, collected.buffs, { cond, trustPanel: !!panel.av })
   const attr = applied.attr
 
-  const talentLv = opts.talentLv || {
-    a: panel.av?.originalTalent?.a ?? 9,
-    e: panel.av?.originalTalent?.e ?? 9,
-    q: panel.av?.originalTalent?.q ?? 9,
-  }
-  const skills = await listSkills(charName, talentLv)
+  const talentLv = Object.fromEntries(['a', 'e', 'q'].map(key => [
+    key, opts.talentLv?.[key] ?? panel.av?.talent?.[key]?.level ?? panel.av?.originalTalent?.[key] ?? 9,
+  ]))
+  const skills = await listSkills(charName, talentLv, panel.av?.cons ?? 0)
   const elem = panel.av ? ELEM_ZH[panel.av.elem] : ''
 
   const hits = skills.map(s => {
     return {
       label: s.name,
-      mult: s.mult,
+      mult: s.mult, terms: s.terms,
       elem,
       reaction: s.reaction,
       scaling: s.scaling,
-      dmgBonus: 0,
+      dmgBonus: (s.slot === 'q' ? applied.extra.burstBonus : 0) + (s.slot === 'a' ? 0 : applied.extra.skillBurstBonus),
+      ignoreDef: s.slot === 'q' ? applied.extra.burstIgnoreDef : 0,
+      cdmgBonus: s.slot === 'a' && s.reaction === 'stellarConduct' && s.name.includes('冷凝射线') ? applied.extra.rayCdmg : 0,
       astralDirect: !!s.astralDirect,
-      stellarStacks: s.reaction ? (opts.stellarStacks ?? 6) : null,
+      reactionBonus: s.reaction === 'superconduct' ? applied.extra.superconductBonus
+        : s.astralDirect && s.reaction === 'stellarConduct' ? applied.extra.directConductBonus : 0,
     }
   })
 
@@ -372,12 +374,14 @@ export async function calcCharDamage (uid, charName, opts = {}) {
     charLv: panel.av?.level || 90,
     enemyLv: opts.enemyLv ?? 103,
     enemyRes: opts.enemyRes ?? 0.1,
-    resReduction: applied.extra.resReduction || 0,
-    ignoreDef: applied.extra.ignoreDef || 0,
-    defReduction: applied.extra.defReduction || 0,
+    resReduction: applied.extra.resReduction + (opts.resReduction || 0),
+    ignoreDef: applied.extra.ignoreDef + (opts.ignoreDef || 0),
+    defReduction: applied.extra.defReduction + (opts.defReduction || 0),
+    ampBonus: applied.extra.ampBonus + (opts.ampBonus || 0),
+    reactionBonus: applied.extra.reactionBonus + (opts.reactionBonus || 0),
     critMode: opts.critMode || 'expect',
     elevated: applied.extra.elevated || 0,
-    stellarStacks: opts.stellarStacks ?? 6,
+    stellarStacks: opts.stellarStacks ?? 0,
     // 星月直伤：基础提升（fypct）与专属增伤（astralBonus / 星超导反应伤害提升）
     fypct: applied.extra.fypct || 0,
     astralBonus: applied.extra.stellarBonus || 0,
@@ -539,7 +543,7 @@ export async function crossCheckWithMiao (uid, charName, skillName, opts = {}) {
 }
 
 export default {
-  loadPanel, collectBuffs, applyAll, listSkills,
+  loadPanel, collectBuffs, applyAll, listSkills, isDamageSkill,
   calcCharDamage, calcTeamDamage, crossCheckWithMiao,
   defenseZone, resistanceZone,
 }

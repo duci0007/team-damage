@@ -131,7 +131,8 @@ export function talentValue (charName, block, skill, lv) {
  *   "12.0秒"            → { mult: null, scaling: null, unit: '秒' }（非伤害项）
  *   "4.703"（数字）     → { mult: 4.703, scaling: 'atk' }
  *
- * @returns {{mult:number|null, scaling:string|null, raw:any}}
+ *   双属性如千织上挑「268.7%攻击力+335.9%防御力」以 terms 为准，mult/scaling 保留首项供兼容。
+ * @returns {{mult:number|null, scaling:string|null, raw:any, terms?:Array<{mult:number,scaling:string}>}}
  */
 export function talentDamage (charName, block, skill, lv) {
   const c = getChar(charName)
@@ -145,6 +146,15 @@ export function talentDamage (charName, block, skill, lv) {
   if (typeof raw !== 'string') return { mult: null, scaling: null, raw }
 
   const s = raw.trim()
+  if (/[+＋]/.test(s)) {
+    // 只接受各项均有百分数与属性的加法；治疗固定值、次数等不能当作第二个伤害倍率。
+    const keys = { 攻击力: 'atk', 防御力: 'def', 元素精通: 'mastery', 生命值上限: 'hp' }
+    const terms = s.split(/\s*[+＋]\s*/).map(part => {
+      const m = /^(\d+(?:\.\d+)?)\s*%\s*(攻击力|防御力|元素精通|生命值上限)$/.exec(part)
+      return m && { mult: Number(m[1] + 'e-2'), scaling: keys[m[2]] }
+    })
+    if (terms.every(Boolean)) return { ...terms[0], terms, raw }
+  }
   // 纯描述型单位（秒/点/层/次…）不是倍率
   if (/^(持续|冷却|间隔|上限|层数|次数)?/.test(s) && /^(.*秒|.*点)$/.test(s) && !/%/.test(s)) {
     return { mult: null, scaling: null, raw, unit: s.replace(/[\d.\s]/g, '') }

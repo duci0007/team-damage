@@ -35,7 +35,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ELEM_ZH } from './element.js'
-import { STELLAR_CONDUCT_MULT } from './stellar-conduct.js'
+import { stacksToMult } from './stellar-conduct.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -93,6 +93,12 @@ const REACTIONS = {
   lunarCrystallize: { zh: '月结晶', kind: 'transform', base: 0.96, curve: 'lunar', elevated: true },
 }
 
+// element.js 保留原始事件名用于中文显示，伤害侧统一映射到同一张倍率表。
+const REACTION_KEYS = { overload: 'overloaded', electroCharged: 'electrocharged', shatter: 'shattered', hyperBloom: 'hyperbloom' }
+export function damageReactionKey (key) {
+  return REACTION_KEYS[key] || key
+}
+
 /**
  * 剧变反应的基础伤害（按角色等级）
  * 剧变伤害 = 等级系数 × 反应基础倍率 × (1 + 精通加成 + 反应伤害加成) × 抗性区
@@ -134,12 +140,11 @@ function attrNum (attr, key) {
   return 0
 }
 
-/** 攻击力：miao attr.atk 已是面板总值 */
-function attackOf (attr) {
-  return attrNum(attr, 'atk')
+// 双属性的每项单独乘对应面板值；不能先相加倍率再乘某个单一属性。
+function scaledDamage (attr, scaling, mult, terms) {
+  if (terms?.length) return terms.reduce((sum, term) => sum + attrNum(attr, term.scaling) * term.mult, 0)
+  return attrNum(attr, scaling) * mult
 }
-function hpOf (attr) { return attrNum(attr, 'hp') }
-function defOf (attr) { return attrNum(attr, 'def') }
 function masteryOf (attr) { return attrNum(attr, 'mastery') }
 function cpctOf (attr) { return attrNum(attr, 'cpct') / 100 }
 function cdmgOf (attr) { return attrNum(attr, 'cdmg') / 100 }
@@ -192,41 +197,42 @@ export function critZone (cpct, cdmg, mode = 'expect') {
  * @param {string} reaction 反应 key（REACTIONS 的键），null 表示无反应
  * @param {number} mastery 元素精通
  * @param {string} elem 触发元素（决定增幅倍率，如蒸发火1.5/水2.0）
- * @param {{cpct?:number,cdmg?:number,elevated?:number,stellarStacks?:number}} opts
+ * @param {{reactionBonus?:number,ampBonus?:number,elevated?:number,fypct?:number,astralBonus?:number}} opts
  *   elevated   擢升比例（0.2 = +20%，月曜/星烁专属）
- *   stellarStacks 星超导层数（0~12，默认 6）
  * @returns {{kind:string, mult:number, bonus:number, detail:string}}
  */
 export function reactionZone (reaction, mastery = 0, elem = '', opts = {}) {
-  const def = REACTIONS[reaction]
+  const def = REACTIONS[damageReactionKey(reaction)]
   if (!def) return { kind: 'none', mult: 1, bonus: 0, detail: '无反应' }
 
   const curve = MASTERY_CURVE[def.curve] || (() => 0)
   // 精通曲线返回的是**比例**（如 300 精通 → 16×300/2300 = 2.087 即 +208.7%），
   // 不能再 /100（旧实现多除了 100，所有反应的精通加成几乎归零）
   const masteryBonus = curve(mastery)
+  const reactionBonus = Number(opts.reactionBonus) || 0
 
   if (def.kind === 'amp') {
     // 增幅：反应区 = 基础倍率 × (1 + 精通提升 + 反应伤害加成)
     const key = ELEM_KEY[elem] || elem
     const base = def.base[key] ?? Object.values(def.base)[0]
-    const mult = base * (1 + masteryBonus + (opts.ampBonus || 0))
+    const mult = base * (1 + masteryBonus + reactionBonus + (opts.ampBonus || 0))
     return { kind: 'amp', mult, bonus: 0, detail: `${def.zh}×${mult.toFixed(3)}（精通${mastery}）` }
   }
 
   if (def.kind === 'catalyze') {
     // 激化：基础值加进基础区 → bonus 为「反应基础倍率 × (1 + 精通提升)」，
     // 调用方再乘等级系数（激化反应加成值 = 等级系数 × 反应基础倍率 × (1 + 精通提升 + 反应伤害加成)）
-    return { kind: 'catalyze', mult: 1, bonus: def.base * (1 + masteryBonus + (opts.ampBonus || 0)), masteryBonus, detail: `${def.zh}（精通${mastery}，精通增益${(masteryBonus * 100).toFixed(1)}%）` }
+    return { kind: 'catalyze', mult: 1, bonus: def.base * (1 + masteryBonus + reactionBonus + (opts.ampBonus || 0)), masteryBonus, detail: `${def.zh}（精通${mastery}，精通增益${(masteryBonus * 100).toFixed(1)}%）` }
   }
 
   // 剧变/月曜/星烁（反应伤害）
   //   剧变反应区 = 等级系数 × 反应基础倍率 × (1 + 精通提升 + 反应伤害加成) × 抗性区
   //   月曜/星烁反应（transform 口径）走同一公式，基础倍率见 7.2 反应区表
   //   直伤星月（角色技能自带的星超导/月感电直伤）走 astralDirectHit，不走这里
-  const fypct = Number(opts.fypct ?? 0) || 0
-  const astralBonus = Number(opts.stellarBonus ?? opts.astralBonus ?? 0) || 0
-  let mult = (1 + fypct) * (1 + masteryBonus + astralBonus)
+  // 基础提升、星月增伤和擢升仅属于星/月反应，不能让普通超导等重复受益。
+  const fypct = def.elevated ? Number(opts.fypct) || 0 : 0
+  const astralBonus = def.elevated ? Number(opts.stellarBonus ?? opts.astralBonus) || 0 : 0
+  const mult = (1 + fypct) * (1 + masteryBonus + reactionBonus + astralBonus)
   let elevated = 1
   if (def.elevated && opts.elevated) elevated += opts.elevated
   return {
@@ -258,26 +264,19 @@ const ASTRAL_DIRECT = {
 
 export function astralDirectHit (opts = {}) {
   const {
-    reaction = 'stellarConduct', mult = 0, attr = {}, scaling = 'atk', elem = '',
-    charLv = 90, enemyRes = 0.1, resReduction = 0,
-    fypct = 0, astralBonus = 0, elevated = 0, stellarStacks = null,
+    reaction = 'stellarConduct', mult = 0, attr = {}, scaling = 'atk', terms,
+    enemyRes = 0.1, resReduction = 0, flatDmg = 0, multBonus = 0,
+    fypct = 0, astralBonus = opts.stellarBonus ?? 0, reactionBonus = 0, elevated = 0, stellarStacks = null,
     critMode = 'expect',
   } = opts
   const def = ASTRAL_DIRECT[reaction] || ASTRAL_DIRECT.stellarConduct
-  const attrVal = scaling === 'hp' ? hpOf(attr)
-    : scaling === 'def' ? defOf(attr)
-      : scaling === 'mastery' ? masteryOf(attr)
-        : attackOf(attr)
   const cpct = cpctOf(attr)
   const cdmg = cdmgOf(attr)
   const mastery = masteryOf(attr)
   const masteryBonus = MASTERY_CURVE.stellar(mastery)
-  let coeff = def.coeff
-  if (coeff == null) {
-    const idx = Math.max(0, Math.min(12, Math.round(Number(stellarStacks ?? 12) || 0)))
-    coeff = STELLAR_CONDUCT_MULT[idx]
-  }
-  const base = coeff * attrVal * mult * (1 + fypct) * (1 + masteryBonus + astralBonus)
+  const coeff = def.coeff ?? stacksToMult(stellarStacks)
+  const masteryZone = 1 + masteryBonus + reactionBonus + astralBonus
+  const base = coeff * scaledDamage(attr, scaling, mult, terms) * (1 + multBonus) * (1 + fypct) * masteryZone + flatDmg
   const resZ = resistanceZone(enemyRes, resReduction)
   const elev = 1 + (Number(elevated) || 0)
   const noCrit = base * resZ * elev
@@ -286,7 +285,7 @@ export function astralDirectHit (opts = {}) {
   return {
     dmg: expect, avg: expect, crit, nocrit: noCrit,
     base,
-    zones: { coeff, mastery: 1 + masteryBonus + astralBonus, res: resZ, crit: critZone(cpct, cdmg, critMode), elevated: elev, def: 1, dmg: 1 },
+    zones: { coeff, mastery: masteryZone, res: resZ, crit: critZone(cpct, cdmg, critMode), elevated: elev, def: 1, dmg: 1 },
     reaction: reaction,
     detail: `${def.zh}（系数${coeff.toFixed(2)}，精通${mastery}，精通增益${(masteryBonus * 100).toFixed(1)}%${fypct ? `，基础提升+${(fypct * 100).toFixed(0)}%` : ''}${astralBonus ? `，星月增伤+${(astralBonus * 100).toFixed(0)}%` : ''}${elevated ? `，擢升+${(elevated * 100).toFixed(0)}%` : ''}）`,
   }
@@ -300,7 +299,10 @@ export function astralDirectHit (opts = {}) {
  * @param {Object} opts
  * @param {number} opts.mult        技能倍率（0.79 = 79%）
  * @param {Object} opts.attr        属性（miao attr 或 {atk,hp,def,mastery,cpct,cdmg,dmg}）
- * @param {string} [opts.scaling]   倍率基于哪个属性：atk（默认）/hp/def
+ * @param {string} [opts.scaling]   倍率基于哪个属性：atk（默认）/hp/def/mastery
+ * @param {Array<{scaling:string, mult:number}>} [opts.terms] 多属性倍率，给出时替代单项 scaling × mult
+ * @param {number} [opts.ampBonus] 增幅/激化反应加成（0.2 = +20%）
+ * @param {number} [opts.reactionBonus] 本次反应的伤害加成（0.2 = +20%）
  * @param {string} [opts.elem]      元素（火/水/...）
  * @param {string} [opts.reaction]  反应 key
  * @param {number} [opts.charLv]    角色等级（默认 90）
@@ -314,52 +316,44 @@ export function astralDirectHit (opts = {}) {
  * @param {number} [opts.flatDmg]   固定伤害加值（申鹤/云堇类）
  * @param {'crit'|'expect'|'nocrit'} [opts.critMode] 默认 expect
  * @param {number} [opts.elevated]  擢升比例
- * @param {number} [opts.stellarStacks] 星超导层数
+ * @param {number} [opts.stellarStacks] 星超导层数（0~12，未记录按 0）
  * @param {number} [opts.flatReactionBonus] 剧变反应固定加值
  * @returns {{dmg, avg, crit, base, zones, reaction, detail}}
  */
 export function calcHit (opts = {}) {
   const {
-    mult = 0, attr = {}, scaling = 'atk', elem = '',
+    mult = 0, attr = {}, scaling = 'atk', elem = '', terms,
     reaction = null, charLv = 90, enemyLv = 103, enemyRes = 0.1,
     resReduction = 0, ignoreDef = 0, defReduction = 0,
     dmgBonus: extraDmgBonus = 0, multBonus = 0, flatDmg = 0,
     critMode = 'expect', elevated = 0, stellarStacks = null,
     flatReactionBonus = 0, astralDirect = false,
-    fypct = 0, astralBonus = 0,
+    fypct = 0, astralBonus = opts.stellarBonus ?? 0, ampBonus = 0, reactionBonus = 0,
   } = opts
 
   // ── 星月直伤：不乘增伤/防御/增幅，只走自己的公式 ──
   if (astralDirect && reaction && ASTRAL_DIRECT[reaction]) {
-    return astralDirectHit({
-      reaction, mult, attr, scaling, elem, charLv, enemyRes, resReduction,
-      fypct, astralBonus, elevated, stellarStacks, critMode,
-    })
+    return astralDirectHit(opts)
   }
 
-  const attrVal = scaling === 'hp' ? hpOf(attr)
-    : scaling === 'def' ? defOf(attr)
-      : scaling === 'mastery' ? masteryOf(attr)
-        : attackOf(attr)
   const cpct = cpctOf(attr)
   const cdmg = cdmgOf(attr)
   const mastery = masteryOf(attr)
 
-  const rxn = reactionZone(reaction, mastery, elem, { cpct, cdmg, elevated, stellarStacks, fypct, astralBonus })
+  const rxn = reactionZone(reaction, mastery, elem, { elevated, fypct, astralBonus, ampBonus, reactionBonus })
   const defZ = defenseZone(charLv, enemyLv, ignoreDef, defReduction)
   const resZ = resistanceZone(enemyRes, resReduction)
 
   // ── 剧变类：独立伤害，不参与属性/倍率 ──
   if (rxn.kind === 'transform') {
-    const def = REACTIONS[reaction]
+    const def = REACTIONS[damageReactionKey(reaction)]
     // 反应基础倍率：普通剧变用 def.base；星超导用极星辉域层数表（gcsim StellarconductMult），
     // 星扩散按触发元素取 7.2 反应区表（冰 2.0 / 风 0.75）
     let baseMult = def.base || 1
     if (reaction === 'stellarConduct') {
-      const idx = Math.max(0, Math.min(12, Math.round(Number(stellarStacks ?? 12) || 0)))
-      baseMult = STELLAR_CONDUCT_MULT[idx]
+      baseMult = stacksToMult(stellarStacks)
     } else if (reaction === 'stellarSwirl') {
-      baseMult = elem === '冰' ? 2.0 : 0.75
+      baseMult = (ELEM_KEY[elem] || elem) === 'cryo' ? 2.0 : 0.75
     }
     const baseDmg = levelBase(charLv) * baseMult
     const avg = (baseDmg + flatReactionBonus) * rxn.mult + flatDmg
@@ -377,7 +371,7 @@ export function calcHit (opts = {}) {
   // 激化：激化反应加成值 = 等级系数 × 反应基础倍率 × (1 + 精通提升 + 反应伤害加成)，直接加进基础区
   const dmgZone = 1 + dmgBonusOf(attr) + extraDmgBonus
   const catalyzeAdd = rxn.kind === 'catalyze' ? levelBase(charLv) * rxn.bonus : 0
-  const base = attrVal * mult * (1 + multBonus) + catalyzeAdd + flatDmg
+  const base = scaledDamage(attr, scaling, mult, terms) * (1 + multBonus) + catalyzeAdd + flatDmg
   const noCrit = base * dmgZone * defZ * resZ * rxn.mult
   const crit = noCrit * (1 + cdmg)
   const expect = noCrit * (1 + Math.min(1, Math.max(0, cpct)) * cdmg)
@@ -391,6 +385,27 @@ export function calcHit (opts = {}) {
 }
 
 /* ============================== 逐击推演（与 element.js 串联） ============================== */
+
+// 独立计算和离散时序共用一套修正量：上下文提供全局增益，命中项提供单击增益。
+const ADDITIVE_FIELDS = [
+  'resReduction', 'ignoreDef', 'defReduction', 'dmgBonus', 'multBonus', 'flatDmg',
+  'ampBonus', 'reactionBonus', 'flatReactionBonus', 'elevated', 'fypct',
+]
+export function hitOptions (hit, ctx = {}) {
+  const opts = {
+    mult: hit.mult ?? 0, terms: hit.terms,
+    elem: hit.elem || '', reaction: hit.reaction || null,
+    scaling: hit.scaling || ctx.scaling || 'atk', attr: ctx.attr || {},
+    charLv: ctx.charLv, enemyLv: ctx.enemyLv, enemyRes: ctx.enemyRes,
+    critMode: ctx.critMode, stellarStacks: hit.stellarStacks ?? ctx.stellarStacks,
+    astralDirect: !!(hit.astralDirect ?? ctx.astralDirect),
+    astralBonus: (ctx.astralBonus ?? ctx.stellarBonus ?? 0) + (hit.astralBonus ?? hit.stellarBonus ?? 0),
+  }
+  // 单招暴伤按比例传入；只复制这一击的面板，避免影响同一角色的其他招式。
+  if (hit.cdmgBonus) opts.attr = { ...opts.attr, cdmg: attrNum(opts.attr, 'cdmg') + 100 * hit.cdmgBonus }
+  for (const key of ADDITIVE_FIELDS) opts[key] = (ctx[key] || 0) + (hit[key] || 0)
+  return opts
+}
 
 /**
  * 对一个动作序列做逐击伤害推演。
@@ -409,33 +424,13 @@ export function calcHits (hits = [], ctx = {}) {
   let totalCrit = 0
 
   for (const h of hits) {
-    const r = calcHit({
-      mult: h.mult || 0,
-      elem: h.elem || '',
-      reaction: h.reaction || null,
-      scaling: h.scaling || ctx.scaling || 'atk',
-      attr: ctx.attr || {},
-      charLv: ctx.charLv ?? 90,
-      enemyLv: ctx.enemyLv ?? 103,
-      enemyRes: ctx.enemyRes ?? 0.1,
-      resReduction: (ctx.resReduction || 0) + (h.resReduction || 0),
-      ignoreDef: (ctx.ignoreDef || 0) + (h.ignoreDef || 0),
-      defReduction: (ctx.defReduction || 0) + (h.defReduction || 0),
-      dmgBonus: (ctx.dmgBonus || 0) + (h.dmgBonus || 0),
-      multBonus: (ctx.multBonus || 0) + (h.multBonus || 0),
-      flatDmg: h.flatDmg || 0,
-      critMode: ctx.critMode || 'expect',
-      elevated: (ctx.elevated || 0) + (h.elevated || 0),
-      stellarStacks: h.stellarStacks ?? ctx.stellarStacks ?? null,
-      fypct: (ctx.fypct || 0) + (h.fypct || 0),
-      astralBonus: (ctx.astralBonus || 0) + (h.astralBonus || 0),
-      astralDirect: !!(h.astralDirect ?? ctx.astralDirect),
-    })
+    const r = calcHit(hitOptions(h, ctx))
     const item = {
       label: h.label || '',
       elem: h.elem || '',
       reaction: h.reaction || null,
       mult: h.mult || 0,
+      scaling: h.scaling || ctx.scaling || 'atk', terms: h.terms,
       avg: r.avg,
       crit: r.crit,
       detail: r.detail,
