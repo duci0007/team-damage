@@ -1,5 +1,5 @@
 {
- "_src": "由 lunaris.moe 中英对照 + gcsim wasm 校验生成（2026-12-22 补录 v2.51 实装武器 8 件）",
+ "_src": "随包 gcsim 中文装备映射；补丁 0016 使用独立的武器与套装键，按实际激活件数校验。",
  "weapons": {
   "无锋剑": "dullblade",
   "银剑": "silversword",
@@ -253,7 +253,10 @@
   "凝雪沉心": "wintersheavyheart",
   "漩流颂歌": "hymnofthemaelstrom",
   "秘星典谕": "starsealededict",
-  "柔风游弦": "breezebornerefrain"
+  "柔风游弦": "breezebornerefrain",
+  "银昼": "yinzhou",
+  "春潮": "chunchao",
+  "炎烈狮牙": "yanlieshiya"
  },
  "sets": {
   "行者之心": "resolutionofsojourner",
@@ -310,7 +313,9 @@
   "天之美赐": "celestialgift",
   "影中沉凝的幻灭": "disenchantmentindeepshadow",
   "血红之证": "scarletproof",
-  "炉火融炼之心": "heartofthefurnace"
+  "炉火融炼之心": "heartofthefurnace",
+  "肇史之遗": "zhaoshizhiyi",
+  "遥天奉翠华引": "yaotianfengcuihuayin"
  },
  "weaponMissing": [
   "「一心传」名刀"

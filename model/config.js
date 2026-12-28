@@ -3,7 +3,7 @@
  *
  * 优先读取真实圣遗物词条，并把角色、武器和套装交给 gcsim 自行结算。
  * 缺少完整词条时，用面板减去模拟器已有的常驻增益；有校准数据时优先采用校准增量。
- * 未实装武器以同类型无被动武器占位，面板外的近似增益单列提示。
+ * 武器和已激活的套装必须有引擎实现；不允许占位替换或把条件被动算成常驻属性。
  */
 
 import fs from 'node:fs'
@@ -43,55 +43,6 @@ function memberName (m) {
   return m?.char?.name || m?.av?.name || m?.name || ''
 }
 
-/** 只用同类型无被动的 1 级武器作占位，避免凭空增加西风产球与充能。 */
-export function fallbackWeapon (char, av) {
-  const raw = char?.weaponType || char?.weaponTypeName || char?.detail?.weapon || av?.weapon?.type ||
-    weaponTypeOf(char?.name) || (av?.weapon?.name && _miao?.Weapon?.get?.(av.weapon.name, 'gs')?.type)
-  const type = WEAPON_TYPE[raw] || String(raw || '').toLowerCase()
-  return GEAR_APPROX.placeholderWeapons[type] || null
-}
-
-/**
- * 7.3 新装备的近似模型（gcsim v2.52.1+patched 尚未内置）。
- *
- * 这些条目如果不处理，旧逻辑会把「银昼/春潮」悄悄换成西风武器，把「肇史之遗」
- * 整套丢掉 —— 满命安娜丝塔夏的伤害会被严重低估。这里改为：
- *   · 用一星无被动武器占位（只提供 23.245 白值，不污染副词条/被动）；
- *   · 用「最终面板 + 静态化被动」反推 add stats；
- *   · 面板里已经计入的 2 件套不再重复加，只补面板外的条件效果。
- * 近似项都会进入 warnings，不能当成 gcsim 原生精确结果。
- */
-export const GEAR_APPROX = {
-  weapons: {
-    银昼: {
-      atkPct: 40,   // E/Q 后「白冕的遗礼」攻击 +40%（按覆盖处理）
-      cdmg: 40,     // 仅星烁反应暴伤 +40%，这里保守按全暴伤近似
-      er: 100,      // 18秒回10点不能由 add stats 表达；按每次循环回能近似为+100%充能
-      note: '银昼：攻击+40%、星烁暴伤+40%按常驻近似；18秒回10能量以+100%充能等效近似，非逐次回能事件',
-    },
-    春潮: {
-      atkPct: 32,   // 常驻 +16%，触发强化后再 +16%
-      note: '春潮：按攻击+32%（强化后）近似；前台星超导增伤未计入',
-    },
-  },
-  sets: {
-    肇史之遗: {
-      // 2 件套攻击 +18% 已计入 miao 面板；4 件套按「星火」几乎常驻近似。
-      4: { cpct: 40 },
-      note: '肇史之遗：4件套按星火覆盖时冰伤暴击+20%、星烁冰伤再+20% 近似（面板已含2件套攻击+18%）',
-    },
-  },
-  // 一星武器 lvl=1 在 gcsim 里的白值（无副词条、无被动）。避免把占位武器算进真实面板。
-  placeholderBaseAtk: 23.245,
-  placeholderWeapons: {
-    bow: 'huntersbow',
-    claymore: 'wastergreatsword',
-    polearm: 'beginnersprotector',
-    sword: 'dullblade',
-    catalyst: 'apprenticesnotes',
-  },
-}
-
 // 突破边界需保留 80/80 与 80/90 的区别。无 promote 则沿用 miao 的未突破约定。
 const LEVEL_CAPS = [20, 40, 50, 60, 70, 80, 90, 100]
 function levelOf (item, max = 100) {
@@ -101,7 +52,7 @@ function levelOf (item, max = 100) {
   return { level, promote, cap: LEVEL_CAPS[promote], start: LEVEL_CAPS[promote - 1] || 1 }
 }
 
-/** 武器白值、副属性和常驻被动使用同一套等级/突破数据，不借用 90 级数值。 */
+/** 武器副属性和常驻被动使用同一套等级/突破数据，不借用 90 级数值。 */
 function weaponAttrs (av) {
   const item = av?.weapon
   if (!item?.name || !_miao?.Weapon) return {}
@@ -111,15 +62,26 @@ function weaponAttrs (av) {
     const data = weapon?.calcAttr?.(level, promote)
     const source = weapon?.detail?.attr
     const lvKey = level === start && level > 1 ? level + '+' : level
-    const atkBase = Number(data?.atkBase ?? source?.atk?.[lvKey] ?? source?.atk?.[level]) || 0
     const key = data?.attr?.key ?? source?.bonusKey
     const value = Number(data?.attr?.value ?? source?.bonusData?.[lvKey] ?? source?.bonusData?.[level]) || 0
-    const bonus = key ? { [key]: value } : {}
+    const passive = {}
     for (const buff of weapon?.getWeaponAffixBuffs?.(item.affix || 1, true) || []) {
-      if (buff.isStatic) addValues(bonus, buff.data)
+      if (buff.isStatic) addValues(passive, buff.data)
     }
-    return { atkBase, bonus }
+    const bonus = key ? { [key]: value } : {}
+    addValues(bonus, passive)
+    return { bonus, passive }
   } catch { return {} }
+}
+
+/** 面板可能只含春潮的攻击副词条，不含精炼常驻被动。这里只用于校准目标，
+ * 不把它写进 add stats；临时强化和前台增伤只由引擎的命中事件触发。 */
+export function missingWeaponAtkRate (av) {
+  const item = av?.weapon
+  if (!item?.name || toGcsimWeapon(item.name) !== 'chunchao') return 0
+  const permanent = 12 + 4 * Number(item.affix ?? 1)
+  const included = weaponAttrs(av).passive?.atkPct ?? 0
+  return Math.max(0, permanent - included) / 100
 }
 
 function addValues (target, data) {
@@ -140,21 +102,11 @@ function charImplicit (char, av) {
   // miao Attr.calc 与本地模拟器均另计这三位的固有精通；并非圣遗物词条。
   const em = { 菈乌玛: 200, 奈芙尔: 100, 米提亚: 100 }[char?.name]
   if (em) implicit.mastery = (implicit.mastery || 0) + em
-  // 面板已包含的常驻天赋：只在残缺词条反推或占位武器补偿时扣除。
+  // 面板已包含的常驻天赋：只在残缺词条反推时扣除。
   // 不读取角色伤害规则；正常圣遗物词条路径由 gcsim 自行应用这些天赋。
   if (char?.name === '行秋') addValues(implicit, { dmg: 20 })
   if (char?.name === '珊瑚宫心海') addValues(implicit, { cpct: -100, heal: 25 })
   return implicit
-}
-
-// 未识别武器也可用角色白值反推，避免把整把武器的白值从补偿中扣掉。
-function charBaseAtk (char, av) {
-  const { level, start, cap } = levelOf(av)
-  const details = char?.detail?.attr?.details
-  const left = (details?.[start + '+'] || details?.[start])?.[1]
-  const right = details?.[cap]?.[1]
-  if (!Number.isFinite(left) || !Number.isFinite(right)) return null
-  return left + (right - left) * (level - start) / (cap - start)
 }
 
 /** 角色面板已经包含 miao 的常驻套装；只扣除会在 gcsim 重新生效的部分。 */
@@ -173,27 +125,6 @@ function staticSetBonus (sets, char) {
   return out
 }
 
-function conditionalSetBonus (setCounts) {
-  const out = {}
-  for (const [name, count] of Object.entries(setCounts)) {
-    if (count >= 4) addValues(out, GEAR_APPROX.sets[name]?.[4])
-  }
-  return out
-}
-
-/** stats 同名键先合并，避免后面的近似加成覆盖原先的词条或校准值。 */
-function mergeStats (stats, bonus) {
-  const keys = { atkPct: 'atk%', hpPct: 'hp%', defPct: 'def%', cpct: 'cr', cdmg: 'cd', recharge: 'er', mastery: 'em', heal: 'heal' }
-  const result = new Map(stats.map(x => x.split('=')))
-  for (const [key, value] of Object.entries(bonus)) {
-    const stat = keys[key]
-    if (!stat || !value) continue
-    const add = value / (stat === 'em' ? 1 : 100)
-    result.set(stat, Number((Number(result.get(stat) || 0) + add).toFixed(6)))
-  }
-  return [...result].map(([key, value]) => key + '=' + value)
-}
-
 // miao 的同色杯、部分套装及角色突破统一记为 dmg，物理加成另记为 phy。
 function panelBonuses (av, char, implicit) {
   const a = av.attr || {}
@@ -208,36 +139,6 @@ function panelBonuses (av, char, implicit) {
     push(key, (value || 0) - (implicit[elem] || 0) - (own ? implicit.dmg || 0 : 0))
   }
   return out
-}
-
-/** 一星占位武器：由面板总量补回真实武器的白值和副属性；原生套装按真实触发条件运行。 */
-export function approxGearStats (av, char, setCounts = {}, mappedSets = {}) {
-  const a = av?.attr || {}
-  const wApprox = GEAR_APPROX.weapons[av?.weapon?.name] || {}
-  const out = []
-  const f = (v, digits = 4) => Number(Number(v || 0).toFixed(digits))
-  const implicit = charImplicit(char, av)
-  addValues(implicit, staticSetBonus(mappedSets, char))
-  const wBase = weaponAttrs(av).atkBase || 0
-  const charAtkBase = wBase && a.atkBase ? Math.max(0, a.atkBase - wBase) : (charBaseAtk(char, av) ?? a.atkBase ?? 0)
-  const baseWithPlaceholder = charAtkBase + GEAR_APPROX.placeholderBaseAtk
-  const targetAtk = (a.atk || 0) + (a.atkBase || 0) * (wApprox.atkPct || 0) / 100
-  const atkFlat = targetAtk - baseWithPlaceholder * (1 + (implicit.atkPct || 0) / 100)
-  if (atkFlat > 0) out.push('atk=' + f(atkFlat, 2))
-  for (const key of ['hp', 'def']) {
-    const flat = a[key] - a[key + 'Base'] * (1 + (implicit[key + 'Pct'] || 0) / 100)
-    if (flat > 0.005) out.push(key + '=' + f(flat, 2))
-  }
-  const em = (a.mastery || 0) - (implicit.mastery || 0) - (implicit.em || 0)
-  if (em) out.push('em=' + f(em, 2))
-  const cr = (a.cpct ?? 5) + (wApprox.cpct || 0) - 5 - (implicit.cpct || 0)
-  const cd = (a.cdmg ?? 50) + (wApprox.cdmg || 0) - 50 - (implicit.cdmg || 0)
-  const er = (a.recharge ?? 100) + (wApprox.er || 0) - 100 - (implicit.recharge || 0)
-  if (Math.abs(cr) > 1e-6) out.push('cr=' + f(cr / 100))
-  if (Math.abs(cd) > 1e-6) out.push('cd=' + f(cd / 100))
-  if (Math.abs(er) > 1e-6) out.push('er=' + f(er / 100))
-  out.push(...panelBonuses(av, char, implicit))
-  return mergeStats(out, conditionalSetBonus(setCounts))
 }
 
 // 直接汇总圣遗物主副词条，避免面板反推漏掉元素杯、重复武器被动。
@@ -283,58 +184,21 @@ export function charSection (member, opts = {}) {
   lines.push(`${gcsimName} char lvl=${level}/${cap} cons=${av.cons || 0} talent=${t('a')},${t('e')},${t('q')};`)
 
   const w = av.weapon || {}
-  const mappedWeapon = toGcsimWeapon(w.name)
-  const warn = msg => opts.warnings?.push(name + '：' + msg)
-  if (mappedWeapon) {
-    const weapon = levelOf(w, 90)
-    lines.push(`${gcsimName} add weapon="${mappedWeapon}" refine=${w.affix || 1} lvl=${weapon.level}/${weapon.cap};`)
-  } else {
-    const placeholder = fallbackWeapon(char, av)
-    if (!placeholder) { warn('未识别武器类型'); return [] }
-    // 1/90 会让占位武器提前获得所有突破白值；1/20 才是零突破。
-    lines.push(`${gcsimName} add weapon="${placeholder}" refine=1 lvl=1/20;`)
-    const note = GEAR_APPROX.weapons[w.name]?.note || (w.name || '未知武器') + '的额外被动未计入'
-    warn('未实装武器 ' + note + '；用一星' + placeholder + '占位，按面板补偿')
+  const { weapon, mappedSets } = resolveEquipment(member)
+  const weaponLv = levelOf(w, 90)
+  lines.push(gcsimName + ' add weapon="' + weapon + '" refine=' + (w.affix || 1) + ' lvl=' + weaponLv.level + '/' + weaponLv.cap + ';')
+  for (const [setName, count] of Object.entries(mappedSets)) {
+    lines.push(gcsimName + ' add set="' + toGcsimSet(setName) + '" count=' + count + ';')
   }
-
-  const mappedSets = {}
-  const missingSets = {}
-  for (const [setName, count] of Object.entries(member.sets || av.artis?.sets || {})) {
-    if (count < 2) continue
-    const gName = toGcsimSet(setName)
-    if (gName) {
-      mappedSets[setName] = count
-      lines.push(`${gcsimName} add set="${gName}" count=${count >= 4 ? 4 : 2};`)
-    } else {
-      missingSets[setName] = count
-      const def = GEAR_APPROX.sets[setName]
-      if (!def) warn(setName + ' 未实装，面板外的套装增益未计入')
-      else if (count >= 4) warn('近似路径：' + def.note)
-    }
-  }
-  let stats
-  if (!mappedWeapon) {
-    // 常规校准目标把武器白值当作原生白值，不适用于一星占位替换。
-    stats = approxGearStats(av, char, missingSets, mappedSets)
-  } else {
-    const mode = opts.mode || 'delta'
-    const raw = mode === 'delta' && artifactStats(av.artis)
-    stats = raw || panelStats(av, { mode, char, mappedSets })
-    // 直接汇总圣遗物词条时不含套装，面板反推和校准则已含未实装套装的静态加成。
-    if (raw && Object.keys(missingSets).length) {
-      const staticBonus = staticSetBonus(missingSets, char)
-      if (missingSets.肇史之遗 && staticBonus.atkPct == null) staticBonus.atkPct = 18
-      stats = mergeStats(stats, staticBonus)
-    }
-    // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
-    const calibrated = opts.calibratedStats
-    if (Array.isArray(calibrated) && calibrated.length) {
-      const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
-      for (const part of calibrated) extra.delete(part.split('=')[0])
-      stats = [...calibrated, ...stats.filter(part => extra.has(part.split('=')[0]))]
-    }
-    // 冰伤暴击等条件值不在基础面板内，在覆盖校准值后补且仅补一次。
-    stats = mergeStats(stats, conditionalSetBonus(missingSets))
+  const mode = opts.mode || 'delta'
+  const raw = mode === 'delta' && artifactStats(av.artis)
+  let stats = raw || panelStats(av, { mode, char, mappedSets })
+  // 校准只覆盖双暴/充能/精通和攻防血；元素、物理及治疗加成仍须从圣遗物读取。
+  const calibrated = opts.calibratedStats
+  if (Array.isArray(calibrated) && calibrated.length) {
+    const extra = new Set([...Object.values(ELEM_STAT), 'heal'])
+    for (const part of calibrated) extra.delete(part.split('=')[0])
+    stats = [...calibrated, ...stats.filter(part => extra.has(part.split('=')[0]))]
   }
   if (stats.length) lines.push(`${gcsimName} add stats ${stats.join(' ')};`)
 
@@ -453,39 +317,78 @@ export function weaponTypeOf (name) {
 /**
  * 名称映射（中文 → gcsim 内部名）
  *
- * 数据文件 data/gcsim-names.json 由 lunaris.moe 中英对照 + gcsim wasm 逐条校验生成：
- *   武器 245 条 / 套装 55 条。未收录的会走「占位替换」并在报告里标注。
+ * 中文名称精确匹配；纯英文内部标识可以忽略空格和连接符。
+ * 不从未知中文名称中截取英文片段，否则「未实装bow」等会命中错误装备。
  */
 let NAMES = null
 function nameData () {
   if (NAMES) return NAMES
-  try {
-    NAMES = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data', 'gcsim-names.json'), 'utf8'))
-  } catch (_) {
-    NAMES = { weapons: {}, sets: {}, weaponMissing: [], setMissing: [] }
+  const data = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data', 'gcsim-names.json'), 'utf8'))
+  if (!Object.keys(data?.weapons || {}).length || !Object.keys(data?.sets || {}).length) {
+    throw new Error('gcsim-names.json 装备映射不完整')
   }
-  return NAMES
+  NAMES = data
+  return data
 }
 
-/** 中文武器名 → gcsim 武器名 */
+function gearKey (table, name) {
+  if (typeof name !== 'string' || !name.trim()) return null
+  name = name.trim()
+  if (Object.hasOwn(table, name)) return table[name]
+  if (!/^[A-Za-z0-9 _-]+$/.test(name)) return null
+  const key = name.toLowerCase().replace(/[ _-]/g, '')
+  return Object.values(table).includes(key) ? key : null
+}
+
 export function toGcsimWeapon (name) {
-  if (!name) return null
-  const d = nameData()
-  if (d.weapons[name]) return d.weapons[name]
-  if (d.weaponMissing?.includes(name)) return null // gcsim 未收录
-  // 兜底：去掉非 ASCII 后直接当 key（可能命中英文名）
-  const ascii = String(name).toLowerCase().replace(/[^a-z0-9]/g, '')
-  return ascii && Object.values(d.weapons).includes(ascii) ? ascii : null
+  return gearKey(nameData().weapons, name)
 }
 
-/** 中文套装名 → gcsim 套装名 */
 export function toGcsimSet (name) {
-  if (!name) return null
-  const d = nameData()
-  if (d.sets[name]) return d.sets[name]
-  if (d.setMissing?.includes(name)) return null
-  const ascii = String(name).toLowerCase().replace(/[^a-z0-9]/g, '')
-  return ascii && Object.values(d.sets).includes(ascii) ? ascii : null
+  return gearKey(nameData().sets, name)
+}
+
+export class EquipmentError extends Error {}
+
+/** 同一入口供整轴、配队、校准及角色评价使用。散件不激活套装时仍保留主副词条。 */
+export function resolveEquipment (member) {
+  const { av, char } = member
+  const item = av?.weapon || {}
+  const name = memberName(member)
+  const weapon = toGcsimWeapon(item.name)
+  const errors = []
+  if (!weapon) errors.push(item.name ? '未实装武器「' + item.name + '」' : '面板缺少武器')
+  const type = value => WEAPON_TYPE[value] || String(value || '').toLowerCase()
+  const expected = type(char?.detail?.weapon || char?.weaponType || char?.weaponTypeName)
+  const actual = type((weapon && _miao?.Weapon?.get?.(item.name, 'gs')?.type) || item.type)
+  if (weapon && expected && actual && expected !== actual) errors.push('武器「' + item.name + '」类型不匹配')
+  const refine = Number(item.affix ?? 1)
+  if (!Number.isInteger(refine) || refine < 1 || refine > 5) errors.push('武器精炼等级无效：' + item.affix)
+  const mappedSets = Object.create(null)
+  const sets = member.sets ?? av?.artis?.sets ?? {}
+  let total = 0
+  const used = new Set()
+  for (const [setName, value] of Object.entries(sets)) {
+    const n = Number(value)
+    if (!Number.isInteger(n) || n < 0 || n > 5) {
+      errors.push('套装「' + setName + '」件数无效：' + value)
+      continue
+    }
+    total += n
+    if (n < 2) continue
+    const count = n >= 4 ? 4 : 2
+    const key = toGcsimSet(setName)
+    if (!key || (key === 'yaotianfengcuihuayin' && count === 4)) {
+      errors.push('未完整实装套装「' + setName + '」' + count + '件套')
+      continue
+    }
+    if (used.has(key)) errors.push('套装重复：' + setName)
+    used.add(key)
+    mappedSets[setName] = count
+  }
+  if (total > 5) errors.push('圣遗物件数超过五件')
+  if (errors.length) throw new EquipmentError(name + '：' + errors.join('；'))
+  return { weapon, mappedSets }
 }
 
 export { nameData }

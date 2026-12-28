@@ -1,0 +1,508 @@
+diff --git a/internal/artifacts/yaotianfengcuihuayin/yaotianfengcuihuayin.go b/internal/artifacts/yaotianfengcuihuayin/yaotianfengcuihuayin.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..222b8aa0426d5d64bc92e214f454880dae99abb2
+--- /dev/null
++++ b/internal/artifacts/yaotianfengcuihuayin/yaotianfengcuihuayin.go
+@@ -0,0 +1,35 @@
++package yaotianfengcuihuayin
++
++import (
++	"fmt"
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterSetFunc(keys.YaoTianFengCuiHuaYin, NewSet) }
++
++type Set struct {
++	Index int
++	Count int
++}
++
++func (w *Set) SetIndex(i int) { w.Index = i }
++func (w *Set) Init() error    { return nil }
++func (w *Set) GetCount() int  { return w.Count }
++
++// 遥天奉翠华引: the four-piece text in the data set is incomplete. Do not claim support.
++func NewSet(_ *core.Core, char *character.CharWrapper, count int, _ map[string]int) (info.Set, error) {
++	if count >= 4 {
++		return nil, fmt.Errorf("yaotianfengcuihuayin: 4pc effects not fully specified")
++	}
++	if count >= 2 {
++		er := make([]float64, attributes.EndStatType)
++		er[attributes.ER] = 0.20
++		char.AddStatMod(character.StatMod{Base: modifier.NewBase("yaotian-2pc", -1), AffectedStat: attributes.ER, Amount: func() []float64 { return er }})
++	}
++	return &Set{Count: count}, nil
++}
+diff --git a/internal/artifacts/zhaoshizhiyi/zhaoshizhiyi.go b/internal/artifacts/zhaoshizhiyi/zhaoshizhiyi.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..7cd42434ca5bd171f04c47c9b2446e0b037715d8
+--- /dev/null
++++ b/internal/artifacts/zhaoshizhiyi/zhaoshizhiyi.go
+@@ -0,0 +1,89 @@
++package zhaoshizhiyi
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterSetFunc(keys.ZhaoShiZhiYi, NewSet) }
++
++type Set struct {
++	Index int
++	Count int
++}
++
++func (w *Set) SetIndex(i int) { w.Index = i }
++func (w *Set) Init() error    { return nil }
++func (w *Set) GetCount() int  { return w.Count }
++
++// 肇史之遗. Elapsed time is measured on field, including time before a swap.
++type sparks struct{ count, elapsed, last int }
++
++func (s *sparks) advance(frame int, active bool) {
++	if active && s.count > 0 {
++		s.elapsed += frame - s.last
++		s.count = max(0, s.count-s.elapsed/180)
++		s.elapsed %= 180
++		if s.count == 0 {
++			s.elapsed = 0
++		}
++	}
++	s.last = frame
++}
++func NewSet(c *core.Core, char *character.CharWrapper, count int, _ map[string]int) (info.Set, error) {
++	s := &Set{Count: count}
++	if count < 2 {
++		return s, nil
++	}
++	atk := make([]float64, attributes.EndStatType)
++	atk[attributes.ATKP] = 0.18
++	char.AddStatMod(character.StatMod{Base: modifier.NewBase("zhaoshi-2pc", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 { return atk }})
++	if count < 4 {
++		return s, nil
++	}
++	state := sparks{}
++	key := "zhaoshi-4pc-" + char.Base.Key.String()
++	gain := func(...any) {
++		if c.Player.Active() != char.Index() {
++			return
++		}
++		state.advance(c.F, true)
++		state.count = min(2, state.count+1)
++	}
++	c.Events.Subscribe(event.OnSkill, gain, key)
++	c.Events.Subscribe(event.OnBurst, gain, key)
++	c.Events.Subscribe(event.OnAttack, gain, key)
++	c.Events.Subscribe(event.OnCharacterSwap, func(args ...any) { state.advance(c.F, args[0].(int) == char.Index()) }, key)
++	ice := make([]float64, attributes.EndStatType)
++	star := make([]float64, attributes.EndStatType)
++	ice[attributes.CR] = 0.2
++	star[attributes.CR] = 0.4
++	bonus := func(a *info.AttackEvent) []float64 {
++		if a.Info.Element != attributes.Cryo || a.Info.ActorIndex != char.Index() {
++			return nil
++		}
++		state.advance(c.F, c.Player.Active() == char.Index())
++		if state.count == 0 {
++			return nil
++		}
++		if a.Info.AttackTag.IsStellar() {
++			return star
++		}
++		return ice
++	}
++	char.AddAttackMod(character.AttackMod{Base: modifier.NewBase(key, -1), Amount: func(a *info.AttackEvent, _ info.Target) []float64 { return bonus(a) }})
++	c.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		a := args[1].(*info.AttackEvent)
++		if a.Info.AttackTag.IsStellarReact() {
++			if v := bonus(a); v != nil {
++				a.Snapshot.Stats[attributes.CR] += v[attributes.CR]
++			}
++		}
++	}, key)
++	return s, nil
++}
+diff --git a/internal/weapons/bow/yinzhou/yinzhou.go b/internal/weapons/bow/yinzhou/yinzhou.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..00559cf5073fac621a3be4fbeb7b538d0d356ab3
+--- /dev/null
++++ b/internal/weapons/bow/yinzhou/yinzhou.go
+@@ -0,0 +1,83 @@
++package yinzhou
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterWeaponFunc(keys.YinZhou, NewWeapon) }
++
++type Weapon struct{ Index int }
++
++func (w *Weapon) SetIndex(i int) { w.Index = i }
++func (w *Weapon) Init() error    { return nil }
++
++// 银昼: no permanent CRIT DMG and no ER substitution for the flat refund.
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	const gift = "yinzhou-gift"
++	const energyCD = "yinzhou-energy-cd"
++	const extendCD = "yinzhou-extend-cd"
++	suffix := "-" + char.Base.Key.String()
++	value := 0.28 + 0.12*float64(p.Refine)
++	energy := 9.5 + 0.5*float64(p.Refine)
++	atk := make([]float64, attributes.EndStatType)
++	cd := make([]float64, attributes.EndStatType)
++	atk[attributes.ATKP] = value
++	cd[attributes.CD] = value
++	extensions := 0
++	cast := func(...any) {
++		if c.Player.Active() != char.Index() {
++			return
++		}
++		extensions = 0
++		char.AddStatMod(character.StatMod{Base: modifier.NewBaseWithHitlag(gift, 6*60), AffectedStat: attributes.ATKP, Amount: func() []float64 { return atk }})
++	}
++	c.Events.Subscribe(event.OnSkill, cast, gift+suffix)
++	c.Events.Subscribe(event.OnBurst, cast, gift+suffix)
++	char.AddAttackMod(character.AttackMod{Base: modifier.NewBase("yinzhou-stellar", -1), Amount: func(a *info.AttackEvent, _ info.Target) []float64 {
++		if char.StatModIsActive(gift) && a.Info.AttackTag.IsStellarDirect() {
++			return cd
++		}
++		return nil
++	}})
++	trigger := func() {
++		if extensions < 8 && !char.StatusIsActive(extendCD) && char.ExtendStatus(gift, 3*60) {
++			extensions++
++			char.AddStatus(extendCD, 6, false)
++		}
++		if !char.StatusIsActive(energyCD) {
++			char.AddStatus(energyCD, 18*60, false)
++			char.AddEnergy("yinzhou-energy", energy)
++		}
++	}
++	reaction := func(args ...any) {
++		if args[1].(*info.AttackEvent).Info.ActorIndex == char.Index() {
++			trigger()
++		}
++	}
++	c.Events.Subscribe(event.OnStellarConduct, reaction, gift+suffix)
++	c.Events.Subscribe(event.OnStellarSwirl, reaction, gift+suffix)
++	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		a := args[1].(*info.AttackEvent)
++		if a.Info.ActorIndex == char.Index() && a.Info.AttackTag.IsStellarDirect() && args[2].(float64) > 0 {
++			trigger()
++		}
++	}, gift+suffix)
++	// Swirl is evaluated separately for each contributor, before the final combined hit.
++	c.Events.Subscribe(event.OnSpecialReactionAttack, func(args ...any) {
++		a := args[1].(*info.AttackEvent)
++		if a.Info.ActorIndex != char.Index() || !a.Info.AttackTag.IsStellarReact() {
++			return
++		}
++		if char.StatModIsActive(gift) {
++			a.Snapshot.Stats[attributes.CD] += value
++		}
++		trigger()
++	}, gift+suffix)
++	return &Weapon{}, nil
++}
+diff --git a/internal/weapons/claymore/chunchao/chunchao.go b/internal/weapons/claymore/chunchao/chunchao.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..f16805c68ab77bb0db0f93907ee0d4df3b6e83e7
+--- /dev/null
++++ b/internal/weapons/claymore/chunchao/chunchao.go
+@@ -0,0 +1,70 @@
++package chunchao
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterWeaponFunc(keys.ChunChao, NewWeapon) }
++
++type Weapon struct{ Index int }
++
++func (w *Weapon) SetIndex(i int) { w.Index = i }
++func (w *Weapon) Init() error    { return nil }
++
++// 春潮. The enhanced status is tied to the same 15s window; a fresh window starts unenhanced.
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	const law = "chunchao-law"
++	suffix := "-" + char.Base.Key.String()
++	up := false
++	atk := make([]float64, attributes.EndStatType)
++	atk[attributes.ATKP] = 0.12 + 0.04*float64(p.Refine)
++	reaction := 0.15 + 0.05*float64(p.Refine)
++	char.AddStatMod(character.StatMod{Base: modifier.NewBase("chunchao-atk", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 { return atk }})
++	char.AddStatMod(character.StatMod{Base: modifier.NewBase("chunchao-extra", -1), AffectedStat: attributes.ATKP, Amount: func() []float64 {
++		if up && char.StatusIsActive(law) {
++			return atk
++		}
++		return nil
++	}})
++	c.Events.Subscribe(event.OnInitialize, func(...any) {
++		for _, ch := range c.Player.Chars() {
++			ch.AddReactBonusMod(character.ReactBonusMod{Base: modifier.NewBase("chunchao-field"+suffix, -1), Amount: func(ai info.AttackInfo) float64 {
++				if ai.AttackTag != attacks.AttackTagDirectStellarConduct || c.Player.Active() != ch.Index() || !char.StatusIsActive(law) {
++					return 0
++				}
++				if up {
++					return 2 * reaction
++				}
++				return reaction
++			}})
++		}
++	}, law+suffix)
++	c.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		ai := args[1].(*info.AttackEvent).Info
++		if ai.ActorIndex != char.Index() {
++			return
++		}
++		if ai.Element == attributes.Electro {
++			if !char.StatusIsActive(law) {
++				up = false
++			}
++			char.AddStatus(law, 15*60, false)
++		}
++		if ai.AttackTag == attacks.AttackTagDirectStellarConduct && char.StatusIsActive(law) {
++			up = true
++		}
++	}, law+suffix)
++	c.Events.Subscribe(event.OnStellarConduct, func(args ...any) {
++		if args[1].(*info.AttackEvent).Info.ActorIndex == char.Index() && char.StatusIsActive(law) {
++			up = true
++		}
++	}, law+suffix)
++	return &Weapon{}, nil
++}
+diff --git a/internal/weapons/claymore/yanlieshiya/yanlieshiya.go b/internal/weapons/claymore/yanlieshiya/yanlieshiya.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a63753275d841a1f47f67e867534df94ab1811c
+--- /dev/null
++++ b/internal/weapons/claymore/yanlieshiya/yanlieshiya.go
+@@ -0,0 +1,74 @@
++package yanlieshiya
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++func init() { core.RegisterWeaponFunc(keys.YanLieShiYa, NewWeapon) }
++
++type Weapon struct{ Index int }
++
++func (w *Weapon) SetIndex(i int) { w.Index = i }
++func (w *Weapon) Init() error    { return nil }
++
++// 炎烈狮牙. Re-entering the back line pauses removal; a short first wait does not arm it.
++func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
++	const buff = "yanlieshiya-spark"
++	const cooldown = "yanlieshiya-cd"
++	suffix := "-" + char.Base.Key.String()
++	atk := make([]float64, attributes.EndStatType)
++	atk[attributes.ATKP] = 0.15 + 0.05*float64(p.Refine)
++	mult := 2.1 + 0.7*float64(p.Refine)
++	give := func(dur int) {
++		char.AddStatMod(character.StatMod{Base: modifier.NewBase(buff, dur), AffectedStat: attributes.ATKP, Amount: func() []float64 { return atk }})
++	}
++	generation := 0
++	off := func() {
++		generation++
++		if char.StatModIsActive(buff) {
++			give(-1)
++			return
++		}
++		at := generation
++		c.Tasks.Add(func() {
++			if at == generation && c.Player.Active() != char.Index() {
++				give(-1)
++			}
++		}, 5*60)
++	}
++	c.Events.Subscribe(event.OnInitialize, func(...any) {
++		if c.Player.Active() != char.Index() {
++			off()
++		}
++	}, buff+suffix)
++	c.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		if args[0].(int) == char.Index() {
++			off()
++			return
++		}
++		if args[1].(int) != char.Index() {
++			return
++		}
++		generation++
++		if !char.StatModIsActive(buff) {
++			return
++		}
++		give(10 * 60)
++		if char.StatusIsActive(cooldown) || len(c.Combat.Enemies()) == 0 {
++			return
++		}
++		char.AddStatus(cooldown, 14*60, false)
++		ai := info.AttackInfo{ActorIndex: char.Index(), Abil: "Yanlie Shiya Spark", AttackTag: attacks.AttackTagWeaponSkill, ICDTag: attacks.ICDTagNone, ICDGroup: attacks.ICDGroupDefault, StrikeType: attacks.StrikeTypeDefault, Element: attributes.Physical, Mult: mult}
++		// Nearby proc: same radius convention as Prototype Archaic. No elemental application.
++		c.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Combat.Player(), nil, 3), 0, 1)
++	}, buff+suffix)
++	return &Weapon{}, nil
++}
+diff --git a/pkg/catalog/equipment.go b/pkg/catalog/equipment.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..e13ab8f255a2bebfbffafe1ac70dd23f2dc0cfd8
+--- /dev/null
++++ b/pkg/catalog/equipment.go
+@@ -0,0 +1,16 @@
++package catalog
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/keys"
++	"github.com/genshinsim/gcsim/pkg/model"
++)
++
++// The immutable level and promotion curves below match both the base attack and
++// secondary stat of the named equipment. Keys, classes and passives are independent.
++func init() {
++	WeaponMap[keys.YinZhou] = &model.WeaponData{Id: 15517, Key: keys.YinZhou.String(), Rarity: 5, WeaponClass: model.WeaponType_WEAPON_BOW, BaseStats: WeaponMap[keys.TheDaybreakChronicles].BaseStats}
++	WeaponMap[keys.ChunChao] = &model.WeaponData{Id: 12517, Key: keys.ChunChao.String(), Rarity: 5, WeaponClass: model.WeaponType_WEAPON_CLAYMORE, BaseStats: WeaponMap[keys.CalamityQueller].BaseStats}
++	WeaponMap[keys.YanLieShiYa] = &model.WeaponData{Id: 12438, Key: keys.YanLieShiYa.String(), Rarity: 4, WeaponClass: model.WeaponType_WEAPON_CLAYMORE, BaseStats: WeaponMap[keys.KatsuragikiriNagamasa].BaseStats}
++	ArtifactMap[keys.ZhaoShiZhiYi] = &model.ArtifactData{SetId: 15049, Key: keys.ZhaoShiZhiYi.String()}
++	ArtifactMap[keys.YaoTianFengCuiHuaYin] = &model.ArtifactData{SetId: 15050, Key: keys.YaoTianFengCuiHuaYin.String()}
++}
+diff --git a/pkg/core/keys/artifact.dm.go b/pkg/core/keys/artifact.dm.go
+index 07210d26b6521d975735817b0b37c50972342a46..ca25f4e3ab9c735e46732846e0c7c10decb48e5b 100644
+--- a/pkg/core/keys/artifact.dm.go
++++ b/pkg/core/keys/artifact.dm.go
+@@ -98,6 +98,8 @@ const (
+ 	ViridescentVenerer                            // viridescentvenerer
+ 	VourukashasGlow                               // vourukashasglow
+ 	WanderersTroupe                               // wandererstroupe
++	ZhaoShiZhiYi                                  // zhaoshizhiyi
++	YaoTianFengCuiHuaYin                          // yaotianfengcuihuayin
+ 	InvalidSet                                    // invalidset
+ )
+ 
+@@ -158,6 +160,8 @@ var _SetNames = [...]string{
+ 	"viridescentvenerer",
+ 	"vourukashasglow",
+ 	"wandererstroupe",
++	"zhaoshizhiyi",
++	"yaotianfengcuihuayin",
+ 	"invalidset",
+ }
+ 
+@@ -218,5 +222,7 @@ var _SetValues = [...]Set{
+ 	ViridescentVenerer,
+ 	VourukashasGlow,
+ 	WanderersTroupe,
++	ZhaoShiZhiYi,
++	YaoTianFengCuiHuaYin,
+ 	InvalidSet,
+ }
+diff --git a/pkg/core/keys/weapon.dm.go b/pkg/core/keys/weapon.dm.go
+index 732812ecc23e8c79e0581ff625a0bcda3bff4019..001c9dcb359dbd8493d5c4acb38b184b0f5315a4 100644
+--- a/pkg/core/keys/weapon.dm.go
++++ b/pkg/core/keys/weapon.dm.go
+@@ -296,6 +296,9 @@ const (
+ 	WolfsGravestone                               // wolfsgravestone
+ 	XiphosMoonlight                               // xiphosmoonlight
+ 	HymnOfTheMaelstrom                            // hymnofthemaelstrom
++	YinZhou                                       // yinzhou
++	ChunChao                                      // chunchao
++	YanLieShiYa                                   // yanlieshiya
+ 	InvalidWeapon                                 // invalidweapon
+ )
+ 
+@@ -554,6 +557,9 @@ var _WeaponNames = [...]string{
+ 	"wolfsgravestone",
+ 	"xiphosmoonlight",
+ 	"hymnofthemaelstrom",
++	"yinzhou",
++	"chunchao",
++	"yanlieshiya",
+ 	"invalidweapon",
+ }
+ 
+@@ -812,5 +818,8 @@ var _WeaponValues = [...]Weapon{
+ 	WolfsGravestone,
+ 	XiphosMoonlight,
+ 	HymnOfTheMaelstrom,
++	YinZhou,
++	ChunChao,
++	YanLieShiYa,
+ 	InvalidWeapon,
+ }
+diff --git a/pkg/shortcut/artifact.dm.go b/pkg/shortcut/artifact.dm.go
+index 3958da2e85dbb1901a559ebabbf49bf6916b77f6..d5555a82f81d9736a9f0a43d65ec77f3329b8e61 100644
+--- a/pkg/shortcut/artifact.dm.go
++++ b/pkg/shortcut/artifact.dm.go
+@@ -7,6 +7,8 @@ import (
+ )
+ 
+ var SetNameToKey = map[string]keys.Set{
++	"zhaoshizhiyi":                       keys.ZhaoShiZhiYi,
++	"yaotianfengcuihuayin":               keys.YaoTianFengCuiHuaYin,
+ 	"adaycarvedfromrisingwinds":          keys.ADayCarvedFromRisingWinds,
+ 	"risingwinds":                        keys.ADayCarvedFromRisingWinds,
+ 	"archaicpetra":                       keys.ArchaicPetra,
+diff --git a/pkg/shortcut/weapon.dm.go b/pkg/shortcut/weapon.dm.go
+index 980c620f0831358bb346935790f5d6dcd07d3ffc..d88af3a13b232ad8302036847905e6a565f7d842 100644
+--- a/pkg/shortcut/weapon.dm.go
++++ b/pkg/shortcut/weapon.dm.go
+@@ -7,6 +7,9 @@ import (
+ )
+ 
+ var WeaponNameToKey = map[string]keys.Weapon{
++	"yinzhou":                         keys.YinZhou,
++	"chunchao":                        keys.ChunChao,
++	"yanlieshiya":                     keys.YanLieShiYa,
+ 	"absolution":                      keys.Absolution,
+ 	"akuoumaru":                       keys.Akuoumaru,
+ 	"alleyhunter":                     keys.AlleyHunter,
+diff --git a/pkg/simulation/imports.equipment.go b/pkg/simulation/imports.equipment.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..24ef6367d570e9a6052be216fb42c0c1176829c9
+--- /dev/null
++++ b/pkg/simulation/imports.equipment.go
+@@ -0,0 +1,9 @@
++package simulation
++
++import (
++	_ "github.com/genshinsim/gcsim/internal/artifacts/yaotianfengcuihuayin"
++	_ "github.com/genshinsim/gcsim/internal/artifacts/zhaoshizhiyi"
++	_ "github.com/genshinsim/gcsim/internal/weapons/bow/yinzhou"
++	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/chunchao"
++	_ "github.com/genshinsim/gcsim/internal/weapons/claymore/yanlieshiya"
++)

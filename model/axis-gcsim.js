@@ -11,7 +11,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
+import { charSection, EquipmentError, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runIterations, runDualCaliber, applyStartEnergy } from './gcsim-runner.js'
 import { runEngine, canRun, engineIssue, engineStatus } from './gcsim-engine.js'
 import { lunarPlans } from './lunar-search.js'
@@ -192,7 +192,6 @@ export async function buildCharSections (calcable) {
   const unsupported = []
   const issues = []
   const charMap = {}
-  const warnings = []
   for (const m of calcable) {
     const gName = toGcsimChar(m.name)
     if (!gName || !await canRun(gName, { prefer: active })) {
@@ -200,11 +199,15 @@ export async function buildCharSections (calcable) {
       issues.push(m.name + (gName ? '：当前版本未支持' : '：缺少角色映射'))
       continue
     }
-    // charSection 需要 { av, char, sets, name }；有校准结果时直接用它
-    const sec = charSection(
-      { char: m.char, av: m.av, sets: m.sets, name: m.name },
-      { calibratedStats: calibratedStats?.[m.name] || null, warnings },
-    )
+    let sec
+    try {
+      sec = charSection(m, { calibratedStats: calibratedStats[m.name] })
+    } catch (err) {
+      if (!(err instanceof EquipmentError)) throw err
+      unsupported.push(m.name)
+      issues.push(err.message)
+      continue
+    }
     if (!sec.length) {
       unsupported.push(m.name)
       issues.push(m.name + '：面板转换失败')
@@ -213,7 +216,7 @@ export async function buildCharSections (calcable) {
     lines.push(...sec, '')
     charMap[m.name] = gName
   }
-  return { lines, backend: active, unsupported, issues, charMap, warnings }
+  return { lines, backend: active, unsupported, issues, charMap }
 }
 
 /** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */
@@ -724,7 +727,7 @@ export async function runGcsimAxis ({
 }) {
   const issue = engineIssue()
   if (issue) return { ok: false, reason: issue }
-  const { lines: charLines, backend, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
+  const { lines: charLines, backend, unsupported, issues, charMap } = await buildCharSections(calcable)
   if (unsupported.length) {
     const { active, version } = engineStatus()
     const label = [active, version].filter(Boolean).join(' ')
@@ -738,7 +741,6 @@ export async function runGcsimAxis ({
   const danicaC2 = (calcable.find(m => m.name === '达妮卡')?.cons || 0) >= 2
   /** 降级/失败信息：动作映射缺失、迭代聚合失败等都要让上层看到，不能静默 */
   const warnings = []
-  warnings.push(...gearWarnings)
 
   // ── 手法 ──
   let scriptBody = ''

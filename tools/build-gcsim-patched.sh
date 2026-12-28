@@ -5,7 +5,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 bundle="$root/bin/bundled"
 base=cc504297b85e86172a4744a94ef55522bed2644f
-release=977c793e73c5073d3c5bd8ca87a48c9576b4a2e7
+release=1986a528e996f527a3a26dcc77135bff508b609a
 source_dir=${1:-}
 if (( $# > 2 )) || [[ "$source_dir" == --bundled && $# != 1 ]]; then
   echo '用法: build-gcsim-patched.sh [--bundled | 上游源码目录 [输出目录]]' >&2
@@ -17,7 +17,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/team-damage-gcsim.XXXXXXXX")
 trap '[[ -n "$work" && ${work##*/} == team-damage-gcsim.???????? ]] && rm -rf -- "$work"' EXIT
 src="$work/gcsim"
 if [[ -z "$source_dir" || "$source_dir" == --bundled ]]; then
-  # 归档已含 15 个补丁，不能重复应用。先对照随包清单校验。
+  # 归档已含 16 个补丁，不能重复应用。先对照随包清单校验。
   node -e 'const fs=require("node:fs"), p=process.argv[1]+"/", f="gcsim-source.zip";
     const d=require("node:crypto").createHash("sha256").update(fs.readFileSync(p+f)).digest("hex");
     if(d!==JSON.parse(fs.readFileSync(p+"sha256.json"))[f]) throw Error("源码包校验失败")' "$bundle"
@@ -29,7 +29,7 @@ else
     git -C "$source_dir" archive "$base" | tar -x -C "$src"
   else
     cp -R "$source_dir/." "$src/"
-    release=local-patches-15
+    release=local-patches-16
   fi
   git -C "$src" init -q
   for patch in "$root"/tools/gcsim-patches/*.patch; do

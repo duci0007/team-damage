@@ -21,7 +21,7 @@ import { DEFAULT_CONFIG } from './model/defaults.js'
 import { readConfig as loadConfig, onConfigSaved } from './model/plugin-config.js'
 import { configureEngine, engineIssue } from './model/gcsim-engine.js'
 import { formatRotationDisplay } from './model/rotation-display.js'
-import { CHAR_MAP } from './model/config.js'
+import { CHAR_MAP, injectMiao } from './model/config.js'
 import { configureRate } from './model/rate.js'
 import { readAxisArgs, readTimelineArgs, parseTalentLevels } from './model/command-options.js'
 
@@ -41,6 +41,8 @@ const modelFile = path.join(MIAO_DIR, 'models', 'index.js')
 const hasMiao = fs.existsSync(modelFile)
 const { Character, Player, Weapon, User, ArtifactSet, Avatar } = hasMiao
   ? await import(pathToFileURL(modelFile).href) : {}
+// 校准可作为启动后首条指令，不能依赖整轴入口先加载面板模型。
+if (hasMiao) injectMiao({ Character, Player, Weapon, ArtifactSet })
 let recommending = false
 
 const CONFIG = loadConfig({ sync: true })
@@ -1458,7 +1460,9 @@ export class teamDamageLocal extends plugin {
     recommending = true
     try {
       const { available, recommend } = await import('./model/recommend.js')
-      const roster = await available(Player.create(String(uid)), Character)
+      const rejected = new Map()
+      const roster = await available(Player.create(String(uid)), Character, rejected)
+      if (rejected.has(name)) throw new Error(rejected.get(name))
       if (!roster.some(m => m.name === name)) return this.notice(name + ' 缺少有效面板或引擎尚未支持')
       if (roster.length < 4) return this.notice('可模拟面板不足四人，请更新面板')
       const { budget, deepBudget } = CONFIG.recommend
@@ -1484,7 +1488,7 @@ export class teamDamageLocal extends plugin {
             ] },
           { title: '输出手法', lines: [formatRotationDisplay(best.rotation) || '自动排轴'] },
         ],
-        footer: '可用面板 ' + roster.length + ' 人 · 初筛 ' + tested + ' 队 · 复验 ' + finals.length + ' 队',
+        footer: '可用面板 ' + roster.length + ' 人' + (rejected.size ? ' · 不支持 ' + rejected.size + ' 人' : '') + ' · 初筛 ' + tested + ' 队 · 复验 ' + finals.length + ' 队',
       })
     } finally { recommending = false }
   }

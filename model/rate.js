@@ -679,7 +679,7 @@ async function ratingAxis (panel) {
   if (!plan) return { reason: '该角色暂无可对比的固定手法。' }
   if (plan.starReaction) return { reason: '星烁或月曜反应依赖队友，请用 #队伍伤害 比较实际队伍。' }
   const { ensureMiao, runGcsimAxis, segsToGcsimScript } = await import('./axis-gcsim.js')
-  const { toGcsimWeapon, toGcsimSet, toGcsimChar } = await import('./config.js')
+  const { EquipmentError, resolveEquipment, toGcsimChar } = await import('./config.js')
   if (!toGcsimChar(panel.name)) return { reason: '该角色暂无有效 gcsim 映射。' }
   const { Character } = await loadModels()
   const char = Character.get(panel.name, 'gs')
@@ -692,13 +692,15 @@ async function ratingAxis (panel) {
   const duration = Math.ceil(auto.totalSec)
   const rotation = { rawScript: body, durationSec: duration }
   const skipped = new Set()
-  const calc = async av => {
+  const calc = async (av, required = false) => {
     const sets = av.artis?.sets || {}
-    if (!toGcsimWeapon(av.weapon?.name)) { skipped.add(av.weapon?.name || '未知武器'); return null }
-    for (const [name, n] of Object.entries(sets)) {
-      if (n >= 2 && !toGcsimSet(name)) { skipped.add(name); return null }
-    }
     const member = { uid: panel.uid, name: panel.name, char, av, sets, cons: av.cons, level: av.level, weapon: av.weapon }
+    // 当前装备异常需要上报。仅对自动生成的换装候选允许排除，并在对照中注明原因。
+    try { resolveEquipment(member) } catch (err) {
+      if (required || !(err instanceof EquipmentError)) throw err
+      skipped.add(err.message)
+      return null
+    }
     const r = await runGcsimAxis({ calcable: [member], rotation, duration, enemyLv: DEFAULT_CONFIG.defaultEnemyLv, iterations: RATE_ITERATIONS })
     if (!r.ok) throw new Error('gcsim 角色评价：' + (r.reason || '未返回有效结果'))
     if (r.failedIterations || r.iterations !== RATE_ITERATIONS || !Number.isFinite(r.durationSec) || Math.abs(r.durationSec - duration) > 0.2) {
@@ -901,7 +903,7 @@ async function simulateSetFix (baseAv, panel, base, calc) {
 export async function runSimulation (panel, baseAv) {
   const axis = await ratingAxis(panel)
   if (axis.reason) return { rows: [], unassessed: axis.reason }
-  const base = await axis.calc(baseAv)
+  const base = await axis.calc(baseAv, true)
   if (!base) return { rows: [], unassessed: '当前配置缺少有效的单人对照：' + [...axis.skipped].join('、') }
   const allWeapons = listWeapons(panel.weaponType)
   let list = [...(RECOMMEND[panel.name] || [])]

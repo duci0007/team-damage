@@ -107,7 +107,7 @@ export function candidates (roster, name, budget = 24) {
   return [...new Set([...selected, ...ranked.slice(0, budget)])].slice(0, budget).map(r => partyOrder(r.team))
 }
 
-export async function available (player, Character) {
+export async function available (player, Character, rejected = new Map()) {
   const roster = []
   let firstFailure
   for (const id of player.getAvatarIds()) {
@@ -116,7 +116,9 @@ export async function available (player, Character) {
       const av = player.getProfile(id)
       if (!char || !av?.hasData || roster.some(m => m.name === char.name)) continue
       const m = { uid: player.uid, char, av, name: char.name, id: char.id, elem: char.elem, cons: +av.cons, level: +av.level, weapon: av.weapon, sets: av.artis?.sets || {} }
-      if (!(await buildCharSections([m])).unsupported.length) roster.push(m)
+      const { unsupported, issues } = await buildCharSections([m])
+      if (unsupported.length) rejected.set(m.name, issues.join('；'))
+      else roster.push(m)
     } catch (err) { firstFailure ||= err } // 单个残缺面板不阻塞其余角色
   }
   if (!roster.length && firstFailure) throw firstFailure

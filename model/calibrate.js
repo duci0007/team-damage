@@ -39,7 +39,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { charSection, toGcsimChar } from './config.js'
+import { charSection, missingWeaponAtkRate, resolveEquipment, toGcsimChar, toGcsimWeapon } from './config.js'
 import { findExe, engineStatus, engineIssue, withWasm } from './gcsim-engine.js'
 
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -117,11 +117,11 @@ export const TALENT_STAT_BONUS = {
 }
 
 /** 面板目标值（与 gcsim stats 键同口径） */
-export function panelTarget (av) {
+export function panelTarget (av, extraAtk = missingWeaponAtkRate(av)) {
   const a = av?.attr || {}
   const sa = a.staticAttr || {}
   return {
-    'atk%': (sa.atk?.pct ?? 0) / 100,
+    'atk%': (sa.atk?.pct ?? 0) / 100 + extraAtk,
     atk: sa.atk?.plus ?? Math.max(0, (a.atk || 0) - (a.atkBase || 0)),
     'hp%': (sa.hp?.pct ?? 0) / 100,
     hp: sa.hp?.plus ?? 0,
@@ -218,7 +218,9 @@ export class PanelCalibrator {
       av.level, av.promote, av.cons,
       av.talent?.a?.original, av.talent?.e?.original, av.talent?.q?.original,
       av.weapon?.name, av.weapon?.affix, av.weapon?.level, av.weapon?.promote,
-      member?.sets || {},
+      member?.sets ?? av.artis?.sets ?? {},
+      // 仅春潮缓存需区分面板是否已含常驻攻击被动。
+      ...(toGcsimWeapon(av.weapon?.name) === 'chunchao' ? [missingWeaponAtkRate(av)] : []),
       [a.hp, a.atk, a.def, a.mastery, a.cpct, a.cdmg, a.recharge].map((v) => (v == null ? null : Math.round(v * 1000) / 1000)),
       // 引擎变了，gcsim 自带的基础值可能一起变 → 旧校准值不再成立
       engineStamp(backend),
@@ -354,6 +356,8 @@ export class PanelCalibrator {
     const gName = toGcsimChar(name)
     if (!gName) return { name, error: `未收录角色：${name}` }
 
+    // 即使旧缓存收敛，也不能复用占位武器或忽略的套装。
+    resolveEquipment(member)
     const sig = PanelCalibrator.signature(member, gName, this.backend)
     const key = `${this.uid}:${gName}`
 
@@ -371,10 +375,13 @@ export class PanelCalibrator {
     if (!declLines.length) return { name, error: `无法生成配置段：${name}` }
 
     // 目标值 = 面板 + 面板外常驻被动
-    const targets = panelTarget(member.av)
+    const extraAtk = missingWeaponAtkRate(member.av)
+    const targets = panelTarget(member.av, extraAtk)
+    const attr = member.av?.attr || {}
+    const panelAtk = (attr.atk || 0) + (attr.atkBase || attr.staticAttr?.atk?.base || 0) * extraAtk
     const hasA4 = member.av?.promote != null ? member.av.promote >= 4 : (member.av?.level || 90) > 60
     const bonusFn = hasA4 && TALENT_STAT_BONUS[gName]
-    const talentBonus = bonusFn ? (bonusFn({ panel: { atk: member.av?.attr?.atk || 0, hp: member.av?.attr?.hp || 0, def: member.av?.attr?.def || 0 }, cons: member.av?.cons || 0 }) || {}) : {}
+    const talentBonus = bonusFn ? (bonusFn({ panel: { atk: panelAtk, hp: attr.hp || 0, def: attr.def || 0 }, cons: member.av?.cons || 0 }) || {}) : {}
     for (const [k, v] of Object.entries(talentBonus)) {
       if (targets[k] == null) targets[k] = 0
       targets[k] += v
