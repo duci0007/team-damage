@@ -6,7 +6,7 @@
  *   gcsim 路径：动作交给状态机，逐帧结算 → 跳数/快照/层数/反应全涌现
  *
  * 流程：
- *   ① 覆盖判定：4 人都在 WASM 支持列表 → 走 gcsim；否则返回 { unsupported }
+ *   ① 检查当前后端、角色映射和面板；不可用时返回具体原因
  *   ② 面板翻译：model/config.js 的 charSection（final 模式）
  *   ③ 手法：用户显式 / 队伍预设 / 自动拼轴（model/rotations.js）
  *   ④ 跑模拟：model/gcsim-runner.js（支持 duration / iterations）
@@ -16,8 +16,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { charSection, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
-import { runIterations, runDualCaliber, getGcsim, rewriteOptions, applyStartEnergy } from './gcsim-runner.js'
-import { runEngine, canRun } from './gcsim-engine.js'
+import { runIterations, runDualCaliber, applyStartEnergy } from './gcsim-runner.js'
+import { runEngine, canRun, engineIssue, engineStatus } from './gcsim-engine.js'
 import { lunarPlans } from './lunar-search.js'
 import { lunarBuffAudit } from './gcsim.js'
 import { isMeltTeam, meltSample, searchMelt } from './melt-search.js'
@@ -198,27 +198,30 @@ export async function buildCharSections (calcable) {
   } catch (_) { calibratedStats = null }
   const lines = []
   const unsupported = []
+  const issues = []
   const charMap = {}
   const warnings = []
   for (const m of calcable) {
     const gName = toGcsimChar(m.name)
-    if (!gName) { unsupported.push(m.name); continue }
-    // 覆盖判定必须按「当前实际后端」来：
-    //   exe（v2.50.0）支持 sandrone/skirk 等新角色，
-    //   而 data/gcsim-supported.json 是旧 WASM 的 113 角色清单，不含它们。
-    // 这里用 gcsim-engine.canRun 统一判断（exe 优先、wasm 兜底），
-    // 否则木偶队会被误判「WASM 未实装」而静默回退 miao。
-    if (!await canRun(gName)) { unsupported.push(m.name); continue }
+    if (!gName || !await canRun(gName)) {
+      unsupported.push(m.name)
+      issues.push(m.name + (gName ? '：当前版本未支持' : '：缺少角色映射'))
+      continue
+    }
     // charSection 需要 { av, char, sets, name }；有校准结果时直接用它
     const sec = charSection(
       { char: m.char, av: m.av, sets: m.sets, name: m.name },
       { calibratedStats: calibratedStats?.[m.name] || null, warnings },
     )
-    if (!sec.length) { unsupported.push(m.name); continue }
+    if (!sec.length) {
+      unsupported.push(m.name)
+      issues.push(m.name + '：面板转换失败')
+      continue
+    }
     lines.push(...sec, '')
     charMap[m.name] = gName
   }
-  return { lines, unsupported, charMap, warnings }
+  return { lines, unsupported, issues, charMap, warnings }
 }
 
 /** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */
@@ -411,6 +414,12 @@ export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ig
   // 每次排轴独享面板和环境，只缓存分数和取样摘要，不保留原始日志。
   const cache = new Map()
   const stats = { runs: 0, reused: 0 }
+  // 只保留首条真实错误，不为失败候选缓存结果，也不把整段脚本交给图片模板。
+  let firstError = ''
+  const fail = reason => {
+    firstError ||= String(reason).replace(/\s+/g, ' ').slice(0, 320)
+    return null
+  }
   const energyLine0 = startEnergy != null ? 'energy every interval=120,180 amount=1;' : ''
   const evaluate = async (candidateBody, candidateDuration, count, sample = false, fieldIndex = -1) => {
     const candidateUseDur = Number(candidateDuration) > 0 ? Number(candidateDuration) : null
@@ -425,9 +434,10 @@ export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ig
         energyLine0, '', candidateBody,
       ].filter(x => x != null).join('\n')
       let result
-      try { result = await engine(applyStartEnergy(candidateScript, startEnergy), { iterations: count, sample }) } catch { return null }
+      try { result = await engine(applyStartEnergy(candidateScript, startEnergy), { iterations: count, sample }) } catch (err) { return fail(err.message || err) }
       const dps = Number(result?.stats?.dps?.mean ?? result?.stats?.dps ?? result?.raw?.statistics?.dps?.mean)
-      if (result?.error || !Number.isFinite(dps) || dps <= 0) return null
+      if (result?.error) return fail(result.error)
+      if (!Number.isFinite(dps) || dps <= 0) return null
       const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
       score = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
       cache.set(key, score)
@@ -435,7 +445,7 @@ export function createAxisEvaluator ({ charLines, enemyLv = 100, startEnergy, ig
     if (fieldIndex >= 0 && !score.active.has(fieldIndex)) return null
     return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample }
   }
-  return Object.assign(evaluate, { stats })
+  return Object.assign(evaluate, { stats, failure: () => firstError })
 }
 
 export async function probeTeam (members) {
@@ -645,9 +655,13 @@ export async function runGcsimAxis ({
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
   dualCaliber = false, onProgress = null, useKqm = false,
 }) {
-  const { lines: charLines, unsupported, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
+  const issue = engineIssue()
+  if (issue) return { ok: false, reason: issue }
+  const { lines: charLines, unsupported, issues, charMap, warnings: gearWarnings = [] } = await buildCharSections(calcable)
   if (unsupported.length) {
-    return { ok: false, unsupported, reason: 'WASM 未实装这些角色' }
+    const { active, version } = engineStatus()
+    const label = [active, version].filter(Boolean).join(' ')
+    return { ok: false, unsupported, reason: label + '：' + issues.join('；') }
   }
   const evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy })
   const names = calcable.map(m => m.name)
@@ -702,7 +716,7 @@ export async function runGcsimAxis ({
     const frames = await loadFrames()
     const consMap = Object.fromEntries(calcable.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
     const auto = await buildAutoBest(names, frames, charLines, { evaluate, warnings, enemyLv, duration, danicaC2, consMap, members: calcable, startEnergy, ignoreBurstEnergy })
-    if (!auto) return { ok: false, reason: '无法拼出手法' }
+    if (!auto) return { ok: false, reason: evaluate.failure() || '无法拼出手法' }
     const danicaOffField = auto.danicaOffField ?? names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
     const candidates = []
     const compareIterations = Math.max(20, Math.min(100, Number(iterations) || 30))
@@ -835,7 +849,7 @@ export async function runGcsimAxis ({
       const pickup = Number(calcable.find(m => m.name === '希诺宁')?.sets?.['悠古的磐岩']) >= 4
       best = await searchMelt({ duration: autoDuration, pickup, original: baseline, evaluate: evaluateCandidate, iterations, warnings })
     }
-    if (!best) return { ok: false, reason: '自动排轴与其他候选均未能实跑' }
+    if (!best) return { ok: false, reason: evaluate.failure() || '自动排轴与其他候选均未产生有效伤害' }
     if (duration !== 0 && autoDuration >= 60 && iterations >= 20) {
       const { refineTiming } = await import('./timing-search.js')
       const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
@@ -901,7 +915,7 @@ export async function runGcsimAxis ({
     scriptBody,
   ].filter(s => s !== null && s !== undefined).join('\n')
   const auditLunar = names.some(n => ['奈芙尔', '兹白', '菲林斯'].includes(n))
-  const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress, sample: auditLunar || isMeltTeam(names) }
+  const opts = { duration: useDur, startEnergy, ignoreBurstEnergy, onProgress, sample: true }
 
   // ── 跑模拟 ──
   // 引擎一次迭代也会返回完整的统计表，始终按相同的角色索引处理。
@@ -974,52 +988,48 @@ export async function runGcsimAxis ({
   let maxHit = null
   let lunarBuffs = []
   try {
-    // 原生后端返回的本次取样优先，避免用另一个版本的 WASM 解释增益。
-    const sim = primary.sampleLogs ? null : await getGcsim()
-    if (primary.sampleLogs || sim?.sample) {
-      const sampleScript = rewriteOptions(applyStartEnergy(script, startEnergy), { iterations: 1, workers: 1, duration: useDur, ignoreBurstEnergy })
-      const raw = primary.sampleLogs ? { logs: primary.sampleLogs } : sim.sample(sampleScript, 1)
-      if (!raw?.error && raw.logs) {
-        if (auditLunar) lunarBuffs = lunarBuffAudit(raw.logs, names)
-        if (isMeltTeam(names)) {
-          melt = meltSample(raw.logs, useDur)
-          warnings.push('最终轴单次样本：Q融化 ' + melt.qMelt + '/' + melt.bursts + '，摩托重击融化 ' + melt.caMelt + '/' + melt.charges + '，末尾无伤害 ' + melt.tail.toFixed(2) + 's')
+    // 最强一击与辉域必须来自正式计算所用的同一后端，不要为原生结果另起 WASM。
+    const logs = primary.sampleLogs
+    if (logs) {
+      if (auditLunar) lunarBuffs = lunarBuffAudit(logs, names)
+      if (isMeltTeam(names)) {
+        melt = meltSample(logs, useDur)
+        warnings.push('最终轴单次样本：Q融化 ' + melt.qMelt + '/' + melt.bursts + '，摩托重击融化 ' + melt.caMelt + '/' + melt.charges + '，末尾无伤害 ' + melt.tail.toFixed(2) + 's')
+      }
+      const st = simulatePolestarStacks(logs)
+      if (st.samples > 0) {
+        stellar = {
+          max: st.max,
+          avg: Number(st.avg.toFixed(2)),
+          samples: st.samples,
+          mult: stacksToMult(st.max),
+          multAvg: st.multAvg,
         }
-        const st = simulatePolestarStacks(raw.logs)
-        if (st.samples > 0) {
-          stellar = {
-            max: st.max,
-            avg: Number(st.avg.toFixed(2)),
-            samples: st.samples,
-            mult: stacksToMult(st.max),
-            multAvg: st.multAvg,
+      }
+      // 最强一击：从同一次取样日志里找最大单击伤害
+      let best = null
+      for (const l of logs) {
+        if (l.event !== 'damage') continue
+        const inner = l.logs || {}
+        const v = Number(inner.damage) || 0
+        if (v <= 0) continue
+        if (!best || v > best.value) {
+          best = {
+            value: v,
+            char: names?.[l.char_index] ?? (l.char_index != null ? `#${l.char_index}` : null),
+            ability: inner.abil ?? inner.ability ?? null,
+            frame: l.frame ?? null,
+            crit: inner.crit ?? null,
           }
         }
-        // 最强一击：从同一次取样日志里找最大单击伤害
-        let best = null
-        for (const l of raw.logs) {
-          if (l.event !== 'damage') continue
-          const inner = l.logs || {}
-          const v = Number(inner.damage) || 0
-          if (v <= 0) continue
-          if (!best || v > best.value) {
-            best = {
-              value: v,
-              char: names?.[l.char_index] ?? (l.char_index != null ? `#${l.char_index}` : null),
-              ability: inner.abil ?? inner.ability ?? null,
-              frame: l.frame ?? null,
-              crit: inner.crit ?? null,
-            }
-          }
-        }
-        if (best) {
-          maxHit = {
-            char: best.char,
-            title: best.ability,
-            value: best.value,
-            frame: best.frame,
-            wasCrit: !!best.crit,      // 布尔：该击是否暴击（勿与「暴击伤害值」混淆）
-          }
+      }
+      if (best) {
+        maxHit = {
+          char: best.char,
+          title: best.ability,
+          value: best.value,
+          frame: best.frame,
+          wasCrit: !!best.crit,      // 布尔：该击是否暴击（勿与「暴击伤害值」混淆）
         }
       }
     }
@@ -1065,6 +1075,7 @@ export async function runGcsimAxis ({
   const out = {
     ok: true,
     engine: 'gcsim',
+    backend: simResult.backend,
     melt, lunarBuffs, searchStats: evaluate.stats,
     rotationBody: scriptBody,
     total: totalMean,
@@ -1080,7 +1091,7 @@ export async function runGcsimAxis ({
     histogram,
     rotationText,
     script,
-    iterations,
+    iterations: st.iterations ?? iterations,
     elapsedMs,
     failedIterations: simFailed, // 未计入统计的迭代数（aggregate 失败）
     warnings,                    // 降级/失败信息（动作映射缺失、聚合失败等）

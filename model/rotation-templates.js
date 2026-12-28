@@ -123,7 +123,7 @@ export const CHAR_TEMPLATES = {
   },
   桑多涅: {
     gcsim: 'sandrone',
-    label: '桑多涅：E 下棋/机械（需 decode 资源），重击带 frames=181 退出蓄力；Q 收尾',
+    label: '桑多涅：E → 重击 → Q → 重击',
     lines: [
       'if .sandrone.skill.cd == 0 { sandrone skill; }',
       'sandrone charge[frames=181];',

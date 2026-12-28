@@ -10,19 +10,18 @@
  * ── 下载源（按顺序尝试）──────────────────────────────────
  *   1) process.env.GCSIM_EXE_URL        自建镜像/内网
  *   2) 配置 config.gcsim.downloadUrl     用户自定义
- *   3) 插件自己的 GitHub Release         （维护者上传）
- *   4) gcsim 官方 Release                （v2.50.0 起提供全平台原生二进制）
+ *   3) gcsim 官方 Release 及镜像
  *
  * ── 国内网络 ─────────────────────────────────────────────
  * GitHub Release 直连常不通（实测本机 0 字节），自动加镜像前缀重试：
  *   ghproxy.net / gh-proxy.com
  *
  * ── 没网 / 下载失败怎么办 ────────────────────────────────
- * 不阻塞启动：`ensureBinary()` 返回 {ok:false, reason}，上层降级到
- * 「WASM（如果已有）」或「miao 机制库近似」。并在帮助里给出可手工执行的命令。
+ * 不阻塞启动：失败时返回原因，由整轴引擎策略决定是否允许 miao 近似。
  */
 
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 import { Readable, Transform } from 'node:stream'
@@ -42,14 +41,48 @@ const log = () => globalThis.logger
  *   另含 zibai 技能等级修复、venti hexerei、breezeborne 队伍增益等（补丁见 leghoste/nukvah tools/gcsim-patches）
  * 自动下载的官方 release 仍按 v2.52.1（不含补丁）；本地已编译版优先使用。 */
 export const GCSIM_VERSION = 'v2.52.1'
+// 随版本更新：GitHub releases/tags/v2.52.1 的 assets[].digest。
+// 仅校验内置官方源及其镜像，不覆盖已安装的本地补丁版或管理员指定的自编译版本。
+const OFFICIAL_DIGESTS = {
+  gcsim_darwin_amd64: 'a0cf2ae74cc80f6ef8027fe38c90ffb7699ea582096786de109fdddb5bccec0b',
+  gcsim_darwin_arm64: '87c71a668385045bbc82018226a1cd2e41793341c9add2bbf1cbef88f8607b47',
+  gcsim_linux_amd64: '4791935c078e2db61735dac835305438af15258a82465a23b115faa073cd6025',
+  gcsim_linux_arm64: '227e3442c798b3141ca8dccf6c35a229fb24922a14a842e326b098279d7c0fb3',
+  'gcsim_windows_amd64.exe': '527c42d45b77d367e90916748138a5f742a96b3261296fd796833b6e55a4c44d',
+  'gcsim_windows_arm64.exe': 'f21b4130a33809037e0e6406391e23721c77ad6f4b8b1238f04a8e4d44970d5d',
+}
 
 /** 当前平台对应的官方资产名 */
-export function assetName () {
-  const p = process.platform
-  const a = process.arch === 'arm64' ? 'arm64' : 'amd64'
-  if (p === 'win32') return `gcsim_windows_${a}.exe`
-  if (p === 'darwin') return `gcsim_darwin_${a}`
-  return `gcsim_linux_${a}`
+export function assetName (platform = process.platform, arch = process.arch) {
+  const os = { win32: 'windows', darwin: 'darwin', linux: 'linux', android: 'linux' }[platform]
+  const cpu = { arm64: 'arm64', x64: 'amd64' }[arch]
+  if (!os || !cpu) return null
+  return 'gcsim_' + os + '_' + cpu + (platform === 'win32' ? '.exe' : '')
+}
+
+/** 拒绝下载页、截断响应或其它平台的二进制，避免把错误文件当作已安装。 */
+export function nativeIssue (file) {
+  let fd
+  try {
+    const stat = fs.statSync(file)
+    if (!stat.isFile() || stat.size < 1_000_000) return '文件过小或不是普通文件'
+    fd = fs.openSync(file, 'r')
+    const head = Buffer.alloc(64)
+    if (fs.readSync(fd, head, 0, head.length, 0) !== head.length) return '文件头不完整'
+    if (process.platform === 'win32') {
+      const pe = Buffer.alloc(6)
+      if (head.toString('ascii', 0, 2) !== 'MZ' || fs.readSync(fd, pe, 0, pe.length, head.readUInt32LE(60)) !== pe.length || pe.readUInt32LE(0) !== 0x4550) return '不是有效的 Windows 可执行文件'
+      if (process.arch === 'x64' && pe.readUInt16LE(4) === 0xaa64) return 'ARM64 文件与 x64 系统不匹配'
+    } else if (process.platform === 'darwin') {
+      if (![0xcffaedfe, 0xcafebabe, 0xcafebabf].includes(head.readUInt32BE(0))) return '不是有效的 macOS 二进制文件'
+    } else if (process.platform === 'linux' || process.platform === 'android') {
+      if (head.readUInt32BE(0) !== 0x7f454c46) return '不是有效的 Linux ELF 文件'
+      const machine = { x64: 62, arm64: 183 }[process.arch]
+      if (machine && head.readUInt16LE(18) !== machine) return 'ELF 文件与 ' + process.arch + ' 架构不匹配'
+    }
+    return ''
+  } catch (err) { return err.code === 'ENOENT' ? '文件不存在' : err.message }
+  finally { if (fd != null) fs.closeSync(fd) }
 }
 
 /** 本机应放置的本地文件名 */
@@ -73,9 +106,10 @@ export function candidateUrls (customUrl = '') {
   const official = `https://github.com/genshinsim/gcsim/releases/download/${GCSIM_VERSION}/${asset}`
   const urls = []
 
-  if (customUrl) urls.push(customUrl)
   const envUrl = process.env.GCSIM_EXE_URL
   if (envUrl) urls.push(envUrl)
+  if (customUrl) urls.push(customUrl)
+  if (!asset) return [...new Set(urls)]
 
   for (const m of MIRRORS) {
     urls.push(m ? `${m}${official}` : official)
@@ -90,7 +124,9 @@ export function candidateUrls (customUrl = '') {
  * @returns {Promise<{ok:boolean, size?:number, reason?:string}>}
  */
 async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null } = {}) {
-  const part = `${dest}.part`
+  const official = assetName() && url.endsWith('/genshinsim/gcsim/releases/download/' + GCSIM_VERSION + '/' + assetName())
+  const digest = official ? createHash('sha256') : null
+  const part = path.join(path.dirname(dest), 'gcsim_' + process.pid + '-' + Date.now() + (process.platform === 'win32' ? '.part.exe' : '.part'))
   let timer = null
   try {
     const ac = new AbortController()
@@ -112,6 +148,7 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
     // pipeline 会处理写入背压与流错误，Transform 同时统计进度。
     const meter = new Transform({
       transform (chunk, _encoding, callback) {
+        digest?.update(chunk)
         received += chunk.length
         if (onProgress && Date.now() - lastTick > 1000) {
           lastTick = Date.now()
@@ -126,13 +163,15 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
       return { ok: false, reason: `下载不完整（仅 ${received} 字节）` }
     }
 
-    // 非 Windows 加可执行权限
-    try {
-      fs.renameSync(part, dest)
-      if (process.platform !== 'win32') fs.chmodSync(dest, 0o755)
-    } catch (err) {
-      return { ok: false, reason: `落盘失败：${err.message}` }
+    if (digest && digest.digest('hex') !== OFFICIAL_DIGESTS[assetName()]) {
+      return { ok: false, reason: '下载内容与官方发布摘要不符' }
     }
+    const issue = nativeIssue(part)
+    if (issue) return { ok: false, reason: issue }
+    if (process.platform !== 'win32') fs.chmodSync(part, 0o755)
+    const checked = await verifyBinary(part)
+    if (!checked.ok) return { ok: false, reason: '下载后校验失败：' + checked.reason }
+    fs.renameSync(part, dest)
     return { ok: true, size: received }
   } catch (err) {
     try { fs.unlinkSync(part) } catch { /* 忽略 */ }
@@ -140,6 +179,7 @@ async function downloadTo (url, dest, { timeoutMs = 600_000, onProgress = null }
     return { ok: false, reason: msg }
   } finally {
     if (timer) clearTimeout(timer)
+    try { fs.unlinkSync(part) } catch { /* 已改名或未写入 */ }
   }
 }
 
@@ -157,7 +197,7 @@ export async function ensureBinary (opts = {}) {
 
   // 已存在且大小合理 → 直接用
   try {
-    if (!opts.force && fs.existsSync(dest) && fs.statSync(dest).size > 20_000_000) {
+    if (!opts.force && !nativeIssue(dest)) {
       return { ok: true, path: dest, size: fs.statSync(dest).size, cached: true }
     }
   } catch { /* 忽略 */ }
@@ -165,20 +205,22 @@ export async function ensureBinary (opts = {}) {
   const tried = []
   const reasonList = []
   for (const url of candidateUrls(opts.customUrl)) {
-    tried.push(url)
-    log()?.info?.(`[gcsim] 下载二进制：${url}`)
+    let source = '自定义源'
+    try { source = new URL(url).host } catch { /* 不在日志中输出私有下载地址 */ }
+    tried.push(source)
+    log()?.info?.('[gcsim] 下载二进制：' + source)
     const r = await downloadTo(url, dest, { onProgress: opts.onProgress })
     if (r.ok) {
       log()?.info?.(`[gcsim] 下载完成 ${(r.size / 1048576).toFixed(1)}MB → ${dest}`)
       return { ok: true, path: dest, size: r.size }
     }
-    reasonList.push(`${url} → ${r.reason}`)
-    log()?.warn?.(`[gcsim] 下载失败：${url} → ${r.reason}`)
+    reasonList.push(`${source} → ${r.reason}`)
+    log()?.warn?.(`[gcsim] 下载失败：${source} → ${r.reason}`)
   }
 
   return {
     ok: false,
-    reason: reasonList.join('；'),
+    reason: reasonList.join('；') || '没有适配 ' + process.platform + '-' + process.arch + ' 的官方二进制',
     tried,
     manual: manualHint(),
   }
@@ -188,10 +230,11 @@ export async function ensureBinary (opts = {}) {
 export function manualHint () {
   const asset = assetName()
   const dest = path.join('plugins', 'team-damage', 'bin', localName())
+  if (!asset) return '没有适配 ' + process.platform + '-' + process.arch + ' 的官方二进制，请手动放置兼容文件到 ' + dest + ' 或使用 bin/main.wasm。'
   const url = `https://github.com/genshinsim/gcsim/releases/download/${GCSIM_VERSION}/${asset}`
   return [
     `无法自动下载 gcsim 引擎，请手动执行：`,
-    `  curl -L -o "${dest}" "${url}"`,
+    `  curl -fL -o "${dest}" "${url}"`,
     process.platform !== 'win32' ? `  chmod +x "${dest}"` : '',
     `或设置环境变量 GCSIM_EXE_URL 指向自建镜像。`,
   ].filter(Boolean).join('\n')
@@ -208,12 +251,12 @@ export async function verifyBinary (binPath) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gcsim-verify-'))
   const cfg = path.join(tmp, 'c.txt')
   fs.writeFileSync(cfg, [
-    'options iteration=1 duration=1 workers=1;',
-    'raiden char lvl=90/90 cons=0 talent=1,1,1;',
-    'raiden add weapon="dullblade" refine=1 lvl=90/90;',
+    'options iteration=1 duration=3 workers=1;',
+    'qiqi char lvl=90/90 cons=0 talent=1,1,1;',
+    'qiqi add weapon="dullblade" refine=1 lvl=90/90;',
     'target lvl=103 pos=0,2.4 radius=2;',
-    'active raiden;',
-    'raiden skill;',
+    'active qiqi;',
+    'qiqi skill;',
   ].join('\n'), 'utf8')
 
   try {

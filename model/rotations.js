@@ -548,6 +548,7 @@ export function enumerateOrders (teamNames, { mainDps = null, modes = null } = {
  *          segs 元素：[角色名, 动作, 状态占位('auto'), 时间戳, 动作时长]
  */
 export function buildAutoRotation (teamNames, frames, opts = {}) {
+  const durationOf = opts.durationOf || actionDuration
   const mainLoopTimes = opts.mainLoopTimes ?? 6
   const maxDuration = opts.maxDuration ?? 30
   const notes = []
@@ -602,7 +603,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   // 记录每个技能释放时刻 + 持续，用于最后算「轴应该多长」
   const pending = []
   const push = (name, action) => {
-    const dur = actionDuration(frames, name, action)
+    const dur = durationOf(frames, name, action)
     const at = t
     segs.push([name, action, 'auto', Number(at.toFixed(2)), Number(dur.toFixed(2))])
     timeline.push({ char: name, action, at: Number(at.toFixed(2)), dur: Number(dur.toFixed(2)) })
@@ -650,7 +651,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
       //   雷神 hold=7（梦想一心），4A重3A 一轮 5.75s → 剩余 1.25s 用普攻补齐，
       //   而不是凑整后浪费掉窗口尾巴。
       const loopActions = splitActions(r.loop)
-      const perLoop = loopActions.reduce((s, a) => s + actionDuration(frames, name, a), 0) || 1
+      const perLoop = loopActions.reduce((s, a) => s + durationOf(frames, name, a), 0) || 1
       const holdSec = Number(r.hold) || 0
       const space = Math.max(0, maxDuration - t)
       const window = holdSec > 0 ? Math.min(holdSec, space) : space
@@ -667,7 +668,7 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
         }
         // ② 剩余窗口用 loop 里的「普攻」补齐（不浪费技能尾巴）
         const remain = window - used
-        const unit = actionDuration(frames, name, '普攻')
+        const unit = durationOf(frames, name, '普攻')
         if (remain >= unit * 0.8) {
           const extra = Math.floor(remain / unit)
           for (let i = 0; i < extra; i++) { if (!push(name, '普攻')) break }

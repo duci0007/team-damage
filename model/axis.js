@@ -22,6 +22,11 @@
  * 键为角色名，值为 miao details 同构的伤害项数组（dmg 回调签名同 miao）。
  */
 export const EXTRA_DETAILS = {
+  // 七七的 miao 规则只有治疗和辉映 Q；基础 E/Q 仍然占用动作时间并造成直伤。
+  七七: [
+    { title: 'E释放直伤', dmg: ({ talent }, dmg) => dmg(talent.e['技能伤害'], 'e') },
+    { title: 'Q释放直伤', dmg: ({ talent }, dmg) => dmg(talent.q['技能伤害'], 'q') },
+  ],
   奥黛塔: [
     { title: 'E技能伤害', dmg: ({ talent }, dmg) => dmg(talent.e['技能伤害'], 'e') },
     { title: 'Q斩击（3段合计）', dmg: ({ talent }, dmg) => dmg(talent.q['斩击伤害'], 'q') },
@@ -41,6 +46,7 @@ export const EXTRA_DETAILS = {
  * off: true 表示该动作属后台召唤物（不吃「当前场上角色」限定增益）
  */
 export const AXIS_ACTIONS = {
+  七七: { E: [['E释放直伤', 1]], Q: [['Q释放直伤', 1]] },
   桑多涅: {
     重击: [['重击扫射伤害', 11], ['重击冷凝射线星超导伤害', 3]],
     E: [['E棱晶弹伤害', 1], ['满buff E棱晶弹星超导伤害', 1]],
@@ -82,6 +88,8 @@ export const AXIS_STATES = {
 }
 
 export const AXIS_STATE_LABELS = {
+  auto: '按时间结算',
+  'auto-off': '后台',
   none: '开场',
   nicoleE: '尼可E后',
   onEarly: '尼可E+圣祝',
@@ -125,6 +133,31 @@ export function parseRotationSpec (raw) {
     list.push({ name, actions })
   }
   return { list, unknown }
+}
+
+/** miao 按动作名找伤害项；额外的模拟参数只参与定时，不作为动作名。 */
+export function localActionName (action) {
+  return String(action).split('[', 1)[0].trim()
+}
+
+/** 显式轴和自动轴共用同一时钟。倒影是后台伤害标记，不占用前台动作时间。 */
+export function explicitTimeline (list, frames, durationOf) {
+  const timeline = []
+  const segs = []
+  let at = 0
+  for (const { name, actions } of list) {
+    for (const { action, n } of actions) {
+      const key = localActionName(action)
+      const off = key === '倒影'
+      const dur = off ? 0 : durationOf(frames, name, action)
+      for (let i = 0; i < n; i++) {
+        if (!off) timeline.push({ char: name, action: key, at, dur })
+        segs.push([name, key, off ? 'auto-off' : 'auto', at, dur])
+        at += dur
+      }
+    }
+  }
+  return { timeline, segs, totalSec: at }
 }
 
 /** 某角色可用的动作名（供提示） */

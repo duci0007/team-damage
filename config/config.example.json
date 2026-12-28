@@ -4,7 +4,6 @@
   "defaultEnemyLv": 103,
   "maxMembers": 4,
   "dummyEnemyFullHp": true,
-  "huacaiTransferStacks": 2,
   "axis": {
     "engine": "auto",
     "iterations": 100,
@@ -13,6 +12,12 @@
     "ignoreBurstEnergy": false,
     "dualCaliber": true,
     "useKqm": false
+  },
+  "gcsim": {
+    "backend": "auto",
+    "autoDownload": true,
+    "downloadUrl": "",
+    "timeoutSec": 180
   },
   "stellarConductStacks": 0,
   "ai": {

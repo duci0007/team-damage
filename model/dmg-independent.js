@@ -54,11 +54,8 @@ const CHAR_PASSIVES = {
   ],
   奥黛塔: [
     { name: '天赋·星烁反应基础增伤', cond: 'stellar', buffs: [{ key: 'fypct', value: 0.14 }] },
-    { name: '天赋·华彩（C0 4层×15%星烁增伤）', cond: 'stellar', buffs: [{ key: 'stellarBonus', value: 0.60 }] },
     { name: 'Q·雪鹄之梦（星烁增伤+50%）', cond: 'stellar', buffs: [{ key: 'stellarBonus', value: 0.50 }] },
-    { name: '2命·华彩攻击力+42%', cond: 'skillActive', cons: 2, buffs: [{ key: 'atkPct', value: 0.42 }] },
     { name: '2命·冰雷风减抗20%', cond: null, cons: 2, buffs: [{ key: 'resReduction', value: 0.20 }] },
-    { name: '6命·星烁擢升+20%', cond: 'stellar', cons: 6, buffs: [{ key: 'elevated', value: 0.20 }] },
   ],
   胡桃: [
     { name: '天赋·血之灶火（生命<50%）', cond: 'halfBlood', buffs: [{ key: 'dmg', value: 0.33 }] },
@@ -176,6 +173,14 @@ export async function collectBuffs (panel, ctx = {}) {
     buffs.push(...p.buffs.map(b => ({ ...b, source: 'passive', note: p.name })))
   }
 
+  // 独立单击只有在调用方提供时间线和命中时间时才能确定层数，不能默认满层。
+  const huacai = Number.isFinite(ctx.at) && ctx.scheduler?.huacaiAt?.(ctx.at, panel.name)
+  if (huacai) {
+    const { stellarConduct, atkPct, elevated } = huacai.data
+    for (const [key, value] of Object.entries({ stellarBonus: stellarConduct, atkPct, elevated })) {
+      if (value) buffs.push({ key, value: value / 100, source: 'passive', note: huacai.title })
+    }
+  }
   return { buffs, warnings, notes, setCount }
 }
 
@@ -337,7 +342,7 @@ export async function calcCharDamage (uid, charName, opts = {}) {
     ...(opts.cond || {}),
   }
 
-  const collected = await collectBuffs(panel, { teamElems: opts.teamElems, cond })
+  const collected = await collectBuffs(panel, { teamElems: opts.teamElems, cond, scheduler: opts.scheduler, at: opts.at })
   const applied = applyAll(panel, collected.buffs, { cond, trustPanel: !!panel.av })
   const attr = applied.attr
 

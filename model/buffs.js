@@ -209,6 +209,8 @@ export class BuffScheduler {
         }
       }
     }
+    const huacai = this.huacaiAt?.(t, who)
+    if (huacai) out.push(huacai)
     return out
   }
 
@@ -456,6 +458,82 @@ export function isSnapshotSkill (charName, action) {
 /* ============================ 时序增益解析 ============================ */
 
 /**
+ * 奥黛塔 A1 华彩（gcsim odette/asc.go、skill.go、burst.go、cons.go）。
+ * 角色伤害可能按人、而非按时间遍历：预先记录每次召唤的转移帧，不在查询时累加。
+ */
+function buildHuacai (timeline, member, recasts) {
+  if (!member || Number(member.av?.promote ?? member.promote ?? 1) < 1) return null
+  const cons = Number(member.cons ?? member.av?.cons ?? 0)
+  const max = cons >= 1 ? 6 : 4
+  const step = cons >= 1 ? 2 : 1
+  const lifetime = 1262 // 独舞倒影从召唤起算，60 帧/秒
+  const turns = timeline.filter(s => Number.isFinite(s.at) && !s.off && s.action !== '倒影')
+    .map(s => ({ char: s.char, action: s.action, frame: Math.round(s.at * 60) }))
+  const dances = []
+  let skillReady = 0
+  let burstReady = 0
+  let specialReady = 0
+  let recastUntil = 0
+  let dance
+  for (const { char, action, frame } of turns) {
+    if (char !== '奥黛塔') continue
+    const active = dance && frame >= dance.start && frame < dance.end
+    let start
+    if (/^(Q|爆发|burst)$/i.test(action)) {
+      if (frame < burstReady) continue
+      burstReady = frame + 900
+      start = frame + 1
+      recastUntil = start + 360
+      if (active) {
+        dance.end = start + lifetime // Q 续时不重置层数，也不改变转移节拍
+        continue
+      }
+    } else if (/^(E|战技|skill|EE|破晓终奏)$/i.test(action)) {
+      // E、Q 后窗口内的 E 是破晓终奏，而不是重新召唤。
+      if (active && frame < recastUntil) {
+        if (frame >= specialReady) {
+          recasts.add(frame)
+          specialReady = frame + 900
+          recastUntil = 0
+        }
+        continue
+      }
+      if (/^(EE|破晓终奏)$/i.test(action) || frame < skillReady) continue
+      skillReady = frame + 914
+      recastUntil = frame + 394
+      start = frame + 23
+    } else continue
+    if (active) dance.end = Math.min(dance.end, start)
+    dance = { start, end: start + lifetime, ticks: [] }
+    dances.push(dance)
+  }
+
+  // 从召唤帧开始，59、59、59、60 帧循环。前台只跳过本次转移。
+  let cursor = 0
+  for (const d of dances) {
+    for (let n = 0; d.ticks.length * step < max; n++) {
+      const tick = d.start + Math.floor(n * 59.25)
+      if (tick >= d.end) break
+      while (cursor + 1 < turns.length && turns[cursor + 1].frame <= tick) cursor++
+      if (turns[cursor].char !== '奥黛塔') d.ticks.push(tick)
+    }
+  }
+  return (t, who) => {
+    const frame = Math.round(t * 60)
+    const d = dances.find(d => d.start <= frame && frame < d.end)
+    if (!d || !who) return null
+    const moved = d.ticks.filter(f => f <= frame).length * step
+    const self = who === '奥黛塔'
+    const stacks = self ? (cons >= 6 ? max : max - moved) : moved
+    if (!stacks) return null
+    const data = { stellarConduct: stacks * 15, stellarSwirl: stacks * 15 }
+    if (cons >= 2) data.atkPct = stacks * 7
+    if (cons >= 6) data.elevated = self ? 45 : 25
+    return { title: `奥黛塔华彩（${stacks}层）`, data, _from: '奥黛塔', _huacai: true }
+  }
+}
+
+/**
  * 由手法时间线构造增益调度器。
  *
  * 对每个 seg（角色, 动作, 时间戳），查 CHAR_BUFFS 挂载该动作产生的增益，
@@ -557,10 +635,14 @@ export function buildScheduler (timeline, memberByName = {}) {
   }
 
   // 轴尾：循环结束视为全员退场，保证 onLeave / 场限增益在轴内能正常过期而不是永不过期
-  const axisEnd = timeline.length ? (Number(timeline[timeline.length - 1].at) || 0) : 0
+  const last = timeline.at(-1)
+  const axisEnd = (Number(last?.at) || 0) + (Number(last?.dur) || 0)
   if (axisEnd > 0) {
     for (const name of new Set(timeline.map(s => s.char))) sched.markLeave(name, axisEnd)
   }
+  // 快照生成完再挂载，避免锁面板技能把华彩同时算作冻结增益和实时增益。
+  sched.odetteRecasts = new Set()
+  sched.huacaiAt = buildHuacai(timeline, memberByName.奥黛塔, sched.odetteRecasts)
   return sched
 }
 

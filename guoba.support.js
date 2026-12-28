@@ -7,51 +7,9 @@
  * 接入方式：Guoba-Plugin 会自动扫描 plugins/ 下的 guoba.support.js，
  * 读取 supportGuoba() 返回的 pluginInfo + configInfo。
  */
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const CFG_DIR = path.join(__dirname, 'config')
-const CFG_FILE = path.join(CFG_DIR, 'config.json')
-
-/** 默认配置：与 index.js 共用 model/defaults.js，避免两份配置各自漂移 */
 import { DEFAULT_CONFIG } from './model/defaults.js'
-export { DEFAULT_CONFIG }
-
-/** 读配置（文件不存在时返回默认值） */
-export function readConfig () {
-  try {
-    if (!fs.existsSync(CFG_FILE)) return structuredClone(DEFAULT_CONFIG)
-    const raw = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'))
-    return {
-      ...structuredClone(DEFAULT_CONFIG),
-      ...raw,
-      axis: { ...DEFAULT_CONFIG.axis, ...(raw.axis || {}) },
-      display: { ...DEFAULT_CONFIG.display, ...(raw.display || {}) },
-      ai: { ...DEFAULT_CONFIG.ai, ...(raw.ai || {}) },
-      rate: { ...DEFAULT_CONFIG.rate, ...(raw.rate || {}) },
-    }
-  } catch (_) {
-    return structuredClone(DEFAULT_CONFIG)
-  }
-}
-
-/** 写配置 */
-export function writeConfig (cfg) {
-  fs.mkdirSync(CFG_DIR, { recursive: true })
-  fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 2), 'utf8')
-}
-
-/** 保存后让运行中的插件重新读配置（display 等立即生效；priority 仍需重载插件） */
-async function reloadRuntimeConfig () {
-  try {
-    const mod = await import('./index.js')
-    mod.reloadConfig?.()
-  } catch (err) {
-    globalThis.logger?.warn?.(`[队伍伤害] 配置已保存，但热重载失败（重启后生效）：${err.message}`)
-  }
-}
+import { readConfig, writeConfig } from './model/plugin-config.js'
+export { DEFAULT_CONFIG, readConfig, writeConfig }
 
 const schemas = [
   { component: 'SOFT_GROUP_BEGIN', label: '基础设置' },
@@ -80,7 +38,7 @@ const schemas = [
   {
     field: 'axis.engine',
     label: '计算引擎',
-    bottomHelpMessage: 'auto = 全员被 gcsim 支持时用 gcsim，否则回退本地机制库；gcsim = 强制 gcsim；miao = 强制本地机制库',
+    bottomHelpMessage: '自动：gcsim 失败时标明原因并使用本地近似；强制 gcsim：失败只显示原因，不切换到 miao；强制 miao：只用本地近似。',
     component: 'Select',
     componentProps: {
       options: [
@@ -101,7 +59,7 @@ const schemas = [
   {
     field: 'gcsim.backend',
     label: '引擎后端',
-    bottomHelpMessage: 'exe 支持 sandrone 等全部新角色且快 3-5 倍；wasm 仅作兜底（旧版缺新角色）',
+    bottomHelpMessage: '仅在使用 gcsim 时生效。自动先用原生程序，失败再试 WASM；强制只用指定后端。角色支持取决于本机版本。',
     component: 'Select',
     componentProps: {
       options: [
@@ -114,7 +72,7 @@ const schemas = [
   {
     field: 'gcsim.autoDownload',
     label: '自动下载引擎',
-    bottomHelpMessage: '缺少二进制时后台自动从 GitHub Release 下载（约 37MB，自动走镜像）',
+    bottomHelpMessage: '缺少可用引擎时后台下载原生程序；强制 WASM 需自行安装 bin/main.wasm。',
     component: 'Switch',
   },
   {
@@ -169,13 +127,6 @@ const schemas = [
     label: '敌人始终满血',
     bottomHelpMessage: '木桩/测试口径：开启后不计「敌人生命值低于X%」类条件增益（如狼的末路残血加攻）',
     component: 'Switch',
-  },
-  {
-    field: 'huacaiTransferStacks',
-    label: '奥黛塔华彩转移层数',
-    bottomHelpMessage: '她退场后每秒向队友转移 1 层，每层星烁反应伤害 +15%。按实战反推默认 2 层（上限 4，C1 6）',
-    component: 'InputNumber',
-    componentProps: { min: 0, max: 6, step: 1 },
   },
   {
     field: 'stellarConductStacks',
@@ -413,21 +364,21 @@ export function supportGuoba () {
         return readConfig()
       },
       setConfigData (data, { Result }) {
-        const old = readConfig()
+        const old = readConfig({ strict: true })
         const cfg = structuredClone(old)
         for (const [key, val] of Object.entries(data || {})) {
           const parts = key.split('.')
+          if (parts.some(p => ['__proto__', 'prototype', 'constructor'].includes(p))) continue
           if (parts.length === 2) {
             cfg[parts[0]] = cfg[parts[0]] || {}
             cfg[parts[0]][parts[1]] = val
+          } else if (['axis', 'gcsim', 'display', 'ai', 'rate'].includes(key) && val && typeof val === 'object') {
+            cfg[key] = { ...cfg[key], ...val }
           } else {
             cfg[key] = val
           }
         }
         writeConfig(cfg)
-        // 不 await：不同 Guoba 版本对 setConfigData 是否 await 不一致，
-        // 保持同步返回 Result 最稳；热重载在同 tick 后自行完成（失败仅告警）。
-        reloadRuntimeConfig()
         return Result.ok({}, '保存成功')
       },
     },

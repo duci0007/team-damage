@@ -43,13 +43,16 @@ import {
 import { ELEM_ZH as EL_ZH, REACTION_ZH } from './model/element.js'
 import {
   EXTRA_DETAILS, AXIS_ACTIONS, AXIS_STATE_LABELS,
-  filterBuffsByState, parseRotationSpec, actionsOf, genericActionRows,
+  filterBuffsByState, parseRotationSpec, actionsOf, genericActionRows, localActionName, explicitTimeline,
 } from './model/axis.js'
 import { buildAutoRotation, actionDuration } from './model/rotations.js'
 import { buildScheduler, isScheduledBuff } from './model/buffs.js'
 import { collectTalentVals } from './model/mechanics.js'
 import { abilityZh } from './model/ability-zh.js'
 import { DEFAULT_CONFIG } from './model/defaults.js'
+import { readConfig as loadConfig, onConfigSaved } from './model/plugin-config.js'
+import { configureEngine, engineIssue, engineStatus } from './model/gcsim-engine.js'
+import { formatRotationDisplay } from './model/rotation-display.js'
 import { CHAR_MAP } from './model/config.js'
 import { configureRate } from './model/rate.js'
 import { readAxisArgs, readTimelineArgs, parseTalentLevels } from './model/command-options.js'
@@ -88,87 +91,39 @@ const ProfileDmg = _miao?.ProfileDmg || class {}
 const DmgBuffs = _miao?.DmgBuffs || { getBuffs: (p, b = []) => b }
 const Data = _miao?.Data || {}
 
-/**
- * 运行配置（默认值见 model/defaults.js，与锅巴面板共用同一份）。
- *
- * 可被 `plugins/team-damage/config/config.json` 覆盖（Guoba 面板写入）。
- * 文件不存在时用默认值 —— 保证开箱即用，不强制依赖锅巴。
- */
-const CONFIG_FILE = path.join(PLUGIN_ROOT, 'config/config.json')
-
-/** 读配置：文件 > 默认值（深合并 axis / display） */
-function loadConfig () {
-  const cfg = structuredClone(DEFAULT_CONFIG)
-  try {
-    if (fs.existsSync(CONFIG_FILE)) {
-      const raw = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'))
-      Object.assign(cfg, raw)
-      cfg.axis = { ...DEFAULT_CONFIG.axis, ...(raw.axis || {}) }
-      cfg.display = { ...DEFAULT_CONFIG.display, ...(raw.display || {}) }
-      cfg.ai = { ...DEFAULT_CONFIG.ai, ...(raw.ai || {}) }
-      cfg.rate = { ...DEFAULT_CONFIG.rate, ...(raw.rate || {}) }
-      cfg.gcsim = { ...DEFAULT_CONFIG.gcsim, ...(raw.gcsim || {}) }
-    }
-  } catch (err) {
-    logger.warn?.(`[队伍伤害] 配置文件读取失败，使用默认值：${err.message}`)
-  }
-  return cfg
-}
-
 const CONFIG = loadConfig()
+configureEngine(CONFIG.gcsim)
 // 评价模块的运行配置与本插件同一份 config.json（rate 段），加载即注入
 configureRate({ ...CONFIG.rate, enabled: CONFIG.rate?.enabled !== false })
 
-/**
- * gcsim 引擎准备（非阻塞）。
- *
- * 插件加载时不等待：二进制可能有 37MB，下载要几分钟，绝不能卡住 Yunzai 启动。
- * 后台做三件事：① 已有 exe/wasm 就跳过 ② 缺失且允许自动下载则拉 ③ 打印引擎状态。
- * 下载期间整轴请求会自动回退 miao 机制库并标注近似，不会报错。
- */
-let _engineReady = null
+/** 异步准备当前选定的后端。强制 WASM 时不下载用不上的原生程序。 */
+let downloading = null
+let downloadFailed = false
 function prepareEngine () {
-  if (_engineReady) return _engineReady
-  _engineReady = (async () => {
-    try {
-      const [engine, fetchMod] = await Promise.all([
-        import('./model/gcsim-engine.js'),
-        import('./model/gcsim-fetch.js'),
-      ])
-      const st = engine.engineStatus()
-      if (st.exe || st.wasm) {
-        logger.info(`[队伍伤害] gcsim 引擎就绪：${st.active}${st.exe ? `（exe ${(st.exe.size / 1048576).toFixed(0)}MB）` : ''}`)
-        return { ok: true, backend: st.active }
-      }
-      const gcfg = { ...DEFAULT_CONFIG.gcsim, ...(CONFIG.gcsim || {}) }
-      if (gcfg.autoDownload === false) {
-        logger.warn('[队伍伤害] 未找到 gcsim 二进制，且已关闭自动下载；整轴将回退 miao 机制库（近似值）')
-        return { ok: false, reason: 'autoDownload 已关闭' }
-      }
-      logger.info('[队伍伤害] 未找到 gcsim 引擎，开始后台下载（约 37MB，不影响其他指令）…')
-      const r = await fetchMod.ensureBinary({ customUrl: gcfg.downloadUrl || '' })
-      if (!r.ok) {
-        logger.error(`[队伍伤害] gcsim 下载失败：${r.reason}\n${fetchMod.manualHint()}`)
-        return { ok: false, reason: r.reason }
-      }
-      const v = await fetchMod.verifyBinary(r.path)
-      if (!v.ok) {
-        logger.error(`[队伍伤害] gcsim 二进制校验失败：${v.reason}`)
-        return { ok: false, reason: v.reason }
-      }
-      logger.info(`[队伍伤害] gcsim 引擎下载完成并校验通过（${fetchMod.GCSIM_VERSION}）`)
-      return { ok: true, backend: 'exe', downloaded: true }
-    } catch (err) {
-      logger.error(`[队伍伤害] 引擎准备失败：${err.message}`)
-      return { ok: false, reason: err.message }
-    }
-  })()
-  return _engineReady
+  if (!CONFIG.enabled || CONFIG.axis.engine === 'miao') return
+  const st = engineStatus()
+  if (st.active !== 'none') {
+    logger.info('[队伍伤害] gcsim 引擎就绪：' + [st.active, st.version].filter(Boolean).join(' '))
+    return
+  }
+  const { autoDownload, downloadUrl } = CONFIG.gcsim
+  if (st.prefer === 'wasm' || !autoDownload) {
+    logger.warn('[队伍伤害] ' + engineIssue())
+    return
+  }
+  if (downloading) return
+  downloadFailed = false
+  logger.info('[队伍伤害] 后台下载 gcsim 引擎中…')
+  downloading = import('./model/gcsim-fetch.js').then(async mod => {
+    const r = await mod.ensureBinary({ customUrl: downloadUrl || '' })
+    if (!r.ok) throw new Error(r.reason + '\n' + mod.manualHint())
+    logger.info('[队伍伤害] gcsim 下载及校验完成')
+  }).catch(err => {
+    downloadFailed = true
+    logger.error('[队伍伤害] gcsim 下载失败：' + err.message)
+  }).finally(() => { downloading = null })
 }
-// 触发后台准备（不 await，不阻塞插件加载）
-if (CONFIG.enabled !== false) {
-  prepareEngine().catch(() => { /* 已在内部记录 */ })
-}
+prepareEngine()
 
 /**
  * 热重载配置（Guoba 面板保存后调用）。
@@ -185,8 +140,11 @@ export const reloadConfig = () => {
   }
   Object.assign(CONFIG, fresh)
   configureRate(CONFIG.rate || {})
+  configureEngine(CONFIG.gcsim)
+  prepareEngine()
   return CONFIG
 }
+onConfigSaved(reloadConfig)
 
 /** AI 面板评价的运行配置（默认值见 model/defaults.js 的 rate 段） */
 function rateCfg () {
@@ -518,13 +476,7 @@ const ROLE_TEAM_BUFFS = {
     const out = []
     const fypct = Math.min((sup.attr.atk || 0) / 100 * 0.7, 14)
     if (fypct > 0) out.push({ title: `奥黛塔天赋星耀祝礼（攻击${Math.round(sup.attr.atk || 0)}）：星超导/星扩散反应基础伤害提升[fypct]%`, data: { fypct } })
-    // 华彩：召唤倒影得 4 层（C1 6 层），每层全队星烁反应伤害 +15%；奥黛塔在后台时
-    // 每秒转移 1 层给队友。转移是渐进的，取 CONFIG.huacaiTransferStacks（默认 2，
-    // 按测试面板实战反推的最优拟合值）。
-    const stacks = clamp(CONFIG.huacaiTransferStacks, 0, sup.cons >= 1 ? 6 : 4)
-    if (stacks > 0) {
-      out.push({ title: `奥黛塔华彩转移（${stacks}层，每层15%）：星烁反应伤害提升[stellarConduct]%`, data: { stellarConduct: stacks * 15 } })
-    }
+    // 华彩由时间线调度器按召唤、切人和转移事件计算。
     return out
   },
 }
@@ -880,6 +832,10 @@ async function axisMemberMap (ctx, member, state, enemyLv, explicitBuffs = null)
   const av = member.av
   const extra = EXTRA_DETAILS[member.name] || []
   const rule = { ...member.rule, details: [...member.rule.details, ...extra] }
+  // 仅对时序计算去掉 miao 假设的固定层数，不改缓存的原始规则或其它角色的增益。
+  if (member.name === '奥黛塔' && explicitBuffs != null) {
+    rule.buffs = (rule.buffs || []).filter(b => !/华彩|奥黛塔6命：奥黛塔对敌人造成的星烁反应伤害总共擢升/.test(b?.title || ''))
+  }
   const tb = explicitBuffs != null ? explicitBuffs : filterBuffsByState(member.teamBuffs || [], state)
   const ds = {
     id: av.id,
@@ -908,6 +864,14 @@ async function axisMemberMap (ctx, member, state, enemyLv, explicitBuffs = null)
   return map
 }
 
+/** 模拟器的可变蓄力时长不能当成默认的短按。只用于 miao 本地时间轴。 */
+function localDuration (frames, name, action) {
+  const fixed = Number(/\bframes\s*=\s*(\d+)/i.exec(action)?.[1])
+  if (fixed > 0 && Number.isSafeInteger(fixed)) return fixed / 60
+  const key = localActionName(action)
+  return actionDuration(frames, name, key === 'EE' ? 'E' : key)
+}
+
 /** 解析某角色的手法段 → 按「动作实例」分组：[{ action, state, off, rows, at }] */
 function axisSegActions (segs, charName, rule = null, member = {}) {
   const out = []
@@ -931,11 +895,8 @@ function axisSegActions (segs, charName, rule = null, member = {}) {
 /**
  * 整轴计算：按手法把动作逐段展开求和。
  *
- * ── 两条路径（自动选择）────────────────────────────────
- *   ① gcsim 直算（首选）：4 人全部被 WASM 支持时，交给真状态机逐帧模拟。
- *      跳数/层数/锁面板/能量/反应全靠涌现，无人工参数 → 精度最高。
- *   ② miao 机制库（回退）：有角色未被 WASM 实装时（如桑多涅），
- *      用手工建模的伤害项 + 时序增益调度器，输出标注「近似」。
+ * 自动模式优先运行 gcsim，失败时保留原因再按 miao 近似计算。
+ * 强制模式只执行指定引擎。gcsim 的 exe / WASM 后端由 gcsim.backend 决定。
  *
  * @param uid        UID
  * @param specs      队伍成员（parseTeamInput 结果）
@@ -946,8 +907,9 @@ function axisSegActions (segs, charName, rule = null, member = {}) {
  */
 async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotation = null, opts = {}, team = null }) {
   const loadedTeam = team || await loadTeamMembers(uid, specs)
-  const engine = opts.engine || 'auto'
-  const preferGcsim = engine !== 'miao' && opts.preferGcsim !== false
+  const engine = opts.engine || CONFIG.axis.engine || 'auto'
+  const preferGcsim = engine === 'gcsim' || (engine !== 'miao' && opts.preferGcsim !== false)
+  let fallbackReason = ''
   if (preferGcsim) {
     try {
       const { runGcsimAxis } = await import('./model/axis-gcsim.js')
@@ -1013,21 +975,26 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
               ].filter(Boolean),
             }
           }
-          // gcsim 失败（如角色不支持）→ 记录原因并回退
-          opts._gcsimFail = g.unsupported
-            ? `WASM 未实装：${g.unsupported.join('、')}`
-            : g.reason
+          fallbackReason = g.reason || '模拟器未返回有效结果'
         }
       }
     } catch (err) {
-      opts._gcsimFail = `gcsim 路径异常：${err.message}`
+      fallbackReason = 'gcsim 运行异常：' + err.message
+    }
+    fallbackReason ||= '没有可用于模拟的角色面板'
+    if (engineIssue() && CONFIG.gcsim.backend !== 'wasm') {
+      if (downloading) fallbackReason = '正在下载原生引擎，完成后请重试。'
+      else if (downloadFailed && CONFIG.gcsim.autoDownload) fallbackReason += ' 自动下载失败，请检查云崽日志。'
+    }
+    if (engine === 'gcsim') {
+      return { ok: false, engine, reason: fallbackReason }
     }
   }
-  // 回退：miao 机制库路径
   const r = await runAxisCalc({ uid, specs, enemyLv, rotation, opts, team: loadedTeam })
-  if (r && !r.noPreset) {
-    r.engine = 'miao'
-    r.notes = [...(r.notes || []), opts._gcsimFail ? `已回退到 miao 机制库（${opts._gcsimFail}）` : '引擎：miao 机制库（近似）']
+  r.engine = 'miao'
+  if (fallbackReason) {
+    r.fallbackReason = fallbackReason
+    r.notes.unshift('gcsim 未完成：' + fallbackReason)
   }
   return r
 }
@@ -1062,7 +1029,7 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   // miao 机制库只做单次确定性计算：迭代/开局能量/双口径是 gcsim 专属参数，
   // 回退后无法生效——不要静默丢弃，明确写进 notes 让用户知道口径已变
   const ignoredOpts = []
-  if (opts.explicitDuration && opts.duration > 0) ignoredOpts.push('轴长' + opts.duration)
+  if (opts.duration > 0) ignoredOpts.push('轴长' + opts.duration + '秒')
   if (opts.iterations > 1) ignoredOpts.push(`迭代=${opts.iterations}`)
   if (opts.startEnergy != null) ignoredOpts.push(`开局能量=${opts.startEnergy}`)
   if (opts.ignoreBurstEnergy) ignoredOpts.push('忽略能量限制')
@@ -1072,27 +1039,33 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   let rotationText = ''
   let durationSec = null
   let durationLabel = ''
-  let timeline = null   // 自动拼轴时的时间线（供时序增益使用）
-  if (rotation && rotation.list?.length) {
+  let timeline
+  const frames = loadFrames()
+  if (rotation?.list?.length) {
     const byName = new Map(calcable.map(m => [m.name, m]))
+    const list = []
     for (const item of rotation.list) {
-      const member = byName.get(item.name) || calcable.find(m => m.name === item.name)
-      if (!member) { notes.push(`未识别角色：${item.name}`); continue }
-      for (const { action, n } of item.actions) {
-        if (!AXIS_ACTIONS[member.name]?.[action]) {
-          notes.push(`${member.name} 无「${action}」动作（可用：${actionsOf(member.name).join('/') || '无'}）`)
-          continue
-        }
-        for (let i = 0; i < n; i++) segs.push([member.name, action, 'full'])
-      }
+      const member = byName.get(item.name)
+      if (!member) { notes.push('未识别角色：' + item.name); continue }
+      const actions = item.actions.filter(({ action }) => {
+        const key = localActionName(action)
+        if (AXIS_ACTIONS[member.name]?.[key] || genericActionRows(member.rule, key, member).length) return true
+        notes.push(member.name + ' 无「' + key + '」动作（可用：' + (actionsOf(member.name).join('/') || '无') + '）')
+        return false
+      })
+      list.push({ name: item.name, actions })
     }
+    const manual = explicitTimeline(list, frames, localDuration)
+    segs = manual.segs
+    timeline = manual.timeline
+    durationSec = manual.totalSec
+    durationLabel = '显式手法 · 单轮估算'
     rotationText = rotation.list.map(x => `${x.name} ${x.actions.map(a => a.action + (a.n > 1 ? `×${a.n}` : '')).join('+')}`).join(' ｜ ')
-    notes.push('显式手法：全部增益按「满 buff」计（不模拟增益时序）')
+    notes.push('显式手法：按动作时间结算增益')
   } else {
     // 自动拼轴：按角色默认手法（排列搜索挑出场序在 gcsim 路径，miao 兜底用启发式序）
-    const auto = buildAutoRotation(calcable.map(m => m.name), loadFrames())
+    const auto = buildAutoRotation(calcable.map(m => m.name), frames, { durationOf: localDuration })
     if (auto.segs.length) {
-      // 转成 [角色名, 动作, 状态] 三元组（状态先占位，下面按时间线算真实档位）
       segs = auto.segs
       timeline = auto.timeline
       durationSec = auto.totalSec
@@ -1111,15 +1084,21 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
 
   // 逐角色取值（缓存 map，避免同一状态重复计算）
   const mapCache = new Map()
-  // 自动拼轴：构造增益调度器，按时序注入（剔除注册表里已接管的同类增益，避免双重计数）
-  let scheduler = null
+  // 两种本地轴都用动作开始时刻触发技能，再按命中时刻查询已经生效的增益。
   const memberByName = Object.fromEntries(calcable.map(m => [m.name, m]))
-  if (timeline) {
-    // 收集天赋数值表（增益 ref 按技能实际等级解析，不再手填常量）
-    for (const m of calcable) {
-      try { m._talentVals = collectTalentVals(m) } catch (err) { logger.debug?.(`[队伍伤害] ${m.name} 天赋数值收集失败: ${err.message}`) }
-    }
-    scheduler = buildScheduler(timeline, memberByName)
+  for (const m of calcable) {
+    try { m._talentVals = collectTalentVals(m) } catch (err) { logger.debug?.('[队伍伤害] ' + m.name + ' 天赋数值收集失败: ' + err.message) }
+  }
+  const scheduler = buildScheduler(timeline, memberByName)
+  const frameKeys = { E: 'skill', Q: 'burst', 普攻: 'attack', 重击: 'charge', 下落: 'plunge' }
+  for (const seg of segs) {
+    const [name, raw, , at, dur] = seg
+    const recast = name === '奥黛塔' && raw !== '倒影' && scheduler.odetteRecasts.has(Math.round(at * 60))
+    const action = recast ? 'EE' : localActionName(raw)
+    seg[1] = action
+    const moves = frames[name]?.actions
+    const hitmark = action === 'EE' ? moves?.skill?.hitVariants?.skillRecastDoTHitmarks?.[0] : moves?.[frameKeys[action]]?.hitmark
+    if (hitmark > 0 && dur > 0) seg[3] = at + Math.min(hitmark / 60, Math.max(0, dur - 1 / 60))
   }
   // 时间线按 at 升序：二分找「最后一个 at <= 给定时刻」的动作，
   // 避免每个动作都 [...timeline].reverse() 复制+反转一遍（原 O(n²)）
@@ -1136,7 +1115,6 @@ async function runAxisCalc ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   }
   // 某角色在某动作时刻的增益列表
   const buffsAt = (member, at) => {
-    if (!scheduler) return null
     const activeChar = activeCharAt(at) || member.name
     const scheduled = scheduler.at(at, member.name, activeChar).flatMap(b => [{ title: b.title, data: b.data }])
     // 注册表里未被调度器接管的增益（共鸣/套装/其他角色技能）常驻注入
@@ -1305,10 +1283,10 @@ function buildAxisView (result) {
     },
     uid: result.uid,
     enemyText: `Lv${result.enemyLv}`,
-    engineLabel: result.engine === 'gcsim' ? 'gcsim 真状态机' : 'miao 机制库（近似）',
+    engineLabel: result.engine === 'gcsim' ? 'gcsim 真状态机' + (result.backend ? '（' + result.backend + '）' : '') : 'miao 机制库（近似）',
     engineFallback: result.engine !== 'gcsim',
     iterations: result.stats?.iterations ?? result.iterations ?? 1,
-    rotationText: result.rotationText,
+    rotationText: formatRotationDisplay(result.rotationText),
     durationText: result.durationSec ? `${fmtSec(result.durationSec)}秒${result.durationLabel ? `（${result.durationLabel}）` : ''}` : '未指定',
     totalText: fmtShort(result.total),
     totalFull: fmtInt(result.total),
@@ -1369,7 +1347,7 @@ function buildAxisView (result) {
       sharePct: Math.max(0, Math.min(100, m.share * 100)).toFixed(1),
       dpsText: result.durationSec ? fmtInt(m.total / result.durationSec) : '-',
       rows: (m.rows || []).map(r => ({
-        action: r.action,
+        action: formatRotationDisplay(r.action),
         times: r.times,
         timesText: r.times > 1 ? `×${r.times}` : '',
         stateText: AXIS_STATE_LABELS[r.state] || r.state,
@@ -1452,16 +1430,17 @@ function buildAxisView (result) {
       ...(result.warnings || []).filter(s => s.startsWith('最终轴单次样本：')),
     ].filter(Boolean),
     alerts: [
+      ...(result.fallbackReason ? ['gcsim 回退原因：' + result.fallbackReason] : []),
       ...(result.missing?.length ? ['缺少面板：' + result.missing.join('、')] : []),
       ...(result.noRule?.length ? ['无伤害规则：' + result.noRule.join('、')] : []),
       ...(result.unknown?.length ? ['未识别：' + result.unknown.join('、')] : []),
-      ...(result.notes || []).filter(n => /未识别角色|无「|已忽略/.test(n)),
+      ...(result.notes || []).filter(n => /未识别角色|无「|已忽略|未匹配到伤害项/.test(n)),
       ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径/.test(n)).slice(0, 3),
     ],
     notes: [
       result.engine === 'gcsim'
         ? '引擎：gcsim 真状态机逐帧模拟（跳数/层数/锁面板/反应为涌现结果）'
-        : '引擎：miao 机制库（近似；有角色未被 gcsim 实装）',
+        : '引擎：miao 机制库（近似）',
       '期望 = 按各角色暴击率加权；全暴击 = 暴击率视为 100%（对应测试环境）',
       result.durationSec ? 'DPS = 轴总伤 ÷ 轴长' : '未指定轴长时不计算 DPS',
       ...(result.notes || []),
@@ -2393,7 +2372,7 @@ export class teamDamageLocal extends plugin {
               { k: '平均 DPS', v: fmtInt(best.dps), hi: true },
               { k: '队伍总伤', v: fmtInt(best.total), hi: true },
             ] },
-          { title: '输出手法', lines: [best.rotation || '自动排轴'] },
+          { title: '输出手法', lines: [formatRotationDisplay(best.rotation) || '自动排轴'] },
         ],
         footer: '可用面板 ' + roster.length + ' 人 · 初筛 ' + tested + ' 队 · 复验 ' + finals.length + ' 队',
       })
@@ -2665,7 +2644,7 @@ export class teamDamageLocal extends plugin {
         } catch (err) { logger.warn?.(`[队伍伤害] KQM 脚本保存失败: ${err.message}`) }
         await this.notice([
           `✓ 已从 KQM 手法库套用现成手法${kqmNote}`,
-          `${kqmHit.cand.desc}`,
+          formatRotationDisplay(kqmHit.cand.desc),
           '社区原面板总伤：' + fmtInt(kqmHit.cand.kqmTotal),
           '本 UID 实测总伤：' + fmtInt(kqmHit.result.total) + ' / DPS ' + fmtInt(kqmHit.result.dps),
           saved ? `已存为脚本「${saved}」，可直接：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
@@ -2787,8 +2766,7 @@ export class teamDamageLocal extends plugin {
         `资料：${aiRes.searchedCount} 条${usedSourcesText ? `，用到 ${usedSourcesText}` : ''}`,
         progress.length ? `过程：${progress.slice(-3).join(' → ')}` : '',
         saved ? `已存为脚本「${saved}」，之后可直接：#队伍伤害 ${names.join(',')} 脚本${saved}` : '',
-        '',
-        aiRes.script,
+        formatRotationDisplay(aiRes.script),
       ].filter(Boolean).join('\n'))
 
       // 用生成的脚本跑完整卡片
@@ -2809,6 +2787,9 @@ export class teamDamageLocal extends plugin {
       await this.notice(`整轴计算失败：${err.message}`)
       return true
     }
+    if (result.ok === false && result.engine === 'gcsim') {
+      return this.notice('强制 gcsim 计算失败，未切换到 miao。\n' + result.reason)
+    }
     if (result.noPreset) {
       await this.notice(result.notes.join('\n'))
       return true
@@ -2816,7 +2797,7 @@ export class teamDamageLocal extends plugin {
     if (!result.members?.length) {
       const miss = result.missing?.length ? `缺少面板：${result.missing.join('、')}` : ''
       const rule = result.noRule?.length ? `无伤害规则：${result.noRule.join('、')}` : ''
-      await this.notice([`UID${uid} 没有可计算的角色`, miss, rule, '请先 #更新面板 后重试'].filter(Boolean).join('\n'))
+      await this.notice([`UID${uid} 没有可计算的角色`, result.fallbackReason, miss, rule, '请先 #更新面板 后重试'].filter(Boolean).join('\n'))
       return true
     }
     return this.sendCard('team-damage-axis', buildAxisView(result))

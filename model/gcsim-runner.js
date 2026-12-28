@@ -15,8 +15,7 @@
  *   ⑤ 结果解析（总伤/DPS/角色分布/最强一击）
  *
  * ── 不支持的角色的处理 ────────────────────────────────────
- * 本地 WASM 未实装（sandrone/nefer/linnea/brunei/alyosha 等）→ 返回 null，
- * 由调用方回退到 miao 机制库路径，并在输出里标注「近似值」。
+ * 各后端返回具体报错；是否允许切换到 miao 取决于整轴引擎设置。
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -175,6 +174,7 @@ export function forceFullCrit (script, on = true) {
 export async function runSim ({ script, iterations = 1, workers = 1, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, sample = false }) {
   // 统一走 gcsim-engine：exe 优先（支持 sandrone 等新角色）、WASM 兜底
   const engine = await import('./gcsim-engine.js')
+  _lastUsedAt = Date.now()
   _busy++
   try {
     let s = applyStartEnergy(script, startEnergy)
@@ -219,12 +219,11 @@ function flattenEngineResult (r) {
  * 返回 { stats, iterations, elapsedMs }，stats 含 dps/total_damage 的
  * min/max/mean/sd/q1/q2/q3/histogram（mean = 期望，max 接近全暴击上限）。
  *
- * exe 与 WASM 都支持引擎内多迭代：exe 用 `iteration=N` 一次跑完并直接给出
- * 完整分布（min/max/mean/sd/q1/q2/q3/histogram），无需在 JS 侧循环，
- * 因此这条路径比旧实现快得多（旧 WASM 是 200 次单独 run）。
+ * exe 由原生程序完成迭代；WASM 使用同一实例按次累计，最后 flush 聚合统计。
  */
 export async function runIterations ({ script, iterations = 200, duration = null, startEnergy = null, ignoreBurstEnergy = false, fullCrit = false, onProgress = null, sample = false }) {
   const engine = await import('./gcsim-engine.js')
+  _lastUsedAt = Date.now()
   _busy++
   try {
     let s = applyStartEnergy(script, startEnergy)
@@ -236,6 +235,8 @@ export async function runIterations ({ script, iterations = 200, duration = null
     if (onProgress) { try { onProgress(iterations, iterations) } catch { /* 忽略 */ } }
     return {
       sampleLogs: r.sampleLogs,
+      failedIterations: r.failedIterations || 0,
+      warnings: r.stats?.warnings || [],
       stats: r.stats,
       // exe/wasm 多迭代在引擎内完成，不返回「某一次的原始 result」；
       // 给一个含 characters 的对象保持旧契约（调用方会读 result?.xxx）
@@ -260,6 +261,7 @@ export async function runDualCaliber ({ script, iterations = 200, duration = nul
   const engine = await import('./gcsim-engine.js')
   const toWarnList = engine.toWarnList
   const t0 = Date.now()
+  _lastUsedAt = Date.now()
   _busy++
   try {
     const base = rewriteOptions(applyStartEnergy(script, startEnergy), { iterations, workers: 1, duration, ignoreBurstEnergy })
@@ -273,7 +275,7 @@ export async function runDualCaliber ({ script, iterations = 200, duration = nul
     // 全暴击口径（面板 cr 强制 100%）
     const critScript = forceFullCrit(base, true)
     if (onProgress) { try { onProgress('fullCrit', 0, iterations) } catch { /* 忽略 */ } }
-    const r2 = await engine.runEngine(critScript, { iterations })
+    const r2 = await engine.runEngine(critScript, { iterations, prefer: r1.backend })
     if (r2.error) return { error: `全暴击口径: ${r2.error}` }
     if (onProgress) { try { onProgress('fullCrit', iterations, iterations) } catch { /* 忽略 */ } }
 
@@ -286,13 +288,13 @@ export async function runDualCaliber ({ script, iterations = 200, duration = nul
         stats: r1.stats || {},
         result: { characters: r1.characters, statistics: r1.stats },
         characters: r1.characters,
-        failedIterations: 0,
+        failedIterations: r1.failedIterations || 0,
       },
       fullCrit: {
         stats: r2.stats || {},
         result: { characters: r2.characters, statistics: r2.stats },
         characters: r2.characters,
-        failedIterations: 0,
+        failedIterations: r2.failedIterations || 0,
       },
       warnings: [...toWarnList(r1.stats?.warnings), ...toWarnList(r2.stats?.warnings)],
     }
