@@ -46,7 +46,7 @@
     .overview .cell .v { font-family: 'Number'; font-size: 19px; color: #fff; overflow-wrap: anywhere; }
     .overview .cell .v.gold { color: #ffd479; }
     .overview .cell .v.small { font-size: 14px; font-family: 'Number'; line-height: 1.35; }
-    .overview .cell .sub { font-size: 11px; opacity: .48; margin-top: 2px; }
+    .overview .cell .sub { font-size: 11px; opacity: .48; margin-top: 2px; overflow-wrap: anywhere; }
 
     /* ── 手法 / 星超导条 ── */
     .rotation {
@@ -158,7 +158,7 @@
       background: rgba(255,190,130,.055); border: 1px solid rgba(255,255,255,.06);
     }
     .rows .r.head { background: rgba(20,12,6,.4); font-size: 12.5px; opacity: .85; border: none; padding: 4px 10px; }
-    .rows .act { flex: 1.5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rows .act { flex: 1.5; min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
     .rows .st { flex: none; width: 74px; font-size: 12px; opacity: .62; }
     .rows .vv { flex: none; width: 84px; text-align: right; font-family: 'Number'; font-size: 14px; color: #fff; }
     .rows .vv small { font-size: 10.5px; opacity: .55; margin-right: 3px; }
@@ -188,8 +188,8 @@
     .sec-src .t { font-size: 14px; font-weight: 700; margin-bottom: 7px; }
     .sec-src .sr { display: flex; justify-content: space-between; font-size: 13px; padding: 2.5px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
     .sec-src .sr:last-child { border-bottom: none; }
-    .sec-src .sr .nm { opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sec-src .sr .vv { font-family: 'Number'; color: #ffd479; }
+    .sec-src .sr .nm { opacity: .82; min-width: 0; overflow-wrap: anywhere; margin-right: 8px; }
+    .sec-src .sr .vv { flex: none; font-family: 'Number'; color: #ffd479; }
 
     .empty { padding: 40px; text-align: center; opacity: .6; }
     .engine-warn {

@@ -460,6 +460,39 @@ function axisScript ({ charLines, enemyLv = DEFAULT_CONFIG.defaultEnemyLv, enemy
   ].join('\n')
 }
 
+/** 引擎用原始 Abil 键关联 DPS 和命中次数；译名只用于卡片。 */
+export function buildAbilityBreakdown (stats, names, durationSec, totalMean) {
+  const abilityRows = []
+  const sources = new Map()
+  const mean = value => typeof value === 'number' ? value : value?.mean
+  names.forEach((name, i) => {
+    const src = stats.source_dps?.[i]?.sources || {}
+    const instances = stats.source_damage_instances?.[i]?.sources || {}
+    const rows = []
+    for (const [key, value] of Object.entries(src)) {
+      const dps = mean(value)
+      if (!Number.isFinite(dps) || dps <= 0) continue
+      const total = dps * durationSec
+      const count = mean(instances[key]) ?? 0
+      const title = abilityZh(key, name)
+      rows.push({
+        abil: key, title, total, count,
+        perHit: count > 0 ? total / count : total,
+        share: totalMean > 0 ? total / totalMean : 0,
+      })
+      // 不同角色可能都叫 Skill / Burst / Normal 1，只有原键与含义都相同才合并。
+      const id = key + '\0' + title
+      const previous = sources.get(id)
+      if (previous) previous[1] += total
+      else sources.set(id, [key, total, title])
+    }
+    rows.sort((a, b) => b.total - a.total)
+    if (rows.length) abilityRows.push({ name, rows })
+  })
+  const topSources = [...sources.values()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+  return { abilityRows, topSources }
+}
+
 // 不把漏跑的迭代、被截短的轴或缺角色的统计当成完整队伍成绩。零伤害辅助仍合法。
 function simulationIssue (result, iterations, duration, memberCount) {
   const st = result?.stats
@@ -1015,44 +1048,7 @@ export async function runGcsimAxis ({
   const mTotal = members.reduce((s, m) => s + m.total, 0)
   for (const m of members) m.share = mTotal > 0 ? m.total / mTotal : 0
 
-  // 同名招式按伤害合并，并将每秒数值还原为轴内总伤。
-  const agg = Object.create(null)
-  for (const ch of st.source_dps || []) {
-    for (const [key, value] of Object.entries(ch?.sources || {})) {
-      const dps = typeof value === 'number' ? value : value?.mean
-      if (Number.isFinite(dps)) agg[key] = (agg[key] || 0) + dps * durationSec
-    }
-  }
-  const topSources = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10)
-
-  // 每角色招式明细（期望口径）：
-  //   source_dps × 轴长 = 该招式的期望总伤；source_damage_instances = 该招式命中次数
-  //   两者相除即「每次命中多少伤害」，这是卡片上逐动作明细里的单次值
-  const abilityRows = []
-  if (st?.source_dps) {
-    names.forEach((n, i) => {
-      const src = st.source_dps[i]?.sources || {}
-      const ins = st.source_damage_instances?.[i]?.sources || {}
-      const rows = []
-      for (const [k, v] of Object.entries(src)) {
-        const dps = typeof v === 'object' ? (v.mean ?? 0) : (v || 0)
-        const tot = dps * durationSec
-        const cntRaw = ins[k]
-        const cnt = typeof cntRaw === 'object' ? (cntRaw.mean ?? 0) : (cntRaw || 0)
-        if (!(tot > 0)) continue
-        rows.push({
-          abil: k,
-          title: abilityZh(k),
-          total: tot,
-          count: cnt,
-          perHit: cnt > 0 ? tot / cnt : tot,
-          share: totalMean > 0 ? tot / totalMean : 0,
-        })
-      }
-      rows.sort((a, b) => b.total - a.total)
-      if (rows.length) abilityRows.push({ name: n, rows })
-    })
-  }
+  const { abilityRows, topSources } = buildAbilityBreakdown(st, names, durationSec, totalMean)
 
   // 单次取样（只跑一次 sample）：同时用于 极星辉域层数 与 最强一击。
   // 之前这里调了 sample() + damageLogs() + maxHitOf() 共 3 次取样（后两个内部各调一次 sample），

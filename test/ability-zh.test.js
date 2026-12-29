@@ -60,3 +60,76 @@ test('common legacy gcsim ability names are translated', () => {
     assert.equal(abilityZh(source), expected, source)
   }
 })
+
+test('原生引擎来源：特殊攻击、命座、挂元素和多重后缀逐层翻译', () => {
+  const checks = {
+    'Flamestrider Charged Attack (Cyclic) (melt)': '驰轮车重击·循环（融化）',
+    'Sunfell Slice (melt)': '燔天之时·坠日斩（融化）',
+    'Ice Storm DMG (melt)': '冰风暴（融化）',
+    'Condensed Cluster Beam (C6) (Stellar-Conduct)': '集束型冷凝射线（6命）（星超导）',
+    'Stellar Swirl (Mizuki C1)': '星扩散（梦见月1命）',
+    'Dreamdrifter (Stellar Swirl)': '梦浮（星扩散）',
+    'Gravity Interference (Lunar-Bloom)': '引力干涉（月绽放）',
+    'Normal 4 (Lunar-Crystallize)': '普通攻击4（月结晶）',
+    'Soumetsu (Bloom)': '神里流·霜灭·绽放',
+    'Storm Anchor Normal 3 (hit 2)': '准雷定锚·普通攻击3·第2击',
+    'Musou Isshin (Charge Attack 1)': '梦想一心·重击2',
+    'Masterstroke Normal 2 (hit 3)': '奇谋·普攻3·第3击',
+    'Charge 0': '重击1',
+    'Pyronado Hit 2 (vaporize)': '旋火轮·第2跳（蒸发）',
+    'Spiritbreath Thorn (furina)': '灵息之刺',
+    'Spiritbreath Thorn (vaporize)': '灵息之刺（蒸发）',
+    'Surging Blade (chevreuse) (melt)': '流涌之刃（融化）',
+    'normal 0 (hit 1)': '普通攻击1·第1击',
+    'Windborne Sword Lv. 2': '翔风剑·二阶',
+    'Pressurized Floe: Shattering Pressure (Physical Lvl 4)': '浮冰增压·碎压·物理四级',
+    'Yanlie Shiya Spark': '炎烈狮牙·火花',
+    'Sea-Dyed Foam': '海染泡沫',
+    'swirl-pyro (aoe)': '扩散·火（范围）',
+    'crystallize-hydro': '结晶·水',
+    'bloom (self damage)': '绽放（自伤）',
+    lunarcharged: '月感电',
+    lunarbloom: '月绽放',
+    lunarcrystallize: '月结晶',
+  }
+  for (const [key, label] of Object.entries(checks)) assert.equal(abilityZh(key), label, key)
+})
+
+test('普攻段号按角色起点处理，共用 Skill、Burst 键的角色使用自己的招式名', () => {
+  for (const name of ['卡齐娜', '奈芙尔', '莱欧斯利']) assert.equal(abilityZh('Normal 1', name), '普通攻击1')
+  assert.equal(abilityZh('Normal 5 (Enhanced) (C6) (Stellar-Conduct)', '莱欧斯利'), '普通攻击5（强化）（6命）（星超导）')
+  assert.equal(abilityZh('Normal 1 (melt)', '胡桃'), '普通攻击2（融化）')
+  assert.equal(abilityZh('Skill (Hold)', '阿罗夏'), '伏袭霆击·长按')
+  assert.equal(abilityZh('Skill (DoT)', '哥伦比娅'), '万古潮汐·持续')
+  assert.equal(abilityZh('Burst (Lunar-Crystallize)', '兹白'), '三垣威仪法（月结晶）')
+  assert.equal(abilityZh('Burst', '哥伦比娅'), '她的乡愁')
+})
+
+test('未收录的键保留原文，不能将不同招式折叠或命中原型属性', () => {
+  assert.equal(abilityZh('  Future  Slash  '), 'Future Slash')
+  assert.equal(abilityZh('Future Slash (melt)'), 'Future Slash（融化）')
+  assert.equal(abilityZh('Future Slash (Extra)'), 'Future Slash (Extra)')
+  assert.equal(abilityZh('GuobaTwo'), 'GuobaTwo')
+  assert.equal(abilityZh('constructor'), 'constructor')
+  assert.equal(abilityZh('已有中文'), '已有中文')
+  assert.equal(abilityZh(null), '')
+})
+
+test('明细按原始键取命中，来源榜区分同键异招并合并相同反应', async () => {
+  const { buildAbilityBreakdown } = await import('../model/axis-gcsim.js')
+  const st = {
+    source_dps: [
+      { sources: { Burst: { mean: 11 }, lunarcharged: 2 } },
+      { sources: { Burst: 7, lunarcharged: { mean: 1 } } },
+    ],
+    source_damage_instances: [{ sources: { Burst: { mean: 2 } } }, { sources: { Burst: 4 } }],
+  }
+  const { topSources, abilityRows } = buildAbilityBreakdown(st, ['哥伦比娅', '兹白'], 120, 2520)
+  assert.deepEqual(topSources, [
+    ['Burst', 1320, '她的乡愁'], ['Burst', 840, '三垣威仪法'], ['lunarcharged', 360, '月感电'],
+  ])
+  assert.deepEqual(abilityRows.map(g => g.rows[0].perHit), [660, 210])
+  assert.equal(abilityRows[0].rows[0].abil, 'Burst')
+  assert.equal(abilityRows[1].rows[0].title, '三垣威仪法')
+  assert.equal(abilityRows.flatMap(g => g.rows).reduce((v, r) => v + r.total, 0), 2520)
+})

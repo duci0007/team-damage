@@ -504,7 +504,7 @@ function buildAxisView (result) {
     maxHit: result.maxHit
       ? {
           char: result.maxHit.char,
-          title: abilityZh(result.maxHit.title),
+          title: abilityZh(result.maxHit.title, result.maxHit.char),
           value: fmtInt(result.maxHit.value),
           frame: result.maxHit.frame ?? null,
         }
@@ -551,8 +551,8 @@ function buildAxisView (result) {
         sharePct: Math.max(0, Math.min(100, r.share * 100)).toFixed(2),
       })),
     })),
-    topSources: (result.topSources || []).slice(0, 8).map(([name, v]) => ({
-      name: abilityZh(name),
+    topSources: (result.topSources || []).slice(0, 8).map(([key, v, title]) => ({
+      name: title ?? abilityZh(key),
       value: fmtInt(v),
     })),
     // 星超导·极星辉域层数（按 gcsim 生效快照统计）
