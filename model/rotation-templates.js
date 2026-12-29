@@ -461,7 +461,7 @@ function splitActions (text) {
 }
 
 /** 把默认手法动作转成带 .ready 门控的 gcsim 行（用于非模板队友） */
-function supportPlan (name, names, actionToGcsim) {
+export function supportPlan (name, names, actionToGcsim) {
   const g = toGcsimChar(name)
   if (!g) return { lines: [], text: '' }
   const actions = []

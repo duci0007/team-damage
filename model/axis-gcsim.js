@@ -19,7 +19,7 @@ import { lunarPlans } from './lunar-search.js'
 import { lunarBuffAudit } from './gcsim.js'
 import { isMeltTeam, meltSample, searchMelt } from './melt-search.js'
 import { buffPlans } from './buff-plans.js'
-import { drivers, starPlans, starPool, needsField, fieldActive } from './star-search.js'
+import { drivers, starPlans, starPool, needsField, fieldActive, honorOpeners } from './star-search.js'
 import { buildAutoRotation, actionDuration, roleOf, isEffectiveDps } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
 import { abilityZh } from './ability-zh.js'
@@ -244,7 +244,7 @@ function splitActionTokens (text) {
  *     同一行后续的 E / 普攻/技能仍会继续执行；
  *   - 下一轮队友 E 产球后会再次尝试 Q；低贡献角色的 Q 未就绪时自然跳过。
  */
-export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField = false } = {}) {
+export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField = false, onField = [] } = {}) {
   const frames = Math.max(1, Math.round(Number(durationSec) * 60))
   const lines = []
   let firstActive = ''
@@ -339,7 +339,16 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
       if (anaHonor) {
         if (isBurst) cond = '.anastasya.burst.ready && .anastasya.blessing == 2'
         else if (isHoldSkill) cond = '.anastasya.skill.cd == 0 && .anastasya.edict == 0'
-        else if (isSkill) cond = '.anastasya.edict != 0 && .anastasya.skill.ready'
+        else if (isSkill) {
+          // 手写连按逐次复查。六命额外 E 只消耗一次；其后不能排队等普通 E 转好。
+          flush()
+          const count = Math.min(20, Number(action.split(':')[1] || 1))
+          for (let j = 0; j < count; j++) {
+            lines.push('  if (.anastasya.edict == 2 || .anastasya.c6doom) && .anastasya.skill.ready {',
+              '    anastasya ' + action.replace(/:\d+$/, '') + ';', '  }')
+          }
+          continue
+        }
       } else if (mityaCharge) {
         if (isSkill) cond = '.mitya.skill.cd == 0'
         else if (isCharge) {
@@ -373,6 +382,8 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
     }
     flush()
   }
+  // 站场片段已含自身的就绪判断，保留在达妮卡收尾 Q 之前，不再二次拆分。
+  for (const line of onField) lines.push('  ' + line)
   return {
     // 末尾 wait(1) 保证即使所有受保护动作都在冷却，循环也能推进 1 帧，避免空转。
     scriptBody: `${firstActive ? `active ${firstActive};\n` : ''}while f() < ${frames} {\n${lines.join('\n')}${danicaOffFieldTail ? `\n${danicaOffFieldTail.join('\n')}` : ''}\n  wait(1);\n}`,
@@ -541,10 +552,14 @@ export function createAxisEvaluator (settings, engine = runEngine) {
       const dps = result.stats.dps.mean
       const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
       score = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
+      if (candidateBody.includes('.anastasya.edict')) {
+        score.doomThird = result.stats.source_damage_instances?.some(row =>
+          Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
+      }
       cache.set(key, score)
     } else stats.reused++
     if (fieldIndex >= 0 && !score.active.has(fieldIndex)) return null
-    return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample }
+    return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample, doomThird: score.doomThird }
   }
   return Object.assign(evaluate, { stats, failure: () => firstError })
 }
@@ -566,11 +581,23 @@ export async function probeTeam (members, settings = {}) {
     }
     if (best) return best
   }
+  // 队伍推荐初筛也试女皇站场，不能只看原先连按三段的第一条默认轴。
+  let honorDps = 0
+  if (names.length === 4 && names.includes('安娜丝塔夏') && duration >= 60) {
+    const { honorCombos, honorPlans } = await import('./anastasya-search.js')
+    const combos = honorCombos(consMap.安娜丝塔夏, duration)
+    const probe = combos.find(c => c.mid && c.third) || combos.find(c => c.third)
+    const plans = honorPlans(honorOpeners(names, actionToGcsim), probe, duration, wrapEnergyAwareLoop)
+    for (const p of [plans[0], plans[5]].filter(Boolean)) {
+      const score = await evaluate(p.body, duration, 5)
+      if (score) honorDps = Math.max(honorDps, score.dps)
+    }
+  }
   const result = await buildAutoBest(names, await loadFrames(), lines, {
     members, duration, evaluate, quick: true, consMap
   })
-  if (!result?.dps && evaluate.failure()) throw new Error(evaluate.failure())
-  return result?.dps || null
+  if (!result?.dps && !honorDps && evaluate.failure()) throw new Error(evaluate.failure())
+  return Math.max(result?.dps || 0, honorDps) || null
 }
 
 async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = DEFAULT_CONFIG.defaultEnemyLv, duration = null, danicaC2 = true, members = [], startEnergy, ignoreBurstEnergy, consMap = {}, quick = false, evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy }) } = {}) {
@@ -971,6 +998,13 @@ export async function runGcsimAxis ({
       const budget = Math.max(100, Math.min(500, iterations))
       if (sandroneSeeds.length) {
         best = await searchSandrone({ original: best, seeds: sandroneSeeds, cons: consMap.桑多涅, duration: autoDuration, evaluate: evaluateCandidate, budget, warnings })
+      }
+      if (names.length === 4 && names.includes('安娜丝塔夏')) {
+        const { searchAnastasya } = await import('./anastasya-search.js')
+        best = await searchAnastasya({
+          original: best, names, cons: consMap.安娜丝塔夏, duration: autoDuration, wrap: wrapEnergyAwareLoop,
+          actionToGcsim, evaluate: evaluateCandidate, budget, warnings,
+        })
       }
       const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
       best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, budget)

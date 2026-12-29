@@ -163,7 +163,7 @@ export const CHAR_ROTATIONS = {
   // ── 站场主 C ──
   安娜丝塔夏: {
     role: 'dps', starReaction: true, open: 'E长按[hold=1],普攻×5,Q,普攻×5,E×3', loop: '', burst: 'none', hold: 0,
-    note: '7.3 星超导站场起手参考；长按 E 进入荣耀→普攻×5→Q（永夜将明）→普攻×5→裁灭×3。长轴按技能CD/加护/特殊E状态条件释放，避免长E被跳过时误放慈爱Q。',
+    note: '星超导站场：长 E 进荣耀，Q 后普攻解封；自动长轴比较裁灭连按、穿插普攻与提前切人，六命另计额外裁灭。',
   },
   桑多涅: { role: 'dps', starReaction: true, open: '普攻,重击[frames=181],E,重击[frames=181],Q', loop: '重击[frames=181],E', burst: 'end', hold: 10, note: '按帧结束重击；自动长轴会按命座复验两段时长，实际光束和过载由引擎结算' },
   奥黛塔: { role: 'sub', starReaction: true, open: 'E,Q,E', loop: '', burst: 'start', hold: 20, note: 'E Q E（破晓终奏）' },
@@ -405,6 +405,10 @@ export function isEffectiveDps (charName, teamNames) {
  * 下限保护：普攻/技能动画至少 0.4s（个别角色帧数据缺失或异常）。
  */
 export function actionDuration (frames, charName, action, fallback = FALLBACK_ACTION_SEC) {
+  const honor = frames?.[charName]?.actions?.honor
+  if (honor && /^E长按/.test(action)) return honor.hold / 60
+  // 仅内置荣耀连段用分段帧数；点按 E、弓普攻与慈爱 Q 保留原估时。
+  if (honor && /^E[×xX]3$/.test(action)) return honor.doom.reduce((a, b) => a + b, 0) / 60
   // 支持动作重复写法（普攻×4 / E×3）：按单次动画乘以次数。
   // 不处理会导致 autoDur 严重低估（整轮只算一次普攻），短轴直接被 duration 截断。
   const repeated = /^(.+?)\s*[×xX]\s*(\d+)$/.exec(String(action || '').trim())
@@ -599,7 +603,11 @@ export function buildAutoRotation (teamNames, frames, opts = {}) {
   // 记录每个技能释放时刻 + 持续，用于最后算「轴应该多长」
   const pending = []
   const push = (name, action) => {
-    const dur = durationOf(frames, name, action)
+    const honor = frames?.[name]?.actions?.honor
+    const inHonor = honor && segs.some(([n, a]) => n === name && /^E长按/.test(a))
+    const dur = inHonor && action === 'Q' ? honor.burst / 60
+      : inHonor && action === '普攻×5' ? honor.spear.reduce((a, b) => a + b, 0) / 60
+        : durationOf(frames, name, action)
     const at = t
     segs.push([name, action, 'auto', Number(at.toFixed(2)), Number(dur.toFixed(2))])
     timeline.push({ char: name, action, at: Number(at.toFixed(2)), dur: Number(dur.toFixed(2)) })

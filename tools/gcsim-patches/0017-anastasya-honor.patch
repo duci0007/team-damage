@@ -1,0 +1,715 @@
+diff --git a/internal/characters/anastasya/anastasya.go b/internal/characters/anastasya/anastasya.go
+index 1462a4fd69303d39913227615b8ff53a49bfa87a..9519f32f30de3d1a6da33886eeb8708bb43dfecc 100644
+--- a/internal/characters/anastasya/anastasya.go
++++ b/internal/characters/anastasya/anastasya.go
+@@ -1,6 +1,6 @@
+-// Package anastasya is Anastasya for nukvah's build of gcsim (not in upstream gcsim). Multipliers are the game's
+-// (data.go). The game text gives the mechanics below; what it does not give (Seal length, how many Edict uses follow
+-// a Seal, energy, gauge) is an assumption, marked so, and listed in nukvah's docs/GCSIM-ANASTASYA-DANICA.md.
++// Package anastasya models Anastasya in this build of gcsim.
++// The Honor seal uses input progress plus time, not a count of damage instances.
++// See patch 0017 and frames.go for timing sources and assumptions.
+ //
+ // Skill: tap = Blessing of Love and the Palestar Crown (20s, 2 Cryo instances every 2s, the second one Stellar Glimmer
+ // DMG in Radiance); hold = Blessing of Honor (15s): Normal Attacks become the Blessed Spear (5 attacks, the last instance
+@@ -56,7 +56,10 @@ const (
+ 	accolades  = 20 * 60
+ 	// assumption: an Edict can be used for this long after its Seal ends (the text names no limit)
+ 	edictWindow = 15 * 60
+-	sealHits    = 5 // assumption: see sealInit
++	sealHits    = 5 // retained for the off-field Love seal only
++	honorGauge  = 120
++	sealTick    = 12
++	shareTail   = 8 * 60
+ 
+ 	scText = " (Stellar-Conduct)"
+ 	ssText = " (Stellar Swirl)"
+@@ -83,6 +86,9 @@ type char struct {
+ 	sealSrc      int
+ 	sealHitsLeft int
+ 	c6ReadyAt    int
++	c6Pending    bool
++	progress     int
++	sharedUntil  [4]int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+@@ -107,10 +113,14 @@ func (c *char) Init() error {
+ 	c.c6Init()
+ 	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
+ 		prev := args[0].(int)
++		if prev == c.Index() && (c.edict == edictDoom || c.sealSrc >= 0) {
++			// Choosing to leave releases the remaining allies, not the skipped damage.
++			c.closeDoom()
++		}
+ 		if prev == c.Index() && c.StatusIsActive(c6LoveKey) && c.StatusIsActive(c6Key) && c.Core.F >= c.c6ReadyAt && c.love() {
+ 			c.triggerC6Love()
+ 		}
+-		if prev == c.Index() && c.StatusIsActive(newWorldKey) && !c.selfSeal {
++		if prev == c.Index() && c.StatusIsActive(newWorldKey) && !c.selfSeal && c.love() && c.sealEnds != c.StatusExpiry(newWorldKey) {
+ 			// To the New World: she Seals herself when she leaves the field; the Seal ends with the Burst (assumption)
+ 			c.selfSeal = true
+ 			c.sealHitsLeft = sealHits
+@@ -123,34 +133,85 @@ func (c *char) Init() error {
+ 	return nil
+ }
+ 
+-// endOthersSeal: Evernight's Seal on the other members ends (ended by a refresh to this frame, not deleted: the log
+-// shows a refresh, a deletion it does not); Doom is ready
+-func (c *char) endOthersSeal(why string) {
++// Release one ally per press (party order), or the rest on swap. Keep each
++// ally's Accolade in the pool for 8 s after release. No damage on swap.
++func (c *char) releaseAlly() {
++	for _, ally := range c.Core.Player.Chars() {
++		i := ally.Index()
++		if i != c.Index() && c.sharedUntil[i] > c.Core.F+shareTail {
++			c.sharedUntil[i] = c.Core.F + shareTail
++			return
++		}
++	}
++}
++
++func (c *char) closeDoom() {
++	for range c.Core.Player.Chars() {
++		c.releaseAlly()
++	}
++	c.edict = edictNone
++	c.c6Pending = false
+ 	c.sealSrc = -1
+ 	if c.StatusIsActive(othersSealed) {
+ 		c.AddStatus(othersSealed, 0, false)
+ 	}
++}
++
++// KQM-git/kqmsim 90b17ee5: N1..5 give 10/20/20/30/30 once per attack.
++// Count elapsed frames even without an attack. Extra hits and targets give no points.
++func (c *char) advanceSeal(points int) {
++	if c.sealSrc < 0 || c.Core.F < c.sealSrc {
++		return
++	}
++	c.progress += points
++	if c.progress+(c.Core.F-c.sealSrc)/sealTick < honorGauge {
++		return
++	}
++	c.sealSrc = -1
++	c.c6Pending = false
++	if !c.honor() {
++		c.closeDoom()
++		return
++	}
+ 	c.edict = edictDoom
+-	c.doomNext = 0
++	c.doomNext = 4 - len(c.Core.Player.Chars())
+ 	c.edictUntil = c.Core.F + edictWindow
+-	c.Core.Log.NewEvent("anastasya seal ends: Doom ready", glog.LogCharacterEvent, c.Index()).Write("why", why)
++	c.Core.Log.NewEvent("anastasya seal ends: Doom ready", glog.LogCharacterEvent, c.Index()).Write("spear points", c.progress)
++}
++
++func (c *char) startHonorSeal(src int) {
++	if c.sealSrc != src {
++		return
++	}
++	// The 14s blessing pause isn't a shortcut to a free Edict. Without inputs
++	// reaching 120 points takes 24s. A swap after unlock releases unused presses.
++	const maxSeal = honorGauge * sealTick
++	c.AddStatus(othersSealed, maxSeal, false)
++	for _, ally := range c.Core.Player.Chars() {
++		if i := ally.Index(); i != c.Index() {
++			c.sharedUntil[i] = src + maxSeal + shareTail
++		}
++	}
++	var tick func()
++	tick = func() {
++		if c.sealSrc != src {
++			return
++		}
++		c.advanceSeal(0)
++		if c.sealSrc == src {
++			c.Core.Tasks.Add(tick, sealTick)
++		}
++	}
++	c.Core.Tasks.Add(tick, sealTick)
+ }
+ 
+-// sealHitCB: assumption, a Seal ends after sealHits Stellar Glimmer hits (Evernight: hers; To the New World: the
+-// party's while she is Sealed), from the official demo (Burst, five Normal Attacks, three Doom attacks)
+ func (c *char) sealInit() {
+ 	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
+ 		atk := args[1].(*info.AttackEvent)
+ 		if !isStellar(atk.Info.AttackTag) {
+ 			return
+ 		}
+-		switch {
+-		case c.sealSrc >= 0 && c.StatusIsActive(othersSealed) && atk.Info.ActorIndex == c.Index():
+-			c.sealHitsLeft--
+-			if c.sealHitsLeft <= 0 {
+-				c.endOthersSeal("stellar glimmer hits")
+-			}
+-		case c.selfSeal:
++		if c.selfSeal {
+ 			c.sealHitsLeft--
+ 			if c.sealHitsLeft <= 0 {
+ 				c.endSelfSeal()
+@@ -164,6 +225,7 @@ func (c *char) endSelfSeal() {
+ 		return
+ 	}
+ 	c.selfSeal = false
++	c.sharedUntil[c.Index()] = c.Core.F + shareTail
+ 	if c.StatusIsActive(selfSealKey) {
+ 		c.AddStatus(selfSealKey, 0, false)
+ 	}
+@@ -182,6 +244,8 @@ func (c *char) Condition(fields []string) (any, error) {
+ 			return 1, nil
+ 		}
+ 		return 0, nil
++	case "c6doom":
++		return c.c6DoomReady(), nil
+ 	case "edict":
+ 		if c.edictReady() {
+ 			return int(c.edict), nil
+@@ -199,8 +263,15 @@ func (c *char) honor() bool { return c.StatusIsActive(honorKey) }
+ func (c *char) radianceSC() bool {
+ 	return c.StatusIsActive(reactable.PolestarFieldKey)
+ }
+-func (c *char) radianceSS() bool { return c.StatusIsActive(reactable.RadianceSwirlKey) }
+-func (c *char) edictReady() bool { return c.edict != edictNone && c.Core.F < c.edictUntil }
++func (c *char) radianceSS() bool {
++	return !c.radianceSC() && c.StatusIsActive(reactable.RadianceSwirlKey)
++}
++func (c *char) edictReady() bool {
++	return c.edict != edictNone && c.Core.F < c.edictUntil && (c.edict != edictDoom || c.honor())
++}
++func (c *char) c6DoomReady() bool {
++	return c.c6Pending && !c.edictReady() && c.honor() && c.StatusIsActive(c6Key)
++}
+ 
+ // stellarAI turns a hit into Stellar Glimmer DMG: Stellar Swirl in Radiance: Stellar Swirl, otherwise Stellar-Conduct
+ func stellarAI(ai info.AttackInfo, ss bool, scMult, ssMult float64) info.AttackInfo {
+@@ -284,19 +355,22 @@ func autoMult(n int) []float64 {
+ func (c *char) spear() (action.Info, error) {
+ 	n := c.NormalCounter
+ 	hits := spearHitmarks[n]
++	c.advanceSeal(spearUnseal[n])
+ 	k := c.c2Honor()
+ 	ss, sc := c.radianceSS(), c.radianceSC()
+ 	for i, hm := range hits {
+ 		ai := info.AttackInfo{
+-			ActorIndex: c.Index(),
+-			Abil:       "Blessed Spear " + itoa(n+1),
+-			AttackTag:  attacks.AttackTagNormal,
+-			ICDTag:     attacks.ICDTagNormalAttack,
+-			ICDGroup:   attacks.ICDGroupDefault,
+-			StrikeType: attacks.StrikeTypeSpear,
+-			Element:    attributes.Cryo,
+-			Durability: 25,
+-			Mult:       spearMult[n][c.TalentLvlSkill()] * k,
++			ActorIndex:       c.Index(),
++			Abil:             "Blessed Spear " + itoa(n+1),
++			AttackTag:        attacks.AttackTagNormal,
++			ICDTag:           attacks.ICDTagNormalAttack,
++			ICDGroup:         attacks.ICDGroupDefault,
++			StrikeType:       attacks.StrikeTypeSpear,
++			Element:          attributes.Cryo,
++			Durability:       25,
++			Mult:             spearMult[n][c.TalentLvlSkill()] * k,
++			HitlagFactor:     0.01,
++			HitlagHaltFrames: spearHalt[n] * 60,
+ 		}
+ 		if len(hits) > 1 {
+ 			ai.Abil += " (hit " + itoa(i+1) + ")"
+@@ -310,16 +384,19 @@ func (c *char) spear() (action.Info, error) {
+ 	return action.Info{
+ 		Frames:          frames.NewAttackFunc(c.Character, spearFrames),
+ 		AnimationLength: spearFrames[n][action.InvalidAction],
+-		CanQueueAfter:   hits[0],
++		CanQueueAfter:   hits[len(hits)-1],
+ 		State:           action.NormalAttackState,
+ 	}, nil
+ }
+ 
+ func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
++	if a == action.ActionSwap && c.sealSrc >= 0 && c.honor() {
++		return false, action.NoFailure
++	}
+ 	if a == action.ActionCharge && c.honor() {
+ 		return false, action.NoFailure
+ 	}
+-	if a == action.ActionSkill && c.edictReady() && p["hold"] == 0 {
++	if a == action.ActionSkill && (c.edictReady() || c.c6DoomReady()) && p["hold"] == 0 {
+ 		return true, action.NoFailure
+ 	}
+ 	return c.Character.ActionReady(a, p)
+@@ -359,6 +436,9 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
+ // ---- Skill ----
+ 
+ func (c *char) Skill(p map[string]int) (action.Info, error) {
++	if c.c6DoomReady() && p["hold"] == 0 {
++		return c.doomC6()
++	}
+ 	if c.edictReady() && p["hold"] == 0 {
+ 		return c.edictSkill()
+ 	}
+@@ -383,15 +463,23 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 	}
+ 	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), hm, hm, c.particleCB)
+ 
+-	// a new Blessing replaces the other one
++	if c.edict == edictDoom {
++		c.closeDoom()
++	}
++	c.c6Pending = false
+ 	if hold {
+ 		c.DeleteStatus(loveKey)
+ 		c.crownSrc = -1
+-		c.AddStatus(honorKey, honorDur, true)
+ 		c.ResetNormalCounter()
+-		if c.Base.Cons >= 2 {
+-			c.AddStatus(c2HonorKey, 15*60, true)
+-		}
++		c.QueueCharTask(func() {
++			c.AddStatus(honorKey, honorDur, true)
++			if c.Base.Cons >= 2 {
++				c.AddStatus(c2HonorKey, 15*60, true)
++			}
++			if c.Base.Ascension >= 1 {
++				c.AddStatus(accoladesKey, accolades, true)
++			}
++		}, holdBlessing)
+ 	} else {
+ 		c.DeleteStatus(honorKey)
+ 		c.startCrown(hm)
+@@ -399,18 +487,26 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 			c.AddStatus(c2LoveKey, 30*60, true)
+ 		}
+ 	}
+-	if c.Base.Ascension >= 1 {
++	if c.Base.Ascension >= 1 && !hold {
+ 		c.AddStatus(accoladesKey, accolades, true)
+ 	}
+ 	if c.Base.Cons >= 6 {
+ 		c.AddStatus(c6Key, 30*60, true)
+ 		if hold {
+ 			c.AddStatus(c6LoveKey, 0, false)
++			if c.Core.F >= c.c6ReadyAt {
++				c.c6Pending = true
++				c.c6ReadyAt = c.Core.F + 15*60
++			}
+ 		} else if c.love() {
+ 			c.AddStatus(c6LoveKey, 30*60, true)
+ 		}
+ 	}
+-	c.SetCDWithDelay(action.ActionSkill, int(skill22[0])*60, 0)
++	delay := 0
++	if hold {
++		delay = holdBlessing
++	}
++	c.SetCDWithDelay(action.ActionSkill, int(skill22[0])*60, delay)
+ 	return action.Info{
+ 		Frames:          frames.NewAbilFunc(f),
+ 		AnimationLength: f[action.InvalidAction],
+@@ -419,13 +515,13 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 	}, nil
+ }
+ 
+-// assumption: 4 Cryo particles per Skill (none published)
++// KQM 90b17ee5 skill.go: five Cryo particles per regular Skill, 15s ICD.
+ func (c *char) particleCB(a info.AttackCB) {
+ 	if a.Target.Type() != info.TargettableEnemy || c.StatusIsActive(particleICD) {
+ 		return
+ 	}
+-	c.AddStatus(particleICD, 60, true)
+-	c.Core.QueueParticle(c.Base.Key.String(), 4, attributes.Cryo, c.ParticleDelay)
++	c.AddStatus(particleICD, 15*60, true)
++	c.Core.QueueParticle(c.Base.Key.String(), 5, attributes.Cryo, c.ParticleDelay)
+ }
+ 
+ // ---- Palestar Crown ----
+@@ -475,7 +571,9 @@ func (c *char) crownTick(src int) {
+ 
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	lvl := c.TalentLvlBurst()
++	anim := burstFrames
+ 	if c.honor() {
++		anim = honorBurstFrames
+ 		ai := info.AttackInfo{
+ 			ActorIndex: c.Index(),
+ 			Abil:       "The Evernight Yields to Dawn",
+@@ -488,19 +586,18 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		}
+ 		ai = stellarAI(ai, c.radianceSS(), burst6[lvl]*c.c2Honor(), burst7[lvl]*c.c2Honor())
+ 		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 6), evernightHitmark, evernightHitmark)
+-		// the Blessing's timer pauses for the Burst's 14s; the others are Sealed for that long, then Doom is ready
++		if c.edict == edictDoom {
++			c.closeDoom()
++		}
+ 		c.honorLeft = c.StatusExpiry(honorKey) - c.Core.F
+ 		c.AddStatus(honorKey, evernight+max(c.honorLeft, 0), true)
+ 		c.AddStatus(evernightKey, evernight, true)
+-		c.AddStatus(othersSealed, evernight, false)
+-		c.sealSrc = c.Core.F
+-		c.sealHitsLeft = sealHits
+-		src := c.sealSrc
+-		c.QueueCharTask(func() {
+-			if c.sealSrc == src {
+-				c.endOthersSeal("duration")
+-			}
+-		}, evernight)
++		if len(c.Core.Player.Chars()) > 1 {
++			src := c.Core.F + sealStart
++			c.progress = 0
++			c.sealSrc = src
++			c.QueueCharTask(func() { c.startHonorSeal(src) }, sealStart)
++		}
+ 	} else {
+ 		ai := info.AttackInfo{
+ 			ActorIndex: c.Index(),
+@@ -521,11 +618,11 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		c.AddStatus(newWorldKey, burstDur, true)
+ 	}
+ 	c.SetCD(action.ActionBurst, 18*60)
+-	c.ConsumeEnergy(5)
++	c.ConsumeEnergy(7)
+ 	return action.Info{
+-		Frames:          frames.NewAbilFunc(burstFrames),
+-		AnimationLength: burstFrames[action.InvalidAction],
+-		CanQueueAfter:   burstFrames[action.ActionSwap],
++		Frames:          frames.NewAbilFunc(anim),
++		AnimationLength: anim[action.InvalidAction],
++		CanQueueAfter:   anim[action.ActionSwap],
+ 		State:           action.BurstState,
+ 	}, nil
+ }
+@@ -558,50 +655,71 @@ func (c *char) edictSkill() (action.Info, error) {
+ 			State:           action.SkillState,
+ 		}, nil
+ 	}
+-	// Doom: 1st attack 5 Cryo instances and a Stellar one, 2nd and 3rd one Stellar hit each.
+-	// C6 adds a separate 250% Doom III hit on the first eligible tap, not after the normal three presses.
+-	k := c.c2Honor()
+ 	n := c.doomNext
+-	switch n {
+-	case 0:
+-		for i := range 5 {
++	k := c.c2Honor()
++	if n == 0 {
++		for _, t := range doomHitmarks[0][:5] {
+ 			ai := base
+ 			ai.Abil = "Palestar Edict: Doom 1 (Cryo)"
+ 			ai.Mult = burst8[lvl] * k
+-			c.Core.QueueAttack(ai, ap, doomHitmark, doomHitmark+i*doomGap)
++			c.Core.QueueAttack(ai, ap, t, t)
+ 		}
+-		ai := base
+-		ai.Abil = "Palestar Edict: Doom 1"
+-		c.Core.QueueAttack(stellarAI(ai, ss, burst9[lvl]*k, burst10[lvl]*k), ap, doomHitmark, doomHitmark+5*doomGap)
+-	case 1:
+-		ai := base
+-		ai.Abil = "Palestar Edict: Doom 2"
+-		c.Core.QueueAttack(stellarAI(ai, ss, burst11[lvl]*k, burst12[lvl]*k), ap, doomHitmark, doomHitmark)
+-	default:
+-		ai := base
+-		ai.Abil = "Palestar Edict: Doom 3"
+-		c.Core.QueueAttack(stellarAI(ai, ss, burst13[lvl]*k, burst14[lvl]*k), ap, doomHitmark, doomHitmark)
+-	}
+-	if c.Base.Cons >= 6 && c.honor() && c.StatusIsActive(c6Key) && c.Core.F >= c.c6ReadyAt {
+-		// C6 Honor: next tap E deals a separate 250% Doom III hit; while other members
+-		// are unsealed this hit is treated as carrying all four Accolades. c2Honor() is
+-		// included in k above, and three extra C4-scaled Cryo ATK Accolades are added here.
+-		extra := base
+-		extra.Abil = "Palestar Edict: Doom 3 (C6)"
+-		extra = stellarAI(extra, ss, burst13[lvl]*k*2.5, burst14[lvl]*k*2.5)
+-		c.Core.QueueAttack(extra, ap, doomHitmark, doomHitmark)
+-		c.c6ReadyAt = c.Core.F + 15*60
+-		c.AddStatus(c6LoveKey, 0, false)
+ 	}
++	ai := base
++	ai.Abil = "Palestar Edict: Doom " + itoa(n+1)
++	sc, sw := [3][]float64{burst9, burst11, burst13}, [3][]float64{burst10, burst12, burst14}
++	hits := doomHitmarks[n]
++	t := hits[len(hits)-1]
++	c.Core.QueueAttack(stellarAI(ai, ss, sc[n][lvl]*k, sw[n][lvl]*k), ap, t, t)
++	c.releaseAlly()
+ 	c.doomNext++
+ 	if c.doomNext >= 3 {
+-		c.edict = edictNone
++		c.closeDoom()
+ 	}
++	return doomAction(n), nil
++}
++
++func doomAction(n int) action.Info {
++	f := doomFrames[n]
+ 	return action.Info{
+-		Frames:          frames.NewAbilFunc(doomFrames),
+-		AnimationLength: doomFrames[action.InvalidAction],
+-		CanQueueAfter:   doomFrames[action.ActionSwap],
++		Frames:          frames.NewAbilFunc(f),
++		AnimationLength: f[action.InvalidAction],
++		CanQueueAfter:   f[action.ActionSwap],
+ 		State:           action.SkillState,
++	}
++}
++
++// This is a distinct button press, not free damage attached to Doom I.
++func (c *char) doomC6() (action.Info, error) {
++	c.c6Pending = false
++	lvl := c.TalentLvlBurst()
++	ai := info.AttackInfo{ActorIndex: c.Index(), Abil: "Palestar Edict: Doom 3 (C6)", Element: attributes.Cryo, AttackTag: attacks.AttackTagElementalArt}
++	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5)
++	t := doomHitmarks[2][0]
++	k := 2.5 * c.c2Honor()
++	c.Core.QueueAttack(stellarAI(ai, c.radianceSS(), burst13[lvl]*k, burst14[lvl]*k), ap, t, t)
++	return doomAction(2), nil
++}
++
++func (c *char) Dash(p map[string]int) (action.Info, error) {
++	if !c.honor() {
++		return c.Character.Dash(p)
++	}
++	c.ApplyDashCD()
++	const length = 14
++	c.Core.Tasks.Add(func() {
++		cost := c.Core.Player.AbilStaminaSpec(c.Index(), action.ActionDash, p).Consume
++		if cost > 0 {
++			c.Core.Player.UseStam(cost, action.ActionDash)
++		}
++	}, length-1)
++	f := frames.InitAbilSlice(length)
++	f[action.ActionJump] = c.DashToJumpLength()
++	return action.Info{
++		Frames:          frames.NewAbilFunc(f),
++		AnimationLength: length,
++		CanQueueAfter:   f[action.ActionJump],
++		State:           action.DashState,
+ 	}, nil
+ }
+ 
+@@ -658,6 +776,20 @@ func (c *char) stellarInit() {
+ // A1 Accolades: party CRIT DMG +12% for 20s after her Skill (C1: Cryo members ATK +15%, others EM +60; C4: x1.3).
+ // A Sealed member's Accolades are split equally among those not Sealed: in Evernight she holds all four, while she is
+ // Sealed the other three share hers (C1: at 300%).
++func (c *char) sharing(i int) bool {
++	return (c.selfSeal && i == c.Index()) || (c.sharedUntil[i] > 0 && c.sharedUntil[i] > c.Core.F)
++}
++
++func (c *char) recipients() int {
++	n := 0
++	for _, ch := range c.Core.Player.Chars() {
++		if !c.sharing(ch.Index()) {
++			n++
++		}
++	}
++	return n
++}
++
+ func (c *char) accoladesInit() {
+ 	if c.Base.Ascension < 1 {
+ 		return
+@@ -677,33 +809,37 @@ func (c *char) accoladesInit() {
+ 				if !c.StatusIsActive(accoladesKey) {
+ 					return nil
+ 				}
+-				f := 1.0
+-				switch {
+-				case c.StatusIsActive(othersSealed):
+-					if idx != c.Index() {
+-						return nil
+-					}
+-					f = 4
+-				case c.selfSeal:
+-					if idx == c.Index() {
+-						return nil
+-					}
+-					share := 1.0
++				// A1 shares retain the donor's element, including the 8 s tail.
++				clear(buf)
++				add := func(ice bool, share float64) {
++					buf[attributes.CD] += 0.12 * k * share
+ 					if c.Base.Cons >= 1 {
+-						share = 3
++						if ice {
++							buf[attributes.ATKP] += 0.15 * k * share
++						} else {
++							buf[attributes.EM] += 60 * k * share
++						}
+ 					}
+-					f = 1 + share/3
+ 				}
+-				for i := range buf {
+-					buf[i] = 0
++				if !c.sharing(idx) || c.Base.Cons >= 1 {
++					add(cryo, 1)
+ 				}
+-				buf[attributes.CD] = 0.12 * k * f
+-				if c.Base.Cons >= 1 {
+-					if cryo {
+-						buf[attributes.ATKP] = 0.15 * k * f
+-					} else {
+-						buf[attributes.EM] = 60 * k * f
++				if c.sharing(idx) {
++					return buf
++				}
++				receivers := c.recipients()
++				if receivers <= 0 || receivers == len(c.Core.Player.Chars()) {
++					return buf
++				}
++				for _, donor := range c.Core.Player.Chars() {
++					if !c.sharing(donor.Index()) {
++						continue
++					}
++					share := 1 / float64(receivers)
++					if donor.Index() == c.Index() && c.Base.Cons >= 1 {
++						share *= 3
+ 					}
++					add(donor.Base.Element == attributes.Cryo, share)
+ 				}
+ 				return buf
+ 			},
+@@ -771,23 +907,33 @@ func (c *char) c6Init() {
+ 	if c.Base.Cons < 6 {
+ 		return
+ 	}
+-	// On the C6 Honor extra Doom, when the other members are not Sealed, this attack
+-	// counts all four Accolades. The normal self Accolade is already in StatMod, so
+-	// add the other three C4-scaled copies only to the C6 hit.
+-	allAccolades := make([]float64, attributes.EndStatType)
+-	accoladeScale := 1.0
+-	if c.Base.Cons >= 4 {
+-		accoladeScale = 1.3
+-	}
+-	allAccolades[attributes.ATKP] = 3 * 0.15 * accoladeScale
+-	allAccolades[attributes.CD] = 3 * 0.12 * accoladeScale
++	// Before Q the C6 button counts every party member's Accolade once.
++	// Subtract only the fraction already in A1 (including staggered 8s tails).
++	extra := make([]float64, attributes.EndStatType)
+ 	c.AddAttackMod(character.AttackMod{
+ 		Base: modifier.NewBase("anastasya-c6-all-accolades", -1),
+ 		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+-			if atk.Info.ActorIndex != c.Index() || !strings.HasPrefix(atk.Info.Abil, "Palestar Edict: Doom 3 (C6)") || c.StatusIsActive(othersSealed) {
++			if atk.Info.ActorIndex != c.Index() || !strings.HasPrefix(atk.Info.Abil, "Palestar Edict: Doom 3 (C6)") {
+ 				return nil
+ 			}
+-			return allAccolades
++			clear(extra)
++			receivers := c.recipients()
++			for _, ch := range c.Core.Player.Chars() {
++				if ch.Index() == c.Index() {
++					continue
++				}
++				scale := 1.3
++				if receivers > 0 && !c.sharing(c.Index()) && c.sharing(ch.Index()) {
++					scale *= 1 - 1/float64(receivers)
++				}
++				extra[attributes.CD] += 0.12 * scale
++				if ch.Base.Element == attributes.Cryo {
++					extra[attributes.ATKP] += 0.15 * scale
++				} else {
++					extra[attributes.EM] += 60 * scale
++				}
++			}
++			return extra
+ 		},
+ 	})
+ 	elevate := func(atk *info.AttackEvent) {
+diff --git a/internal/characters/anastasya/frames.go b/internal/characters/anastasya/frames.go
+index 8af4a6f1d8af74125c783227d5147cbc10df46e8..840943cf05d65633933d57e40d814ca4d9d91858 100644
+--- a/internal/characters/anastasya/frames.go
++++ b/internal/characters/anastasya/frames.go
+@@ -5,41 +5,45 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ )
+ 
+-// Frames (60 fps game frames). Source per value in nukvah's docs/GCSIM-ANASTASYA-DANICA.md: hold Skill, Spear 1-3,
+-// Burst and the unsealing presses measured from gameplay video (19 Dec); tap Skill, bow Normals, Spear 4-5 and aimed are estimates.
++// Honor timings: KQM-git/kqmsim 90b17ee5, internal/characters/anastasya (60 fps).
++// Separate input lock from the damage hitmark. Love and bow retain the old estimates.
+ const (
+ 	normalHitNum = 5
+ 	travel       = 10
+ 
+ 	tapHitmark       = 20
+-	holdHitmark      = 45  // measured (BowTae gamepad overlay): hit and first action both at 45
++	holdHitmark      = 10
++	holdBlessing     = 15
+ 	crownFirst       = 60  // first Crown attack after the Skill's hit
+ 	crownGap         = 6   // between a Crown attack's instances
+ 	newWorldHitmark  = 117 // measured: control back at 109-111, hit ~117
+-	evernightHitmark = 117
++	evernightHitmark = 116
++	sealStart        = 100
+ 	triumphHitmark   = 33 // measured: unsealing press hits ~33 after the press
+-	doomHitmark      = 33
+-	doomGap          = 4
+ 	aimedHitmark     = 15
+ 	aimedFullHitmark = 86
+ )
+ 
+ var (
+ 	attackHitmarks = [][]int{{14}, {12}, {14, 20}, {16, 20, 24}, {30}}
+-	spearHitmarks  = [][]int{{12}, {10, 20}, {29}, {12, 18, 26}, {16, 24, 36}} // 3-Hit: delayed ground pillar ~29 (measured)
++	spearHitmarks  = [][]int{{8}, {6, 20}, {14}, {12, 20, 30}, {32, 32, 32}}
++	doomHitmarks   = [3][]int{{5, 10, 15, 25, 30, 35}, {19}, {74}}
++	spearHalt      = [5]float64{0.02, 0.03, 0.03, 0.03, 0.03}
++	spearUnseal    = [5]int{10, 20, 20, 30, 30}
+ 	spearMult      = [][]float64{skill5, skill6, skill7, skill8, skill9}
+ 	spearSC        = [][]float64{skill10, skill12, skill14, skill16, skill18}
+ 	spearSS        = [][]float64{skill11, skill13, skill15, skill17, skill19}
+ 
+-	attackFrames    [][]int
+-	spearFrames     [][]int
+-	aimedFrames     []int
+-	aimedFullFrames []int
+-	tapFrames       []int
+-	holdFrames      []int
+-	burstFrames     []int
+-	triumphFrames   []int
+-	doomFrames      []int
++	attackFrames     [][]int
++	spearFrames      [][]int
++	aimedFrames      []int
++	aimedFullFrames  []int
++	tapFrames        []int
++	holdFrames       []int
++	burstFrames      []int
++	triumphFrames    []int
++	doomFrames       [3][]int
++	honorBurstFrames []int
+ )
+ 
+ func init() {
+@@ -50,14 +54,10 @@ func init() {
+ 	}
+ 
+ 	spearFrames = make([][]int, normalHitNum)
+-	for i, n := range []int{25, 31, 34, 40, 62} {
+-		spearFrames[i] = frames.InitNormalCancelSlice(spearHitmarks[i][len(spearHitmarks[i])-1], n)
+-		spearFrames[i][action.ActionAttack] = n - 4
++	for i, n := range []int{14, 28, 26, 40, 72} {
++		hits := spearHitmarks[i]
++		spearFrames[i] = frames.InitNormalCancelSlice(hits[len(hits)-1], n)
+ 	}
+-	// measured: 1>2 21, 2>3 27; the 3-Hit pillar still lands when dashed out of at 20-23 or walked out of at ~10
+-	spearFrames[2][action.ActionDash] = 21
+-	spearFrames[2][action.ActionJump] = 21
+-	spearFrames[2][action.ActionWalk] = 10
+ 	aimedFrames = frames.InitAbilSlice(26)
+ 	aimedFrames[action.ActionDash] = aimedHitmark
+ 	aimedFrames[action.ActionJump] = aimedHitmark
+@@ -67,10 +67,14 @@ func init() {
+ 
+ 	tapFrames = frames.InitAbilSlice(40)
+ 	tapFrames[action.ActionSwap] = 32
+-	holdFrames = frames.InitAbilSlice(45)
++	holdFrames = frames.InitAbilSlice(55)
++	honorBurstFrames = frames.InitAbilSlice(108)
++	honorBurstFrames[action.ActionSwap] = 106
+ 
+ 	burstFrames = frames.InitAbilSlice(110)
+ 
+-	triumphFrames = frames.InitAbilSlice(41) // measured: first unsealing press 41, second 48
+-	doomFrames = frames.InitAbilSlice(48)
++	triumphFrames = frames.InitAbilSlice(41)
++	for i, n := range []int{34, 45, 100} {
++		doomFrames[i] = frames.InitAbilSlice(n)
++	}
+ }

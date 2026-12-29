@@ -428,6 +428,7 @@ let wasmSupport = null
 // 导致整轴路径报 `expecting ; ... got char` 这种难懂错误。
 // 未知版本（hash 不在表里）→ 按「全部可试」处理（保守，靠实跑失败来兜底）。
 const EXE_TAG_HASHES = {
+  '8c0837cf7a148e958ee03c4fff707f32856fec7f': 'cc50429+patches-17',
   '1986a528e996f527a3a26dcc77135bff508b609a': 'cc50429+patches-16',
   '977c793e73c5073d3c5bd8ca87a48c9576b4a2e7': 'cc50429+patches-15',
   '346047506e6499fcf4971c62d6428d54a6e22192': 'v2.51.0',

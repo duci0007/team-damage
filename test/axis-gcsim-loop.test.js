@@ -58,7 +58,7 @@ test('long axis loops until the frame limit and guards burst/skill readiness', (
   // Q 只差 <=3 秒冷却时先等，避免每两轮才放一次永夜将明。
   assert.match(scriptBody, /while \.anastasya\.burst\.cd > 0 && \.anastasya\.blessing == 2 && f\(\) < 7200/)
   // 普攻后的 E 只在解封特殊 E 可用时释放，不能退化成点 E 进慈爱。
-  assert.match(scriptBody, /if \.anastasya\.edict != 0 && \.anastasya\.skill\.ready \{\n\s+anastasya skill:3;/)
+  assert.equal((scriptBody.match(/if \(\.anastasya\.edict == 2 \|\| \.anastasya\.c6doom\) && \.anastasya\.skill\.ready \{\n\s+anastasya skill;/g) || []).length, 3)
   assert.match(scriptBody, /if \.odette\.skill\.ready \{\n\s+odette skill;/)
   assert.match(scriptBody, /if \.odette\.burst\.ready \{\n\s+odette burst;/)
   // 不依赖 Q 的后续普攻仍应无条件执行；Q 被跳过后由后续 E/下一轮继续充能重试。

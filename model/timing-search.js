@@ -21,7 +21,8 @@ export function timingVariants (body, labels = {}) {
     if (!seq.includes('burst')) continue
     // 换行展开的 if .x.burst.ready 已有能量/CD检查。重复套 if 只会重新抽一次暴击。
     const before = body.slice(0, m.index).trimEnd()
-    if (before.endsWith('if .' + id + '.burst.ready {')) continue
+    const guard = before.slice(before.lastIndexOf('\n') + 1).trim()
+    if (guard.startsWith('if ') && guard.endsWith('{') && !guard.includes('||') && guard.includes('.' + id + '.burst.ready')) continue
     const guarded = seq.map(a => indent + (a === 'burst' ? 'if .' + id + '.burst.ready { ' + id + ' burst; }' : id + ' ' + a + ';')).join('\n')
     add(body.slice(0, m.index) + guarded + body.slice(m.index + m[0].length), (labels[id] || id) + 'Q未就绪跳过')
   }

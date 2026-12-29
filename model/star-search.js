@@ -1,5 +1,5 @@
 import { toGcsimChar } from './config.js'
-import { CHAR_TEMPLATES } from './rotation-templates.js'
+import { CHAR_TEMPLATES, supportPlan } from './rotation-templates.js'
 import { enablesConduct } from './stellar-conduct.js'
 
 export const starPool = '迪奥娜 七七 北斗 莱欧斯利 赛诺 八重神子 梦见月瑞希 奥黛塔 安娜丝塔夏 阿罗夏 达妮卡 薇斯纳 沃雅妮莎 瓦列里 米提亚 桑多涅 尼可 珐露珊 砂糖'.split(' ')
@@ -33,6 +33,30 @@ function block (n, main, alt) {
     case '赛诺': return 'cyno skill, burst, attack:4, skill, attack:4, skill, attack:4, skill;'
   }
 }
+function supportLabel (n) {
+  if (n === '达妮卡') return n + '放锚护持Q'
+  return n + ({ 尼可:'E', 瓦列里:'EAQ', 奥黛塔:'EQE', 米提亚:'短EQ', 八重神子:'EEEQ', 梦见月瑞希:'QE' }[n] || 'EQ')
+}
+
+// 女皇专项只枚举辅助，站场段交给独立的解封分支。队外角色沿用插件本身的动作模板。
+export function honorOpeners (names, actionToGcsim) {
+  const main = '安娜丝塔夏'
+  if (names.length !== 4 || !names.includes(main) || new Set(names).size !== 4) return []
+  const allies = names.filter(n => n !== main)
+  const parts = new Map()
+  for (const n of allies) {
+    const plan = starPool.includes(n)
+      ? { lines: [block(n, main, false)], text: supportLabel(n) }
+      : supportPlan(n, names, actionToGcsim)
+    if (!plan.lines.length || !toGcsimChar(n)) return []
+    parts.set(n, plan)
+  }
+  return perms(allies).map(order => ({
+    script: ['active ' + toGcsimChar(order[0]) + ';', ...order.flatMap(n => parts.get(n).lines)].join('\n'),
+    sequence: order.map(n => parts.get(n).text).join(' → '),
+  }))
+}
+
 export function starPlans (team, main, duration, wrap) {
   const names = team.map(m => m.name)
   if (names.length !== 4 || names.some(n => !starPool.includes(n))) return []
@@ -51,8 +75,7 @@ export function starPlans (team, main, duration, wrap) {
     const details = { 桑多涅:'A重击E重击Q', 米提亚:'重击Q重击', 达妮卡:'放锚后普攻叠心意转形态', 安娜丝塔夏:'长E普攻×5 Q普攻×5 E×3', 薇斯纳:'E普攻×4 特殊EQ普攻×4', 赛诺:'EQ（普攻×4 E）×3', 莱欧斯利:'E（普攻×5 重击）×2 Q' }
     const sequence = order.map(n => {
       if (n === main) return n + (details[n] || '')
-      if (n === '达妮卡') return n + '放锚护持Q'
-      return n + ({ 尼可:'E', 瓦列里:'EAQ', 奥黛塔:'EQE', 米提亚:'短EQ', 八重神子:'EEEQ', 梦见月瑞希:'QE' }[n] || 'EQ')
+      return supportLabel(n)
     }).join(' → ')
     plans.push({ main, order, body, text: (main || '无指定主C') + '：' + (main === '米提亚' ? '米提亚长E → ' : '') + sequence + note + '（按就绪条件）', source: '星反应分支' })
   }
