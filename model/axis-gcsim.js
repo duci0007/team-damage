@@ -8,6 +8,7 @@
  *   ④ 跑模拟：model/gcsim-runner.js（支持 duration / iterations）
  *   ⑤ 解析：总伤 / DPS / 角色分布 / 最强一击 / 来源明细
  */
+import { DEFAULT_CONFIG } from './defaults.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -446,7 +447,7 @@ export function formatRotationText (auto, { danicaOffField = false, danicaC2 = t
 }
 
 /** 初筛、复验和最终模拟使用同一目标、切人延迟与额外掉落，开局能量只改变开局状态。 */
-function axisScript ({ charLines, enemyLv = 100, enemyResPct = 10, swapDelay = 12, extraEnergy = false,
+function axisScript ({ charLines, enemyLv = DEFAULT_CONFIG.defaultEnemyLv, enemyResPct = 10, swapDelay = 12, extraEnergy = false,
   ignoreBurstEnergy = false }, body, count = 1, duration = null) {
   const options = ['iteration=' + count, 'workers=1', 'swap_delay=' + swapDelay]
   if (duration > 0) options.push('duration=' + duration)
@@ -539,7 +540,7 @@ export async function probeTeam (members, settings = {}) {
   return result?.dps || null
 }
 
-async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = 100, duration = null, danicaC2 = true, members = [], startEnergy, ignoreBurstEnergy, consMap = {}, quick = false, evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy }) } = {}) {
+async function buildAutoBest (names, frames, charLines, { warnings = [], enemyLv = DEFAULT_CONFIG.defaultEnemyLv, duration = null, danicaC2 = true, members = [], startEnergy, ignoreBurstEnergy, consMap = {}, quick = false, evaluate = createAxisEvaluator({ charLines, enemyLv, startEnergy, ignoreBurstEnergy }) } = {}) {
   const rots = await import('./rotations.js')
   const genericNames = names.filter(name => !rots.CHAR_ROTATIONS[name])
   if (genericNames.length) {
@@ -720,7 +721,7 @@ export function parseScriptDuration (raw) {
  * @returns {Object} { ok, unsupported?, ... }
  */
 export async function runGcsimAxis ({
-  calcable, rotation = null, enemyLv = 100, duration = null,
+  calcable, rotation = null, enemyLv = DEFAULT_CONFIG.defaultEnemyLv, duration = null,
   iterations = 1, startEnergy = null, ignoreBurstEnergy = false,
   dualCaliber = false, onProgress = null, useKqm = false,
   enemyResPct = 10, swapDelay = 12, extraEnergy = false,

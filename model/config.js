@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-import { ENEMIES, DEFAULT_ENEMY, ENDLESS_HP, findEnemy, targetLine } from './enemy.js'
+import { targetLine } from './enemy.js'
 
 /** miao 元素键 → gcsim stats 键 */
 export const ELEM_STAT = {
@@ -396,6 +396,7 @@ export { nameData }
  * 生成完整 gcsim 配置
  * @param members 成员数组（含 av/char/sets）
  * @param opts.enemy 敌人
+ * @param opts.enemyLv 覆盖模拟等级；未指定敌人时使用插件默认等级
  * @param opts.script 动作脚本（多行字符串）
  * @param opts.iterations gcsim iteration 参数
  * @param opts.duration 模拟时长（秒）；设置后 gcsim 在此时刻硬性截止，
@@ -408,15 +409,13 @@ export { nameData }
  */
 export function buildConfig (members, opts = {}) {
   const {
-    enemy = DEFAULT_ENEMY,
+    enemy,
     script = '',
     iterations = 100,
     duration = null,
     mode = 'delta',
     calibratedStats = null,
   } = opts
-
-  const e = typeof enemy === 'string' ? (findEnemy(enemy) || ENEMIES[DEFAULT_ENEMY]) : enemy
 
   const lines = []
   const optParts = [`swap_delay=12`, `iteration=${iterations}`, 'workers=1']
@@ -437,9 +436,7 @@ export function buildConfig (members, opts = {}) {
   }
 
   // 固定时长比较用：不带 hp=（非伤害模式 → 敌人不死，duration 生效且照常统计伤害）
-  lines.push(duration
-    ? `target lvl=${e.level} resist=${e.elementResist};`
-    : targetLine(e, { hp: 'endless' }))
+  lines.push(targetLine(enemy, { level: opts.enemyLv, timed: !!duration }))
   lines.push('')
 
   // 起始角色 = 第一个（通常是辅助）

@@ -29,9 +29,9 @@ const schemas = [
   {
     field: 'defaultEnemyLv',
     label: '默认敌人等级',
-    bottomHelpMessage: '优先使用喵喵用户的敌人等级配置，未设置时用此项。',
+    bottomHelpMessage: '默认 103 级。整轴伤害、配队推荐、时序与角色评价共用此项，不跟随喵喵的个人设置。',
     component: 'InputNumber',
-    componentProps: { step: 1 },
+    componentProps: { min: 1, max: 200, step: 1 },
   },
 
   { field: 'maxMembers', label: '单队人数上限', component: 'InputNumber',

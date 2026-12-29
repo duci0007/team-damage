@@ -16,6 +16,8 @@
  *   resistOverride: 若该敌人的元素抗性各异，这里给完整表
  */
 
+import { DEFAULT_CONFIG } from './defaults.js'
+
 export const ENEMIES = {
   ruinGuard: {
     key: 'ruinGuard',
@@ -76,7 +78,7 @@ export const ENEMIES = {
   },
 }
 
-/** 默认敌人：100 级遗迹守卫 */
+/** 默认抗性取遗迹守卫；预设等级与真实血量成对保留。 */
 export const DEFAULT_ENEMY = 'ruinGuard'
 
 /**
@@ -111,15 +113,19 @@ export function findEnemy (query) {
  * 生成 gcsim 的 target 行
  * @param enemy    敌人（对象或名称）
  * @param opts.level 覆盖等级
+ * @param opts.timed 按时长统计时不带 hp，防止切换为击杀模式
  * @param opts.hp    覆盖血量；传 'endless' 用无缝血量（保抗性，用于手法对比）
  * @param opts.realHp 是否用真实血量（默认 false = 无缝血量）
  */
-export function targetLine (enemy = ENEMIES[DEFAULT_ENEMY], opts = {}) {
-  const e = typeof enemy === 'string' ? (findEnemy(enemy) || ENEMIES[DEFAULT_ENEMY]) : enemy
-  const lv = opts.level ?? e.level
+export function targetLine (enemy, opts = {}) {
+  const preset = typeof enemy === 'string' ? findEnemy(enemy) : enemy
+  const e = preset || ENEMIES[DEFAULT_ENEMY]
+  const lv = opts.level ?? (preset || opts.realHp ? e.level : DEFAULT_CONFIG.defaultEnemyLv)
+  const target = 'target lvl=' + lv + ' resist=' + e.elementResist
+  if (opts.timed) return target + ';'
   const hp = opts.hp === 'endless' ? ENDLESS_HP
     : (opts.hp ?? (opts.realHp ? e.hp : ENDLESS_HP))
-  return `target lvl=${lv} resist=${e.elementResist} hp=${hp};`
+  return target + ' hp=' + hp + ';'
 }
 
 /** 该敌人的真实一击必杀线（用于报告） */

@@ -671,6 +671,7 @@ async function buildTempAvatar (baseAv, { weapon, artis, affix, cons } = {}) {
 // 面板评价只比较同一单人手法。不使用队伍搜索结论，也不把治疗/增益估成伤害。
 const RATE_ITERATIONS = 20
 async function ratingAxis (panel) {
+  const enemyLv = RATE_CFG.enemyLv ?? DEFAULT_CONFIG.defaultEnemyLv
   const { buildAutoRotation, CHAR_ROTATIONS } = await import('./rotations.js')
   const plan = CHAR_ROTATIONS[panel.name]
   if (/辅助|盾奶/.test(panel.role) || ['support', 'sustain'].includes(plan?.role)) {
@@ -701,7 +702,7 @@ async function ratingAxis (panel) {
       skipped.add(err.message)
       return null
     }
-    const r = await runGcsimAxis({ calcable: [member], rotation, duration, enemyLv: DEFAULT_CONFIG.defaultEnemyLv, iterations: RATE_ITERATIONS })
+    const r = await runGcsimAxis({ calcable: [member], rotation, duration, enemyLv, iterations: RATE_ITERATIONS })
     if (!r.ok) throw new Error('gcsim 角色评价：' + (r.reason || '未返回有效结果'))
     if (r.failedIterations || r.iterations !== RATE_ITERATIONS || !Number.isFinite(r.durationSec) || Math.abs(r.durationSec - duration) > 0.2) {
       throw new Error('gcsim 角色评价：迭代或时长不完整')

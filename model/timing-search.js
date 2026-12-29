@@ -61,41 +61,38 @@ export function sandroneWindows (candidate, cons) {
   return out
 }
 
-// 分别保留先重击与先 E 的最佳起点。三秒固定手法排名靠后，不代表缩短后也差。
+// 同一起手的不同队友顺序也要分别试时长。默认 3+3 秒时领先的顺序，改成 3+1 秒可能落后。
 export async function searchSandrone ({ original, seeds, cons, duration, evaluate, budget, warnings }) {
-  const starts = new Map()
-  for (const seed of seeds) {
-    const matches = [...seed.body.matchAll(sandroneCharge)]
-    const skill = seed.body.indexOf('sandrone skill;')
-    if (matches.length !== 2 || skill < 0) continue
-    const key = matches[0].index < skill ? 'charge' : 'skill'
-    if (!starts.has(key) || starts.get(key).dps < seed.dps) starts.set(key, seed)
-  }
-  if (!starts.size) return original
   const tried = new Set([original.body])
   const finalists = []
-  for (const seed of starts.values()) {
-    const ranked = []
+  let groups = 0
+  // 按组提交；原生引擎限制并发数，WASM 通过自身的队列串行执行。
+  const scoreAll = async (variants, count) => {
+    const results = await Promise.all(variants.map(async v => {
+      const r = await evaluate(v.body, duration, count, false, v.fieldIndex)
+      return r && { ...v, ...r }
+    }))
+    return results.filter(Boolean).sort((a, b) => b.dps - a.dps)
+  }
+  for (const seed of seeds) {
+    if (!seed.body.includes('sandrone skill;')) continue
+    const variants = []
     for (const v of sandroneWindows(seed, cons)) {
       if (tried.has(v.body)) continue
       tried.add(v.body)
-      const r = await evaluate(v.body, duration, 20)
-      if (r) ranked.push({ ...v, ...r })
+      variants.push({ ...v, fieldIndex: seed.fieldIndex })
     }
-    finalists.push(...ranked.sort((a, b) => b.dps - a.dps).slice(0, 2))
+    if (!variants.length) continue
+    groups++
+    const ranked = await scoreAll(variants, 20)
+    finalists.push(...ranked.slice(0, 2))
   }
   if (!finalists.length) return original
   const control = await evaluate(original.body, duration, budget, false, original.fieldIndex)
   if (!control) return original
-  let best = { ...original, ...control }
-  let verified = 0
-  for (const v of finalists) {
-    const score = await evaluate(v.body, duration, budget)
-    if (!score) continue
-    verified++
-    if (score.dps > best.dps) best = { ...v, ...score }
-  }
-  warnings.push('桑多涅分段重击初筛 ' + (tried.size - 1) + ' 条，' + verified + ' 条与原轴各复验 ' + budget + ' 次：' + Math.round(control.dps) + ' → ' + Math.round(best.dps))
+  const verified = await scoreAll(finalists, budget)
+  const best = verified[0]?.dps > control.dps ? verified[0] : { ...original, ...control }
+  warnings.push('桑多涅分段重击初筛 ' + (tried.size - 1) + ' 条（' + groups + ' 组顺序与起手），' + verified.length + ' 条与原轴各复验 ' + budget + ' 次：' + Math.round(control.dps) + ' → ' + Math.round(best.dps))
   return best
 }
 

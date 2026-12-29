@@ -1,3 +1,4 @@
+import { DEFAULT_CONFIG } from './defaults.js'
 import { roleOf } from './rotations.js'
 import { probeTeam, runGcsimAxis, buildCharSections } from './axis-gcsim.js'
 import { isHydro } from './lunar-search.js'
@@ -127,7 +128,7 @@ export async function available (player, Character, rejected = new Map()) {
 
 export async function recommend (roster, name, {
   budget = 24, regularBudget = 24, probe = probeTeam, simulate = runGcsimAxis,
-  duration = 120, iterations = 100, enemyLv = 100, enemyResPct = 10, swapDelay = 12,
+  duration = 120, iterations = 100, enemyLv = DEFAULT_CONFIG.defaultEnemyLv, enemyResPct = 10, swapDelay = 12,
   startEnergy = null, ignoreBurstEnergy = false, extraEnergy = false,
 } = {}) {
   const baseline = reference(roster, name)

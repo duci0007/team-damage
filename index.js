@@ -39,7 +39,7 @@ function loadFrames () {
 const MIAO_DIR = path.join(PLUGIN_ROOT, '..', 'miao-plugin')
 const modelFile = path.join(MIAO_DIR, 'models', 'index.js')
 const hasMiao = fs.existsSync(modelFile)
-const { Character, Player, Weapon, User, ArtifactSet, Avatar } = hasMiao
+const { Character, Player, Weapon, ArtifactSet, Avatar } = hasMiao
   ? await import(pathToFileURL(modelFile).href) : {}
 // 校准可作为启动后首条指令，不能依赖整轴入口先加载面板模型。
 if (hasMiao) injectMiao({ Character, Player, Weapon, ArtifactSet })
@@ -48,7 +48,7 @@ let recommending = false
 const CONFIG = loadConfig({ sync: true })
 configureEngine(CONFIG.gcsim)
 // 评价模块的运行配置与本插件同一份 config.json（rate 段），加载即注入
-configureRate({ ...CONFIG.rate, enabled: CONFIG.rate?.enabled !== false })
+configureRate(rateCfg())
 
 function axisEnvironment () {
   const { enemyResPct, swapDelay, extraEnergy } = CONFIG.axis
@@ -69,7 +69,7 @@ export const reloadConfig = () => {
     if (!(k in fresh)) delete CONFIG[k]
   }
   Object.assign(CONFIG, fresh)
-  configureRate(CONFIG.rate || {})
+  configureRate(rateCfg())
   configureEngine(CONFIG.gcsim)
   return CONFIG
 }
@@ -77,7 +77,7 @@ onConfigSaved(reloadConfig)
 
 /** AI 面板评价的运行配置（默认值见 model/defaults.js 的 rate 段） */
 function rateCfg () {
-  return { ...DEFAULT_CONFIG.rate, ...(CONFIG.rate || {}) }
+  return { ...DEFAULT_CONFIG.rate, ...(CONFIG.rate || {}), enemyLv: CONFIG.defaultEnemyLv }
 }
 
 /** 显示开关（逐项兜底，避免旧配置文件缺字段时模板拿到 undefined） */
@@ -793,17 +793,6 @@ function estimateScriptDuration (raw, loops) {
 }
 
 /* ============================ UID / 事件 ============================ */
-async function readEnemyLv (e) {
-  try {
-    const u = new User({ id: e.user_id })
-    if (u && typeof u.getCfg === 'function') {
-      const lv = await u.getCfg('char.enemyLv', CONFIG.defaultEnemyLv)
-      if (lv) return lv * 1
-    }
-  } catch (err) { logger.debug?.(`[队伍伤害] 读取敌人等级失败，用默认 ${CONFIG.defaultEnemyLv}: ${err.message}`) }
-  return CONFIG.defaultEnemyLv
-}
-
 async function resolveUid (e, atQq = '') {
   // 协议兼容：OneBot 用 e.at，QQBot 可能没有 e.at（用 e.user_id / e.sender.user_id）
   const target = atQq || e.at || e.sender?.user_id || ''
@@ -1084,7 +1073,7 @@ export class teamDamageLocal extends plugin {
       footer: '先更新角色面板 · 计算和换装只对本次生效 · #队伍伤害帮助',
       sections: [
         {
-          title: '配队与整轴伤害', sub: '角色之间用逗号或空格分隔',
+          title: '配队与整轴伤害', sub: '敌人 Lv' + CONFIG.defaultEnemyLv + ' · 角色之间用逗号或空格分隔',
           examples: [
             ['#队伍推荐 奈芙尔 深搜', '从绑定账号配队，' + (axis.duration || DEFAULT_CONFIG.axis.duration) + ' 秒复验；去掉「深搜」可加快搜索。'],
             ['#队伍伤害 胡桃,钟离,夜兰,行秋 轴长120 迭代100', '自动排轴，比较整队总伤、平均 DPS 与伤害占比；可加 UID。'],
@@ -1301,7 +1290,7 @@ export class teamDamageLocal extends plugin {
       const rotation = TL.buildRotation(actions, members)
       const r = await TL.runTimeline({
         members, rotation, duration: duration || 0,
-        enemyLv: await readEnemyLv(e), enemyRes: CONFIG.axis.enemyResPct / 100, critMode: 'expect',
+        enemyLv: CONFIG.defaultEnemyLv, enemyRes: CONFIG.axis.enemyResPct / 100, critMode: 'expect',
         energy: (() => {
           // 只算时限内实际施放的技能，不为未释放的 E/Q 凭空产球。
           const burstsPerLoop = Object.fromEntries(members.map(m => [m.name, 0]))
@@ -1469,7 +1458,7 @@ export class teamDamageLocal extends plugin {
       const { budget, deepBudget } = CONFIG.recommend
       const { iterations, startEnergy, ignoreBurstEnergy } = CONFIG.axis
       const duration = CONFIG.axis.duration || DEFAULT_CONFIG.axis.duration
-      const enemyLv = await readEnemyLv(e)
+      const enemyLv = CONFIG.defaultEnemyLv
       await this.notice('正在从 ' + roster.length + ' 人中为' + name + '配队，按 ' + duration + ' 秒循环复验。')
       const { tested, finals } = await recommend(roster, name, {
         ...axisEnvironment(), enemyLv, duration, iterations, ignoreBurstEnergy,
@@ -1544,7 +1533,7 @@ export class teamDamageLocal extends plugin {
     }
     if (!uid) uid = await resolveUid(e, atUid)
     if (!uid) return this.notice('尚未绑定原神 UID，可在队伍后附上 UID。')
-    const enemyLv = await readEnemyLv(e)
+    const enemyLv = CONFIG.defaultEnemyLv
     const team = await loadTeamMembers(uid, specs)
     if (team.missing.length) return this.notice('缺少面板：' + team.missing.join('、') + '，请先更新面板。')
     if (team.unknown.length) return this.notice(team.unknown.join('、'))

@@ -4,6 +4,7 @@
  * 完整词条始终为准；缺件时才使用同一面板、装备和后端的校准记录。
  */
 import fs from 'node:fs'
+import { DEFAULT_CONFIG } from './defaults.js'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -178,7 +179,7 @@ export class PanelCalibrator {
     const cfg = [
       'options iteration=1 workers=1 duration=1;', '',
       ...declLines, '',
-      'target lvl=100 resist=0.1;', '',
+      'target lvl=' + DEFAULT_CONFIG.defaultEnemyLv + ' resist=0.1;', '',
       `active ${gName};`,
       script,
     ].join('\n')

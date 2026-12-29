@@ -117,3 +117,30 @@ test('已有 Q 门控不重复包裹；两个相同 Q 等待位置独立，复�
   }, {}, [])
   assert.equal(result.fieldIndex, 2)
 })
+
+test('同为重击起手，默认 3+3 秒较低的队友顺序在 3+1 秒仍能胜出，重复脚本只算一次', async () => {
+  const make = (order, dps) => ({
+    body: [...order.map(id => 'if .' + id + '.skill.ready { ' + id + ' skill; }'),
+      'sandrone attack, charge[frames=181];', skill, charge, burst].join('\n'),
+    text: order.join(' → ') + ' → 桑多涅A重击E重击Q', dps,
+  })
+  const first = make(['mitya', 'odette', 'qiqi'], 126500)
+  const second = make(['mitya', 'qiqi', 'odette'], 126000)
+  const target = second.body.replace(charge + '\n' + burst, 'sandrone charge[frames=61];\n' + burst)
+  const seen = new Set()
+  const evaluate = async (body, seconds, n) => {
+    assert.equal(seconds, 120)
+    const key = n + ':' + body
+    assert.ok(!seen.has(key))
+    seen.add(key)
+    const dps = body === target ? 137000 : body === first.body ? first.dps : 130000
+    return { body, dps }
+  }
+  const result = await searchSandrone({
+    original: first, seeds: [first, second, { ...second }], cons: 0, duration: 120, budget: 100, evaluate, warnings: [],
+  })
+  assert.equal(result.body, target)
+  assert.match(result.text, /mitya → qiqi → odette → 桑多涅A重击约3秒E重击约1秒Q/)
+  assert.ok(seen.has('100:' + target))
+  assert.equal(seen.size, 16 + 4 + 1)
+})

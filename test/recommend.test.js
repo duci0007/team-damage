@@ -52,3 +52,18 @@ test('深搜保留普通复验，换人不丢核心、不重复初筛', async ()
   assert.equal(r.finals.length, 6)
   assert.equal(r.finals[0].dps, 100)
 })
+
+test('推荐初筛和复验共用默认 103 级或指定等级', async () => {
+  for (const [enemyLv, expected] of [[undefined, 103], [111, 111]]) {
+    const levels = []
+    await recommend(roster.slice(0, 4), roster[0].name, {
+      enemyLv,
+      probe: async (_, opts) => { levels.push(opts.enemyLv); return 1 },
+      simulate: async opts => {
+        levels.push(opts.enemyLv)
+        return { ok: true, durationSec: 120, dps: 10 }
+      },
+    })
+    assert.deepEqual(levels, [expected, expected])
+  }
+})
