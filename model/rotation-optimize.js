@@ -421,13 +421,16 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, durati
     const variants = mutateScript(current.script, { upTo: perGen, rng })
     if (!variants.length) { log(`第 ${gen} 代：无可变异行（结构脚本），停止`); break }
     let genBest = null
-    let tries = 0
-    for (const v of variants) {
-      tries++
+    // 代内各变异互不依赖，统一并发提交；结果按原顺序比较，与串行选出同一最优。
+    const tried = await Promise.all(variants.map(async v => {
       // loopRatio 非 null：结构脚本的轮数变了，轴长按同比例缩放
       const dur = scaleLoopDuration && v.loopRatio && current.dur ? current.dur * v.loopRatio : current.dur
       const r = await evaluate(v.text, simIters, dur)
-      if (r.ok && (!genBest || r.dps > genBest.dps)) genBest = { script: v.text, dps: r.dps, dur }
+      return r.ok ? { script: v.text, dps: r.dps, dur } : null
+    }))
+    const tries = variants.length
+    for (const row of tried) {
+      if (row && (!genBest || row.dps > genBest.dps)) genBest = row
     }
     if (genBest && genBest.dps > current.dps * 1.001) {
       log(`第 ${gen} 代：${tries} 个变异，最优 DPS ${Math.round(genBest.dps).toLocaleString()}（+${((genBest.dps / current.dps - 1) * 100).toFixed(1)}%）`)

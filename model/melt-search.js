@@ -70,41 +70,51 @@ export function meltPlan (duration, { ice = 'skill, burst, attack', pre = 'skill
 // 同一面板粗筛，原轴与各起手的优胜分支使用相同预算复验。
 export async function searchMelt ({ duration, pickup, original, evaluate, iterations, warnings }) {
   const tried = new Map()
+  const order = new Map()
   const scores = []
   const attempt = async (options, sample = true) => {
     const plan = meltPlan(duration, { pickup, ...options })
-    if (tried.has(plan.body)) return tried.get(plan.body)
-    const result = await evaluate(plan.body, duration, 30, sample)
-    const candidate = result && { ...plan, ...result, options }
+    if (tried.has(plan.body)) return await tried.get(plan.body)
+    order.set(plan.body, order.size)
+    // 并发提交时先占位，避免同一脚本被重复模拟；模拟失败也保留占位（与串行语义一致）。
+    const job = (async () => {
+      const result = await evaluate(plan.body, duration, 30, sample)
+      const candidate = result && { ...plan, ...result, options }
+      if (candidate) scores.push(candidate)
+      return candidate
+    })()
+    tried.set(plan.body, job)
+    const candidate = await job
     tried.set(plan.body, candidate)
-    if (candidate) scores.push(candidate)
     return candidate
   }
-  for (const options of [
+  await Promise.all([
     {}, { guard: 0 }, { guard: 12 }, { guard: 32 },
     { guard: 12, ice: 'skill, burst' }, { guard: 12, ice: 'skill, attack, burst' },
     { guard: 12, ice: 'burst, skill' }, { guard: 12, pre: 'skill' },
     { guard: 12, cuts: 4, hold: 0 }, { guard: 12, travel: 8 },
     ...[12, 32].flatMap(guard => ['skill, burst', 'skill, attack, burst'].map(ice => ({ guard, ice, iceReady: true, hold: 0 }))),
-  ]) await attempt(options)
+  ].map(options => attempt(options)))
   if (!scores.length) {
     warnings.push('混合连招候选均未跑通，保留原选轴结果')
     return original
   }
-  const ranked = (a,b) => b.dps - a.dps
+  // 同分沿用提交顺序，不能让进程/Promise 的完成先后决定复验名额。
+  const byOrder = (a,b) => order.get(a.body) - order.get(b.body)
+  const ranked = (a,b) => b.dps - a.dps || byOrder(a,b)
   // 每个起手有自己的冰风暴相位。延后只作对照，不强制等冰。
   for (const c of scores.slice().sort(ranked).slice(0, 2)) {
     const gap = c.sample?.gap
+    const follow = []
     if (gap > 0 && gap <= 40) {
-      await attempt({ ...c.options, delay: gap + 1 })
-      await attempt({ ...c.options, delay: gap + 3 })
+      follow.push({ ...c.options, delay: gap + 1 }, { ...c.options, delay: gap + 3 })
     }
-    await attempt({ ...c.options, hold: 0 })
-    await attempt({ ...c.options, travel: 10 })
+    follow.push({ ...c.options, hold: 0 }, { ...c.options, travel: 10 })
+    await Promise.all(follow.map(options => attempt(options)))
   }
   // EQ/EAQ 与班尼特等待窗口会改变后续挂冰相位，不让低预算初筛淘汰整个分支。
   // 同一轮的四个衔接点独立选择，不按融化数筛选。两种起手分别保留复验名额。
-  const branches = scores.filter(c => c.options.iceReady && !c.options.delay && !c.options.travel)
+  const branches = scores.filter(c => c.options.iceReady && !c.options.delay && !c.options.travel).sort(byOrder)
   const controls = scores.slice().sort(ranked).slice(0, 2)
   const seeds = [controls[0].options,
     { beforeQ: true, guard: 12, iceReady: true, hold: 0, finishWait: 32 }]
@@ -115,18 +125,17 @@ export async function searchMelt ({ duration, pickup, original, evaluate, iterat
       const c = await attempt({ ...seed, ...options }, false)
       if (c && !group.includes(c)) group.push(c)
     }
-    for (let mask = 0; mask < 16; mask++) {
-      const pattern = Array.from({ length: 4 }, (_, i) => mask & (1 << i) ? 'S' : 'D').join('')
-      await probe({ pattern, hold: 0 })
-    }
-    await probe({ pattern: 'NTNN', hold: 0 })
+    const masks = Array.from({ length: 16 }, (_, mask) => ({ pattern: Array.from({ length: 4 }, (_, i) => mask & (1 << i) ? 'S' : 'D').join(''), hold: 0 }))
+    await Promise.all([...masks, { pattern: 'NTNN', hold: 0 }].map(probe))
     for (const c of group.sort(ranked).slice(0, 2)) {
       const { pattern } = c.options
       if (!pattern) continue
+      const tails = []
       for (const tail of ['', 'D', 'S']) {
-        await probe({ pattern: tail ? pattern + tail : pattern.slice(0, -1), hold: 0 })
+        tails.push({ pattern: tail ? pattern + tail : pattern.slice(0, -1), hold: 0 })
       }
-      await probe({ pattern, hold: 0, finishWait: seed.beforeQ ? 0 : 32 })
+      tails.push({ pattern, hold: 0, finishWait: seed.beforeQ ? 0 : 32 })
+      await Promise.all(tails.map(probe))
     }
     promoted.push(...group.sort(ranked).slice(0, 2))
     const hybrid = group.find(c => /D/.test(c.options.pattern) && /S/.test(c.options.pattern))
@@ -135,16 +144,16 @@ export async function searchMelt ({ duration, pickup, original, evaluate, iterat
   const pool = [original, ...controls, ...branches, ...promoted].filter(Boolean)
   const finalists = [...new Map(pool.map(c => [c.body, c])).values()]
   const budget = Math.max(100, Math.min(500, Number(iterations) || 100))
-  const verified = []
-  for (const c of finalists) {
+  const verified = (await Promise.all(finalists.map(async c => {
     const result = await evaluate(c.body, duration, budget, false)
-    if (result) verified.push({ ...c, ...result })
-  }
+    return result && { ...c, ...result }
+  }))).filter(Boolean)
   if (!verified.length) {
     warnings.push('混合连招复验失败，保留初筛结果')
-    return original || scores[0]
+    return original || scores.slice().sort(byOrder)[0]
   }
-  const best = verified.sort(ranked)[0]
+  // 原轴在复验列表中排首位；复验同分保留原轴，与串行语义一致。
+  const best = verified.sort((a,b) => b.dps - a.dps)[0]
   warnings.push('混合连招搜索：' + scores.length + '/' + tried.size + ' 条有效，复验 ' + budget + ' 次：' +
     verified.map(c => c.source + (c.options ? '（' + c.text + '）' : '') + ' ' + Math.round(c.dps) + ' DPS').join('；'))
   return best

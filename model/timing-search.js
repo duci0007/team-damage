@@ -99,22 +99,30 @@ export async function searchSandrone ({ original, seeds, cons, duration, evaluat
 
 export async function refineTiming (original, duration, evaluate, labels, warnings, budget = 100) {
   const options = [...(original.tune?.() || []), ...timingVariants(original.body, labels)]
-  const ranked = []
   const tried = new Set([original.body])
   const score = (body, count) => evaluate(body, duration, count, false, original.fieldIndex)
+  const probes = []
   for (const v of options) {
     if (tried.has(v.body)) continue
     tried.add(v.body)
-    const r = await score(v.body, 24)
-    if (r) ranked.push({ ...v, ...r })
+    probes.push(v)
   }
+  // 初筛互不依赖，统一并发提交；exe 后端有并发闸门，WASM 队列串行以免共用聚合器。
+  const ranked = (await Promise.all(probes.map(async v => {
+    const r = await score(v.body, 24)
+    return r && { ...v, ...r }
+  }))).filter(Boolean)
   if (!ranked.length) return original
   const control = await score(original.body, budget)
   if (!control) return original
   let best = { ...original, ...control }
-  for (const v of ranked.sort((a, b) => b.dps - a.dps).slice(0, 2)) {
+  // 复验两条候选互不依赖，并发跑完再统一比较；结果与串行等价。
+  const verified = await Promise.all(ranked.sort((a, b) => b.dps - a.dps).slice(0, 2).map(async v => {
     const r = await score(v.body, budget)
-    if (r && r.dps > best.dps) best = { ...r, fieldIndex: original.fieldIndex, source: '时序优化', text: v.text || original.text + '（' + v.note + '）' }
+    return r && { ...r, fieldIndex: original.fieldIndex, source: '时序优化', text: v.text || original.text + '（' + v.note + '）' }
+  }))
+  for (const r of verified) {
+    if (r && r.dps > best.dps) best = r
   }
   warnings.push('固定队时序初筛 ' + ranked.length + ' 条，复验 ' + Math.round(control.dps) + ' → ' + Math.round(best.dps))
   return best

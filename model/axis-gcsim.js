@@ -526,6 +526,8 @@ export function createAxisEvaluator (settings, engine = runEngine) {
   const { startEnergy } = settings
   // 每次排轴独享面板和环境，只缓存分数和取样摘要，不保留原始日志。
   const cache = new Map()
+  // 同 key 并发去重：在跑的任务被其它调用等待，结果写入后一并复用。
+  const pending = new Map()
   const stats = { runs: 0, reused: 0 }
   // 只保留首条真实错误，不为失败候选缓存结果，也不把整段脚本交给图片模板。
   let firstError = ''
@@ -537,27 +539,39 @@ export function createAxisEvaluator (settings, engine = runEngine) {
     const candidateUseDur = Number(candidateDuration) > 0 ? Number(candidateDuration) : null
     const key = JSON.stringify([candidateBody, candidateUseDur, count, sample])
     let score = cache.get(key)
-    if (!score) {
-      stats.runs++
-      const script = axisScript(settings, candidateBody, count, candidateUseDur)
-      let result
-      try {
-        result = await engine(applyStartEnergy(script, startEnergy), {
-          iterations: count, sample,
-          prefer: settings.backend,
-        })
-      } catch (err) { return fail(err.message || err) }
-      const issue = simulationIssue(result, count, candidateUseDur, settings.memberCount)
-      if (issue) return fail(issue)
-      const dps = result.stats.dps.mean
-      const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
-      score = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
-      if (candidateBody.includes('.anastasya.edict')) {
-        score.doomThird = result.stats.source_damage_instances?.some(row =>
-          Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
+    if (score) stats.reused++
+    else {
+      let job = pending.get(key)
+      if (job) stats.reused++
+      else {
+        job = (async () => {
+          stats.runs++
+          const script = axisScript(settings, candidateBody, count, candidateUseDur)
+          let result
+          try {
+            result = await engine(applyStartEnergy(script, startEnergy), {
+              iterations: count, sample,
+              prefer: settings.backend,
+            })
+          } catch (err) { return fail(err.message || err) }
+          const issue = simulationIssue(result, count, candidateUseDur, settings.memberCount)
+          if (issue) return fail(issue)
+          const dps = result.stats.dps.mean
+          const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
+          const value = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
+          if (candidateBody.includes('.anastasya.edict')) {
+            value.doomThird = result.stats.source_damage_instances?.some(row =>
+              Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
+          }
+          cache.set(key, value)
+          return value
+        })()
+        pending.set(key, job)
       }
-      cache.set(key, score)
-    } else stats.reused++
+      try { score = await job } finally { if (pending.get(key) === job) pending.delete(key) }
+    }
+    // 共享的是内部统计；各调用仍须单独检查站场约束并生成公开返回结构。
+    if (!score) return null
     if (fieldIndex >= 0 && !score.active.has(fieldIndex)) return null
     return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample, doomThird: score.doomThird }
   }
@@ -738,22 +752,43 @@ export function loadLocalRotationCandidates (names, warnings = []) {
     if (err.code !== 'ENOENT') warnings.push(`本地脚本目录不可读：${err.message}`)
     return []
   }
-  const candidates = []
+  const select = items => items.filter(it => it.ids.length === ids.length && it.ids.every(id => ids.includes(id)))
+    .map(it => ({ source: it.source, text: it.text, body: it.body, duration: it.duration }))
+  const entries = files.filter(x => x.isFile() && /\.txt$/i.test(x.name) && !/^(?:测试|KQM-)/i.test(x.name)).map(x => x.name).sort()
+  // 原地编辑不会可靠地改变目录 mtime，需逐文件检查元数据；未变化时仍不读内容。
+  const stamps = []
+  let complete = true
+  for (const entry of entries) {
+    try {
+      const stat = fs.statSync(path.join(dir, entry))
+      stamps.push([entry, stat.size, stat.mtimeMs, stat.ctimeMs])
+    } catch (err) {
+      complete = false
+      warnings.push(`跳过本地脚本 ${entry}：${err.message}`)
+    }
+  }
+  const sig = JSON.stringify(stamps)
+  if (complete && _localScripts?.sig === sig) return select(_localScripts.items)
+  const parsed = []
   const seen = new Set()
-  for (const entry of files.filter(x => x.isFile()).map(x => x.name).sort()) {
-    if (!/\.txt$/i.test(entry) || /^(?:测试|KQM-)/i.test(entry)) continue
+  for (const [entry] of stamps) {
     try {
       const name = entry.replace(/\.txt$/i, '')
       const raw = fs.readFileSync(path.join(dir, entry), 'utf8')
       const body = stripGlobalLines(raw, { keepEnergy: false })
       const code = body.replace(/"(?:\\.|[^"\\])*"|(?:#|\/\/)[^\n]*/g, ' ')
       const actors = new Set([...code.matchAll(/(?:^|[;{}])\s*([a-z_][\w-]*)\s+(?:skill|burst|attack|charge|dash|jump|aim|low_plunge|high_plunge|walk|sprint)\b/gim)].map(m => m[1].toLowerCase()))
-      if (!body || actors.size !== ids.length || !ids.every(id => actors.has(id)) || seen.has(body)) continue
+      if (!body || seen.has(body)) continue
       seen.add(body)
-      candidates.push({ source: `本地脚本 ${name}`, text: `本地手法（${name}）`, body, duration: parseScriptDuration(raw) })
-    } catch (err) { warnings.push(`跳过本地脚本 ${entry}：${err.message}`) }
+      parsed.push({ source: `本地脚本 ${name}`, text: `本地手法（${name}）`, body, duration: parseScriptDuration(raw), ids: [...actors] })
+    } catch (err) {
+      complete = false
+      warnings.push(`跳过本地脚本 ${entry}：${err.message}`)
+    }
   }
-  return candidates
+  // 文件占用、权限等临时错误不能固化为空结果；下一次调用重新尝试并保留告警。
+  _localScripts = complete ? { sig, items: parsed } : null
+  return select(parsed)
 }
 
 /** 本地脚本显式声明的轴长（`options ... duration=N` 或顶部 `# duration: N`），没有就 null */
@@ -1235,6 +1270,8 @@ export async function runGcsimAxis ({
 
 /** 懒加载帧数据 */
 let _frames = null
+/** 本地脚本库缓存：相关文件的大小、mtime 和 ctime 不变时复用解析结果 */
+let _localScripts = null
 async function loadFrames () {
   if (_frames) return _frames
   try {

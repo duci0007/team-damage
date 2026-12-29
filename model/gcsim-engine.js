@@ -138,6 +138,8 @@ export function engineIssue ({ prefer = preferred } = {}) {
  */
 let _running = 0
 const MAX_CONCURRENT = Math.max(1, Math.min(4, os.cpus().length - 1))
+// 等待者队列：槽位释放时立即唤醒下一个，避免轮询 50ms 造成无谓延迟。
+const _waiters = []
 
 /**
  * 用 exe 跑一次模拟。
@@ -154,7 +156,7 @@ export async function runExe (script, opts = {}) {
 
   // 并发闸门
   while (_running >= MAX_CONCURRENT) {
-    await new Promise(r => setTimeout(r, 50))
+    await new Promise(resolve => _waiters.push(resolve))
   }
   _running++
 
@@ -221,6 +223,7 @@ export async function runExe (script, opts = {}) {
     return { error: '原生模拟失败：' + err.message }
   } finally {
     _running--
+    if (_waiters.length) _waiters.shift()()
     // 清理临时目录（失败不影响主流程）
     if (tmpDir) try { fs.rmSync(tmpDir, { recursive: true, force: true }) } catch { /* 忽略 */ }
   }

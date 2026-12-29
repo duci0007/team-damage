@@ -136,14 +136,16 @@ export async function searchAnastasya ({ original, names, cons, duration, wrap, 
   const checked = (await Promise.all([...finalists].map(p => score(p, budget)))).filter(Boolean)
   // 每轮都打/每轮都跳以外，单独复验混合手法，并保留对应的固定手法作对照。
   const closers = scores.filter(p => p.finish).slice(0, budget >= 200 ? 4 : 2)
-  for (const plan of closers) {
+  // 各裁灭方案的对照与末段互不依赖，统一并发提交。
+  const endings = await Promise.all(closers.map(async plan => {
     const control = checked.find(p => p.body === plan.body) || await score(plan, budget)
-    if (!control) continue
-    if (!finalists.has(plan)) checked.push(control)
+    if (!control) return []
     const end = await score(plan.finish(), budget)
     // 没有普通第三段实际命中时，忽略同轴重复抽样；六命的额外 E 不算。
-    if (end?.doomThird) checked.push(end)
-  }
+    return [!finalists.has(plan) && control, end?.doomThird && end].filter(Boolean)
+  }))
+  // Promise.all 保持候选顺序，再统一比较，避免同分结果由完成先后决定。
+  checked.push(...endings.flat())
   for (const next of checked) if (next.dps > best.dps) best = next
   warnings.push('安娜丝塔夏裁灭初筛有效 ' + scores.length + '/' + (tried.size - 1) + '，' + checked.length + ' 条与原轴各复验 ' + budget + ' 次：' + Math.round(control.dps) + ' → ' + Math.round(best.dps))
   return best
