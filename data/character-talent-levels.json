@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceBundleSha256": "4ce45ded53eb9ec3dd3d0685a17dabe9f39e377035ce89bb7f5ea6d4553897dc",
+  "sourceBundleSha256": "abf5e890d2a0c45e0f7d9322ecfdca0bcf1a444879cd69131cced2e6a7fc8e0f",
   "description": "原始天赋缺失时，仅从显示等级中扣除该角色已经解锁的+3命座；不把外部队友加级预置到角色基础天赋。",
   "characters": {
     "hutao": {

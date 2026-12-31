@@ -86,11 +86,11 @@ const REACTIONS = {
   shattered: { zh: '碎冰', kind: 'transform', base: 3.0, curve: 'fusion' },
   burning: { zh: '燃烧', kind: 'transform', base: 0.25, curve: 'fusion' },
   // 7.x 新体系
-  stellarConduct: { zh: '星超导', kind: 'transform', base: 1.45, curve: 'stellar', elevated: true },
-  stellarSwirl: { zh: '星扩散', kind: 'transform', base: 0.75, curve: 'stellar', elevated: true },
-  lunarCharged: { zh: '月感电', kind: 'transform', base: 1.8, curve: 'lunar', elevated: true },
+  stellarConduct: { zh: '星超导', kind: 'transform', base: 1.45, curve: 'stellar', elevated: true, canCrit: true },
+  stellarSwirl: { zh: '星扩散', kind: 'transform', base: 0.75, curve: 'stellar', elevated: true, canCrit: true },
+  lunarCharged: { zh: '月感电', kind: 'transform', base: 1.8, curve: 'lunar', elevated: true, canCrit: true },
   lunarBloom: { zh: '月绽放', kind: 'transform', base: 2.0, curve: 'lunar', elevated: true },
-  lunarCrystallize: { zh: '月结晶', kind: 'transform', base: 0.96, curve: 'lunar', elevated: true },
+  lunarCrystallize: { zh: '月结晶', kind: 'transform', base: 0.96, curve: 'lunar', elevated: true, canCrit: true },
 }
 
 // element.js 保留原始事件名用于中文显示，伤害侧统一映射到同一张倍率表。
@@ -162,7 +162,8 @@ function dmgBonusOf (attr) { return attrNum(attr, 'dmg') / 100 }
  */
 export function defenseZone (charLv = 90, enemyLv = 103, ignoreDef = 0, defReduction = 0) {
   const cl = charLv + 100
-  const el = (enemyLv + 100) * (1 - ignoreDef) * (1 - defReduction)
+  // 正向减防最多90%，无视防御最多100%；负减防仍表示敌人防御提升。
+  const el = (enemyLv + 100) * (1 - Math.min(1, ignoreDef)) * (1 - Math.min(0.9, defReduction))
   return cl / (cl + el)
 }
 
@@ -283,7 +284,7 @@ export function astralDirectHit (opts = {}) {
   const crit = noCrit * (1 + cdmg)
   const expect = noCrit * (1 + Math.min(1, Math.max(0, cpct)) * cdmg)
   return {
-    dmg: expect, avg: expect, crit, nocrit: noCrit,
+    dmg: noCrit * critZone(cpct, cdmg, critMode), avg: expect, crit, nocrit: noCrit,
     base,
     zones: { coeff, mastery: masteryZone, res: resZ, crit: critZone(cpct, cdmg, critMode), elevated: elev, def: 1, dmg: 1 },
     reaction: reaction,
@@ -356,13 +357,16 @@ export function calcHit (opts = {}) {
       baseMult = (ELEM_KEY[elem] || elem) === 'cryo' ? 2.0 : 0.75
     }
     const baseDmg = levelBase(charLv) * baseMult
-    const avg = (baseDmg + flatReactionBonus) * rxn.mult + flatDmg
-    // 剧变只吃抗性区（防御区不参与）
-    const final = avg * resZ
+    const noCrit = ((baseDmg + flatReactionBonus) * rxn.mult + flatDmg) * resZ
+    // 普通剧变不暴击；已明确可暴击的星月反应按本次贡献者双暴结算。
+    // 这里只算单贡献者，不能代替gcsim的多贡献者排序/权重与反应时序。
+    const critZ = def.canCrit ? critZone(cpct, cdmg, critMode) : 1
+    const avg = noCrit * (def.canCrit ? critZone(cpct, cdmg, 'expect') : 1)
+    const crit = noCrit * (def.canCrit ? critZone(cpct, cdmg, 'crit') : 1)
     return {
-      dmg: final, avg: final, crit: final,
+      dmg: noCrit * critZ, avg, crit, nocrit: noCrit,
       base: baseDmg,
-      zones: { mastery: rxn.mult, res: resZ, def: 1, dmg: 1, crit: 1, reaction: rxn.mult },
+      zones: { mastery: rxn.mult, res: resZ, def: 1, dmg: 1, crit: critZ, reaction: rxn.mult },
       reaction: reaction, detail: rxn.detail,
     }
   }
@@ -377,7 +381,7 @@ export function calcHit (opts = {}) {
   const expect = noCrit * (1 + Math.min(1, Math.max(0, cpct)) * cdmg)
 
   return {
-    dmg: expect, avg: expect, crit, nocrit: noCrit,
+    dmg: noCrit * critZone(cpct, cdmg, critMode), avg: expect, crit, nocrit: noCrit,
     base,
     zones: { dmg: dmgZone, def: defZ, res: resZ, crit: critZone(cpct, cdmg, critMode), reaction: rxn.mult },
     reaction: reaction, detail: rxn.detail,

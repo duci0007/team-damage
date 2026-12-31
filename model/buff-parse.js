@@ -17,6 +17,8 @@
  * **不静默当成 0**（宁可标注"未建模"）。
  */
 
+import { attrValue, numericAttrs } from './attr-values.js'
+
 /** 精炼/档位数组解析："20%/25%/30%/35%/40%" → [0.2,0.25,0.3,0.35,0.4] */
 function parseSteps (str) {
   const parts = String(str).split('/').map(s => s.replace(/[％%]/g, '').trim())
@@ -116,12 +118,14 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
     else if (/受到伤害后/.test(clause)) clauseCond = 'afterHit'
     else if (/施放元素战技|施放元素爆发/.test(clause)) clauseCond = 'afterSkill'
 
+    const stackM = clause.match(/最多叠加\s*(\d+)\s*层/)
     for (const s of stats) {
       buffs.push({
         key: s.key,
         value: stepAt(s.steps, affix),
         source: 'weapon',
         cond: clauseCond,
+        ...(stackM && s.key === 'dmg' ? { maxStacks: Number(stackM[1]) } : {}),
         note: s.raw.slice(0, 40),
       })
     }
@@ -137,15 +141,6 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
     }
   }
 
-  // 层数类单独处理："最多叠加5层"
-  const stackM = text.match(/最多叠加\s*(\d+)\s*层/)
-  if (stackM) {
-    const maxStacks = parseInt(stackM[1], 10)
-    for (const b of buffs) {
-      if (b.cond == null && /造成的伤害|伤害提升/.test(b.note || '')) b.maxStacks = maxStacks
-    }
-  }
-
   return { buffs, unparsed }
 }
 
@@ -158,14 +153,14 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
  * @returns {{attr, applied:[], skipped:[], unparsed:[]}}
  */
 export function applyBuffs (baseAttr = {}, ctx = {}, buffs = []) {
-  const attr = { ...baseAttr }
+  const attr = numericAttrs(baseAttr)
   const applied = []
   const skipped = []
   const cond = ctx.cond || {}
 
-  const whiteAtk = ctx.whiteAtk || 0
-  const whiteHp = ctx.whiteHp || 0
-  const whiteDef = ctx.whiteDef || 0
+  const whiteAtk = attrValue(ctx.whiteAtk)
+  const whiteHp = attrValue(ctx.whiteHp)
+  const whiteDef = attrValue(ctx.whiteDef)
 
   // 分成「直接属性」与「基于属性转化」两轮
   const direct = buffs.filter(b => !b.key.startsWith('atkFrom'))
@@ -175,7 +170,7 @@ export function applyBuffs (baseAttr = {}, ctx = {}, buffs = []) {
     // 条件不满足就跳过并记录
     if (b.cond && !cond[b.cond]) { skipped.push({ ...b, reason: `条件未满足(${b.cond})` }); continue }
     let v = b.value
-    if (b.maxStacks) v = v * (cond.stacks ?? 0)
+    if (b.maxStacks != null) v *= Math.max(0, Math.min(Math.trunc(attrValue(b.maxStacks)), Math.trunc(attrValue(cond.stacks))))
     if (!v) continue
     switch (b.key) {
       case 'atkPct':

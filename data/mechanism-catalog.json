@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceBundleSha256": "4ce45ded53eb9ec3dd3d0685a17dabe9f39e377035ce89bb7f5ea6d4553897dc",
+  "sourceBundleSha256": "abf5e890d2a0c45e0f7d9322ecfdca0bcf1a444879cd69131cced2e6a7fc8e0f",
   "description": "索引覆盖插件已知实体。sourceFacts是固定源码的静态证据，不等于所有机制已人工审查；数值与状态结算仅由引擎负责。planner=engine-event-only表示尚无额外排轴动作规则，不应伪称精细优化。",
   "counts": {
     "characters": 129,

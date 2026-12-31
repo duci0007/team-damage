@@ -31,6 +31,7 @@ import { AuraState, IcdCounter, FROZEN_KEY, attachDurability, resolveReaction } 
 import { calcHit, hitOptions, damageReactionKey, REACTIONS } from './dmg-core.js'
 import { enablesConduct, PolestarField, stellarStacksToFieldBonus } from './stellar-conduct.js'
 import { buildHuacai } from './buffs.js'
+import { numericAttrs } from './attr-values.js'
 
 /** 中文元素 → element.js 内部键 */
 const ELEM_KEY = {
@@ -86,7 +87,7 @@ class CharRuntime {
   constructor ({ name, attr = {}, level = 90, element = '', cons = 0 }) {
     this.name = name
     this.level = Number(level) || 90
-    this.baseAttr = { ...attr }
+    this.baseAttr = numericAttrs(attr)
     this.element = element
     this.cons = cons
     /** 当前生效的增益：[{key, value, expireAt, source, note}] */

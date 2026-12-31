@@ -18,6 +18,7 @@ import { calcHits, defenseZone, resistanceZone } from './dmg-core.js'
 import { parseWeaponSkill, applyBuffs, parseSetBonus, parseResonance } from './buff-parse.js'
 import { toGcsimChar } from './config.js'
 import { effectiveTalentLevel } from './talent-levels.js'
+import { attrValue, numericAttrs } from './attr-values.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -44,7 +45,7 @@ const ELEM_ZH = { pyro: '火', hydro: '水', anemo: '风', electro: '雷', dendr
 const CHAR_PASSIVES = {
   桑多涅: [
     { name: '天赋·星超导基础增伤', cond: 'stellar', buffs: [{ key: 'stellarFromAtk', value: 0.007, cap: 0.14 }] },
-    { name: '天赋·攻击转精通', cond: null, buffs: [{ key: 'masteryFromAtk', value: 0.08, cap: 160 }] },
+    { name: '天赋·攻击转精通', ascension: 4, cond: null, buffs: [{ key: 'masteryFromAtk', value: 0.08, cap: 160 }] },
     { name: '1命·星超导+30%', cond: 'stellar', cons: 1, buffs: [{ key: 'stellarBonus', value: 0.30 }] },
     { name: '6命·星超导擢升+20%', cond: 'stellar', cons: 6, buffs: [{ key: 'elevated', value: 0.20 }] },
   ],
@@ -53,11 +54,11 @@ const CHAR_PASSIVES = {
     { name: '2命·冰雷风减抗20%', cond: null, cons: 2, buffs: [{ key: 'resReduction', value: 0.20 }] },
   ],
   胡桃: [
-    { name: '天赋·血之灶火（生命<50%）', cond: 'halfBlood', buffs: [{ key: 'dmg', value: 0.33 }] },
+    { name: '天赋·血之灶火（生命≤50%）', ascension: 4, cond: 'halfBlood', buffs: [{ key: 'dmg', value: 0.33 }] },
     { name: '1命·重击不耗体力', cond: 'charged', cons: 1, buffs: [] },
   ],
   雷电将军: [
-    { name: '天赋·充能转雷伤', cond: null, buffs: [{ key: 'dmgFromRecharge', value: 0.4 }] },
+    { name: '天赋·充能转雷伤', ascension: 4, cond: null, buffs: [{ key: 'dmgFromRecharge', value: 0.4 }] },
     { name: '2命·爆发无视60%防御', cons: 2, buffs: [{ key: 'burstIgnoreDef', value: 0.60 }] },
   ],
 }
@@ -115,7 +116,7 @@ export async function loadPanel (uid, charName, avatarOverride = null) {
 
   return {
     uid: String(uid), name: charName, av, charName,
-    attr, white: { atk: whiteAtk, hp: whiteHp, def: whiteDef },
+    attr: numericAttrs(attr), white: numericAttrs({ atk: whiteAtk, hp: whiteHp, def: whiteDef }),
     weapon: { name: weaponName, affix: av?.weapon?.affix || 1, type: weaponType, data: w72 },
     artis: av?.artis || null,
     base,
@@ -124,6 +125,13 @@ export async function loadPanel (uid, charName, avatarOverride = null) {
 }
 
 /* ============================== 增益收集 ============================== */
+
+// 显式突破优先；缺失时按当前等级的最低合法突破推断，60/60不能当作60/70。
+function ascensionOf (av = {}) {
+  if (av.promote != null && Number.isFinite(Number(av.promote))) return Number(av.promote)
+  const level = Number(av.level) || 90
+  return [20, 40, 50, 60, 70, 80].filter(cap => level > cap).length
+}
 
 /**
  * 收集一个角色的全部增益（武器 + 套装 + 共鸣 + 天赋）。
@@ -163,10 +171,13 @@ export async function collectBuffs (panel, ctx = {}) {
 
   // 4) 角色天赋/命座
   const cons = panel.av?.cons || 0
+  const ascension = ascensionOf(panel.av)
   const passives = CHAR_PASSIVES[panel.name] || []
+  if (passives.length) warnings.push('角色「' + panel.name + '」本地路径仅计已收录天赋/命座，不代表完整机制；整轴请用 #队伍伤害')
   if (!passives.length) warnings.push(`角色「${panel.name}」的天赋/命座增益未收录（伤害可能偏低）`)
   for (const p of passives) {
     if (p.cons && cons < p.cons) continue
+    if (p.ascension && ascension < p.ascension) continue
     if (p.cond && !(ctx.cond?.[p.cond])) continue
     buffs.push(...p.buffs.map(b => ({ ...b, source: 'passive', note: p.name })))
   }
@@ -230,9 +241,11 @@ export function applyAll (panel, buffs, ctx = {}) {
   const normal = []
   const skippedUncond = []
   for (const b of buffs) {
-    const isSpecial = Object.hasOwn(extra, b.key) || ['masteryFromAtk', 'atkFromHp', 'dmgFromRecharge', 'burstFromRecharge', 'stellarFromAtk'].includes(b.key)
+    // 解析器给出的from/to转化交给通用属性路径；角色专用转化才走封顶等特殊规则。
+    const genericConversion = b.from && b.to
+    const isSpecial = !genericConversion && (Object.hasOwn(extra, b.key) || ['masteryFromAtk', 'atkFromHp', 'dmgFromRecharge', 'burstFromRecharge', 'stellarFromAtk'].includes(b.key))
     // 无条件 + 面板可信 → 该增益已在面板里，跳过
-    if (trustPanel && !b.cond && (b.source === 'weapon' || (b.source === 'set' && !isSpecial))) {
+    if (trustPanel && !b.cond && b.maxStacks == null && (b.source === 'weapon' || (b.source === 'set' && !isSpecial))) {
       skippedUncond.push(b)
       continue
     }
@@ -246,9 +259,9 @@ export function applyAll (panel, buffs, ctx = {}) {
 
   // 先结算常规加成，再按受益后的生命、充能、攻击等值计算转化。
   const r = applyBuffs(panel.attr, {
-    whiteAtk: panel.white?.atk || 0,
-    whiteHp: panel.white?.hp || 0,
-    whiteDef: panel.white?.def || 0,
+    whiteAtk: attrValue(panel.white?.atk),
+    whiteHp: attrValue(panel.white?.hp),
+    whiteDef: attrValue(panel.white?.def),
     cond: ctx.cond,
   }, normal)
   const a = r.attr

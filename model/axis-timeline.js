@@ -23,6 +23,8 @@ import { resolveMoveData } from './rotation.js'
 import { ELEM_ZH } from './element.js'
 import { getChar } from './calc72.js'
 import { listSkills, collectBuffs, applyAll } from './dmg-independent.js'
+import { toGcsimChar } from './config.js'
+import { effectiveTalentLevel } from './talent-levels.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -261,7 +263,7 @@ export async function runTimeline (p = {}) {
     energy,
     warnings: [
       ...(r.errors?.length ? [`${r.errors.length} 个事件执行失败`] : []),
-      ...notes, ...(p.warnings || []),
+      ...notes, ...(p.warnings || []), ...members.flatMap(m => m.warnings || []),
     ],
     engine: 'timeline',
   }
@@ -285,15 +287,15 @@ export async function membersFromPanels (panels = [], opts = {}) {
   const team = panels.filter(p => p && !p.error)
   const teamElems = team.map(p => ELEM_ZH[p.av?.elem] || '')
   for (const p of team) {
-    const level = key => opts.talentLv?.[key] ?? p.av?.talent?.[key]?.level ?? p.av?.originalTalent?.[key] ?? 9
+    const level = key => opts.talentLv?.[key] ?? effectiveTalentLevel(p.av, toGcsimChar(p.name), key)
     const cons = p.av?.cons ?? 0
     const skills = await listSkills(p.name, { a: level('a'), e: level('e'), q: level('q') }, cons)
     const segments = {}
     const extraHits = {}
     const cond = { skillActive: p.name === '胡桃', pyroRelated: ['pyro', 'hydro', 'cryo'].includes(p.av?.elem) }
-    const { buffs } = await collectBuffs(p, { teamElems, talentLv: opts.talentLv, cond })
+    const { buffs, warnings } = await collectBuffs(p, { teamElems, talentLv: opts.talentLv, cond })
     const convert = buffs.find(b => b.key === 'atkFromHp' && b.source === 'passive')
-    const { attr, extra } = applyAll(p, buffs.filter(b => b !== convert), { cond, trustPanel: !!p.av })
+    const { attr, extra, warnings: applyWarnings } = applyAll(p, buffs.filter(b => b !== convert), { cond, trustPanel: !!p.av })
     const applied = opts.attrOverride?.[p.name] || attr
     const infusion = convert && {
       seconds: parseFloat(getChar(p.name)?.talents.元素战技.持续时间?.[level('e')]) || 9,
@@ -323,6 +325,7 @@ export async function membersFromPanels (panels = [], opts = {}) {
     out.push({
       name: p.name, attr: applied, element: ELEM_ZH[p.av?.elem] || '',
       level: p.av?.level || 90, promote: p.av?.promote, weaponType, white: p.white, cons, infusion, segments, physical,
+      warnings: [...(p.warnings || []), ...warnings, ...applyWarnings].map(w => '[' + p.name + '] ' + w),
       physicalCorrection: ((p.av?.attr?.phy || 0) - (applied.dmg || 0)) / 100,
       cryoCrit: buffs.find(b => b.source === 'resonance' && b.cond === 'enemyCryoOrFrozen')?.value || 0,
       conductCrit: buffs.find(b => b.key === 'cpct' && b.cond === 'enemySuperconduct')?.value || 0,
