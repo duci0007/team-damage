@@ -8,12 +8,12 @@
   ],
   "counts": {
     "canonicalCharactersAndElements": 129,
-    "fixedTeamSeeds": 47,
-    "benchmarkCases": 180,
-    "c0c6CandidateSimulations": 2212,
+    "fixedTeamSeeds": 128,
+    "benchmarkCases": 261,
+    "c0c6CandidateSimulations": 3320,
     "errors": 0,
     "unsupported": 0,
-    "testsPassed": 204,
+    "testsPassed": 211,
     "testsFailed": 0
   },
   "benchmark": {
@@ -24,8 +24,8 @@
       6
     ],
     "fixture": "tools/hybrid-fixtures.mjs",
-    "scope": "角色块与真实测试装备一起进入统一排轴。129份机制夹具、47条固定队和4组换人/无匹配。",
-    "limitations": "单次候选检查不是全部配装/反应/敌人/队伍最优证明；未宣称DPS提升。"
+    "scope": "129份机制夹具、128条固定种子、4组部分匹配/无匹配场景。分段轴与装备候选都进入真实候选生成。",
+    "limitations": "装载/执行和固定夹具回归不是全局最优或DPS提升证明。"
   },
   "cases": [
     {
@@ -778,6 +778,2355 @@
           "valid": 8,
           "matchCounts": [
             0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-001",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "夜兰",
+        "莫娜",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-002",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "阿贝多",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-003",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "夜兰",
+        "托马"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-004",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "烟绯",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-005",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "莱依拉",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-006",
+      "focal": null,
+      "names": [
+        "雷电将军",
+        "夜兰",
+        "班尼特",
+        "香菱"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-007",
+      "focal": null,
+      "names": [
+        "雷电将军",
+        "夜兰",
+        "枫原万叶",
+        "白术"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-008",
+      "focal": null,
+      "names": [
+        "雷电将军",
+        "九条裟罗",
+        "夜兰",
+        "白术"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-009",
+      "focal": null,
+      "names": [
+        "神里绫华",
+        "迪奥娜",
+        "枫原万叶",
+        "莫娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-010",
+      "focal": null,
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "枫原万叶",
+        "莫娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-011",
+      "focal": null,
+      "names": [
+        "神里绫华",
+        "罗莎莉亚",
+        "枫原万叶",
+        "珊瑚宫心海"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-012",
+      "focal": null,
+      "names": [
+        "迪卢克",
+        "芙宁娜",
+        "闲云",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-013",
+      "focal": null,
+      "names": [
+        "迪卢克",
+        "芙宁娜",
+        "闲云",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-014",
+      "focal": null,
+      "names": [
+        "迪卢克",
+        "凯亚",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-015",
+      "focal": null,
+      "names": [
+        "宵宫",
+        "行秋",
+        "托马",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-016",
+      "focal": null,
+      "names": [
+        "可莉",
+        "香菱",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-017",
+      "focal": null,
+      "names": [
+        "烟绯",
+        "行秋",
+        "夜兰",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-018",
+      "focal": null,
+      "names": [
+        "砂糖",
+        "行秋",
+        "北斗",
+        "菲谢尔"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-019",
+      "focal": null,
+      "names": [
+        "珊瑚宫心海",
+        "行秋",
+        "北斗",
+        "菲谢尔"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-020",
+      "focal": null,
+      "names": [
+        "芭芭拉",
+        "妮露",
+        "柯莱",
+        "旅行者·草（空）"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-021",
+      "focal": null,
+      "names": [
+        "纳西妲",
+        "妮露",
+        "瑶瑶",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-022",
+      "focal": null,
+      "names": [
+        "艾尔海森",
+        "行秋",
+        "久岐忍",
+        "旅行者·草（空）"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-023",
+      "focal": null,
+      "names": [
+        "艾尔海森",
+        "行秋",
+        "久岐忍",
+        "北斗"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-024",
+      "focal": null,
+      "names": [
+        "艾尔海森",
+        "八重神子",
+        "枫原万叶",
+        "白术"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-025",
+      "focal": null,
+      "names": [
+        "艾尔海森",
+        "夜兰",
+        "久岐忍",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-026",
+      "focal": null,
+      "names": [
+        "刻晴",
+        "菲谢尔",
+        "枫原万叶",
+        "白术"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-027",
+      "focal": null,
+      "names": [
+        "提纳里",
+        "八重神子",
+        "菲谢尔",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-028",
+      "focal": null,
+      "names": [
+        "赛诺",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-029",
+      "focal": null,
+      "names": [
+        "神里绫人",
+        "纳西妲",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-030",
+      "focal": null,
+      "names": [
+        "神里绫人",
+        "菲谢尔",
+        "北斗",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-031",
+      "focal": null,
+      "names": [
+        "优菈",
+        "雷电将军",
+        "罗莎莉亚",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-032",
+      "focal": null,
+      "names": [
+        "优菈",
+        "雷电将军",
+        "罗莎莉亚",
+        "米卡"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-033",
+      "focal": null,
+      "names": [
+        "菲米尼",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-034",
+      "focal": null,
+      "names": [
+        "菲米尼",
+        "菲谢尔",
+        "钟离",
+        "米卡"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-035",
+      "focal": null,
+      "names": [
+        "菲米尼",
+        "罗莎莉亚",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-036",
+      "focal": null,
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "枫原万叶",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-037",
+      "focal": null,
+      "names": [
+        "那维莱特",
+        "八重神子",
+        "枫原万叶",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 13,
+          "valid": 13,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-038",
+      "focal": null,
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "琳妮特",
+        "迪奥娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-039",
+      "focal": null,
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "琳妮特",
+        "莱依拉"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-040",
+      "focal": null,
+      "names": [
+        "林尼",
+        "钟离",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-041",
+      "focal": null,
+      "names": [
+        "林尼",
+        "烟绯",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-042",
+      "focal": null,
+      "names": [
+        "娜维娅",
+        "钟离",
+        "香菱",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-043",
+      "focal": null,
+      "names": [
+        "娜维娅",
+        "钟离",
+        "芙宁娜",
+        "夏洛蒂"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-044",
+      "focal": null,
+      "names": [
+        "娜维娅",
+        "钟离",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-045",
+      "focal": null,
+      "names": [
+        "珊瑚宫心海",
+        "芙宁娜",
+        "夜兰",
+        "希格雯"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-046",
+      "focal": null,
+      "names": [
+        "珊瑚宫心海",
+        "芙宁娜",
+        "夜兰",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-047",
+      "focal": null,
+      "names": [
+        "夜兰",
+        "芙宁娜",
+        "希格雯",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-048",
+      "focal": null,
+      "names": [
+        "七七",
+        "芙宁娜",
+        "申鹤",
+        "重云"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-049",
+      "focal": null,
+      "names": [
+        "凝光",
+        "钟离",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-050",
+      "focal": null,
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "重云"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-051",
+      "focal": null,
+      "names": [
+        "诺艾尔",
+        "芙宁娜",
+        "五郎",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-052",
+      "focal": null,
+      "names": [
+        "荒泷一斗",
+        "五郎",
+        "阿贝多",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-053",
+      "focal": null,
+      "names": [
+        "流浪者",
+        "珐露珊",
+        "班尼特",
+        "莱依拉"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-054",
+      "focal": null,
+      "names": [
+        "雷泽",
+        "钟离",
+        "菲谢尔",
+        "罗莎莉亚"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-055",
+      "focal": null,
+      "names": [
+        "鹿野院平藏",
+        "班尼特",
+        "云堇",
+        "菲谢尔"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-056",
+      "focal": null,
+      "names": [
+        "卡维",
+        "行秋",
+        "妮露",
+        "白术"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-057",
+      "focal": null,
+      "names": [
+        "赛索斯",
+        "菲谢尔",
+        "纳西妲",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-058",
+      "focal": null,
+      "names": [
+        "克洛琳德",
+        "菲谢尔",
+        "纳西妲",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-059",
+      "focal": null,
+      "names": [
+        "克洛琳德",
+        "夏沃蕾",
+        "香菱",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-060",
+      "focal": null,
+      "names": [
+        "嘉明",
+        "芙宁娜",
+        "闲云",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-061",
+      "focal": null,
+      "names": [
+        "莱欧斯利",
+        "纳西妲",
+        "迪希雅",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-062",
+      "focal": null,
+      "names": [
+        "莱欧斯利",
+        "芙宁娜",
+        "夜兰",
+        "琴"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-063",
+      "focal": null,
+      "names": [
+        "丽莎",
+        "菲谢尔",
+        "纳西妲",
+        "瑶瑶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-064",
+      "focal": null,
+      "names": [
+        "安柏",
+        "罗莎莉亚",
+        "迪奥娜",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-065",
+      "focal": null,
+      "names": [
+        "辛焱",
+        "菲谢尔",
+        "罗莎莉亚",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-066",
+      "focal": null,
+      "names": [
+        "旅行者·风（空）",
+        "菲谢尔",
+        "行秋",
+        "芭芭拉"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-067",
+      "focal": null,
+      "names": [
+        "凝光",
+        "旅行者·岩（空）",
+        "班尼特",
+        "香菱"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-068",
+      "focal": null,
+      "names": [
+        "埃洛伊",
+        "申鹤",
+        "枫原万叶",
+        "珊瑚宫心海"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-069",
+      "focal": null,
+      "names": [
+        "刻晴",
+        "菲谢尔",
+        "绮良良",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-070",
+      "focal": null,
+      "names": [
+        "多莉",
+        "纳西妲",
+        "菲谢尔",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-071",
+      "focal": null,
+      "names": [
+        "早柚",
+        "香菱",
+        "凯亚",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-072",
+      "focal": null,
+      "names": [
+        "蓝砚",
+        "行秋",
+        "菲谢尔",
+        "北斗"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-073",
+      "focal": null,
+      "names": [
+        "瑶瑶",
+        "妮露",
+        "纳西妲",
+        "坎蒂丝"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-074",
+      "focal": null,
+      "names": [
+        "神里绫人",
+        "菲谢尔",
+        "北斗",
+        "塔利雅"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-075",
+      "focal": null,
+      "names": [
+        "梦见月瑞希",
+        "菲谢尔",
+        "芙宁娜",
+        "北斗"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-076",
+      "focal": null,
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "芙宁娜",
+        "爱可菲"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-077",
+      "focal": null,
+      "names": [
+        "迪希雅",
+        "艾梅莉埃",
+        "香菱",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-078",
+      "focal": null,
+      "names": [
+        "诺艾尔",
+        "千织",
+        "芙宁娜",
+        "五郎"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-079",
+      "focal": null,
+      "names": [
+        "甘雨",
+        "莫娜",
+        "温迪",
+        "迪奥娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-080",
+      "focal": null,
+      "names": [
+        "甘雨",
+        "香菱",
+        "班尼特",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 7,
+          "valid": 7,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic-081",
+      "focal": null,
+      "names": [
+        "阿蕾奇诺",
+        "菲谢尔",
+        "琳妮特",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 9,
+          "valid": 9,
+          "matchCounts": [
+            4
           ]
         }
       ]
@@ -2709,16 +5058,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             3
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             3
           ]
@@ -3202,16 +5551,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
@@ -3260,16 +5609,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
@@ -3289,16 +5638,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             4
           ]
@@ -3318,16 +5667,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 5,
+          "valid": 5,
           "matchCounts": [
             4
           ]
@@ -3434,16 +5783,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
@@ -3492,16 +5841,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 6,
+          "valid": 6,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 6,
+          "valid": 6,
           "matchCounts": [
             4
           ]
@@ -3550,16 +5899,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 8,
-          "valid": 8,
+          "candidates": 13,
+          "valid": 13,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 8,
-          "valid": 8,
+          "candidates": 13,
+          "valid": 13,
           "matchCounts": [
             4
           ]
@@ -3579,16 +5928,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
@@ -3637,16 +5986,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 7,
+          "valid": 7,
           "matchCounts": [
             4
           ]
@@ -3695,16 +6044,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 12,
-          "valid": 12,
+          "candidates": 13,
+          "valid": 13,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 12,
-          "valid": 12,
+          "candidates": 13,
+          "valid": 13,
           "matchCounts": [
             4
           ]

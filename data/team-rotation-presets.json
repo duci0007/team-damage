@@ -9,13 +9,82 @@
     ],
     "main": "胡桃",
     "order": [
+      "钟离",
       "行秋",
       "夜兰",
-      "钟离",
       "胡桃"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "胡行夜钟",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ]
   },
   {
     "id": "team-02",
@@ -45,13 +114,75 @@
     ],
     "main": "雷电将军",
     "order": [
-      "香菱",
-      "班尼特",
       "行秋",
+      "班尼特",
+      "香菱",
       "雷电将军"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "雷国",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "33956689",
+        "title": "【V3.3攻略·角色攻略】雷电将军配队/手法/充能/配装推荐",
+        "url": "https://www.miyoushe.com/ys/article/33956689",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷神先E挂雷"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "xingqiu attack;",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.burst.ready { bennett burst; }",
+          "if .bennett.skill.ready { bennett skill; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.burst.ready { xiangling burst; }",
+          "if .xiangling.skill.ready { xiangling skill; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "carry",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·carry"
+      }
+    ]
   },
   {
     "id": "team-04",
@@ -63,13 +194,74 @@
     ],
     "main": "雷电将军",
     "order": [
-      "九条裟罗",
       "枫原万叶",
       "班尼特",
+      "九条裟罗",
       "雷电将军"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "雷九万班",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "33956689",
+        "title": "【V3.3攻略·角色攻略】雷电将军配队/手法/充能/配装推荐",
+        "url": "https://www.miyoushe.com/ys/article/33956689",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷神先E挂雷"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.burst.ready { bennett burst; }",
+          "if .bennett.skill.ready { bennett skill; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "九条裟罗",
+        "stage": "support",
+        "lines": [
+          "if .sara.skill.ready { sara skill; }",
+          "sara aim;",
+          "if .sara.burst.ready { sara burst; }"
+        ],
+        "text": "九条裟罗·support"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "carry",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·carry"
+      }
+    ]
   },
   {
     "id": "team-05",
@@ -82,12 +274,80 @@
     "main": "神里绫华",
     "order": [
       "申鹤",
-      "珊瑚宫心海",
       "枫原万叶",
+      "珊瑚宫心海",
       "神里绫华"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "神鹤万心",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "申鹤",
+        "stage": "support",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill; }",
+          "if .shenhe.burst.ready { shenhe burst; }"
+        ],
+        "text": "申鹤·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "support",
+        "lines": [
+          "if .kokomi.skill.ready { kokomi skill; }"
+        ],
+        "text": "珊瑚宫心海·support"
+      },
+      {
+        "owner": "神里绫华",
+        "stage": "carry",
+        "lines": [
+          "ayaka dash, attack;",
+          "if .ayaka.burst.ready { ayaka burst; }",
+          "if .ayaka.skill.ready { ayaka skill; }",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;"
+        ],
+        "text": "神里绫华·carry"
+      },
+      {
+        "owner": "申鹤",
+        "stage": "refresh",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill[hold=1]; }"
+        ],
+        "text": "申鹤E就绪后补冰翎"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "refresh",
+        "lines": [
+          "if .kokomi.burst.ready { kokomi burst; }"
+        ],
+        "text": "心海Q就绪时尝试续水母"
+      }
+    ]
   },
   {
     "id": "team-06",
@@ -158,8 +418,61 @@
       "柯莱",
       "珊瑚宫心海"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "妮露双草心海",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "41449756",
+        "title": "【V3.8珊瑚宫心海全面攻略】武器，配队，圣遗物和手法攻略",
+        "url": "https://www.miyoushe.com/ys/article/41449756",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "妮露",
+        "stage": "support",
+        "lines": [
+          "if .nilou.skill.ready { nilou skill:4; }"
+        ],
+        "text": "妮露·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "柯莱",
+        "stage": "support",
+        "lines": [
+          "if .collei.skill.ready { collei skill; }",
+          "if .collei.burst.ready { collei burst; }"
+        ],
+        "text": "柯莱·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "carry",
+        "lines": [
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;"
+        ],
+        "text": "珊瑚宫心海·carry"
+      }
+    ]
   },
   {
     "id": "team-10",
@@ -189,13 +502,87 @@
     ],
     "main": "魈",
     "order": [
-      "珐露珊",
       "芙宁娜",
+      "珐露珊",
       "闲云",
       "魈"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "魈珐芙闲",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "65971169",
+        "title": "魈的零至满命通用培养攻略（主流版本）",
+        "url": "https://www.miyoushe.com/ys/article/65971169",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "珐露珊",
+        "stage": "support",
+        "lines": [
+          "if .faruzan.skill.ready { faruzan skill; }",
+          "if .faruzan.burst.ready { faruzan burst; }"
+        ],
+        "text": "珐露珊·support"
+      },
+      {
+        "owner": "闲云",
+        "stage": "support",
+        "lines": [
+          "if .xianyun.skill.ready { xianyun skill; }",
+          "if .xianyun.burst.ready { xianyun burst; }"
+        ],
+        "text": "闲云·support"
+      },
+      {
+        "owner": "魈",
+        "stage": "carry",
+        "lines": [
+          "if .xiao.skill.ready { xiao skill; }",
+          "if .xiao.skill.ready { xiao skill; }",
+          "if .xiao.burst.ready { xiao burst; }",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;",
+          "xiao jump;",
+          "xiao low_plunge;"
+        ],
+        "text": "魈·carry"
+      }
+    ]
   },
   {
     "id": "team-12",
@@ -225,13 +612,74 @@
     ],
     "main": "阿蕾奇诺",
     "order": [
+      "钟离",
       "夜兰",
       "班尼特",
-      "钟离",
       "阿蕾奇诺"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "仆夜班钟",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "80483785",
+        "title": "0人想看的21阿蕾奇诺携手琳妮特过幽境冰狼n6攻略",
+        "url": "https://www.miyoushe.com/ys/article/80483785",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "阿蕾奇诺",
+        "stage": "opener",
+        "lines": [
+          "if .arlecchino.skill.ready { arlecchino skill; }"
+        ],
+        "text": "仆人先E挂血偿标记，辅助手法后再回收"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "阿蕾奇诺",
+        "stage": "carry",
+        "lines": [
+          "arlecchino charge;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;"
+        ],
+        "text": "阿蕾奇诺·carry"
+      }
+    ]
   },
   {
     "id": "team-14",
@@ -243,13 +691,63 @@
     ],
     "main": "宵宫",
     "order": [
+      "钟离",
       "夜兰",
       "云堇",
-      "钟离",
       "宵宫"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "宵夜云钟",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "32129784",
+        "title": "【V3.2攻略·角色攻略】宵宫配队/手法/充能/配装分析",
+        "url": "https://www.miyoushe.com/ys/article/32129784",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "云堇",
+        "stage": "support",
+        "lines": [
+          "if .yunjin.skill.ready { yunjin skill; }",
+          "if .yunjin.burst.ready { yunjin burst; }"
+        ],
+        "text": "云堇·support"
+      },
+      {
+        "owner": "宵宫",
+        "stage": "carry",
+        "lines": [
+          "if .yoimiya.skill.ready { yoimiya skill; }",
+          "yoimiya attack:5;",
+          "yoimiya attack:5;",
+          "yoimiya attack:5;"
+        ],
+        "text": "宵宫·carry"
+      }
+    ]
   },
   {
     "id": "team-15",
@@ -279,13 +777,65 @@
     ],
     "main": "提纳里",
     "order": [
-      "八重神子",
-      "纳西妲",
       "钟离",
+      "纳西妲",
+      "八重神子",
       "提纳里"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "提八草钟",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "28229388",
+        "title": "【V3.0攻略/已过时】提纳里配队思路 提八激化配装与手法",
+        "url": "https://www.miyoushe.com/ys/article/28229388",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "八重神子",
+        "stage": "support",
+        "lines": [
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.burst.ready { yaemiko burst; }"
+        ],
+        "text": "八重神子·support"
+      },
+      {
+        "owner": "提纳里",
+        "stage": "carry",
+        "lines": [
+          "if .tighnari.skill.ready { tighnari skill; }",
+          "tighnari aim;",
+          "if .tighnari.burst.ready { tighnari burst; }",
+          "tighnari aim:2;"
+        ],
+        "text": "提纳里·carry"
+      }
+    ]
   },
   {
     "id": "team-17",
@@ -315,13 +865,74 @@
     ],
     "main": "达达利亚",
     "order": [
-      "香菱",
       "班尼特",
       "枫原万叶",
+      "香菱",
       "达达利亚"
     ],
-    "origin": "common-team-seed",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "origin": "community-source-informed-candidate",
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。",
+    "label": "万达国际",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "达达利亚",
+        "stage": "opener",
+        "lines": [
+          "if .tartaglia.skill.ready { tartaglia skill; }"
+        ],
+        "text": "公子先E挂水准备双扩散"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "达达利亚",
+        "stage": "carry",
+        "lines": [
+          "if .tartaglia.burst.ready { tartaglia burst; }",
+          "if !.tartaglia.status.tartagliamelee { let ready = f() + 180; while !.tartaglia.skill.ready && f() < ready { wait(1); } if .tartaglia.skill.ready { tartaglia skill; } }",
+          "if .tartaglia.status.tartagliamelee { tartaglia attack:2, charge; } else { tartaglia attack:3; }",
+          "if .tartaglia.status.tartagliamelee { tartaglia attack:2, charge; } else { tartaglia attack:3; }",
+          "if .tartaglia.status.tartagliamelee { tartaglia attack:2, charge; } else { tartaglia attack:3; }",
+          "if .tartaglia.status.tartagliamelee { tartaglia attack:2, charge; } else { tartaglia attack:3; }",
+          "if .tartaglia.status.tartagliamelee { tartaglia attack:2, charge; } else { tartaglia attack:3; }"
+        ],
+        "text": "达达利亚·carry"
+      }
+    ]
   },
   {
     "id": "team-19",
@@ -885,5 +1496,6241 @@
     ],
     "origin": "existing-regional-fixture",
     "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+  },
+  {
+    "id": "classic-001",
+    "names": [
+      "胡桃",
+      "夜兰",
+      "莫娜",
+      "钟离"
+    ],
+    "main": "胡桃",
+    "order": [
+      "钟离",
+      "夜兰",
+      "莫娜",
+      "胡桃"
+    ],
+    "label": "胡夜莫钟",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "莫娜",
+        "stage": "support",
+        "lines": [
+          "if .mona.burst.ready { mona burst; }",
+          "if .mona.skill.ready { mona skill; }"
+        ],
+        "text": "莫娜·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-002",
+    "names": [
+      "胡桃",
+      "行秋",
+      "阿贝多",
+      "钟离"
+    ],
+    "main": "胡桃",
+    "order": [
+      "钟离",
+      "阿贝多",
+      "行秋",
+      "胡桃"
+    ],
+    "label": "胡行双岩",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "阿贝多",
+        "stage": "support",
+        "lines": [
+          "if .albedo.skill.ready { albedo skill; }",
+          "if .albedo.burst.ready { albedo burst; }"
+        ],
+        "text": "阿贝多·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-003",
+    "names": [
+      "胡桃",
+      "行秋",
+      "夜兰",
+      "托马"
+    ],
+    "main": "胡桃",
+    "order": [
+      "托马",
+      "夜兰",
+      "行秋",
+      "胡桃"
+    ],
+    "label": "胡行夜托",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "托马",
+        "stage": "support",
+        "lines": [
+          "if .thoma.skill.ready { thoma skill; }",
+          "if .thoma.burst.ready { thoma burst; }",
+          "if .thoma.skill.ready { thoma skill; }"
+        ],
+        "text": "托马·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-004",
+    "names": [
+      "胡桃",
+      "行秋",
+      "烟绯",
+      "砂糖"
+    ],
+    "main": "胡桃",
+    "order": [
+      "行秋",
+      "烟绯",
+      "砂糖",
+      "胡桃"
+    ],
+    "label": "胡行烟砂",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "烟绯",
+        "stage": "support",
+        "lines": [
+          "if .yanfei.skill.ready { yanfei skill; }",
+          "if .yanfei.burst.ready { yanfei burst; }"
+        ],
+        "text": "烟绯·support"
+      },
+      {
+        "owner": "砂糖",
+        "stage": "support",
+        "lines": [
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.burst.ready { sucrose burst; }",
+          "if .sucrose.skill.ready { sucrose skill; }"
+        ],
+        "text": "砂糖·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-005",
+    "names": [
+      "胡桃",
+      "行秋",
+      "莱依拉",
+      "砂糖"
+    ],
+    "main": "胡桃",
+    "order": [
+      "行秋",
+      "莱依拉",
+      "砂糖",
+      "胡桃"
+    ],
+    "label": "胡行莱砂",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "35497490",
+        "title": "3.4超细胡桃入门配队攻略，附手法—没有钟离依然能玩好胡桃",
+        "url": "https://www.miyoushe.com/ys/article/35497490",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "莱依拉",
+        "stage": "support",
+        "lines": [
+          "if .layla.skill.ready { layla skill; }"
+        ],
+        "text": "莱依拉·support"
+      },
+      {
+        "owner": "砂糖",
+        "stage": "support",
+        "lines": [
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.burst.ready { sucrose burst; }",
+          "if .sucrose.skill.ready { sucrose skill; }"
+        ],
+        "text": "砂糖·support"
+      },
+      {
+        "owner": "胡桃",
+        "stage": "carry",
+        "lines": [
+          "if .hutao.skill.ready { hutao skill; }",
+          "if .hutao.cons >= 1 {",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "hutao attack:2, charge, dash;",
+          "} else {",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "hutao attack, charge, jump;",
+          "}",
+          "if .hutao.burst.ready { hutao burst; }"
+        ],
+        "text": "胡桃·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-006",
+    "names": [
+      "雷电将军",
+      "夜兰",
+      "班尼特",
+      "香菱"
+    ],
+    "main": "雷电将军",
+    "order": [
+      "夜兰",
+      "班尼特",
+      "香菱",
+      "雷电将军"
+    ],
+    "label": "雷夜国",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "33956689",
+        "title": "【V3.3攻略·角色攻略】雷电将军配队/手法/充能/配装推荐",
+        "url": "https://www.miyoushe.com/ys/article/33956689",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷神先E挂雷"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.burst.ready { bennett burst; }",
+          "if .bennett.skill.ready { bennett skill; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.burst.ready { xiangling burst; }",
+          "if .xiangling.skill.ready { xiangling skill; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "carry",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-007",
+    "names": [
+      "雷电将军",
+      "夜兰",
+      "枫原万叶",
+      "白术"
+    ],
+    "main": "雷电将军",
+    "order": [
+      "夜兰",
+      "枫原万叶",
+      "白术",
+      "雷电将军"
+    ],
+    "label": "雷夜万白",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷神先E挂雷"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "白术",
+        "stage": "support",
+        "lines": [
+          "if .baizhu.skill.ready { baizhu skill; }",
+          "if .baizhu.burst.ready { baizhu burst; }",
+          "if .baizhu.skill.ready { baizhu skill; }"
+        ],
+        "text": "白术·support"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "carry",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-008",
+    "names": [
+      "雷电将军",
+      "九条裟罗",
+      "夜兰",
+      "白术"
+    ],
+    "main": "雷电将军",
+    "order": [
+      "夜兰",
+      "白术",
+      "九条裟罗",
+      "雷电将军"
+    ],
+    "label": "雷九夜白",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "39208661",
+        "title": "雷九夜白配队优点及操作手法，白术带来哪些优化",
+        "url": "https://www.miyoushe.com/ys/article/39208661",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷神先E挂雷"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "白术",
+        "stage": "support",
+        "lines": [
+          "if .baizhu.skill.ready { baizhu skill; }",
+          "if .baizhu.burst.ready { baizhu burst; }",
+          "if .baizhu.skill.ready { baizhu skill; }"
+        ],
+        "text": "白术·support"
+      },
+      {
+        "owner": "九条裟罗",
+        "stage": "support",
+        "lines": [
+          "if .sara.skill.ready { sara skill; }",
+          "sara aim;",
+          "if .sara.burst.ready { sara burst; }"
+        ],
+        "text": "九条裟罗·support"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "carry",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-009",
+    "names": [
+      "神里绫华",
+      "迪奥娜",
+      "枫原万叶",
+      "莫娜"
+    ],
+    "main": "神里绫华",
+    "order": [
+      "迪奥娜",
+      "枫原万叶",
+      "莫娜",
+      "神里绫华"
+    ],
+    "label": "神猫万莫",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "迪奥娜",
+        "stage": "support",
+        "lines": [
+          "if .diona.skill.ready { diona skill; }",
+          "if .diona.burst.ready { diona burst; }"
+        ],
+        "text": "迪奥娜·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "莫娜",
+        "stage": "support",
+        "lines": [
+          "if .mona.burst.ready { mona burst; }",
+          "if .mona.skill.ready { mona skill; }"
+        ],
+        "text": "莫娜·support"
+      },
+      {
+        "owner": "神里绫华",
+        "stage": "carry",
+        "lines": [
+          "ayaka dash, attack;",
+          "if .ayaka.burst.ready { ayaka burst; }",
+          "if .ayaka.skill.ready { ayaka skill; }",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;"
+        ],
+        "text": "神里绫华·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-010",
+    "names": [
+      "神里绫华",
+      "申鹤",
+      "枫原万叶",
+      "莫娜"
+    ],
+    "main": "神里绫华",
+    "order": [
+      "申鹤",
+      "枫原万叶",
+      "莫娜",
+      "神里绫华"
+    ],
+    "label": "神鹤万莫",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "申鹤",
+        "stage": "support",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill; }",
+          "if .shenhe.burst.ready { shenhe burst; }"
+        ],
+        "text": "申鹤·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "莫娜",
+        "stage": "support",
+        "lines": [
+          "if .mona.burst.ready { mona burst; }",
+          "if .mona.skill.ready { mona skill; }"
+        ],
+        "text": "莫娜·support"
+      },
+      {
+        "owner": "神里绫华",
+        "stage": "carry",
+        "lines": [
+          "ayaka dash, attack;",
+          "if .ayaka.burst.ready { ayaka burst; }",
+          "if .ayaka.skill.ready { ayaka skill; }",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;"
+        ],
+        "text": "神里绫华·carry"
+      },
+      {
+        "owner": "申鹤",
+        "stage": "refresh",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill[hold=1]; }"
+        ],
+        "text": "申鹤E就绪后补冰翎"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-011",
+    "names": [
+      "神里绫华",
+      "罗莎莉亚",
+      "枫原万叶",
+      "珊瑚宫心海"
+    ],
+    "main": "神里绫华",
+    "order": [
+      "罗莎莉亚",
+      "枫原万叶",
+      "珊瑚宫心海",
+      "神里绫华"
+    ],
+    "label": "神罗万心",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37394551",
+        "title": "【手法攻略（上）】胡桃绫华配队手法详解！有配队不会玩？教你！",
+        "url": "https://www.miyoushe.com/ys/article/37394551",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "神里绫华",
+        "stage": "opener",
+        "lines": [
+          "ayaka dash;"
+        ],
+        "text": "绫华先冲刺挂冰"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "support",
+        "lines": [
+          "if .kokomi.skill.ready { kokomi skill; }",
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack;"
+        ],
+        "text": "珊瑚宫心海·support"
+      },
+      {
+        "owner": "神里绫华",
+        "stage": "carry",
+        "lines": [
+          "ayaka dash, attack;",
+          "if .ayaka.burst.ready { ayaka burst; }",
+          "if .ayaka.skill.ready { ayaka skill; }",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;"
+        ],
+        "text": "神里绫华·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-012",
+    "names": [
+      "迪卢克",
+      "芙宁娜",
+      "闲云",
+      "班尼特"
+    ],
+    "main": "迪卢克",
+    "order": [
+      "芙宁娜",
+      "闲云",
+      "班尼特",
+      "迪卢克"
+    ],
+    "label": "卢芙闲班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "49792138",
+        "title": "4300字概述，几乎全部迪卢克闲云配队搭配、分析、手法及推荐",
+        "url": "https://www.miyoushe.com/ys/article/49792138",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "闲云",
+        "stage": "support",
+        "lines": [
+          "if .xianyun.skill.ready { xianyun skill; }",
+          "if .xianyun.burst.ready { xianyun burst; }"
+        ],
+        "text": "闲云·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "迪卢克",
+        "stage": "carry",
+        "lines": [
+          "if .diluc.burst.ready { diluc burst; }",
+          "if .diluc.skill.ready { diluc skill; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }"
+        ],
+        "text": "迪卢克·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-013",
+    "names": [
+      "迪卢克",
+      "芙宁娜",
+      "闲云",
+      "枫原万叶"
+    ],
+    "main": "迪卢克",
+    "order": [
+      "芙宁娜",
+      "闲云",
+      "枫原万叶",
+      "迪卢克"
+    ],
+    "label": "卢芙闲万",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "49792138",
+        "title": "4300字概述，几乎全部迪卢克闲云配队搭配、分析、手法及推荐",
+        "url": "https://www.miyoushe.com/ys/article/49792138",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "闲云",
+        "stage": "support",
+        "lines": [
+          "if .xianyun.skill.ready { xianyun skill; }",
+          "if .xianyun.burst.ready { xianyun burst; }"
+        ],
+        "text": "闲云·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "迪卢克",
+        "stage": "carry",
+        "lines": [
+          "if .diluc.burst.ready { diluc burst; }",
+          "if .diluc.skill.ready { diluc skill; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }"
+        ],
+        "text": "迪卢克·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-014",
+    "names": [
+      "迪卢克",
+      "凯亚",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "迪卢克",
+    "order": [
+      "凯亚",
+      "枫原万叶",
+      "班尼特",
+      "迪卢克"
+    ],
+    "label": "融卢",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "凯亚",
+        "stage": "support",
+        "lines": [
+          "if .kaeya.skill.ready { kaeya skill; }",
+          "if .kaeya.burst.ready { kaeya burst; }"
+        ],
+        "text": "凯亚·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "迪卢克",
+        "stage": "carry",
+        "lines": [
+          "if .diluc.burst.ready { diluc burst; }",
+          "if .diluc.skill.ready { diluc skill; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }",
+          "diluc attack; if .diluc.status.xianyun-airborne-buff > 60 { diluc jump; wait(1); if .airborne { diluc low_plunge; } else { diluc attack; } } else { diluc attack:2; }"
+        ],
+        "text": "迪卢克·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-015",
+    "names": [
+      "宵宫",
+      "行秋",
+      "托马",
+      "枫原万叶"
+    ],
+    "main": "宵宫",
+    "order": [
+      "托马",
+      "枫原万叶",
+      "行秋",
+      "宵宫"
+    ],
+    "label": "宵行托万",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "托马",
+        "stage": "support",
+        "lines": [
+          "if .thoma.skill.ready { thoma skill; }",
+          "if .thoma.burst.ready { thoma burst; }",
+          "if .thoma.skill.ready { thoma skill; }"
+        ],
+        "text": "托马·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "宵宫",
+        "stage": "carry",
+        "lines": [
+          "if .yoimiya.skill.ready { yoimiya skill; }",
+          "yoimiya attack:5;",
+          "yoimiya attack:5;",
+          "yoimiya attack:5;"
+        ],
+        "text": "宵宫·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-016",
+    "names": [
+      "可莉",
+      "香菱",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "可莉",
+    "order": [
+      "班尼特",
+      "枫原万叶",
+      "香菱",
+      "可莉"
+    ],
+    "label": "可莉三火",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "41073185",
+        "title": "手残也能玩转可莉！3.8可莉攻略！配队手法圣遗物一步到位！",
+        "url": "https://www.miyoushe.com/ys/article/41073185",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "可莉",
+        "stage": "carry",
+        "lines": [
+          "if .klee.burst.ready { klee burst; }",
+          "if .klee.skill.ready { klee skill; }",
+          "klee attack, charge, jump;",
+          "klee attack, charge, jump;",
+          "klee attack, charge, jump;",
+          "klee attack, charge, jump;",
+          "klee attack, charge, jump;",
+          "klee attack, charge, jump;",
+          "if .klee.skill.ready { klee skill; }"
+        ],
+        "text": "可莉·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-017",
+    "names": [
+      "烟绯",
+      "行秋",
+      "夜兰",
+      "钟离"
+    ],
+    "main": "烟绯",
+    "order": [
+      "钟离",
+      "行秋",
+      "夜兰",
+      "烟绯"
+    ],
+    "label": "烟绯双水",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "27007560",
+        "title": "『全角色培养计划』烟绯配队及手法篇",
+        "url": "https://www.miyoushe.com/ys/article/27007560",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "烟绯",
+        "stage": "carry",
+        "lines": [
+          "if .yanfei.skill.ready { yanfei skill; }",
+          "yanfei charge;",
+          "if .yanfei.burst.ready { yanfei burst; }",
+          "yanfei charge;",
+          "yanfei attack:3, charge;",
+          "yanfei attack:3, charge;",
+          "yanfei attack:3, charge;",
+          "yanfei attack:3, charge;"
+        ],
+        "text": "烟绯·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-018",
+    "names": [
+      "砂糖",
+      "行秋",
+      "北斗",
+      "菲谢尔"
+    ],
+    "main": "砂糖",
+    "order": [
+      "菲谢尔",
+      "行秋",
+      "北斗",
+      "砂糖"
+    ],
+    "label": "砂糖武装",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "29370651",
+        "title": "#角色攻略# 砂糖实战你所不知道的细节＆双扩散配队手法全解",
+        "url": "https://www.miyoushe.com/ys/article/29370651",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "砂糖",
+        "stage": "carry",
+        "lines": [
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.burst.ready { sucrose burst; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "if .sucrose.skill.ready { sucrose skill; }",
+          "sucrose attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "砂糖·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-019",
+    "names": [
+      "珊瑚宫心海",
+      "行秋",
+      "北斗",
+      "菲谢尔"
+    ],
+    "main": "珊瑚宫心海",
+    "order": [
+      "珊瑚宫心海",
+      "菲谢尔",
+      "行秋",
+      "北斗"
+    ],
+    "label": "心海武装",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "73292642",
+        "title": "原神（后台雷&盾辅）角色攻略：北斗篇",
+        "url": "https://www.miyoushe.com/ys/article/73292642",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "opener",
+        "lines": [
+          "if .kokomi.skill.ready { kokomi skill; }"
+        ],
+        "text": "珊瑚宫心海·opener"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "carry",
+        "lines": [
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;"
+        ],
+        "text": "珊瑚宫心海·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-020",
+    "names": [
+      "芭芭拉",
+      "妮露",
+      "柯莱",
+      "旅行者·草（空）"
+    ],
+    "main": "芭芭拉",
+    "order": [
+      "旅行者·草（空）",
+      "妮露",
+      "柯莱",
+      "芭芭拉"
+    ],
+    "label": "妮露四星水草",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "30340114",
+        "title": "推荐妮露平民配队及手法建议",
+        "url": "https://www.miyoushe.com/ys/article/30340114",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "旅行者·草（空）",
+        "stage": "support",
+        "lines": [
+          "if .aetherdendro.skill.ready { aetherdendro skill; }",
+          "if .aetherdendro.burst.ready { aetherdendro burst; }"
+        ],
+        "text": "旅行者·草（空）·support"
+      },
+      {
+        "owner": "妮露",
+        "stage": "support",
+        "lines": [
+          "if .nilou.skill.ready { nilou skill:4; }"
+        ],
+        "text": "妮露·support"
+      },
+      {
+        "owner": "柯莱",
+        "stage": "support",
+        "lines": [
+          "if .collei.skill.ready { collei skill; }",
+          "if .collei.burst.ready { collei burst; }"
+        ],
+        "text": "柯莱·support"
+      },
+      {
+        "owner": "芭芭拉",
+        "stage": "carry",
+        "lines": [
+          "if .barbara.skill.ready { barbara skill; }",
+          "if .barbara.burst.ready { barbara burst; }",
+          "barbara attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "芭芭拉·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-021",
+    "names": [
+      "纳西妲",
+      "妮露",
+      "瑶瑶",
+      "行秋"
+    ],
+    "main": "纳西妲",
+    "order": [
+      "妮露",
+      "纳西妲",
+      "瑶瑶",
+      "行秋"
+    ],
+    "label": "妮露瑶瑶行秋",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "60554470",
+        "title": "【V5.2攻略·角色攻略】瑶瑶的培养与使用指南",
+        "url": "https://www.miyoushe.com/ys/article/60554470",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "妮露",
+        "stage": "support",
+        "lines": [
+          "if .nilou.skill.ready { nilou skill:4; }"
+        ],
+        "text": "妮露·support"
+      },
+      {
+        "owner": "瑶瑶",
+        "stage": "support",
+        "lines": [
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.burst.ready { yaoyao burst; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }"
+        ],
+        "text": "瑶瑶·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "carry",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }",
+          "nahida attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "纳西妲·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-022",
+    "names": [
+      "艾尔海森",
+      "行秋",
+      "久岐忍",
+      "旅行者·草（空）"
+    ],
+    "main": "艾尔海森",
+    "order": [
+      "行秋",
+      "旅行者·草（空）",
+      "久岐忍",
+      "艾尔海森"
+    ],
+    "label": "海行久草",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "67092702",
+        "title": "海森的平民配队——海行久北/海行久草主",
+        "url": "https://www.miyoushe.com/ys/article/67092702",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "旅行者·草（空）",
+        "stage": "support",
+        "lines": [
+          "if .aetherdendro.skill.ready { aetherdendro skill; }",
+          "if .aetherdendro.burst.ready { aetherdendro burst; }"
+        ],
+        "text": "旅行者·草（空）·support"
+      },
+      {
+        "owner": "久岐忍",
+        "stage": "support",
+        "lines": [
+          "if .kuki.skill.ready { kuki skill; }",
+          "if .kuki.burst.ready { kuki burst; }"
+        ],
+        "text": "久岐忍·support"
+      },
+      {
+        "owner": "艾尔海森",
+        "stage": "carry",
+        "lines": [
+          "if .alhaitham.burst.ready { alhaitham burst; }",
+          "alhaitham attack:6;",
+          "if .alhaitham.skill.ready { alhaitham skill; }",
+          "alhaitham attack:6;",
+          "alhaitham attack, charge;",
+          "alhaitham attack:6;"
+        ],
+        "text": "艾尔海森·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-023",
+    "names": [
+      "艾尔海森",
+      "行秋",
+      "久岐忍",
+      "北斗"
+    ],
+    "main": "艾尔海森",
+    "order": [
+      "行秋",
+      "久岐忍",
+      "北斗",
+      "艾尔海森"
+    ],
+    "label": "海行久北",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "67092702",
+        "title": "海森的平民配队——海行久北/海行久草主",
+        "url": "https://www.miyoushe.com/ys/article/67092702",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "久岐忍",
+        "stage": "support",
+        "lines": [
+          "if .kuki.skill.ready { kuki skill; }",
+          "if .kuki.burst.ready { kuki burst; }"
+        ],
+        "text": "久岐忍·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "艾尔海森",
+        "stage": "carry",
+        "lines": [
+          "if .alhaitham.burst.ready { alhaitham burst; }",
+          "alhaitham attack:6;",
+          "if .alhaitham.skill.ready { alhaitham skill; }",
+          "alhaitham attack:6;",
+          "alhaitham attack, charge;",
+          "alhaitham attack:6;"
+        ],
+        "text": "艾尔海森·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-024",
+    "names": [
+      "艾尔海森",
+      "八重神子",
+      "枫原万叶",
+      "白术"
+    ],
+    "main": "艾尔海森",
+    "order": [
+      "八重神子",
+      "枫原万叶",
+      "白术",
+      "艾尔海森"
+    ],
+    "label": "白八万海",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "八重神子",
+        "stage": "support",
+        "lines": [
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.burst.ready { yaemiko burst; }"
+        ],
+        "text": "八重神子·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "白术",
+        "stage": "support",
+        "lines": [
+          "if .baizhu.skill.ready { baizhu skill; }",
+          "if .baizhu.burst.ready { baizhu burst; }",
+          "if .baizhu.skill.ready { baizhu skill; }"
+        ],
+        "text": "白术·support"
+      },
+      {
+        "owner": "艾尔海森",
+        "stage": "carry",
+        "lines": [
+          "if .alhaitham.burst.ready { alhaitham burst; }",
+          "alhaitham attack:6;",
+          "if .alhaitham.skill.ready { alhaitham skill; }",
+          "alhaitham attack:6;",
+          "alhaitham attack, charge;",
+          "alhaitham attack:6;"
+        ],
+        "text": "艾尔海森·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-025",
+    "names": [
+      "艾尔海森",
+      "夜兰",
+      "久岐忍",
+      "枫原万叶"
+    ],
+    "main": "艾尔海森",
+    "order": [
+      "夜兰",
+      "久岐忍",
+      "枫原万叶",
+      "艾尔海森"
+    ],
+    "label": "海夜久万",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "久岐忍",
+        "stage": "support",
+        "lines": [
+          "if .kuki.skill.ready { kuki skill; }",
+          "if .kuki.burst.ready { kuki burst; }"
+        ],
+        "text": "久岐忍·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "艾尔海森",
+        "stage": "carry",
+        "lines": [
+          "if .alhaitham.burst.ready { alhaitham burst; }",
+          "alhaitham attack:6;",
+          "if .alhaitham.skill.ready { alhaitham skill; }",
+          "alhaitham attack:6;",
+          "alhaitham attack, charge;",
+          "alhaitham attack:6;"
+        ],
+        "text": "艾尔海森·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-026",
+    "names": [
+      "刻晴",
+      "菲谢尔",
+      "枫原万叶",
+      "白术"
+    ],
+    "main": "刻晴",
+    "order": [
+      "枫原万叶",
+      "白术",
+      "菲谢尔",
+      "刻晴"
+    ],
+    "label": "刻皇万白",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "白术",
+        "stage": "support",
+        "lines": [
+          "if .baizhu.skill.ready { baizhu skill; }",
+          "if .baizhu.burst.ready { baizhu burst; }",
+          "if .baizhu.skill.ready { baizhu skill; }"
+        ],
+        "text": "白术·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "刻晴",
+        "stage": "carry",
+        "lines": [
+          "if .keqing.skill.ready { keqing skill; }",
+          "if .keqing.burst.ready { keqing burst; }",
+          "if .keqing.skill.ready { keqing skill; }",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "if .keqing.skill.ready { keqing skill; }"
+        ],
+        "text": "刻晴·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-027",
+    "names": [
+      "提纳里",
+      "八重神子",
+      "菲谢尔",
+      "钟离"
+    ],
+    "main": "提纳里",
+    "order": [
+      "钟离",
+      "八重神子",
+      "菲谢尔",
+      "提纳里"
+    ],
+    "label": "提八激化",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "28229388",
+        "title": "【V3.0攻略/已过时】提纳里配队思路 提八激化配装与手法",
+        "url": "https://www.miyoushe.com/ys/article/28229388",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "八重神子",
+        "stage": "support",
+        "lines": [
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.burst.ready { yaemiko burst; }"
+        ],
+        "text": "八重神子·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "提纳里",
+        "stage": "carry",
+        "lines": [
+          "if .tighnari.skill.ready { tighnari skill; }",
+          "tighnari aim;",
+          "if .tighnari.burst.ready { tighnari burst; }",
+          "tighnari aim:2;"
+        ],
+        "text": "提纳里·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-028",
+    "names": [
+      "赛诺",
+      "纳西妲",
+      "行秋",
+      "久岐忍"
+    ],
+    "main": "赛诺",
+    "order": [
+      "纳西妲",
+      "行秋",
+      "久岐忍",
+      "赛诺"
+    ],
+    "label": "赛诺激绽",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "36342785",
+        "title": "【V3.5攻略·赛诺一图流】种门超激化配队武器圣遗物手法",
+        "url": "https://www.miyoushe.com/ys/article/36342785",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "久岐忍",
+        "stage": "support",
+        "lines": [
+          "if .kuki.skill.ready { kuki skill; }",
+          "if .kuki.burst.ready { kuki burst; }"
+        ],
+        "text": "久岐忍·support"
+      },
+      {
+        "owner": "赛诺",
+        "stage": "carry",
+        "lines": [
+          "if .cyno.skill.ready { cyno skill; }",
+          "if .cyno.burst.ready { cyno burst; }",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;",
+          "cyno attack;"
+        ],
+        "text": "赛诺·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-029",
+    "names": [
+      "神里绫人",
+      "纳西妲",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "神里绫人",
+    "order": [
+      "纳西妲",
+      "班尼特",
+      "枫原万叶",
+      "神里绫人"
+    ],
+    "label": "绫纳万班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40186378",
+        "title": "【V3.7角色攻略·枫原万叶】10大顶配队武器圣遗物搭配手法",
+        "url": "https://www.miyoushe.com/ys/article/40186378",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "神里绫人",
+        "stage": "opener",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }"
+        ],
+        "text": "绫人先Q铺场"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "神里绫人",
+        "stage": "carry",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }",
+          "if .ayato.skill.ready { ayato skill; }",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;"
+        ],
+        "text": "神里绫人·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-030",
+    "names": [
+      "神里绫人",
+      "菲谢尔",
+      "北斗",
+      "班尼特"
+    ],
+    "main": "神里绫人",
+    "order": [
+      "菲谢尔",
+      "班尼特",
+      "北斗",
+      "神里绫人"
+    ],
+    "label": "绫人武装",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "64763432",
+        "title": "【V5.6】神里绫人全新攻略|家主大人也该与时俱进啦~",
+        "url": "https://www.miyoushe.com/ys/article/64763432",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "神里绫人",
+        "stage": "opener",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }"
+        ],
+        "text": "绫人先Q铺场"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "神里绫人",
+        "stage": "carry",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }",
+          "if .ayato.skill.ready { ayato skill; }",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;"
+        ],
+        "text": "神里绫人·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-031",
+    "names": [
+      "优菈",
+      "雷电将军",
+      "罗莎莉亚",
+      "班尼特"
+    ],
+    "main": "优菈",
+    "order": [
+      "班尼特",
+      "罗莎莉亚",
+      "雷电将军",
+      "优菈"
+    ],
+    "label": "优雷修班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "40820217",
+        "title": "优菈配队：优雷修班手法参考【百日挑战1】",
+        "url": "https://www.miyoushe.com/ys/article/40820217",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷电将军·opener"
+      },
+      {
+        "owner": "优菈",
+        "stage": "opener",
+        "lines": [
+          "if .eula.skill.ready { eula skill; }"
+        ],
+        "text": "优菈·opener"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "优菈",
+        "stage": "carry",
+        "lines": [
+          "if .eula.burst.ready { eula burst; }",
+          "eula attack:4;",
+          "if .eula.skill.ready { eula skill[hold=1]; }",
+          "eula attack:4;"
+        ],
+        "text": "优菈·carry"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "recharge",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·recharge"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-032",
+    "names": [
+      "优菈",
+      "雷电将军",
+      "罗莎莉亚",
+      "米卡"
+    ],
+    "main": "优菈",
+    "order": [
+      "罗莎莉亚",
+      "米卡",
+      "雷电将军",
+      "优菈"
+    ],
+    "label": "优雷修米",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "37093060",
+        "title": "【V3.5·米卡】优菈新配队：优米修雷循环手法",
+        "url": "https://www.miyoushe.com/ys/article/37093060",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "雷电将军",
+        "stage": "opener",
+        "lines": [
+          "if .raiden.skill.ready { raiden skill; }"
+        ],
+        "text": "雷电将军·opener"
+      },
+      {
+        "owner": "优菈",
+        "stage": "opener",
+        "lines": [
+          "if .eula.skill.ready { eula skill; }"
+        ],
+        "text": "优菈·opener"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "米卡",
+        "stage": "support",
+        "lines": [
+          "if .mika.skill.ready { mika skill; }",
+          "if .mika.burst.ready { mika burst; }"
+        ],
+        "text": "米卡·support"
+      },
+      {
+        "owner": "优菈",
+        "stage": "carry",
+        "lines": [
+          "if .eula.burst.ready { eula burst; }",
+          "eula attack:4;",
+          "if .eula.skill.ready { eula skill[hold=1]; }",
+          "eula attack:4;"
+        ],
+        "text": "优菈·carry"
+      },
+      {
+        "owner": "雷电将军",
+        "stage": "recharge",
+        "lines": [
+          "if .raiden.burst.ready { raiden burst; }",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack:3, charge, dash;",
+          "raiden attack, charge;"
+        ],
+        "text": "雷电将军·recharge"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-033",
+    "names": [
+      "菲米尼",
+      "纳西妲",
+      "行秋",
+      "久岐忍"
+    ],
+    "main": "菲米尼",
+    "order": [
+      "纳西妲",
+      "行秋",
+      "久岐忍",
+      "菲米尼"
+    ],
+    "label": "菲纳行久",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43153838",
+        "title": "【V4.0攻略·角色攻略】冰物双修？菲米尼角色攻略",
+        "url": "https://www.miyoushe.com/ys/article/43153838",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "久岐忍",
+        "stage": "support",
+        "lines": [
+          "if .kuki.skill.ready { kuki skill; }",
+          "if .kuki.burst.ready { kuki burst; }"
+        ],
+        "text": "久岐忍·support"
+      },
+      {
+        "owner": "菲米尼",
+        "stage": "carry",
+        "lines": [
+          "if .freminet.burst.ready { freminet burst; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }"
+        ],
+        "text": "菲米尼·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-034",
+    "names": [
+      "菲米尼",
+      "菲谢尔",
+      "钟离",
+      "米卡"
+    ],
+    "main": "菲米尼",
+    "order": [
+      "钟离",
+      "菲谢尔",
+      "米卡",
+      "菲米尼"
+    ],
+    "label": "菲菲钟米",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43153838",
+        "title": "【V4.0攻略·角色攻略】冰物双修？菲米尼角色攻略",
+        "url": "https://www.miyoushe.com/ys/article/43153838",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "米卡",
+        "stage": "support",
+        "lines": [
+          "if .mika.skill.ready { mika skill; }",
+          "if .mika.burst.ready { mika burst; }"
+        ],
+        "text": "米卡·support"
+      },
+      {
+        "owner": "菲米尼",
+        "stage": "carry",
+        "lines": [
+          "if .freminet.burst.ready { freminet burst; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }"
+        ],
+        "text": "菲米尼·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-035",
+    "names": [
+      "菲米尼",
+      "罗莎莉亚",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "菲米尼",
+    "order": [
+      "罗莎莉亚",
+      "枫原万叶",
+      "班尼特",
+      "菲米尼"
+    ],
+    "label": "菲罗万班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43153838",
+        "title": "【V4.0攻略·角色攻略】冰物双修？菲米尼角色攻略",
+        "url": "https://www.miyoushe.com/ys/article/43153838",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "菲米尼",
+        "stage": "carry",
+        "lines": [
+          "if .freminet.burst.ready { freminet burst; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }",
+          "if .freminet.skill.ready { freminet skill; } freminet attack:2; if .freminet.skill.ready { freminet skill; }"
+        ],
+        "text": "菲米尼·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-036",
+    "names": [
+      "那维莱特",
+      "菲谢尔",
+      "枫原万叶",
+      "钟离"
+    ],
+    "main": "那维莱特",
+    "order": [
+      "钟离",
+      "菲谢尔",
+      "枫原万叶",
+      "那维莱特"
+    ],
+    "label": "那皇万钟",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "44266352",
+        "title": "【月光】那维莱特养成全解|多样配队/手法/命座收益/配装",
+        "url": "https://www.miyoushe.com/ys/article/44266352",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "opener",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "if .neuvillette.burst.ready { neuvillette burst; }"
+        ],
+        "text": "那维莱特EQ产水滴挂水"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "neuvillette charge:3;"
+        ],
+        "text": "那维莱特·carry"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "refresh",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }"
+        ],
+        "text": "枫原万叶·refresh"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "neuvillette charge;"
+        ],
+        "text": "那维莱特·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-037",
+    "names": [
+      "那维莱特",
+      "八重神子",
+      "枫原万叶",
+      "钟离"
+    ],
+    "main": "那维莱特",
+    "order": [
+      "钟离",
+      "八重神子",
+      "枫原万叶",
+      "那维莱特"
+    ],
+    "label": "那八万钟",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43813976",
+        "title": "【MSTAR三周年】无专武，不充能，那维莱特配队与手法教学",
+        "url": "https://www.miyoushe.com/ys/article/43813976",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "八重神子",
+        "stage": "support",
+        "lines": [
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.skill.ready { yaemiko skill; }",
+          "if .yaemiko.burst.ready { yaemiko burst; }"
+        ],
+        "text": "八重神子·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "opener",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "if .neuvillette.burst.ready { neuvillette burst; }"
+        ],
+        "text": "那维莱特EQ产水滴挂水"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "neuvillette charge:3;"
+        ],
+        "text": "那维莱特·carry"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "refresh",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }"
+        ],
+        "text": "枫原万叶·refresh"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "neuvillette charge;"
+        ],
+        "text": "那维莱特·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-038",
+    "names": [
+      "那维莱特",
+      "菲谢尔",
+      "琳妮特",
+      "迪奥娜"
+    ],
+    "main": "那维莱特",
+    "order": [
+      "菲谢尔",
+      "迪奥娜",
+      "琳妮特",
+      "那维莱特"
+    ],
+    "label": "那皇琳猫",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43813976",
+        "title": "【MSTAR三周年】无专武，不充能，那维莱特配队与手法教学",
+        "url": "https://www.miyoushe.com/ys/article/43813976",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "迪奥娜",
+        "stage": "support",
+        "lines": [
+          "if .diona.skill.ready { diona skill; }",
+          "if .diona.burst.ready { diona burst; }"
+        ],
+        "text": "迪奥娜·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "opener",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "if .neuvillette.burst.ready { neuvillette burst; }"
+        ],
+        "text": "那维莱特EQ产水滴挂水"
+      },
+      {
+        "owner": "琳妮特",
+        "stage": "support",
+        "lines": [
+          "if .lynette.skill.ready { lynette skill; }",
+          "if .lynette.burst.ready { lynette burst; }"
+        ],
+        "text": "琳妮特·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "neuvillette charge:3;"
+        ],
+        "text": "那维莱特·carry"
+      },
+      {
+        "owner": "琳妮特",
+        "stage": "refresh",
+        "lines": [
+          "if .lynette.skill.ready { lynette skill; }",
+          "if .lynette.burst.ready { lynette burst; }"
+        ],
+        "text": "琳妮特·refresh"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "neuvillette charge;"
+        ],
+        "text": "那维莱特·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-039",
+    "names": [
+      "那维莱特",
+      "菲谢尔",
+      "琳妮特",
+      "莱依拉"
+    ],
+    "main": "那维莱特",
+    "order": [
+      "菲谢尔",
+      "莱依拉",
+      "琳妮特",
+      "那维莱特"
+    ],
+    "label": "那皇琳莱",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43813976",
+        "title": "【MSTAR三周年】无专武，不充能，那维莱特配队与手法教学",
+        "url": "https://www.miyoushe.com/ys/article/43813976",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "莱依拉",
+        "stage": "support",
+        "lines": [
+          "if .layla.skill.ready { layla skill; }"
+        ],
+        "text": "莱依拉·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "opener",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "if .neuvillette.burst.ready { neuvillette burst; }"
+        ],
+        "text": "那维莱特EQ产水滴挂水"
+      },
+      {
+        "owner": "琳妮特",
+        "stage": "support",
+        "lines": [
+          "if .lynette.skill.ready { lynette skill; }",
+          "if .lynette.burst.ready { lynette burst; }"
+        ],
+        "text": "琳妮特·support"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "neuvillette charge:3;"
+        ],
+        "text": "那维莱特·carry"
+      },
+      {
+        "owner": "琳妮特",
+        "stage": "refresh",
+        "lines": [
+          "if .lynette.skill.ready { lynette skill; }",
+          "if .lynette.burst.ready { lynette burst; }"
+        ],
+        "text": "琳妮特·refresh"
+      },
+      {
+        "owner": "那维莱特",
+        "stage": "carry",
+        "lines": [
+          "if .neuvillette.skill.ready { neuvillette skill; }",
+          "neuvillette charge;"
+        ],
+        "text": "那维莱特·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-040",
+    "names": [
+      "林尼",
+      "钟离",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "林尼",
+    "order": [
+      "钟离",
+      "枫原万叶",
+      "班尼特",
+      "林尼"
+    ],
+    "label": "林钟万班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "42512993",
+        "title": "林尼的配队手法相关计算",
+        "url": "https://www.miyoushe.com/ys/article/42512993",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "班尼特",
+        "stage": "opener",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }"
+        ],
+        "text": "班尼特先E为扩火准备附着"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "林尼",
+        "stage": "carry",
+        "lines": [
+          "lyney aim:2;",
+          "if .lyney.burst.ready { lyney burst; }",
+          "lyney aim;",
+          "if .lyney.skill.ready { lyney skill; }",
+          "lyney aim;"
+        ],
+        "text": "林尼·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-041",
+    "names": [
+      "林尼",
+      "烟绯",
+      "枫原万叶",
+      "班尼特"
+    ],
+    "main": "林尼",
+    "order": [
+      "枫原万叶",
+      "班尼特",
+      "烟绯",
+      "林尼"
+    ],
+    "label": "林烟万班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "42512993",
+        "title": "林尼的配队手法相关计算",
+        "url": "https://www.miyoushe.com/ys/article/42512993",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "班尼特",
+        "stage": "opener",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }"
+        ],
+        "text": "班尼特先E为扩火准备附着"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "烟绯",
+        "stage": "support",
+        "lines": [
+          "if .yanfei.skill.ready { yanfei skill; }",
+          "if .yanfei.burst.ready { yanfei burst; }"
+        ],
+        "text": "烟绯·support"
+      },
+      {
+        "owner": "林尼",
+        "stage": "carry",
+        "lines": [
+          "lyney aim:2;",
+          "if .lyney.burst.ready { lyney burst; }",
+          "lyney aim;",
+          "if .lyney.skill.ready { lyney skill; }",
+          "lyney aim;"
+        ],
+        "text": "林尼·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-042",
+    "names": [
+      "娜维娅",
+      "钟离",
+      "香菱",
+      "班尼特"
+    ],
+    "main": "娜维娅",
+    "order": [
+      "钟离",
+      "班尼特",
+      "香菱",
+      "娜维娅"
+    ],
+    "label": "娜钟香班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "64027886",
+        "title": "娜维娅培养攻略",
+        "url": "https://www.miyoushe.com/ys/article/64027886",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "娜维娅",
+        "stage": "opener",
+        "lines": [
+          "if .navia.burst.ready { navia burst; }"
+        ],
+        "text": "娜维娅先Q后台造晶片"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "娜维娅",
+        "stage": "carry",
+        "lines": [
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;",
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;"
+        ],
+        "text": "娜维娅·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-043",
+    "names": [
+      "娜维娅",
+      "钟离",
+      "芙宁娜",
+      "夏洛蒂"
+    ],
+    "main": "娜维娅",
+    "order": [
+      "芙宁娜",
+      "钟离",
+      "夏洛蒂",
+      "娜维娅"
+    ],
+    "label": "娜钟芙夏",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "64027886",
+        "title": "娜维娅培养攻略",
+        "url": "https://www.miyoushe.com/ys/article/64027886",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "娜维娅",
+        "stage": "opener",
+        "lines": [
+          "if .navia.burst.ready { navia burst; }"
+        ],
+        "text": "娜维娅先Q后台造晶片"
+      },
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "夏洛蒂",
+        "stage": "support",
+        "lines": [
+          "if .charlotte.skill.ready { charlotte skill; }",
+          "if .charlotte.burst.ready { charlotte burst; }",
+          "if .charlotte.skill.ready { charlotte skill; }"
+        ],
+        "text": "夏洛蒂·support"
+      },
+      {
+        "owner": "娜维娅",
+        "stage": "carry",
+        "lines": [
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;",
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;"
+        ],
+        "text": "娜维娅·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-044",
+    "names": [
+      "娜维娅",
+      "钟离",
+      "芙宁娜",
+      "班尼特"
+    ],
+    "main": "娜维娅",
+    "order": [
+      "芙宁娜",
+      "钟离",
+      "班尼特",
+      "娜维娅"
+    ],
+    "label": "娜钟芙班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "64027886",
+        "title": "娜维娅培养攻略",
+        "url": "https://www.miyoushe.com/ys/article/64027886",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "娜维娅",
+        "stage": "opener",
+        "lines": [
+          "if .navia.burst.ready { navia burst; }"
+        ],
+        "text": "娜维娅先Q后台造晶片"
+      },
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "娜维娅",
+        "stage": "carry",
+        "lines": [
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;",
+          "if .navia.skill.ready { navia skill; }",
+          "navia attack:4;",
+          "navia attack:4;"
+        ],
+        "text": "娜维娅·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-045",
+    "names": [
+      "珊瑚宫心海",
+      "芙宁娜",
+      "夜兰",
+      "希格雯"
+    ],
+    "main": "珊瑚宫心海",
+    "order": [
+      "芙宁娜",
+      "希格雯",
+      "夜兰",
+      "珊瑚宫心海"
+    ],
+    "label": "心芙夜雯",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "54267700",
+        "title": "【月光】希格雯 全面解析 | 武器/配队/手法/命座等",
+        "url": "https://www.miyoushe.com/ys/article/54267700",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "希格雯",
+        "stage": "support",
+        "lines": [
+          "if .sigewinne.skill.ready { sigewinne skill; }",
+          "if .sigewinne.burst.ready { sigewinne burst; }",
+          "if .sigewinne.skill.ready { sigewinne skill; }"
+        ],
+        "text": "希格雯·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "carry",
+        "lines": [
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;"
+        ],
+        "text": "珊瑚宫心海·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-046",
+    "names": [
+      "珊瑚宫心海",
+      "芙宁娜",
+      "夜兰",
+      "枫原万叶"
+    ],
+    "main": "珊瑚宫心海",
+    "order": [
+      "芙宁娜",
+      "枫原万叶",
+      "夜兰",
+      "珊瑚宫心海"
+    ],
+    "label": "心芙夜万",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "41449756",
+        "title": "【V3.8珊瑚宫心海全面攻略】武器，配队，圣遗物和手法攻略",
+        "url": "https://www.miyoushe.com/ys/article/41449756",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "carry",
+        "lines": [
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;",
+          "kokomi attack:2, dash;"
+        ],
+        "text": "珊瑚宫心海·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-047",
+    "names": [
+      "夜兰",
+      "芙宁娜",
+      "希格雯",
+      "枫原万叶"
+    ],
+    "main": "夜兰",
+    "order": [
+      "芙宁娜",
+      "枫原万叶",
+      "希格雯",
+      "夜兰"
+    ],
+    "label": "水神希夜万",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "54267700",
+        "title": "【月光】希格雯 全面解析 | 武器/配队/手法/命座等",
+        "url": "https://www.miyoushe.com/ys/article/54267700",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "希格雯",
+        "stage": "support",
+        "lines": [
+          "if .sigewinne.skill.ready { sigewinne skill; }",
+          "if .sigewinne.burst.ready { sigewinne burst; }",
+          "if .sigewinne.skill.ready { sigewinne skill; }"
+        ],
+        "text": "希格雯·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "carry",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }",
+          "yelan attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "夜兰·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-048",
+    "names": [
+      "七七",
+      "芙宁娜",
+      "申鹤",
+      "重云"
+    ],
+    "main": "七七",
+    "order": [
+      "芙宁娜",
+      "申鹤",
+      "重云",
+      "七七"
+    ],
+    "label": "七七冰附魔",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "49615164",
+        "title": "七七深渊12层实战每刀5万，冰c七七配队及输出手法探讨",
+        "url": "https://www.miyoushe.com/ys/article/49615164",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "申鹤",
+        "stage": "support",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill; }",
+          "if .shenhe.burst.ready { shenhe burst; }"
+        ],
+        "text": "申鹤·support"
+      },
+      {
+        "owner": "重云",
+        "stage": "support",
+        "lines": [
+          "if .chongyun.skill.ready { chongyun skill; }",
+          "if .chongyun.burst.ready { chongyun burst; }"
+        ],
+        "text": "重云·support"
+      },
+      {
+        "owner": "七七",
+        "stage": "carry",
+        "lines": [
+          "if .qiqi.skill.ready { qiqi skill; }",
+          "if .qiqi.burst.ready { qiqi burst; }",
+          "qiqi attack:4, dash;",
+          "qiqi attack:4, dash;",
+          "qiqi attack:4, dash;",
+          "qiqi attack:4, dash;",
+          "qiqi attack:4, dash;"
+        ],
+        "text": "七七·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-049",
+    "names": [
+      "凝光",
+      "钟离",
+      "芙宁娜",
+      "班尼特"
+    ],
+    "main": "凝光",
+    "order": [
+      "芙宁娜",
+      "钟离",
+      "班尼特",
+      "凝光"
+    ],
+    "label": "凝光双岩芙",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "45352478",
+        "title": "双岩水神凝光手法整理:4.2新高强度配队",
+        "url": "https://www.miyoushe.com/ys/article/45352478",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "凝光",
+        "stage": "carry",
+        "lines": [
+          "if .ningguang.skill.ready { ningguang skill; }",
+          "if .ningguang.burst.ready { ningguang burst; }",
+          "ningguang attack, charge;",
+          "if .ningguang.skill.ready { ningguang skill; }",
+          "ningguang attack:2, charge;",
+          "ningguang attack:2, charge;",
+          "ningguang attack:2, charge;"
+        ],
+        "text": "凝光·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-050",
+    "names": [
+      "香菱",
+      "行秋",
+      "班尼特",
+      "重云"
+    ],
+    "main": "香菱",
+    "order": [
+      "重云",
+      "行秋",
+      "班尼特",
+      "香菱"
+    ],
+    "label": "重云国家队",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "26703935",
+        "title": "『全角色培养计划』重云篇2[配队与手法]",
+        "url": "https://www.miyoushe.com/ys/article/26703935",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "重云",
+        "stage": "support",
+        "lines": [
+          "if .chongyun.skill.ready { chongyun skill; }",
+          "if .chongyun.burst.ready { chongyun burst; }"
+        ],
+        "text": "重云·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "carry",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }",
+          "xiangling attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "香菱·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-051",
+    "names": [
+      "诺艾尔",
+      "芙宁娜",
+      "五郎",
+      "钟离"
+    ],
+    "main": "诺艾尔",
+    "order": [
+      "芙宁娜",
+      "钟离",
+      "五郎",
+      "诺艾尔"
+    ],
+    "label": "女仆三岩芙",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "76014846",
+        "title": "原神（岩系主C&盾辅&奶辅）角色攻略：诺艾尔篇",
+        "url": "https://www.miyoushe.com/ys/article/76014846",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "五郎",
+        "stage": "support",
+        "lines": [
+          "if .gorou.skill.ready { gorou skill; }",
+          "if .gorou.burst.ready { gorou burst; }"
+        ],
+        "text": "五郎·support"
+      },
+      {
+        "owner": "诺艾尔",
+        "stage": "carry",
+        "lines": [
+          "if .noelle.skill.ready { noelle skill; }",
+          "if .noelle.burst.ready { noelle burst; }",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;"
+        ],
+        "text": "诺艾尔·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-052",
+    "names": [
+      "荒泷一斗",
+      "五郎",
+      "阿贝多",
+      "钟离"
+    ],
+    "main": "荒泷一斗",
+    "order": [
+      "钟离",
+      "阿贝多",
+      "五郎",
+      "荒泷一斗"
+    ],
+    "label": "一斗三岩",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "13063345",
+        "title": "荒泷一斗食用报告（含配装、配队、输出手法）",
+        "url": "https://www.miyoushe.com/ys/article/13063345",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "阿贝多",
+        "stage": "support",
+        "lines": [
+          "if .albedo.skill.ready { albedo skill; }",
+          "if .albedo.burst.ready { albedo burst; }"
+        ],
+        "text": "阿贝多·support"
+      },
+      {
+        "owner": "五郎",
+        "stage": "support",
+        "lines": [
+          "if .gorou.skill.ready { gorou skill; }",
+          "if .gorou.burst.ready { gorou burst; }"
+        ],
+        "text": "五郎·support"
+      },
+      {
+        "owner": "荒泷一斗",
+        "stage": "carry",
+        "lines": [
+          "if .itto.skill.ready { itto skill; }",
+          "itto attack;",
+          "itto charge;",
+          "if .itto.burst.ready { itto burst; }",
+          "itto attack;",
+          "itto charge;",
+          "itto attack;",
+          "itto charge;",
+          "itto attack;",
+          "itto charge;",
+          "itto attack;",
+          "itto attack;"
+        ],
+        "text": "荒泷一斗·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-053",
+    "names": [
+      "流浪者",
+      "珐露珊",
+      "班尼特",
+      "莱依拉"
+    ],
+    "main": "流浪者",
+    "order": [
+      "莱依拉",
+      "珐露珊",
+      "班尼特",
+      "流浪者"
+    ],
+    "label": "散珐班莱",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "73998349",
+        "title": "原神（冰系盾辅&冰后台）角色攻略：莱依拉篇",
+        "url": "https://www.miyoushe.com/ys/article/73998349",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "莱依拉",
+        "stage": "support",
+        "lines": [
+          "if .layla.skill.ready { layla skill; }"
+        ],
+        "text": "莱依拉·support"
+      },
+      {
+        "owner": "珐露珊",
+        "stage": "support",
+        "lines": [
+          "if .faruzan.skill.ready { faruzan skill; }",
+          "if .faruzan.burst.ready { faruzan burst; }"
+        ],
+        "text": "珐露珊·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "流浪者",
+        "stage": "carry",
+        "lines": [
+          "if .wanderer.skill.ready { wanderer skill; }",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "wanderer attack;",
+          "if .wanderer.burst.ready { wanderer burst; }"
+        ],
+        "text": "流浪者·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-054",
+    "names": [
+      "雷泽",
+      "钟离",
+      "菲谢尔",
+      "罗莎莉亚"
+    ],
+    "main": "雷泽",
+    "order": [
+      "钟离",
+      "菲谢尔",
+      "罗莎莉亚",
+      "雷泽"
+    ],
+    "label": "雷泽物理",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "77693591",
+        "title": "原神魔导（雷系主C&减防拐）角色攻略：雷泽篇",
+        "url": "https://www.miyoushe.com/ys/article/77693591",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "雷泽",
+        "stage": "carry",
+        "lines": [
+          "if .razor.skill.ready { razor skill; }",
+          "if .razor.burst.ready { razor burst; }",
+          "if .razor.skill.ready { razor skill; }",
+          "razor attack:4, dash;",
+          "razor attack:4, dash;",
+          "razor attack:4, dash;",
+          "razor attack:4, dash;",
+          "if .razor.skill.ready { razor skill; }"
+        ],
+        "text": "雷泽·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-055",
+    "names": [
+      "鹿野院平藏",
+      "班尼特",
+      "云堇",
+      "菲谢尔"
+    ],
+    "main": "鹿野院平藏",
+    "order": [
+      "菲谢尔",
+      "班尼特",
+      "云堇",
+      "鹿野院平藏"
+    ],
+    "label": "平藏风拳",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "25582787",
+        "title": "月卡党鹿野院平藏主c配队思路及输出手法",
+        "url": "https://www.miyoushe.com/ys/article/25582787",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "云堇",
+        "stage": "support",
+        "lines": [
+          "if .yunjin.skill.ready { yunjin skill; }",
+          "if .yunjin.burst.ready { yunjin burst; }"
+        ],
+        "text": "云堇·support"
+      },
+      {
+        "owner": "鹿野院平藏",
+        "stage": "carry",
+        "lines": [
+          "if .heizou.skill.ready { heizou skill[hold=1]; }",
+          "if .heizou.burst.ready { heizou burst; }",
+          "heizou attack;",
+          "heizou charge;",
+          "heizou attack;",
+          "heizou charge;",
+          "heizou attack;",
+          "heizou charge;",
+          "heizou attack;",
+          "heizou charge;",
+          "heizou attack;",
+          "heizou charge;",
+          "heizou attack;",
+          "heizou charge;"
+        ],
+        "text": "鹿野院平藏·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-056",
+    "names": [
+      "卡维",
+      "行秋",
+      "妮露",
+      "白术"
+    ],
+    "main": "卡维",
+    "order": [
+      "妮露",
+      "行秋",
+      "白术",
+      "卡维"
+    ],
+    "label": "绽放卡维",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "68898156",
+        "title": "【月之一】卡维配队攻略玩法心得分享（又名我的妙论派毕业论文）",
+        "url": "https://www.miyoushe.com/ys/article/68898156",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "妮露",
+        "stage": "support",
+        "lines": [
+          "if .nilou.skill.ready { nilou skill:4; }"
+        ],
+        "text": "妮露·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "白术",
+        "stage": "support",
+        "lines": [
+          "if .baizhu.skill.ready { baizhu skill; }",
+          "if .baizhu.burst.ready { baizhu burst; }",
+          "if .baizhu.skill.ready { baizhu skill; }"
+        ],
+        "text": "白术·support"
+      },
+      {
+        "owner": "卡维",
+        "stage": "carry",
+        "lines": [
+          "if .kaveh.skill.ready { kaveh skill; }",
+          "if .kaveh.burst.ready { kaveh burst; }",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;",
+          "kaveh attack;"
+        ],
+        "text": "卡维·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-057",
+    "names": [
+      "赛索斯",
+      "菲谢尔",
+      "纳西妲",
+      "钟离"
+    ],
+    "main": "赛索斯",
+    "order": [
+      "钟离",
+      "纳西妲",
+      "菲谢尔",
+      "赛索斯"
+    ],
+    "label": "赛索斯激化",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "72545797",
+        "title": "原神（雷系主c）角色攻略：赛索斯篇",
+        "url": "https://www.miyoushe.com/ys/article/72545797",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "赛索斯",
+        "stage": "carry",
+        "lines": [
+          "if .sethos.skill.cd == 0 { sethos skill; }",
+          "if .sethos.burst.ready { sethos burst; }"
+        ],
+        "text": "赛索斯·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-058",
+    "names": [
+      "克洛琳德",
+      "菲谢尔",
+      "纳西妲",
+      "钟离"
+    ],
+    "main": "克洛琳德",
+    "order": [
+      "钟离",
+      "纳西妲",
+      "菲谢尔",
+      "克洛琳德"
+    ],
+    "label": "克皇草钟",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "53548081",
+        "title": "【月光】克洛琳德 全面解析 | 武器/配队/手法/命座等",
+        "url": "https://www.miyoushe.com/ys/article/53548081",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "克洛琳德",
+        "stage": "carry",
+        "lines": [
+          "if .clorinde.burst.ready { clorinde burst; }",
+          "if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }"
+        ],
+        "text": "克洛琳德·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-059",
+    "names": [
+      "克洛琳德",
+      "夏沃蕾",
+      "香菱",
+      "班尼特"
+    ],
+    "main": "克洛琳德",
+    "order": [
+      "夏沃蕾",
+      "班尼特",
+      "香菱",
+      "克洛琳德"
+    ],
+    "label": "克夏香班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "47886197",
+        "title": "【V4.3攻略·角色攻略】夏沃蕾省流养成攻略/配队+循环手法",
+        "url": "https://www.miyoushe.com/ys/article/47886197",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "夏沃蕾",
+        "stage": "support",
+        "lines": [
+          "if .chevreuse.skill.ready { chevreuse skill; }",
+          "if .chevreuse.burst.ready { chevreuse burst; }",
+          "if .chevreuse.skill.ready { chevreuse skill; }"
+        ],
+        "text": "夏沃蕾·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "克洛琳德",
+        "stage": "carry",
+        "lines": [
+          "if .clorinde.burst.ready { clorinde burst; }",
+          "if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }",
+          "clorinde attack:3; if .clorinde.skill.ready { clorinde skill; }"
+        ],
+        "text": "克洛琳德·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-060",
+    "names": [
+      "嘉明",
+      "芙宁娜",
+      "闲云",
+      "班尼特"
+    ],
+    "main": "嘉明",
+    "order": [
+      "芙宁娜",
+      "闲云",
+      "班尼特",
+      "嘉明"
+    ],
+    "label": "嘉芙闲班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "48680070",
+        "title": "【月光】嘉明全面解析|武器/配队/手法/命座收益/相关建议",
+        "url": "https://www.miyoushe.com/ys/article/48680070",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "闲云",
+        "stage": "support",
+        "lines": [
+          "if .xianyun.skill.ready { xianyun skill; }",
+          "if .xianyun.burst.ready { xianyun burst; }"
+        ],
+        "text": "闲云·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "嘉明",
+        "stage": "carry",
+        "lines": [
+          "if .gaming.burst.ready { gaming burst; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }",
+          "if .gaming.skill.ready { gaming skill, low_plunge; } else { gaming attack; }"
+        ],
+        "text": "嘉明·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-061",
+    "names": [
+      "莱欧斯利",
+      "纳西妲",
+      "迪希雅",
+      "班尼特"
+    ],
+    "main": "莱欧斯利",
+    "order": [
+      "纳西妲",
+      "迪希雅",
+      "班尼特",
+      "莱欧斯利"
+    ],
+    "label": "莱燃甘班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "44617620",
+        "title": "【月光】莱欧斯利养成全解|多样配队/手法/命座收益/配装",
+        "url": "https://www.miyoushe.com/ys/article/44617620",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "迪希雅",
+        "stage": "support",
+        "lines": [
+          "if .dehya.skill.ready { dehya skill; }"
+        ],
+        "text": "迪希雅·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "莱欧斯利",
+        "stage": "carry",
+        "lines": [
+          "if .wriothesley.skill.ready { wriothesley skill; }",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "if .wriothesley.burst.ready { wriothesley burst; }"
+        ],
+        "text": "莱欧斯利·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-062",
+    "names": [
+      "莱欧斯利",
+      "芙宁娜",
+      "夜兰",
+      "琴"
+    ],
+    "main": "莱欧斯利",
+    "order": [
+      "芙宁娜",
+      "夜兰",
+      "琴",
+      "莱欧斯利"
+    ],
+    "label": "莱芙夜琴",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "44617620",
+        "title": "【月光】莱欧斯利养成全解|多样配队/手法/命座收益/配装",
+        "url": "https://www.miyoushe.com/ys/article/44617620",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "夜兰",
+        "stage": "support",
+        "lines": [
+          "if .yelan.skill.ready { yelan skill; }",
+          "if .yelan.burst.ready { yelan burst; }"
+        ],
+        "text": "夜兰·support"
+      },
+      {
+        "owner": "琴",
+        "stage": "support",
+        "lines": [
+          "if .jean.skill.ready { jean skill; }",
+          "if .jean.burst.ready { jean burst; }",
+          "if .jean.skill.ready { jean skill; }"
+        ],
+        "text": "琴·support"
+      },
+      {
+        "owner": "莱欧斯利",
+        "stage": "carry",
+        "lines": [
+          "if .wriothesley.skill.ready { wriothesley skill; }",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "wriothesley attack:5, charge;",
+          "if .wriothesley.burst.ready { wriothesley burst; }"
+        ],
+        "text": "莱欧斯利·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-063",
+    "names": [
+      "丽莎",
+      "菲谢尔",
+      "纳西妲",
+      "瑶瑶"
+    ],
+    "main": "丽莎",
+    "order": [
+      "纳西妲",
+      "菲谢尔",
+      "瑶瑶",
+      "丽莎"
+    ],
+    "label": "丽莎激化",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "56424783",
+        "title": "【V4.8攻略.角色攻略】丽莎激化体系养成攻略",
+        "url": "https://www.miyoushe.com/ys/article/56424783",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "瑶瑶",
+        "stage": "support",
+        "lines": [
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.burst.ready { yaoyao burst; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }"
+        ],
+        "text": "瑶瑶·support"
+      },
+      {
+        "owner": "丽莎",
+        "stage": "carry",
+        "lines": [
+          "if .lisa.skill.ready { lisa skill; }",
+          "if .lisa.burst.ready { lisa burst; }",
+          "lisa attack:3, charge;",
+          "lisa attack:3, charge;",
+          "lisa attack:3, charge;",
+          "lisa attack:3, charge;",
+          "if .lisa.skill.ready { lisa skill[hold=1]; }"
+        ],
+        "text": "丽莎·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-064",
+    "names": [
+      "安柏",
+      "罗莎莉亚",
+      "迪奥娜",
+      "班尼特"
+    ],
+    "main": "安柏",
+    "order": [
+      "迪奥娜",
+      "罗莎莉亚",
+      "班尼特",
+      "安柏"
+    ],
+    "label": "安柏融化",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "67527559",
+        "title": "【开局御三家】易懂•安柏养成攻略",
+        "url": "https://www.miyoushe.com/ys/article/67527559",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "迪奥娜",
+        "stage": "support",
+        "lines": [
+          "if .diona.skill.ready { diona skill; }",
+          "if .diona.burst.ready { diona burst; }"
+        ],
+        "text": "迪奥娜·support"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "安柏",
+        "stage": "carry",
+        "lines": [
+          "if .amber.skill.ready { amber skill; }",
+          "if .amber.burst.ready { amber burst; }",
+          "amber aim;",
+          "amber aim;",
+          "amber aim;",
+          "amber aim;",
+          "amber aim;",
+          "amber aim;"
+        ],
+        "text": "安柏·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-065",
+    "names": [
+      "辛焱",
+      "菲谢尔",
+      "罗莎莉亚",
+      "班尼特"
+    ],
+    "main": "辛焱",
+    "order": [
+      "菲谢尔",
+      "班尼特",
+      "罗莎莉亚",
+      "辛焱"
+    ],
+    "label": "辛焱物理",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "59826745",
+        "title": "【V5.2攻略·角色攻略】燥热旋律——辛焱｜全体系最新攻略",
+        "url": "https://www.miyoushe.com/ys/article/59826745",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "罗莎莉亚",
+        "stage": "support",
+        "lines": [
+          "if .rosaria.skill.ready { rosaria skill; }",
+          "if .rosaria.burst.ready { rosaria burst; }"
+        ],
+        "text": "罗莎莉亚·support"
+      },
+      {
+        "owner": "辛焱",
+        "stage": "carry",
+        "lines": [
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.burst.ready { xinyan burst; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "if .xinyan.skill.ready { xinyan skill; }",
+          "xinyan attack;",
+          "xinyan attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "辛焱·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-066",
+    "names": [
+      "旅行者·风（空）",
+      "菲谢尔",
+      "行秋",
+      "芭芭拉"
+    ],
+    "main": "旅行者·风（空）",
+    "order": [
+      "菲谢尔",
+      "行秋",
+      "芭芭拉",
+      "旅行者·风（空）"
+    ],
+    "label": "风主扩散",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "21830989",
+        "title": "【角色攻略】风主攻略——从新手到毕业",
+        "url": "https://www.miyoushe.com/ys/article/21830989",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "芭芭拉",
+        "stage": "support",
+        "lines": [
+          "if .barbara.skill.ready { barbara skill; }",
+          "if .barbara.burst.ready { barbara burst; }"
+        ],
+        "text": "芭芭拉·support"
+      },
+      {
+        "owner": "旅行者·风（空）",
+        "stage": "carry",
+        "lines": [
+          "if .aetheranemo.skill.ready { aetheranemo skill; }",
+          "if .aetheranemo.burst.ready { aetheranemo burst; }",
+          "aetheranemo attack, attack, attack, attack;"
+        ],
+        "text": "旅行者·风（空）·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-067",
+    "names": [
+      "凝光",
+      "旅行者·岩（空）",
+      "班尼特",
+      "香菱"
+    ],
+    "main": "凝光",
+    "order": [
+      "旅行者·岩（空）",
+      "班尼特",
+      "香菱",
+      "凝光"
+    ],
+    "label": "岩主双岩",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "58555593",
+        "title": "【V5.1攻略·角色攻略】旅行者·岩主篇——整活界的半壁江山",
+        "url": "https://www.miyoushe.com/ys/article/58555593",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "旅行者·岩（空）",
+        "stage": "support",
+        "lines": [
+          "if .aethergeo.skill.ready { aethergeo skill; }",
+          "if .aethergeo.burst.ready { aethergeo burst; }"
+        ],
+        "text": "旅行者·岩（空）·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "凝光",
+        "stage": "carry",
+        "lines": [
+          "if .ningguang.skill.ready { ningguang skill; }",
+          "if .ningguang.burst.ready { ningguang burst; }",
+          "ningguang attack, charge;",
+          "if .ningguang.skill.ready { ningguang skill; }",
+          "ningguang attack:2, charge;",
+          "ningguang attack:2, charge;",
+          "ningguang attack:2, charge;"
+        ],
+        "text": "凝光·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-068",
+    "names": [
+      "埃洛伊",
+      "申鹤",
+      "枫原万叶",
+      "珊瑚宫心海"
+    ],
+    "main": "埃洛伊",
+    "order": [
+      "申鹤",
+      "枫原万叶",
+      "珊瑚宫心海",
+      "埃洛伊"
+    ],
+    "label": "埃洛伊冻结",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "43634176",
+        "title": "【V4.0攻略·角色攻略】埃洛伊阵容面板推荐【百日挑战92】",
+        "url": "https://www.miyoushe.com/ys/article/43634176",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "申鹤",
+        "stage": "support",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill; }",
+          "if .shenhe.burst.ready { shenhe burst; }"
+        ],
+        "text": "申鹤·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "珊瑚宫心海",
+        "stage": "support",
+        "lines": [
+          "if .kokomi.skill.ready { kokomi skill; }",
+          "if .kokomi.burst.ready { kokomi burst; }",
+          "kokomi attack;"
+        ],
+        "text": "珊瑚宫心海·support"
+      },
+      {
+        "owner": "埃洛伊",
+        "stage": "carry",
+        "lines": [
+          "if .aloy.skill.ready { aloy skill; }",
+          "if .aloy.burst.ready { aloy burst; }",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;",
+          "aloy attack;"
+        ],
+        "text": "埃洛伊·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-069",
+    "names": [
+      "刻晴",
+      "菲谢尔",
+      "绮良良",
+      "枫原万叶"
+    ],
+    "main": "刻晴",
+    "order": [
+      "菲谢尔",
+      "枫原万叶",
+      "绮良良",
+      "刻晴"
+    ],
+    "label": "绮良良刻皇",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "80430621",
+        "title": "绮良良主C向攻略图片版",
+        "url": "https://www.miyoushe.com/ys/article/80430621",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "绮良良",
+        "stage": "support",
+        "lines": [
+          "if .kirara.skill.ready { kirara skill; }",
+          "if .kirara.burst.ready { kirara burst; }",
+          "if .kirara.skill.ready { kirara skill; }"
+        ],
+        "text": "绮良良·support"
+      },
+      {
+        "owner": "刻晴",
+        "stage": "carry",
+        "lines": [
+          "if .keqing.skill.ready { keqing skill; }",
+          "if .keqing.burst.ready { keqing burst; }",
+          "if .keqing.skill.ready { keqing skill; }",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "keqing attack, charge;",
+          "if .keqing.skill.ready { keqing skill; }"
+        ],
+        "text": "刻晴·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-070",
+    "names": [
+      "多莉",
+      "纳西妲",
+      "菲谢尔",
+      "枫原万叶"
+    ],
+    "main": "多莉",
+    "order": [
+      "纳西妲",
+      "菲谢尔",
+      "枫原万叶",
+      "多莉"
+    ],
+    "label": "多莉激化",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "45376991",
+        "title": "水神五种配队攻略，心芙纯水队手法教学。多莉七七再就业！",
+        "url": "https://www.miyoushe.com/ys/article/45376991",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "枫原万叶",
+        "stage": "support",
+        "lines": [
+          "if .kazuha.skill.ready { kazuha skill, high_plunge; }",
+          "if .kazuha.burst.ready { kazuha burst; }"
+        ],
+        "text": "枫原万叶·support"
+      },
+      {
+        "owner": "多莉",
+        "stage": "carry",
+        "lines": [
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.burst.ready { dori burst; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "if .dori.skill.ready { dori skill; }",
+          "dori attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "多莉·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-071",
+    "names": [
+      "早柚",
+      "香菱",
+      "凯亚",
+      "班尼特"
+    ],
+    "main": "早柚",
+    "order": [
+      "班尼特",
+      "香菱",
+      "凯亚",
+      "早柚"
+    ],
+    "label": "早柚滚滚",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "32907099",
+        "title": "3.3新深渊早柚主c配队思路及手法",
+        "url": "https://www.miyoushe.com/ys/article/32907099",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "凯亚",
+        "stage": "support",
+        "lines": [
+          "if .kaeya.skill.ready { kaeya skill; }",
+          "if .kaeya.burst.ready { kaeya burst; }"
+        ],
+        "text": "凯亚·support"
+      },
+      {
+        "owner": "早柚",
+        "stage": "carry",
+        "lines": [
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.burst.ready { sayu burst; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "if .sayu.skill.ready { sayu skill; }",
+          "sayu attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "早柚·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-072",
+    "names": [
+      "蓝砚",
+      "行秋",
+      "菲谢尔",
+      "北斗"
+    ],
+    "main": "蓝砚",
+    "order": [
+      "菲谢尔",
+      "行秋",
+      "北斗",
+      "蓝砚"
+    ],
+    "label": "蓝砚武装",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "69950381",
+        "title": "蓝砚主C攻略第二期",
+        "url": "https://www.miyoushe.com/ys/article/69950381",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "行秋",
+        "stage": "support",
+        "lines": [
+          "if .xingqiu.skill.ready { xingqiu skill; }",
+          "if .xingqiu.burst.ready { xingqiu burst; }",
+          "if .xingqiu.skill.ready { xingqiu skill; }"
+        ],
+        "text": "行秋·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "蓝砚",
+        "stage": "carry",
+        "lines": [
+          "if .lanyan.skill.cd == 0 { lanyan skill; }",
+          "if .lanyan.burst.ready { lanyan burst; }",
+          "lanyan attack:6;"
+        ],
+        "text": "蓝砚·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-073",
+    "names": [
+      "瑶瑶",
+      "妮露",
+      "纳西妲",
+      "坎蒂丝"
+    ],
+    "main": "瑶瑶",
+    "order": [
+      "妮露",
+      "纳西妲",
+      "坎蒂丝",
+      "瑶瑶"
+    ],
+    "label": "坎蒂丝绽放",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "73872834",
+        "title": "原神（水系辅助&平a专拐）角色攻略：坎蒂丝篇",
+        "url": "https://www.miyoushe.com/ys/article/73872834",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "妮露",
+        "stage": "support",
+        "lines": [
+          "if .nilou.skill.ready { nilou skill:4; }"
+        ],
+        "text": "妮露·support"
+      },
+      {
+        "owner": "纳西妲",
+        "stage": "support",
+        "lines": [
+          "if .nahida.skill.ready { nahida skill; }",
+          "if .nahida.burst.ready { nahida burst; }"
+        ],
+        "text": "纳西妲·support"
+      },
+      {
+        "owner": "坎蒂丝",
+        "stage": "support",
+        "lines": [
+          "if .candace.skill.ready { candace skill; }",
+          "if .candace.burst.ready { candace burst; }"
+        ],
+        "text": "坎蒂丝·support"
+      },
+      {
+        "owner": "瑶瑶",
+        "stage": "carry",
+        "lines": [
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.burst.ready { yaoyao burst; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "if .yaoyao.skill.ready { yaoyao skill; }",
+          "yaoyao attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "瑶瑶·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-074",
+    "names": [
+      "神里绫人",
+      "菲谢尔",
+      "北斗",
+      "塔利雅"
+    ],
+    "main": "神里绫人",
+    "order": [
+      "菲谢尔",
+      "北斗",
+      "塔利雅",
+      "神里绫人"
+    ],
+    "label": "塔利雅绫人",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "65293129",
+        "title": "【观测枢】5.7塔利雅前瞻攻略",
+        "url": "https://www.miyoushe.com/ys/article/65293129",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "神里绫人",
+        "stage": "opener",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }"
+        ],
+        "text": "绫人先Q铺场"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "塔利雅",
+        "stage": "support",
+        "lines": [
+          "if .dahlia.skill.ready { dahlia skill; }",
+          "if .dahlia.burst.ready { dahlia burst; }",
+          "if .dahlia.skill.ready { dahlia skill; }"
+        ],
+        "text": "塔利雅·support"
+      },
+      {
+        "owner": "神里绫人",
+        "stage": "carry",
+        "lines": [
+          "if .ayato.burst.ready { ayato burst; }",
+          "if .ayato.skill.ready { ayato skill; }",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;",
+          "ayato attack;"
+        ],
+        "text": "神里绫人·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-075",
+    "names": [
+      "梦见月瑞希",
+      "菲谢尔",
+      "芙宁娜",
+      "北斗"
+    ],
+    "main": "梦见月瑞希",
+    "order": [
+      "芙宁娜",
+      "菲谢尔",
+      "北斗",
+      "梦见月瑞希"
+    ],
+    "label": "瑞希扩散",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "73740955",
+        "title": "原神 梦见月瑞希 全方位养成攻略｜扩散增伤 + 治疗一体",
+        "url": "https://www.miyoushe.com/ys/article/73740955",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "北斗",
+        "stage": "support",
+        "lines": [
+          "if .beidou.skill.ready { beidou skill; }",
+          "if .beidou.burst.ready { beidou burst; }"
+        ],
+        "text": "北斗·support"
+      },
+      {
+        "owner": "梦见月瑞希",
+        "stage": "carry",
+        "lines": [
+          "if .mizuki.skill.cd == 0 { mizuki skill; }",
+          "if .mizuki.burst.ready { mizuki burst; }",
+          "mizuki attack:6;"
+        ],
+        "text": "梦见月瑞希·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-076",
+    "names": [
+      "神里绫华",
+      "申鹤",
+      "芙宁娜",
+      "爱可菲"
+    ],
+    "main": "神里绫华",
+    "order": [
+      "芙宁娜",
+      "申鹤",
+      "爱可菲",
+      "神里绫华"
+    ],
+    "label": "爱可菲冻结",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "74224298",
+        "title": "【月之五】爱可菲5个配队✨武器圣遗物毕业面板",
+        "url": "https://www.miyoushe.com/ys/article/74224298",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "申鹤",
+        "stage": "support",
+        "lines": [
+          "if .shenhe.skill.ready { shenhe skill; }",
+          "if .shenhe.burst.ready { shenhe burst; }"
+        ],
+        "text": "申鹤·support"
+      },
+      {
+        "owner": "爱可菲",
+        "stage": "support",
+        "lines": [
+          "if .escoffier.skill.ready { escoffier skill; }",
+          "if .escoffier.burst.ready { escoffier burst; }"
+        ],
+        "text": "爱可菲·support"
+      },
+      {
+        "owner": "神里绫华",
+        "stage": "carry",
+        "lines": [
+          "ayaka dash, attack;",
+          "if .ayaka.burst.ready { ayaka burst; }",
+          "if .ayaka.skill.ready { ayaka skill; }",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;",
+          "ayaka attack:2, charge;"
+        ],
+        "text": "神里绫华·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-077",
+    "names": [
+      "迪希雅",
+      "艾梅莉埃",
+      "香菱",
+      "班尼特"
+    ],
+    "main": "迪希雅",
+    "order": [
+      "艾梅莉埃",
+      "班尼特",
+      "香菱",
+      "迪希雅"
+    ],
+    "label": "艾梅燃烧",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "66201176",
+        "title": "【V5.7】艾梅莉埃4个配队🔥武器圣遗物毕业面板",
+        "url": "https://www.miyoushe.com/ys/article/66201176",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "艾梅莉埃",
+        "stage": "support",
+        "lines": [
+          "if .emilie.skill.ready { emilie skill; }",
+          "if .emilie.burst.ready { emilie burst; }"
+        ],
+        "text": "艾梅莉埃·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "迪希雅",
+        "stage": "carry",
+        "lines": [
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "if .dehya.skill.ready { dehya skill; }",
+          "dehya attack, attack, attack, attack, attack, attack;"
+        ],
+        "text": "迪希雅·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-078",
+    "names": [
+      "诺艾尔",
+      "千织",
+      "芙宁娜",
+      "五郎"
+    ],
+    "main": "诺艾尔",
+    "order": [
+      "芙宁娜",
+      "千织",
+      "五郎",
+      "诺艾尔"
+    ],
+    "label": "千织女仆",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "mechanism-compatible-option-not-certified-common",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "50340873",
+        "title": "【月光】千织 全面解析 | 武器/配队/手法/命座/相关建议",
+        "url": "https://www.miyoushe.com/ys/article/50340873",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "芙宁娜",
+        "stage": "support",
+        "lines": [
+          "if .furina.skill.ready { furina skill; }",
+          "if .furina.burst.ready { furina burst; }"
+        ],
+        "text": "芙宁娜·support"
+      },
+      {
+        "owner": "千织",
+        "stage": "support",
+        "lines": [
+          "if .chiori.skill.ready { chiori skill; }",
+          "if .chiori.burst.ready { chiori burst; }"
+        ],
+        "text": "千织·support"
+      },
+      {
+        "owner": "五郎",
+        "stage": "support",
+        "lines": [
+          "if .gorou.skill.ready { gorou skill; }",
+          "if .gorou.burst.ready { gorou burst; }"
+        ],
+        "text": "五郎·support"
+      },
+      {
+        "owner": "诺艾尔",
+        "stage": "carry",
+        "lines": [
+          "if .noelle.skill.ready { noelle skill; }",
+          "if .noelle.burst.ready { noelle burst; }",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;",
+          "noelle attack:3, dash;"
+        ],
+        "text": "诺艾尔·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-079",
+    "names": [
+      "甘雨",
+      "莫娜",
+      "温迪",
+      "迪奥娜"
+    ],
+    "main": "甘雨",
+    "order": [
+      "迪奥娜",
+      "甘雨",
+      "温迪",
+      "莫娜"
+    ],
+    "label": "甘莫温娜",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "28421744",
+        "title": "【最全甘雨攻略】全面盘点甘雨优劣势、配队武器，视频手法教学！",
+        "url": "https://www.miyoushe.com/ys/article/28421744",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "迪奥娜",
+        "stage": "support",
+        "lines": [
+          "if .diona.skill.ready { diona skill; }",
+          "if .diona.burst.ready { diona burst; }"
+        ],
+        "text": "迪奥娜·support"
+      },
+      {
+        "owner": "甘雨",
+        "stage": "opener",
+        "lines": [
+          "if .ganyu.skill.ready { ganyu skill; }",
+          "if .ganyu.burst.ready { ganyu burst; }"
+        ],
+        "text": "甘雨·opener"
+      },
+      {
+        "owner": "温迪",
+        "stage": "support",
+        "lines": [
+          "if .venti.skill.ready { venti skill; }",
+          "if .venti.burst.ready { venti burst; }"
+        ],
+        "text": "温迪·support"
+      },
+      {
+        "owner": "莫娜",
+        "stage": "support",
+        "lines": [
+          "if .mona.burst.ready { mona burst; }",
+          "if .mona.skill.ready { mona skill; }"
+        ],
+        "text": "莫娜·support"
+      },
+      {
+        "owner": "甘雨",
+        "stage": "carry",
+        "lines": [
+          "ganyu aim:3;"
+        ],
+        "text": "甘雨·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-080",
+    "names": [
+      "甘雨",
+      "香菱",
+      "班尼特",
+      "钟离"
+    ],
+    "main": "甘雨",
+    "order": [
+      "钟离",
+      "班尼特",
+      "香菱",
+      "甘雨"
+    ],
+    "label": "融甘",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "28421744",
+        "title": "【最全甘雨攻略】全面盘点甘雨优劣势、配队武器，视频手法教学！",
+        "url": "https://www.miyoushe.com/ys/article/28421744",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "钟离",
+        "stage": "support",
+        "lines": [
+          "if .zhongli.skill.ready { zhongli skill; }"
+        ],
+        "text": "钟离·support"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "香菱",
+        "stage": "support",
+        "lines": [
+          "if .xiangling.skill.ready { xiangling skill; }",
+          "if .xiangling.burst.ready { xiangling burst; }"
+        ],
+        "text": "香菱·support"
+      },
+      {
+        "owner": "甘雨",
+        "stage": "carry",
+        "lines": [
+          "ganyu aim:5;"
+        ],
+        "text": "甘雨·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
+  },
+  {
+    "id": "classic-081",
+    "names": [
+      "阿蕾奇诺",
+      "菲谢尔",
+      "琳妮特",
+      "班尼特"
+    ],
+    "main": "阿蕾奇诺",
+    "order": [
+      "班尼特",
+      "琳妮特",
+      "菲谢尔",
+      "阿蕾奇诺"
+    ],
+    "label": "仆皇琳班",
+    "origin": "community-source-informed-candidate",
+    "communityStatus": "established-team-family-candidate",
+    "sourceRefs": [
+      {
+        "platform": "miyoushe",
+        "postId": "80483785",
+        "title": "0人想看的21阿蕾奇诺携手琳妮特过幽境冰狼n6攻略",
+        "url": "https://www.miyoushe.com/ys/article/80483785",
+        "evidence": "公开正文已取回；文章支持角色机制或队伍族，不承诺下列四人、动作和顺序全部逐字出现。候选实现单独实跑。"
+      }
+    ],
+    "rotationPhases": [
+      {
+        "owner": "阿蕾奇诺",
+        "stage": "opener",
+        "lines": [
+          "if .arlecchino.skill.ready { arlecchino skill; }"
+        ],
+        "text": "仆人先E挂血偿标记，辅助手法后再回收"
+      },
+      {
+        "owner": "班尼特",
+        "stage": "support",
+        "lines": [
+          "if .bennett.skill.ready { bennett skill; }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ],
+        "text": "班尼特·support"
+      },
+      {
+        "owner": "琳妮特",
+        "stage": "support",
+        "lines": [
+          "if .lynette.skill.ready { lynette skill; }",
+          "if .lynette.burst.ready { lynette burst; }"
+        ],
+        "text": "琳妮特·support"
+      },
+      {
+        "owner": "菲谢尔",
+        "stage": "support",
+        "lines": [
+          "if .fischl.skill.ready { fischl skill; }",
+          "if .fischl.burst.ready { fischl burst; }"
+        ],
+        "text": "菲谢尔·support"
+      },
+      {
+        "owner": "阿蕾奇诺",
+        "stage": "carry",
+        "lines": [
+          "arlecchino charge;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;",
+          "arlecchino attack:3, dash;"
+        ],
+        "text": "阿蕾奇诺·carry"
+      }
+    ],
+    "note": "社区资料转成可分成员移除的候选；保留实际CD/能量/叠层/命座，未设置免费增益。小众队与常见队分开标记；三人匹配按新成员机制补位。"
   }
 ]

@@ -3,6 +3,7 @@ import { toGcsimChar } from './config.js'
 import { enumerateOrders, effectiveDpsOf } from './rotations.js'
 import { canonicalCharacterName, characterMechanism, characterPreActions, characterSupport, characterCarries } from './character-mechanisms.js'
 import { buildMechanismContext, equipmentVariants, applyEquipmentVariant, mechanismSummary } from './mechanism-registry.js'
+import { buildReviewedPhases } from './reviewed-phases.js'
 export const TEAM_PRESETS = Object.freeze(JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8')).map(p => Object.freeze(p)))
 
 /** 匹配只看规范角色集合；不按输入顺序、不把别名当成两个人。 */
@@ -13,35 +14,51 @@ export function rankTeamPresets (names, presets = TEAM_PRESETS) {
     const common = p.names.filter(n => ids.includes(toGcsimChar(n)))
     return { ...p, matchCount: common.length, matchedNames: common }
   }).filter(p => p.matchCount >= 3).sort((a, b) => b.matchCount - a.matchCount ||
+    Number(!!b.rotationPhases?.length) - Number(!!a.rotationPhases?.length) ||
     Number(!!b.memberBlocks) - Number(!!a.memberBlocks) || a.id.localeCompare(b.id))
 }
 
-function safeOrder (names, main, preference = [], fixedCore = [], extraEdges = [], lastSupport = null) {
+function safeOrder (names, main, preference = [], fixedCore = [], extraEdges = [], lastSupport = null, preApplied = []) {
   const rest = names.filter(n => n !== main)
   const preferred = [...new Set([...preference.filter(n => rest.includes(n)), ...rest.slice().sort()])]
   const edges = extraEdges.filter(([a, b]) => rest.includes(a) && rest.includes(b) && a !== b)
   const core = fixedCore.filter(n => rest.includes(n))
   for (let i = 1; i < core.length; i++) edges.push([core[i - 1], core[i]])
+  const prefer = (a, b) => {
+    const reached = new Set([b])
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const [x, y] of edges) if (reached.has(x) && !reached.has(y)) { reached.add(y); changed = true }
+    }
+    // 角色/反应偏好不能推翻已保留的核心或装备候选显式约束。
+    if (!reached.has(a)) edges.push([a, b])
+  }
   for (const n of rest) {
     const p = characterMechanism(n, names)
-    if (rest.includes('芙宁娜') && n !== '芙宁娜' && p.healer) edges.push(['芙宁娜', n])
-    if (p.snapshot) for (const m of rest) if (m !== n && m !== lastSupport && characterMechanism(m, names).role === 'support') edges.push([m, n])
+    if (rest.includes('芙宁娜') && n !== '芙宁娜' && p.healer) prefer('芙宁娜', n)
+    if (p.snapshot) for (const m of rest) if (m !== n && m !== lastSupport && characterMechanism(m, names).role === 'support') {
+      // 已保留的三人核心优先；快照偏好不能反向添加一条边使已验证核心成环。
+      if (core.includes(m) && core.includes(n) && core.indexOf(m) > core.indexOf(n)) continue
+      prefer(m, n)
+    }
   }
   // 插入扩散辅助前，先由实际队友挂上主C对应元素，再避免其他元素提前覆盖。
   for (const n of rest) {
     const dependency = characterMechanism(n, names).swirlSetup
     const element = characterMechanism(main, names).element
     if (!dependency?.elements.includes(element)) continue
+    if (preApplied.includes(element)) continue
     const applier = rest.find(m => m !== n && characterMechanism(m, names).element === element &&
       characterMechanism(m, names).role !== 'dps')
     if (!applier) continue
-    edges.push([applier, n])
+    prefer(applier, n)
     // 接力装备候选允许先处理其他挂元素角色，再补目标元素；真实扩散与收益交给实跑。
     if (n === lastSupport) continue
     for (const other of rest) {
       if (other === n || other === applier) continue
       const p = characterMechanism(other, names)
-      if (dependency.elements.includes(p.element) && p.element !== element) edges.push([n, other])
+      if (dependency.elements.includes(p.element) && p.element !== element) prefer(n, other)
     }
   }
   const out = []
@@ -77,7 +94,7 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
       coreKeys.add(key)
       return true
     }).slice(0, 4) : [{ id: null, names: [], order: [], main: null }]
-    const tierPlans = [], tierSeen = new Set()
+    const tierPlans = [], tierSeen = new Set(), reviewedPlans = []
     for (const seed of seeds) {
       const drivers = names.includes(seed.main) ? [seed.main] : mains
       for (const main of drivers) {
@@ -85,6 +102,17 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
         if (!canonicalOrders?.length) canonicalOrders = [names]
         const preferred = seed.order?.length ? seed.order : canonicalOrders[0]
         const fixedCore = count === 3 ? (seed.order || []).filter(n => seed.matchedNames.includes(n)) : []
+        if (seed.rotationPhases?.length) {
+          const preApplied = seed.rotationPhases.filter(p => p.stage === 'opener' && names.includes(p.owner)).map(p => characterMechanism(p.owner, names).element)
+          const phaseOrder = count === 4 ? seed.order : safeOrder(names, main, preferred, fixedCore, [], null, preApplied)
+          const phasePlan = phaseOrder && buildReviewedPhases({ seed, names, main, order: phaseOrder, actionToGcsim, duration, wrap })
+          if (phasePlan && !seen.has(phasePlan.body) && !reviewedPlans.some(p => p.body === phasePlan.body)) reviewedPlans.push({
+            ...phasePlan, duration, main, order: phaseOrder, matchCount: count, presetId: seed.id, reviewedTimeline: true,
+            equipmentVariant: null, mechanisms: mechanismSummary(context, null),
+            source: '社区分成员分段轴 ' + count + '/4 · ' + seed.id,
+            replacement: count === 3 ? { removed: seed.names.filter(n => !names.includes(n)), added: names.filter(n => !seed.names.includes(n)) } : null,
+          })
+        }
         const coreMove = seed.memberBlocks?.[main]
         const moves = coreMove ? [coreMove] : characterCarries({ name: main, names, duration, cons, frames, actionToGcsim }).slice(0, 2)
         for (const move of moves) {
@@ -115,6 +143,8 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
         }
       }
     }
+    // 分段轴另限2条，不挤掉原有6条角色基线和6条装备候选预算。
+    for (const p of reviewedPlans.slice(0, 2)) { seen.add(p.body); out.push(p) }
     // 先让每个主C/连段得到机会，再增加同一连段的辅助顺序，避免首个模板占满预算。
     const groups = new Map()
     for (const p of tierPlans) {

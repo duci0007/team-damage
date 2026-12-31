@@ -1,0 +1,7345 @@
+{
+  "date": "2026-12-31",
+  "scope": "蒙德至枫丹已支持角色，含区域后续补充角色及早期已支持旅行者",
+  "sourcePolicy": "米游社正文为候选依据，胡桃图片只核对配队；B站/抖音未读视频不作手法证据。求助、七圣召唤、明显失实和仅标题条目不作为精细手法依据。",
+  "teams": [
+    {
+      "id": "classic-079",
+      "label": "甘莫温娜",
+      "names": [
+        "甘雨",
+        "莫娜",
+        "温迪",
+        "迪奥娜"
+      ],
+      "source": "28421744",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-080",
+      "label": "融甘",
+      "names": [
+        "甘雨",
+        "香菱",
+        "班尼特",
+        "钟离"
+      ],
+      "source": "28421744",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-18",
+      "label": "万达国际",
+      "names": [
+        "达达利亚",
+        "香菱",
+        "班尼特",
+        "枫原万叶"
+      ],
+      "source": "40186378",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-13",
+      "label": "仆夜班钟",
+      "names": [
+        "阿蕾奇诺",
+        "夜兰",
+        "班尼特",
+        "钟离"
+      ],
+      "source": "80483785",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-081",
+      "label": "仆皇琳班",
+      "names": [
+        "阿蕾奇诺",
+        "菲谢尔",
+        "琳妮特",
+        "班尼特"
+      ],
+      "source": "80483785",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-01",
+      "label": "胡行夜钟",
+      "names": [
+        "胡桃",
+        "行秋",
+        "夜兰",
+        "钟离"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-001",
+      "label": "胡夜莫钟",
+      "names": [
+        "胡桃",
+        "夜兰",
+        "莫娜",
+        "钟离"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-002",
+      "label": "胡行双岩",
+      "names": [
+        "胡桃",
+        "行秋",
+        "阿贝多",
+        "钟离"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-003",
+      "label": "胡行夜托",
+      "names": [
+        "胡桃",
+        "行秋",
+        "夜兰",
+        "托马"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-004",
+      "label": "胡行烟砂",
+      "names": [
+        "胡桃",
+        "行秋",
+        "烟绯",
+        "砂糖"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-005",
+      "label": "胡行莱砂",
+      "names": [
+        "胡桃",
+        "行秋",
+        "莱依拉",
+        "砂糖"
+      ],
+      "source": "35497490",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-03",
+      "label": "雷国",
+      "names": [
+        "雷电将军",
+        "行秋",
+        "班尼特",
+        "香菱"
+      ],
+      "source": "33956689",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-006",
+      "label": "雷夜国",
+      "names": [
+        "雷电将军",
+        "夜兰",
+        "班尼特",
+        "香菱"
+      ],
+      "source": "33956689",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-04",
+      "label": "雷九万班",
+      "names": [
+        "雷电将军",
+        "九条裟罗",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "33956689",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-007",
+      "label": "雷夜万白",
+      "names": [
+        "雷电将军",
+        "夜兰",
+        "枫原万叶",
+        "白术"
+      ],
+      "source": "40186378",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-008",
+      "label": "雷九夜白",
+      "names": [
+        "雷电将军",
+        "九条裟罗",
+        "夜兰",
+        "白术"
+      ],
+      "source": "39208661",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-05",
+      "label": "神鹤万心",
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "枫原万叶",
+        "珊瑚宫心海"
+      ],
+      "source": "37394551",
+      "phases": 6,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-009",
+      "label": "神猫万莫",
+      "names": [
+        "神里绫华",
+        "迪奥娜",
+        "枫原万叶",
+        "莫娜"
+      ],
+      "source": "37394551",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-010",
+      "label": "神鹤万莫",
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "枫原万叶",
+        "莫娜"
+      ],
+      "source": "37394551",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-011",
+      "label": "神罗万心",
+      "names": [
+        "神里绫华",
+        "罗莎莉亚",
+        "枫原万叶",
+        "珊瑚宫心海"
+      ],
+      "source": "37394551",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-012",
+      "label": "卢芙闲班",
+      "names": [
+        "迪卢克",
+        "芙宁娜",
+        "闲云",
+        "班尼特"
+      ],
+      "source": "49792138",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-013",
+      "label": "卢芙闲万",
+      "names": [
+        "迪卢克",
+        "芙宁娜",
+        "闲云",
+        "枫原万叶"
+      ],
+      "source": "49792138",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-014",
+      "label": "融卢",
+      "names": [
+        "迪卢克",
+        "凯亚",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "40186378",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-14",
+      "label": "宵夜云钟",
+      "names": [
+        "宵宫",
+        "夜兰",
+        "云堇",
+        "钟离"
+      ],
+      "source": "32129784",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-015",
+      "label": "宵行托万",
+      "names": [
+        "宵宫",
+        "行秋",
+        "托马",
+        "枫原万叶"
+      ],
+      "source": "40186378",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-016",
+      "label": "可莉三火",
+      "names": [
+        "可莉",
+        "香菱",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "41073185",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-017",
+      "label": "烟绯双水",
+      "names": [
+        "烟绯",
+        "行秋",
+        "夜兰",
+        "钟离"
+      ],
+      "source": "27007560",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-018",
+      "label": "砂糖武装",
+      "names": [
+        "砂糖",
+        "行秋",
+        "北斗",
+        "菲谢尔"
+      ],
+      "source": "29370651",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-019",
+      "label": "心海武装",
+      "names": [
+        "珊瑚宫心海",
+        "行秋",
+        "北斗",
+        "菲谢尔"
+      ],
+      "source": "73292642",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-020",
+      "label": "妮露四星水草",
+      "names": [
+        "芭芭拉",
+        "妮露",
+        "柯莱",
+        "旅行者·草（空）"
+      ],
+      "source": "30340114",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-09",
+      "label": "妮露双草心海",
+      "names": [
+        "珊瑚宫心海",
+        "妮露",
+        "纳西妲",
+        "柯莱"
+      ],
+      "source": "41449756",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-021",
+      "label": "妮露瑶瑶行秋",
+      "names": [
+        "纳西妲",
+        "妮露",
+        "瑶瑶",
+        "行秋"
+      ],
+      "source": "60554470",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-022",
+      "label": "海行久草",
+      "names": [
+        "艾尔海森",
+        "行秋",
+        "久岐忍",
+        "旅行者·草（空）"
+      ],
+      "source": "67092702",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-023",
+      "label": "海行久北",
+      "names": [
+        "艾尔海森",
+        "行秋",
+        "久岐忍",
+        "北斗"
+      ],
+      "source": "67092702",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-024",
+      "label": "白八万海",
+      "names": [
+        "艾尔海森",
+        "八重神子",
+        "枫原万叶",
+        "白术"
+      ],
+      "source": "40186378",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-025",
+      "label": "海夜久万",
+      "names": [
+        "艾尔海森",
+        "夜兰",
+        "久岐忍",
+        "枫原万叶"
+      ],
+      "source": "40186378",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-026",
+      "label": "刻皇万白",
+      "names": [
+        "刻晴",
+        "菲谢尔",
+        "枫原万叶",
+        "白术"
+      ],
+      "source": "40186378",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-027",
+      "label": "提八激化",
+      "names": [
+        "提纳里",
+        "八重神子",
+        "菲谢尔",
+        "钟离"
+      ],
+      "source": "28229388",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-16",
+      "label": "提八草钟",
+      "names": [
+        "提纳里",
+        "八重神子",
+        "纳西妲",
+        "钟离"
+      ],
+      "source": "28229388",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-028",
+      "label": "赛诺激绽",
+      "names": [
+        "赛诺",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "source": "36342785",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-029",
+      "label": "绫纳万班",
+      "names": [
+        "神里绫人",
+        "纳西妲",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "40186378",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-030",
+      "label": "绫人武装",
+      "names": [
+        "神里绫人",
+        "菲谢尔",
+        "北斗",
+        "班尼特"
+      ],
+      "source": "64763432",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-031",
+      "label": "优雷修班",
+      "names": [
+        "优菈",
+        "雷电将军",
+        "罗莎莉亚",
+        "班尼特"
+      ],
+      "source": "40820217",
+      "phases": 6,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-032",
+      "label": "优雷修米",
+      "names": [
+        "优菈",
+        "雷电将军",
+        "罗莎莉亚",
+        "米卡"
+      ],
+      "source": "37093060",
+      "phases": 6,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-033",
+      "label": "菲纳行久",
+      "names": [
+        "菲米尼",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "source": "43153838",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-034",
+      "label": "菲菲钟米",
+      "names": [
+        "菲米尼",
+        "菲谢尔",
+        "钟离",
+        "米卡"
+      ],
+      "source": "43153838",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-035",
+      "label": "菲罗万班",
+      "names": [
+        "菲米尼",
+        "罗莎莉亚",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "43153838",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-036",
+      "label": "那皇万钟",
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "枫原万叶",
+        "钟离"
+      ],
+      "source": "44266352",
+      "phases": 7,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-037",
+      "label": "那八万钟",
+      "names": [
+        "那维莱特",
+        "八重神子",
+        "枫原万叶",
+        "钟离"
+      ],
+      "source": "43813976",
+      "phases": 7,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-038",
+      "label": "那皇琳猫",
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "琳妮特",
+        "迪奥娜"
+      ],
+      "source": "43813976",
+      "phases": 7,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-039",
+      "label": "那皇琳莱",
+      "names": [
+        "那维莱特",
+        "菲谢尔",
+        "琳妮特",
+        "莱依拉"
+      ],
+      "source": "43813976",
+      "phases": 7,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-040",
+      "label": "林钟万班",
+      "names": [
+        "林尼",
+        "钟离",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "42512993",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-041",
+      "label": "林烟万班",
+      "names": [
+        "林尼",
+        "烟绯",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "source": "42512993",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-042",
+      "label": "娜钟香班",
+      "names": [
+        "娜维娅",
+        "钟离",
+        "香菱",
+        "班尼特"
+      ],
+      "source": "64027886",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-043",
+      "label": "娜钟芙夏",
+      "names": [
+        "娜维娅",
+        "钟离",
+        "芙宁娜",
+        "夏洛蒂"
+      ],
+      "source": "64027886",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-044",
+      "label": "娜钟芙班",
+      "names": [
+        "娜维娅",
+        "钟离",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "source": "64027886",
+      "phases": 5,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-045",
+      "label": "心芙夜雯",
+      "names": [
+        "珊瑚宫心海",
+        "芙宁娜",
+        "夜兰",
+        "希格雯"
+      ],
+      "source": "54267700",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-046",
+      "label": "心芙夜万",
+      "names": [
+        "珊瑚宫心海",
+        "芙宁娜",
+        "夜兰",
+        "枫原万叶"
+      ],
+      "source": "41449756",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-047",
+      "label": "水神希夜万",
+      "names": [
+        "夜兰",
+        "芙宁娜",
+        "希格雯",
+        "枫原万叶"
+      ],
+      "source": "54267700",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-048",
+      "label": "七七冰附魔",
+      "names": [
+        "七七",
+        "芙宁娜",
+        "申鹤",
+        "重云"
+      ],
+      "source": "49615164",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-049",
+      "label": "凝光双岩芙",
+      "names": [
+        "凝光",
+        "钟离",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "source": "45352478",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-050",
+      "label": "重云国家队",
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "重云"
+      ],
+      "source": "26703935",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-051",
+      "label": "女仆三岩芙",
+      "names": [
+        "诺艾尔",
+        "芙宁娜",
+        "五郎",
+        "钟离"
+      ],
+      "source": "76014846",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-052",
+      "label": "一斗三岩",
+      "names": [
+        "荒泷一斗",
+        "五郎",
+        "阿贝多",
+        "钟离"
+      ],
+      "source": "13063345",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-053",
+      "label": "散珐班莱",
+      "names": [
+        "流浪者",
+        "珐露珊",
+        "班尼特",
+        "莱依拉"
+      ],
+      "source": "73998349",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "team-11",
+      "label": "魈珐芙闲",
+      "names": [
+        "魈",
+        "珐露珊",
+        "芙宁娜",
+        "闲云"
+      ],
+      "source": "65971169",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-054",
+      "label": "雷泽物理",
+      "names": [
+        "雷泽",
+        "钟离",
+        "菲谢尔",
+        "罗莎莉亚"
+      ],
+      "source": "77693591",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-055",
+      "label": "平藏风拳",
+      "names": [
+        "鹿野院平藏",
+        "班尼特",
+        "云堇",
+        "菲谢尔"
+      ],
+      "source": "25582787",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-056",
+      "label": "绽放卡维",
+      "names": [
+        "卡维",
+        "行秋",
+        "妮露",
+        "白术"
+      ],
+      "source": "68898156",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-057",
+      "label": "赛索斯激化",
+      "names": [
+        "赛索斯",
+        "菲谢尔",
+        "纳西妲",
+        "钟离"
+      ],
+      "source": "72545797",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-058",
+      "label": "克皇草钟",
+      "names": [
+        "克洛琳德",
+        "菲谢尔",
+        "纳西妲",
+        "钟离"
+      ],
+      "source": "53548081",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-059",
+      "label": "克夏香班",
+      "names": [
+        "克洛琳德",
+        "夏沃蕾",
+        "香菱",
+        "班尼特"
+      ],
+      "source": "47886197",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-060",
+      "label": "嘉芙闲班",
+      "names": [
+        "嘉明",
+        "芙宁娜",
+        "闲云",
+        "班尼特"
+      ],
+      "source": "48680070",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-061",
+      "label": "莱燃甘班",
+      "names": [
+        "莱欧斯利",
+        "纳西妲",
+        "迪希雅",
+        "班尼特"
+      ],
+      "source": "44617620",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-062",
+      "label": "莱芙夜琴",
+      "names": [
+        "莱欧斯利",
+        "芙宁娜",
+        "夜兰",
+        "琴"
+      ],
+      "source": "44617620",
+      "phases": 4,
+      "communityStatus": "established-team-family-candidate"
+    },
+    {
+      "id": "classic-063",
+      "label": "丽莎激化",
+      "names": [
+        "丽莎",
+        "菲谢尔",
+        "纳西妲",
+        "瑶瑶"
+      ],
+      "source": "56424783",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-064",
+      "label": "安柏融化",
+      "names": [
+        "安柏",
+        "罗莎莉亚",
+        "迪奥娜",
+        "班尼特"
+      ],
+      "source": "67527559",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-065",
+      "label": "辛焱物理",
+      "names": [
+        "辛焱",
+        "菲谢尔",
+        "罗莎莉亚",
+        "班尼特"
+      ],
+      "source": "59826745",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-066",
+      "label": "风主扩散",
+      "names": [
+        "旅行者·风（空）",
+        "菲谢尔",
+        "行秋",
+        "芭芭拉"
+      ],
+      "source": "21830989",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-067",
+      "label": "岩主双岩",
+      "names": [
+        "凝光",
+        "旅行者·岩（空）",
+        "班尼特",
+        "香菱"
+      ],
+      "source": "58555593",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-068",
+      "label": "埃洛伊冻结",
+      "names": [
+        "埃洛伊",
+        "申鹤",
+        "枫原万叶",
+        "珊瑚宫心海"
+      ],
+      "source": "43634176",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-069",
+      "label": "绮良良刻皇",
+      "names": [
+        "刻晴",
+        "菲谢尔",
+        "绮良良",
+        "枫原万叶"
+      ],
+      "source": "80430621",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-070",
+      "label": "多莉激化",
+      "names": [
+        "多莉",
+        "纳西妲",
+        "菲谢尔",
+        "枫原万叶"
+      ],
+      "source": "45376991",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-071",
+      "label": "早柚滚滚",
+      "names": [
+        "早柚",
+        "香菱",
+        "凯亚",
+        "班尼特"
+      ],
+      "source": "32907099",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-072",
+      "label": "蓝砚武装",
+      "names": [
+        "蓝砚",
+        "行秋",
+        "菲谢尔",
+        "北斗"
+      ],
+      "source": "69950381",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-073",
+      "label": "坎蒂丝绽放",
+      "names": [
+        "瑶瑶",
+        "妮露",
+        "纳西妲",
+        "坎蒂丝"
+      ],
+      "source": "73872834",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-074",
+      "label": "塔利雅绫人",
+      "names": [
+        "神里绫人",
+        "菲谢尔",
+        "北斗",
+        "塔利雅"
+      ],
+      "source": "65293129",
+      "phases": 5,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-075",
+      "label": "瑞希扩散",
+      "names": [
+        "梦见月瑞希",
+        "菲谢尔",
+        "芙宁娜",
+        "北斗"
+      ],
+      "source": "73740955",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-076",
+      "label": "爱可菲冻结",
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "芙宁娜",
+        "爱可菲"
+      ],
+      "source": "74224298",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-077",
+      "label": "艾梅燃烧",
+      "names": [
+        "迪希雅",
+        "艾梅莉埃",
+        "香菱",
+        "班尼特"
+      ],
+      "source": "66201176",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    },
+    {
+      "id": "classic-078",
+      "label": "千织女仆",
+      "names": [
+        "诺艾尔",
+        "千织",
+        "芙宁娜",
+        "五郎"
+      ],
+      "source": "50340873",
+      "phases": 4,
+      "communityStatus": "mechanism-compatible-option-not-certified-common"
+    }
+  ],
+  "roster": [
+    {
+      "name": "琴",
+      "region": "蒙德",
+      "keyword": "琴",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%90%B4%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "60229974",
+            "56991481",
+            "52508812",
+            "24083514",
+            "31799309"
+          ],
+          "relevantTitlePostIds": [
+            "60229974",
+            "56991481",
+            "52508812",
+            "24083514",
+            "31799309"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%90%B4%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73882906",
+            "64981179",
+            "56936291",
+            "74251616",
+            "79632899",
+            "77757002",
+            "68341418",
+            "79650537",
+            "73572050",
+            "68623384"
+          ],
+          "relevantTitlePostIds": [
+            "73882906",
+            "64981179",
+            "56936291",
+            "74251616",
+            "79632899",
+            "77757002",
+            "68341418",
+            "79650537",
+            "73572050",
+            "68623384"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-062"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "安柏",
+      "region": "蒙德",
+      "keyword": "安柏",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%AE%89%E6%9F%8F%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%AE%89%E6%9F%8F%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79199211",
+            "79493154",
+            "79101611",
+            "79146019",
+            "67527559",
+            "60874175",
+            "65133038",
+            "67279536",
+            "59999318",
+            "53287633"
+          ],
+          "relevantTitlePostIds": [
+            "79199211",
+            "79493154",
+            "79101611",
+            "79146019",
+            "67527559",
+            "60874175",
+            "65133038",
+            "67279536",
+            "59999318",
+            "53287633"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-064"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "丽莎",
+      "region": "蒙德",
+      "keyword": "丽莎",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%B8%BD%E8%8E%8E%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%B8%BD%E8%8E%8E%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "67546475",
+            "72428655",
+            "54587856",
+            "56198105",
+            "53347344",
+            "56424783",
+            "54171834",
+            "54446715",
+            "55536459",
+            "35716408"
+          ],
+          "relevantTitlePostIds": [
+            "67546475",
+            "72428655",
+            "54587856",
+            "56198105",
+            "53347344",
+            "56424783",
+            "54171834",
+            "54446715",
+            "55536459",
+            "35716408"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-063"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "凯亚",
+      "region": "蒙德",
+      "keyword": "凯亚",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%87%AF%E4%BA%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "71479414",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "71479414"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%87%AF%E4%BA%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65142065",
+            "67539489",
+            "68164805",
+            "67280034",
+            "53319956",
+            "50054669",
+            "56836176",
+            "35688499",
+            "36821549",
+            "79816255"
+          ],
+          "relevantTitlePostIds": [
+            "65142065",
+            "67539489",
+            "68164805",
+            "67280034",
+            "53319956",
+            "50054669",
+            "56836176",
+            "35688499",
+            "36821549"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-014",
+        "classic-071"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "芭芭拉",
+      "region": "蒙德",
+      "keyword": "芭芭拉",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8A%AD%E8%8A%AD%E6%8B%89%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79038631",
+            "79532673",
+            "74621478",
+            "80497269",
+            "77632155"
+          ],
+          "relevantTitlePostIds": [
+            "79038631",
+            "79532673",
+            "74621478",
+            "80497269",
+            "77632155"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8A%AD%E8%8A%AD%E6%8B%89%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "80130304",
+            "74621478",
+            "67616445",
+            "68736041",
+            "79320216",
+            "59715068",
+            "73231981",
+            "51021310"
+          ],
+          "relevantTitlePostIds": [
+            "80130304",
+            "74621478",
+            "67616445",
+            "68736041",
+            "79320216",
+            "59715068",
+            "73231981",
+            "51021310"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-020",
+        "classic-066"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "迪卢克",
+      "region": "蒙德",
+      "keyword": "迪卢克",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BF%AA%E5%8D%A2%E5%85%8B%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "49792138",
+            "63548496",
+            "36601934",
+            "22842851",
+            "80520401"
+          ],
+          "relevantTitlePostIds": [
+            "49792138",
+            "63548496",
+            "36601934",
+            "22842851"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%BF%AA%E5%8D%A2%E5%85%8B%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73900753",
+            "79646639",
+            "56815995",
+            "63308491",
+            "51518629",
+            "69811876",
+            "78414393",
+            "56119249",
+            "57027806",
+            "57847361"
+          ],
+          "relevantTitlePostIds": [
+            "73900753",
+            "79646639",
+            "56815995",
+            "63308491",
+            "51518629",
+            "69811876",
+            "78414393",
+            "56119249",
+            "57027806",
+            "57847361"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-012",
+        "classic-013",
+        "classic-014"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "雷泽",
+      "region": "蒙德",
+      "keyword": "雷泽",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%9B%B7%E6%B3%BD%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "20863275",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "20863275"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%9B%B7%E6%B3%BD%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75519421",
+            "72015850",
+            "75508081",
+            "77693591",
+            "56325053",
+            "71180154",
+            "56497827",
+            "71260308",
+            "71358782",
+            "71272718"
+          ],
+          "relevantTitlePostIds": [
+            "75519421",
+            "72015850",
+            "75508081",
+            "77693591",
+            "56325053",
+            "71180154",
+            "56497827",
+            "71260308",
+            "71358782",
+            "71272718"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-054"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "温迪",
+      "region": "蒙德",
+      "keyword": "温迪",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%B8%A9%E8%BF%AA%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79308393",
+            "57551370",
+            "44414304",
+            "71209420",
+            "75777287"
+          ],
+          "relevantTitlePostIds": [
+            "79308393",
+            "57551370",
+            "44414304",
+            "71209420"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%B8%A9%E8%BF%AA%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76213773",
+            "71192079",
+            "71196200",
+            "71219117",
+            "63672268",
+            "74871020",
+            "71133739",
+            "71128239",
+            "72247012",
+            "71455773"
+          ],
+          "relevantTitlePostIds": [
+            "76213773",
+            "71192079",
+            "71196200",
+            "71219117",
+            "63672268",
+            "74871020",
+            "71133739",
+            "71128239",
+            "72247012",
+            "71455773"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-079"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "可莉",
+      "region": "蒙德",
+      "keyword": "可莉",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8F%AF%E8%8E%89%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "73659358",
+            "41073185",
+            "41095468",
+            "40725029",
+            "26383843"
+          ],
+          "relevantTitlePostIds": [
+            "73659358",
+            "41073185",
+            "41095468",
+            "40725029",
+            "26383843"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%8F%AF%E8%8E%89%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "71866180",
+            "79677030",
+            "75025076",
+            "73947416",
+            "73738502",
+            "68560341",
+            "63809771",
+            "74208081",
+            "70263872",
+            "71130811"
+          ],
+          "relevantTitlePostIds": [
+            "71866180",
+            "79677030",
+            "75025076",
+            "73947416",
+            "73738502",
+            "68560341",
+            "63809771",
+            "74208081",
+            "70263872",
+            "71130811"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-016"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "班尼特",
+      "region": "蒙德",
+      "keyword": "班尼特",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%8F%AD%E5%B0%BC%E7%89%B9%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "62181062",
+            "46867464",
+            "77507224",
+            "80520401",
+            "75907311"
+          ],
+          "relevantTitlePostIds": [
+            "62181062",
+            "46867464",
+            "77507224"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%8F%AD%E5%B0%BC%E7%89%B9%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "66788663",
+            "68102649",
+            "67141234",
+            "77291803",
+            "73725614",
+            "77186989",
+            "67881171",
+            "71669227",
+            "71497654",
+            "73025835"
+          ],
+          "relevantTitlePostIds": [
+            "66788663",
+            "68102649",
+            "67141234",
+            "77291803",
+            "73725614",
+            "77186989",
+            "67881171",
+            "71669227",
+            "71497654",
+            "73025835"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-080",
+        "team-18",
+        "team-13",
+        "classic-081",
+        "team-03",
+        "classic-006",
+        "team-04",
+        "classic-012",
+        "classic-014",
+        "classic-016",
+        "classic-029",
+        "classic-030",
+        "classic-031",
+        "classic-035",
+        "classic-040",
+        "classic-041",
+        "classic-042",
+        "classic-044",
+        "classic-049",
+        "classic-050",
+        "classic-053",
+        "classic-055",
+        "classic-059",
+        "classic-060",
+        "classic-061",
+        "classic-064",
+        "classic-065",
+        "classic-067",
+        "classic-071",
+        "classic-077"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "诺艾尔",
+      "region": "蒙德",
+      "keyword": "诺艾尔",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%AF%BA%E8%89%BE%E5%B0%94%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79891767",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "79891767"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%AF%BA%E8%89%BE%E5%B0%94%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "74496094",
+            "74465112",
+            "74472429",
+            "76014846",
+            "74559775",
+            "72637068",
+            "74733429",
+            "74444420",
+            "54215188"
+          ],
+          "relevantTitlePostIds": [
+            "74496094",
+            "74465112",
+            "74472429",
+            "76014846",
+            "74559775",
+            "72637068",
+            "74733429",
+            "74444420",
+            "54215188"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-051",
+        "classic-078"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "菲谢尔",
+      "region": "蒙德",
+      "keyword": "菲谢尔",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8F%B2%E8%B0%A2%E5%B0%94%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "76610533",
+            "76900216",
+            "75777287",
+            "79665424"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8F%B2%E8%B0%A2%E5%B0%94%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "67065086",
+            "77868204",
+            "72528522",
+            "67635974",
+            "72463227",
+            "67434871",
+            "71251268",
+            "67883618",
+            "72568342",
+            "75543444"
+          ],
+          "relevantTitlePostIds": [
+            "67065086",
+            "77868204",
+            "72528522",
+            "67635974",
+            "72463227",
+            "67434871",
+            "71251268",
+            "67883618",
+            "72568342",
+            "75543444"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-081",
+        "classic-018",
+        "classic-019",
+        "classic-026",
+        "classic-027",
+        "classic-030",
+        "classic-034",
+        "classic-036",
+        "classic-038",
+        "classic-039",
+        "classic-054",
+        "classic-055",
+        "classic-057",
+        "classic-058",
+        "classic-063",
+        "classic-065",
+        "classic-066",
+        "classic-069",
+        "classic-070",
+        "classic-072",
+        "classic-074",
+        "classic-075"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "砂糖",
+      "region": "蒙德",
+      "keyword": "砂糖",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%A0%82%E7%B3%96%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "29370651",
+            "75214786",
+            "80520401",
+            "79355551",
+            "75777287"
+          ],
+          "relevantTitlePostIds": [
+            "29370651",
+            "75214786"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%A0%82%E7%B3%96%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73692204",
+            "76308330",
+            "73978664",
+            "80582380",
+            "76965331",
+            "73607818",
+            "72861180",
+            "69299682",
+            "79441470",
+            "68934829"
+          ],
+          "relevantTitlePostIds": [
+            "73692204",
+            "76308330",
+            "73978664",
+            "80582380",
+            "76965331",
+            "73607818",
+            "72861180",
+            "69299682",
+            "79441470",
+            "68934829"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-004",
+        "classic-005",
+        "classic-018"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "莫娜",
+      "region": "蒙德",
+      "keyword": "莫娜",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8E%AB%E5%A8%9C%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75907311",
+            "75878738",
+            "74038591",
+            "75777287"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8E%AB%E5%A8%9C%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "77512474",
+            "72446884",
+            "75223493",
+            "66711192",
+            "56845574",
+            "73537015",
+            "51518557",
+            "76568283",
+            "71337189"
+          ],
+          "relevantTitlePostIds": [
+            "77512474",
+            "72446884",
+            "75223493",
+            "66711192",
+            "56845574",
+            "73537015",
+            "51518557",
+            "76568283",
+            "71337189"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-079",
+        "classic-001",
+        "classic-009",
+        "classic-010"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "迪奥娜",
+      "region": "蒙德",
+      "keyword": "迪奥娜",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BF%AA%E5%A5%A5%E5%A8%9C%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "65438739",
+            "37660056",
+            "76921166",
+            "76328398",
+            "79902531"
+          ],
+          "relevantTitlePostIds": [
+            "65438739",
+            "37660056",
+            "76921166",
+            "76328398",
+            "79902531"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%BF%AA%E5%A5%A5%E5%A8%9C%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79798026",
+            "76328398",
+            "77412799",
+            "76479642",
+            "76265306",
+            "77062273",
+            "75204225",
+            "60902825",
+            "77007000",
+            "48584237"
+          ],
+          "relevantTitlePostIds": [
+            "79798026",
+            "76328398",
+            "77412799",
+            "76479642",
+            "76265306",
+            "77062273",
+            "75204225",
+            "60902825",
+            "77007000",
+            "48584237"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-079",
+        "classic-009",
+        "classic-038",
+        "classic-064"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "阿贝多",
+      "region": "蒙德",
+      "keyword": "阿贝多",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%98%BF%E8%B4%9D%E5%A4%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75907311",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%98%BF%E8%B4%9D%E5%A4%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "71388903",
+            "73555470",
+            "77512516",
+            "73531669",
+            "71204498",
+            "79945827",
+            "70972210",
+            "71141686",
+            "71132882",
+            "61942370"
+          ],
+          "relevantTitlePostIds": [
+            "71388903",
+            "73555470",
+            "77512516",
+            "73531669",
+            "71204498",
+            "79945827",
+            "70972210",
+            "71141686",
+            "71132882",
+            "61942370"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-002",
+        "classic-052"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "罗莎莉亚",
+      "region": "蒙德",
+      "keyword": "罗莎莉亚",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%BD%97%E8%8E%8E%E8%8E%89%E4%BA%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79578547",
+            "79374200",
+            "74920556",
+            "79464341",
+            "78334739"
+          ],
+          "relevantTitlePostIds": [
+            "79578547",
+            "79374200",
+            "74920556",
+            "79464341"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%BD%97%E8%8E%8E%E8%8E%89%E4%BA%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79464341",
+            "79374200",
+            "79363123",
+            "71109889",
+            "68057922",
+            "74920556",
+            "70753222",
+            "70629176",
+            "70615140",
+            "79578547"
+          ],
+          "relevantTitlePostIds": [
+            "79464341",
+            "79374200",
+            "79363123",
+            "71109889",
+            "68057922",
+            "74920556",
+            "70753222",
+            "70629176",
+            "70615140",
+            "79578547"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-011",
+        "classic-031",
+        "classic-032",
+        "classic-035",
+        "classic-054",
+        "classic-064",
+        "classic-065"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "优菈",
+      "region": "蒙德",
+      "keyword": "优菈",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BC%98%E8%8F%88%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "40820217",
+            "43605309",
+            "40870368",
+            "41761559",
+            "37093060"
+          ],
+          "relevantTitlePostIds": [
+            "40820217",
+            "43605309",
+            "40870368",
+            "41761559",
+            "37093060"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%BC%98%E8%8F%88%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73947141",
+            "73861985",
+            "68080262",
+            "73507796",
+            "74149689",
+            "51518505",
+            "60218036",
+            "51133394",
+            "50418313",
+            "50532805"
+          ],
+          "relevantTitlePostIds": [
+            "73947141",
+            "73861985",
+            "68080262",
+            "73507796",
+            "74149689",
+            "51518505",
+            "60218036",
+            "51133394",
+            "50418313",
+            "50532805"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-031",
+        "classic-032"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "米卡",
+      "region": "蒙德",
+      "keyword": "米卡",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%B1%B3%E5%8D%A1%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "37093060",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "37093060"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%B1%B3%E5%8D%A1%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75831154",
+            "62541880",
+            "74168537",
+            "62343072",
+            "62482977",
+            "50699824",
+            "62343121",
+            "50700768",
+            "78874800",
+            "37055124"
+          ],
+          "relevantTitlePostIds": [
+            "75831154",
+            "62541880",
+            "74168537",
+            "62343072",
+            "62482977",
+            "50699824",
+            "62343121",
+            "50700768",
+            "37055124"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-032",
+        "classic-034"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "塔利雅",
+      "region": "蒙德",
+      "keyword": "塔利雅",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A1%94%E5%88%A9%E9%9B%85%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "65438739",
+            "79645308",
+            "79452941",
+            "74400547",
+            "75517449"
+          ],
+          "relevantTitlePostIds": [
+            "65438739",
+            "79645308",
+            "79452941",
+            "74400547",
+            "75517449"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A1%94%E5%88%A9%E9%9B%85%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65842890",
+            "74011159",
+            "65486723",
+            "65293129",
+            "71311431",
+            "65679835",
+            "66002277",
+            "65237811",
+            "65510462",
+            "65579068"
+          ],
+          "relevantTitlePostIds": [
+            "65842890",
+            "74011159",
+            "65486723",
+            "65293129",
+            "71311431",
+            "65679835",
+            "66002277",
+            "65237811",
+            "65510462",
+            "65579068"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-074"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "魈",
+      "region": "璃月",
+      "keyword": "魈",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%AD%88%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "77551155",
+            "34369663",
+            "21692510",
+            "36928871",
+            "35346866"
+          ],
+          "relevantTitlePostIds": [
+            "77551155",
+            "34369663",
+            "21692510",
+            "36928871",
+            "35346866"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%AD%88%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "77718736",
+            "65971169",
+            "62475983",
+            "72218239",
+            "64397909",
+            "61465705",
+            "77386040",
+            "49250632",
+            "61486523",
+            "49442064"
+          ],
+          "relevantTitlePostIds": [
+            "77718736",
+            "65971169",
+            "62475983",
+            "72218239",
+            "64397909",
+            "61465705",
+            "77386040",
+            "49250632",
+            "61486523",
+            "49442064"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-11"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "北斗",
+      "region": "璃月",
+      "keyword": "北斗",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8C%97%E6%96%97%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "76610533",
+            "75777287",
+            "77621874",
+            "79665424"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%8C%97%E6%96%97%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76458044",
+            "76265302",
+            "78900009",
+            "80165759",
+            "64834643",
+            "73292642",
+            "77055991",
+            "69222100",
+            "61800945",
+            "77819918"
+          ],
+          "relevantTitlePostIds": [
+            "76458044",
+            "76265302",
+            "78900009",
+            "80165759",
+            "64834643",
+            "73292642",
+            "77055991",
+            "69222100",
+            "61800945",
+            "77819918"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-018",
+        "classic-019",
+        "classic-023",
+        "classic-030",
+        "classic-072",
+        "classic-074",
+        "classic-075"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "凝光",
+      "region": "璃月",
+      "keyword": "凝光",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%87%9D%E5%85%89%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "45352478",
+            "27584278",
+            "32776386",
+            "80520401",
+            "75777287"
+          ],
+          "relevantTitlePostIds": [
+            "45352478",
+            "27584278",
+            "32776386"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%87%9D%E5%85%89%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79747512",
+            "79286594",
+            "79673386",
+            "79773748",
+            "74021080",
+            "74733012",
+            "78900009",
+            "63642312",
+            "73362107",
+            "79753678"
+          ],
+          "relevantTitlePostIds": [
+            "79747512",
+            "79286594",
+            "79673386",
+            "79773748",
+            "74021080",
+            "74733012",
+            "78900009",
+            "63642312",
+            "73362107",
+            "79753678"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-049",
+        "classic-067"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "香菱",
+      "region": "璃月",
+      "keyword": "香菱",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%A6%99%E8%8F%B1%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "40270552",
+            "75214786",
+            "80520401",
+            "75907311",
+            "75777287"
+          ],
+          "relevantTitlePostIds": [
+            "40270552",
+            "75214786"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%A6%99%E8%8F%B1%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79479358",
+            "75875081",
+            "79895110",
+            "67249654",
+            "66723745",
+            "78900009",
+            "62376209",
+            "56210353",
+            "61541225"
+          ],
+          "relevantTitlePostIds": [
+            "79479358",
+            "75875081",
+            "79895110",
+            "67249654",
+            "66723745",
+            "78900009",
+            "62376209",
+            "56210353",
+            "61541225"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-080",
+        "team-18",
+        "team-03",
+        "classic-006",
+        "classic-016",
+        "classic-042",
+        "classic-050",
+        "classic-059",
+        "classic-067",
+        "classic-071",
+        "classic-077"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "行秋",
+      "region": "璃月",
+      "keyword": "行秋",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%A1%8C%E7%A7%8B%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75907311",
+            "75777287",
+            "79665424",
+            "79689270"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%A1%8C%E7%A7%8B%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "66866898",
+            "75112703",
+            "70487668",
+            "75141780",
+            "67635306",
+            "78900009",
+            "70022906",
+            "67818677",
+            "80558470",
+            "77313883"
+          ],
+          "relevantTitlePostIds": [
+            "66866898",
+            "75112703",
+            "70487668",
+            "75141780",
+            "67635306",
+            "78900009",
+            "70022906",
+            "67818677",
+            "80558470",
+            "77313883"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-01",
+        "classic-002",
+        "classic-003",
+        "classic-004",
+        "classic-005",
+        "team-03",
+        "classic-015",
+        "classic-017",
+        "classic-018",
+        "classic-019",
+        "classic-021",
+        "classic-022",
+        "classic-023",
+        "classic-028",
+        "classic-033",
+        "classic-050",
+        "classic-056",
+        "classic-066",
+        "classic-072"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "重云",
+      "region": "璃月",
+      "keyword": "重云",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%87%8D%E4%BA%91%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "26703935",
+            "80520401",
+            "75777287",
+            "73687700",
+            "79665424"
+          ],
+          "relevantTitlePostIds": [
+            "26703935",
+            "73687700"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%87%8D%E4%BA%91%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78365496",
+            "73687700",
+            "78305966",
+            "78900009",
+            "62514646",
+            "61845595",
+            "62341783",
+            "51409304",
+            "51410245",
+            "36848106"
+          ],
+          "relevantTitlePostIds": [
+            "78365496",
+            "73687700",
+            "78305966",
+            "78900009",
+            "62514646",
+            "61845595",
+            "62341783",
+            "51409304",
+            "51410245",
+            "36848106"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-048",
+        "classic-050"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "七七",
+      "region": "璃月",
+      "keyword": "七七",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%B8%83%E4%B8%83%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80614847",
+            "49615164",
+            "37615878",
+            "45376991",
+            "76921166"
+          ],
+          "relevantTitlePostIds": [
+            "80614847",
+            "49615164",
+            "37615878",
+            "45376991",
+            "76921166"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%B8%83%E4%B8%83%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76495749",
+            "76453027",
+            "76326299",
+            "76308330",
+            "77413199",
+            "76538958",
+            "76265304",
+            "77929286",
+            "56931641"
+          ],
+          "relevantTitlePostIds": [
+            "76495749",
+            "76453027",
+            "76326299",
+            "76308330",
+            "77413199",
+            "76538958",
+            "76265304",
+            "77929286",
+            "56931641"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-048"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "刻晴",
+      "region": "璃月",
+      "keyword": "刻晴",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%88%BB%E6%99%B4%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "55560314",
+            "36951940",
+            "41930086",
+            "37277194",
+            "35558869"
+          ],
+          "relevantTitlePostIds": [
+            "55560314",
+            "36951940",
+            "41930086",
+            "37277194",
+            "35558869"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%88%BB%E6%99%B4%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "56863168",
+            "69883014",
+            "68807541",
+            "78661588",
+            "58437495",
+            "53946916",
+            "63238890",
+            "63276772",
+            "61418035",
+            "58472158"
+          ],
+          "relevantTitlePostIds": [
+            "56863168",
+            "69883014",
+            "68807541",
+            "78661588",
+            "58437495",
+            "53946916",
+            "63238890",
+            "63276772",
+            "61418035",
+            "58472158"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-026",
+        "classic-069"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "钟离",
+      "region": "璃月",
+      "keyword": "钟离",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%92%9F%E7%A6%BB%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "48306981",
+            "35497490",
+            "43819557",
+            "30754837",
+            "18828375"
+          ],
+          "relevantTitlePostIds": [
+            "48306981",
+            "35497490",
+            "43819557",
+            "30754837",
+            "18828375"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%92%9F%E7%A6%BB%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "70525100",
+            "69365120",
+            "70478147",
+            "69325987",
+            "76561531",
+            "70624896",
+            "70725569",
+            "70961450",
+            "68239183"
+          ],
+          "relevantTitlePostIds": [
+            "70525100",
+            "69365120",
+            "70478147",
+            "69325987",
+            "76561531",
+            "70624896",
+            "70725569",
+            "70961450",
+            "68239183"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-080",
+        "team-13",
+        "team-01",
+        "classic-001",
+        "classic-002",
+        "team-14",
+        "classic-017",
+        "classic-027",
+        "team-16",
+        "classic-034",
+        "classic-036",
+        "classic-037",
+        "classic-040",
+        "classic-042",
+        "classic-043",
+        "classic-044",
+        "classic-049",
+        "classic-051",
+        "classic-052",
+        "classic-054",
+        "classic-057",
+        "classic-058"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "辛焱",
+      "region": "璃月",
+      "keyword": "辛焱",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BE%9B%E7%84%B1%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%BE%9B%E7%84%B1%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "66116228",
+            "78900121",
+            "66061339",
+            "57484448",
+            "50012646",
+            "57368698",
+            "61762644",
+            "58232476",
+            "59826745",
+            "54506527"
+          ],
+          "relevantTitlePostIds": [
+            "66116228",
+            "78900121",
+            "66061339",
+            "57484448",
+            "50012646",
+            "57368698",
+            "61762644",
+            "58232476",
+            "59826745",
+            "54506527"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-065"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "甘雨",
+      "region": "璃月",
+      "keyword": "甘雨",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%94%98%E9%9B%A8%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "67632735",
+            "28421744",
+            "28715451",
+            "80520401",
+            "80077672"
+          ],
+          "relevantTitlePostIds": [
+            "67632735",
+            "28421744",
+            "28715451",
+            "80077672"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%94%98%E9%9B%A8%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78998562",
+            "79157303",
+            "76199849",
+            "63253198",
+            "64527498",
+            "68293855",
+            "51506528",
+            "60296093",
+            "61429024",
+            "61529617"
+          ],
+          "relevantTitlePostIds": [
+            "78998562",
+            "79157303",
+            "76199849",
+            "63253198",
+            "64527498",
+            "68293855",
+            "51506528",
+            "60296093",
+            "61429024",
+            "61529617"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-079",
+        "classic-080"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "胡桃",
+      "region": "璃月",
+      "keyword": "胡桃",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%83%A1%E6%A1%83%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "69344702",
+            "59069771",
+            "68057204",
+            "37394551",
+            "43790598"
+          ],
+          "relevantTitlePostIds": [
+            "69344702",
+            "59069771",
+            "68057204",
+            "37394551",
+            "43790598"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%83%A1%E6%A1%83%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "59131377",
+            "58974817",
+            "59004187",
+            "62735566",
+            "58432890",
+            "59155768",
+            "70879679",
+            "64142307",
+            "59107634",
+            "61503284"
+          ],
+          "relevantTitlePostIds": [
+            "59131377",
+            "58974817",
+            "59004187",
+            "62735566",
+            "58432890",
+            "59155768",
+            "70879679",
+            "64142307",
+            "59107634",
+            "61503284"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-01",
+        "classic-001",
+        "classic-002",
+        "classic-003",
+        "classic-004",
+        "classic-005"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "烟绯",
+      "region": "璃月",
+      "keyword": "烟绯",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%83%9F%E7%BB%AF%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "27007560",
+            "32827914",
+            "80520401",
+            "76657382"
+          ],
+          "relevantTitlePostIds": [
+            "27007560",
+            "32827914",
+            "76657382"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%83%9F%E7%BB%AF%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76992471",
+            "78900121",
+            "56282302",
+            "63892591",
+            "73398978",
+            "64452651",
+            "63436414",
+            "80189178",
+            "51021252",
+            "53474817"
+          ],
+          "relevantTitlePostIds": [
+            "76992471",
+            "78900121",
+            "56282302",
+            "63892591",
+            "73398978",
+            "64452651",
+            "63436414",
+            "51021252",
+            "53474817"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-004",
+        "classic-017",
+        "classic-041"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "申鹤",
+      "region": "璃月",
+      "keyword": "申鹤",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%94%B3%E9%B9%A4%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "36107609",
+            "37728540",
+            "80520401",
+            "74038591",
+            "75777287"
+          ],
+          "relevantTitlePostIds": [
+            "36107609",
+            "37728540"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%94%B3%E9%B9%A4%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65556603",
+            "65374238",
+            "65282631",
+            "78879694",
+            "65404318",
+            "65465897",
+            "76045166",
+            "65787422",
+            "68313831",
+            "60822303"
+          ],
+          "relevantTitlePostIds": [
+            "65556603",
+            "65374238",
+            "65282631",
+            "78879694",
+            "65404318",
+            "65465897",
+            "76045166",
+            "65787422",
+            "68313831",
+            "60822303"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-05",
+        "classic-010",
+        "classic-048",
+        "classic-068",
+        "classic-076"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "云堇",
+      "region": "璃月",
+      "keyword": "云堇",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BA%91%E5%A0%87%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%BA%91%E5%A0%87%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "70572569",
+            "70862333",
+            "74055170",
+            "78900121",
+            "70590053",
+            "64072933",
+            "70630789",
+            "72973570",
+            "64072911",
+            "61260771"
+          ],
+          "relevantTitlePostIds": [
+            "70572569",
+            "70862333",
+            "74055170",
+            "78900121",
+            "70590053",
+            "64072933",
+            "70630789",
+            "72973570",
+            "64072911",
+            "61260771"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-14",
+        "classic-055"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "夜兰",
+      "region": "璃月",
+      "keyword": "夜兰",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A4%9C%E5%85%B0%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "60229974",
+            "35481836",
+            "44700091",
+            "39851132",
+            "49366107"
+          ],
+          "relevantTitlePostIds": [
+            "60229974",
+            "35481836",
+            "44700091",
+            "39851132",
+            "49366107"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A4%9C%E5%85%B0%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "69518803",
+            "69278249",
+            "56159749",
+            "68437422",
+            "69614446",
+            "78879694",
+            "64348442",
+            "62796178",
+            "68391965",
+            "68380885"
+          ],
+          "relevantTitlePostIds": [
+            "69518803",
+            "69278249",
+            "56159749",
+            "68437422",
+            "69614446",
+            "78879694",
+            "64348442",
+            "62796178",
+            "68391965",
+            "68380885"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-13",
+        "team-01",
+        "classic-001",
+        "classic-003",
+        "classic-006",
+        "classic-007",
+        "classic-008",
+        "team-14",
+        "classic-017",
+        "classic-025",
+        "classic-045",
+        "classic-046",
+        "classic-047",
+        "classic-062"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "瑶瑶",
+      "region": "璃月",
+      "keyword": "瑶瑶",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%91%B6%E7%91%B6%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "35438118",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "35438118"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%91%B6%E7%91%B6%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78900121",
+            "72243279",
+            "66615702",
+            "70045506",
+            "79013098",
+            "60312863",
+            "60554470",
+            "60168702",
+            "60259757"
+          ],
+          "relevantTitlePostIds": [
+            "78900121",
+            "72243279",
+            "66615702",
+            "70045506",
+            "79013098",
+            "60312863",
+            "60554470",
+            "60168702",
+            "60259757"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-021",
+        "classic-063",
+        "classic-073"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "白术",
+      "region": "璃月",
+      "keyword": "白术",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%99%BD%E6%9C%AF%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "39208661",
+            "39256950",
+            "80520401",
+            "75777287",
+            "79665424"
+          ],
+          "relevantTitlePostIds": [
+            "39208661",
+            "39256950"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%99%BD%E6%9C%AF%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78367099",
+            "78179573",
+            "78879694",
+            "61772971",
+            "61228263",
+            "53031117",
+            "52845613",
+            "61386859",
+            "61217694",
+            "52979062"
+          ],
+          "relevantTitlePostIds": [
+            "78367099",
+            "78179573",
+            "78879694",
+            "61772971",
+            "61228263",
+            "53031117",
+            "52845613",
+            "61386859",
+            "61217694",
+            "52979062"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-007",
+        "classic-008",
+        "classic-024",
+        "classic-026",
+        "classic-056"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "闲云",
+      "region": "璃月",
+      "keyword": "闲云",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%97%B2%E4%BA%91%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "63316927",
+            "48969823",
+            "49792138",
+            "48621973",
+            "63998943"
+          ],
+          "relevantTitlePostIds": [
+            "63316927",
+            "48969823",
+            "49792138",
+            "48621973",
+            "63998943"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%97%B2%E4%BA%91%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "63030779",
+            "63320426",
+            "62738457",
+            "78879694",
+            "63216624",
+            "62999443",
+            "62923290",
+            "63680258",
+            "62976482",
+            "63207144"
+          ],
+          "relevantTitlePostIds": [
+            "63030779",
+            "63320426",
+            "62738457",
+            "78879694",
+            "63216624",
+            "62999443",
+            "62923290",
+            "63680258",
+            "62976482",
+            "63207144"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-012",
+        "classic-013",
+        "team-11",
+        "classic-060"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "嘉明",
+      "region": "璃月",
+      "keyword": "嘉明",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%98%89%E6%98%8E%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80250785",
+            "63316927",
+            "66956306",
+            "63211781",
+            "48680070"
+          ],
+          "relevantTitlePostIds": [
+            "80250785",
+            "63316927",
+            "66956306",
+            "63211781",
+            "48680070"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%98%89%E6%98%8E%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "72967176",
+            "71847935",
+            "71813629",
+            "78900121",
+            "63013353",
+            "62153672",
+            "56629673",
+            "72288195",
+            "72916689",
+            "54114553"
+          ],
+          "relevantTitlePostIds": [
+            "72967176",
+            "71847935",
+            "71813629",
+            "78900121",
+            "63013353",
+            "62153672",
+            "56629673",
+            "72288195",
+            "72916689",
+            "54114553"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-060"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "蓝砚",
+      "region": "璃月",
+      "keyword": "蓝砚",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%93%9D%E7%A0%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "79334201"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%93%9D%E7%A0%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "70862252",
+            "77813912",
+            "78001247",
+            "61444147",
+            "66126967",
+            "69990656",
+            "60723476",
+            "79022954",
+            "69950381",
+            "77929281"
+          ],
+          "relevantTitlePostIds": [
+            "70862252",
+            "77813912",
+            "78001247",
+            "61444147",
+            "66126967",
+            "69990656",
+            "60723476",
+            "79022954",
+            "69950381",
+            "77929281"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-072"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "枫原万叶",
+      "region": "稻妻",
+      "keyword": "枫原万叶",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%9E%AB%E5%8E%9F%E4%B8%87%E5%8F%B6%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "51291872",
+            "40526925",
+            "40149995",
+            "40186378",
+            "80080247"
+          ],
+          "relevantTitlePostIds": [
+            "51291872",
+            "40526925",
+            "40149995",
+            "40186378",
+            "80080247"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%9E%AB%E5%8E%9F%E4%B8%87%E5%8F%B6%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "67184430",
+            "64871694",
+            "79023116",
+            "79925708",
+            "64697921",
+            "68847331",
+            "64805514",
+            "50287513",
+            "64771081",
+            "64918923"
+          ],
+          "relevantTitlePostIds": [
+            "67184430",
+            "64871694",
+            "79023116",
+            "79925708",
+            "64697921",
+            "68847331",
+            "64805514",
+            "50287513",
+            "64771081",
+            "64918923"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-18",
+        "team-04",
+        "classic-007",
+        "team-05",
+        "classic-009",
+        "classic-010",
+        "classic-011",
+        "classic-013",
+        "classic-014",
+        "classic-015",
+        "classic-016",
+        "classic-024",
+        "classic-025",
+        "classic-026",
+        "classic-029",
+        "classic-035",
+        "classic-036",
+        "classic-037",
+        "classic-040",
+        "classic-041",
+        "classic-046",
+        "classic-047",
+        "classic-068",
+        "classic-069",
+        "classic-070"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "神里绫华",
+      "region": "稻妻",
+      "keyword": "神里绫华",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%A5%9E%E9%87%8C%E7%BB%AB%E5%8D%8E%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "37154562",
+            "41252572",
+            "37727793",
+            "36138669"
+          ],
+          "relevantTitlePostIds": [
+            "37154562",
+            "41252572",
+            "37727793",
+            "36138669"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%A5%9E%E9%87%8C%E7%BB%AB%E5%8D%8E%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65016731",
+            "67314964",
+            "77095707",
+            "79023116",
+            "65148959",
+            "64959973",
+            "71757624",
+            "64743293",
+            "73527291",
+            "64527638"
+          ],
+          "relevantTitlePostIds": [
+            "65016731",
+            "67314964",
+            "77095707",
+            "79023116",
+            "65148959",
+            "64959973",
+            "71757624",
+            "64743293",
+            "73527291",
+            "64527638"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-05",
+        "classic-009",
+        "classic-010",
+        "classic-011",
+        "classic-076"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "宵宫",
+      "region": "稻妻",
+      "keyword": "宵宫",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%AE%B5%E5%AE%AB%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "62920849",
+            "32129784",
+            "30866511",
+            "26856767",
+            "26884258"
+          ],
+          "relevantTitlePostIds": [
+            "62920849",
+            "32129784",
+            "30866511",
+            "26856767",
+            "26884258"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%AE%B5%E5%AE%AB%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75367133",
+            "65100425",
+            "79023116",
+            "65236975",
+            "67870186",
+            "64575893",
+            "64927727",
+            "64725996",
+            "63224346",
+            "64978079"
+          ],
+          "relevantTitlePostIds": [
+            "75367133",
+            "65100425",
+            "79023116",
+            "65236975",
+            "67870186",
+            "64575893",
+            "64927727",
+            "64725996",
+            "63224346",
+            "64978079"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-14",
+        "classic-015"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "早柚",
+      "region": "稻妻",
+      "keyword": "早柚",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%97%A9%E6%9F%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "32907099",
+            "80520401",
+            "75777287",
+            "73715017",
+            "79665424"
+          ],
+          "relevantTitlePostIds": [
+            "32907099",
+            "73715017"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%97%A9%E6%9F%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73715017",
+            "79023116",
+            "62022603",
+            "74316418",
+            "62301947",
+            "48436290",
+            "51595525",
+            "44055495",
+            "51596215",
+            "74667715"
+          ],
+          "relevantTitlePostIds": [
+            "73715017",
+            "79023116",
+            "62022603",
+            "74316418",
+            "62301947",
+            "48436290",
+            "51595525",
+            "44055495",
+            "51596215",
+            "74667715"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-071"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "雷电将军",
+      "region": "稻妻",
+      "keyword": "雷电将军",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%9B%B7%E7%94%B5%E5%B0%86%E5%86%9B%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "64859758",
+            "33956689",
+            "47716466",
+            "33333725",
+            "33420068"
+          ],
+          "relevantTitlePostIds": [
+            "64859758",
+            "33956689",
+            "47716466",
+            "33333725",
+            "33420068"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%9B%B7%E7%94%B5%E5%B0%86%E5%86%9B%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76968646",
+            "76739565",
+            "76840145",
+            "64848256",
+            "76888832",
+            "77089061",
+            "76900522",
+            "64815769",
+            "77140633",
+            "64768864"
+          ],
+          "relevantTitlePostIds": [
+            "76968646",
+            "76739565",
+            "76840145",
+            "64848256",
+            "76888832",
+            "77089061",
+            "76900522",
+            "64815769",
+            "77140633",
+            "64768864"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-03",
+        "classic-006",
+        "team-04",
+        "classic-007",
+        "classic-008",
+        "classic-031",
+        "classic-032"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "九条裟罗",
+      "region": "稻妻",
+      "keyword": "九条裟罗",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%B9%9D%E6%9D%A1%E8%A3%9F%E7%BD%97%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "78318170",
+            "79079364",
+            "80109156",
+            "80251824",
+            "64912035"
+          ],
+          "relevantTitlePostIds": [
+            "78318170",
+            "79079364",
+            "80109156",
+            "80251824",
+            "64912035"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%B9%9D%E6%9D%A1%E8%A3%9F%E7%BD%97%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79079364",
+            "58161404",
+            "57751543",
+            "53773056",
+            "57857064",
+            "54691275",
+            "47218211",
+            "48177123",
+            "53800546",
+            "43364771"
+          ],
+          "relevantTitlePostIds": [
+            "79079364",
+            "58161404",
+            "57751543",
+            "53773056",
+            "57857064",
+            "54691275",
+            "47218211",
+            "48177123",
+            "53800546",
+            "43364771"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-04",
+        "classic-008"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "珊瑚宫心海",
+      "region": "稻妻",
+      "keyword": "珊瑚宫心海",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%8F%8A%E7%91%9A%E5%AE%AB%E5%BF%83%E6%B5%B7%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "41449756",
+            "79246622",
+            "78457953",
+            "78367465",
+            "80228448"
+          ],
+          "relevantTitlePostIds": [
+            "41449756",
+            "79246622",
+            "78457953",
+            "78367465",
+            "80228448"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%8F%8A%E7%91%9A%E5%AE%AB%E5%BF%83%E6%B5%B7%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65171049",
+            "78457953",
+            "78910050",
+            "65079675",
+            "64666544",
+            "64726057",
+            "64629716",
+            "57498768",
+            "52707327",
+            "79246622"
+          ],
+          "relevantTitlePostIds": [
+            "65171049",
+            "78457953",
+            "78910050",
+            "65079675",
+            "64666544",
+            "64726057",
+            "64629716",
+            "57498768",
+            "52707327",
+            "79246622"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-05",
+        "classic-011",
+        "classic-019",
+        "team-09",
+        "classic-045",
+        "classic-046",
+        "classic-068"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "托马",
+      "region": "稻妻",
+      "keyword": "托马",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%89%98%E9%A9%AC%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "11696998",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "11696998"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%89%98%E9%A9%AC%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79106864",
+            "80430006",
+            "79287938",
+            "65490858",
+            "57816553",
+            "53816691",
+            "57636907",
+            "57140009",
+            "51484678",
+            "57703960"
+          ],
+          "relevantTitlePostIds": [
+            "79106864",
+            "80430006",
+            "79287938",
+            "65490858",
+            "57816553",
+            "53816691",
+            "57636907",
+            "57140009",
+            "51484678",
+            "57703960"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-003",
+        "classic-015"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "荒泷一斗",
+      "region": "稻妻",
+      "keyword": "荒泷一斗",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8D%92%E6%B3%B7%E4%B8%80%E6%96%97%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "23328366",
+            "13116066",
+            "13063345",
+            "79079390",
+            "75741010"
+          ],
+          "relevantTitlePostIds": [
+            "23328366",
+            "13116066",
+            "13063345",
+            "79079390",
+            "75741010"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8D%92%E6%B3%B7%E4%B8%80%E6%96%97%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65304671",
+            "79079390",
+            "64666521",
+            "65036146",
+            "64634850",
+            "50718679",
+            "64629743",
+            "50248084",
+            "50248537",
+            "50112052"
+          ],
+          "relevantTitlePostIds": [
+            "65304671",
+            "79079390",
+            "64666521",
+            "65036146",
+            "64634850",
+            "50718679",
+            "64629743",
+            "50248084",
+            "50248537",
+            "50112052"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-052"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "五郎",
+      "region": "稻妻",
+      "keyword": "五郎",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BA%94%E9%83%8E%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "79865803",
+            "78372579"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%BA%94%E9%83%8E%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "72730171",
+            "74038997",
+            "72079127",
+            "62047614",
+            "50717927",
+            "62354193",
+            "50248466",
+            "53139192",
+            "50503626",
+            "52172845"
+          ],
+          "relevantTitlePostIds": [
+            "72730171",
+            "74038997",
+            "72079127",
+            "62047614",
+            "50717927",
+            "62354193",
+            "50248466",
+            "53139192",
+            "50503626",
+            "52172845"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-051",
+        "classic-052",
+        "classic-078"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "八重神子",
+      "region": "稻妻",
+      "keyword": "八重神子",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%85%AB%E9%87%8D%E7%A5%9E%E5%AD%90%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "76610533",
+            "76738712",
+            "76694302",
+            "80492238",
+            "76618828"
+          ],
+          "relevantTitlePostIds": [
+            "76610533",
+            "76738712",
+            "76694302",
+            "80492238",
+            "76618828"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%85%AB%E9%87%8D%E7%A5%9E%E5%AD%90%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76738712",
+            "79331595",
+            "76453027",
+            "79345922",
+            "65136015",
+            "76435138",
+            "76610533",
+            "76694302",
+            "76265303",
+            "76308330"
+          ],
+          "relevantTitlePostIds": [
+            "76738712",
+            "79331595",
+            "76453027",
+            "79345922",
+            "65136015",
+            "76435138",
+            "76610533",
+            "76694302",
+            "76265303",
+            "76308330"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-024",
+        "classic-027",
+        "team-16",
+        "classic-037"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "神里绫人",
+      "region": "稻妻",
+      "keyword": "神里绫人",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%A5%9E%E9%87%8C%E7%BB%AB%E4%BA%BA%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "31248065",
+            "78458137",
+            "79336923",
+            "78389692",
+            "80601168"
+          ],
+          "relevantTitlePostIds": [
+            "31248065",
+            "78458137",
+            "80601168"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%A5%9E%E9%87%8C%E7%BB%AB%E4%BA%BA%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "65062521",
+            "78458137",
+            "64763432",
+            "64959725",
+            "64791166",
+            "64552586",
+            "73527849",
+            "64907017",
+            "64780730",
+            "73528545"
+          ],
+          "relevantTitlePostIds": [
+            "65062521",
+            "78458137",
+            "64763432",
+            "64959725",
+            "64791166",
+            "64552586",
+            "73527849",
+            "64907017",
+            "64780730",
+            "73528545"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-029",
+        "classic-030",
+        "classic-074"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "久岐忍",
+      "region": "稻妻",
+      "keyword": "久岐忍",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%B9%85%E5%B2%90%E5%BF%8D%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "49366107",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "49366107"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E4%B9%85%E5%B2%90%E5%BF%8D%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "68674152",
+            "62874617",
+            "59095201",
+            "59246835",
+            "59083530",
+            "50685382",
+            "63215721",
+            "59103532",
+            "53255073"
+          ],
+          "relevantTitlePostIds": [
+            "68674152",
+            "62874617",
+            "59095201",
+            "59246835",
+            "59083530",
+            "50685382",
+            "63215721",
+            "59103532",
+            "53255073"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-022",
+        "classic-023",
+        "classic-025",
+        "classic-028",
+        "classic-033"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "鹿野院平藏",
+      "region": "稻妻",
+      "keyword": "鹿野院平藏",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%B9%BF%E9%87%8E%E9%99%A2%E5%B9%B3%E8%97%8F%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "25582787",
+            "25952755",
+            "79188054",
+            "73557016",
+            "76913922"
+          ],
+          "relevantTitlePostIds": [
+            "25582787",
+            "25952755",
+            "79188054",
+            "73557016",
+            "76913922"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%B9%BF%E9%87%8E%E9%99%A2%E5%B9%B3%E8%97%8F%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "60277225",
+            "58727181",
+            "55076098",
+            "60294331",
+            "67139158",
+            "51641207",
+            "59938439",
+            "56006687",
+            "59951796",
+            "40816060"
+          ],
+          "relevantTitlePostIds": [
+            "60277225",
+            "58727181",
+            "55076098",
+            "60294331",
+            "67139158",
+            "51641207",
+            "59938439",
+            "56006687",
+            "59951796",
+            "40816060"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-055"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "绮良良",
+      "region": "稻妻",
+      "keyword": "绮良良",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%BB%AE%E8%89%AF%E8%89%AF%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80430621",
+            "80535725",
+            "80500674",
+            "75008841",
+            "80465175"
+          ],
+          "relevantTitlePostIds": [
+            "80430621",
+            "80535725",
+            "80500674",
+            "75008841",
+            "80465175"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%BB%AE%E8%89%AF%E8%89%AF%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75008841",
+            "80430621",
+            "75118187",
+            "75154800",
+            "69314472",
+            "75531397",
+            "56556936",
+            "57028574",
+            "55266240",
+            "63224587"
+          ],
+          "relevantTitlePostIds": [
+            "75008841",
+            "80430621",
+            "75118187",
+            "75154800",
+            "69314472",
+            "75531397",
+            "56556936",
+            "57028574",
+            "55266240",
+            "63224587"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-069"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "千织",
+      "region": "稻妻",
+      "keyword": "千织",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8D%83%E7%BB%87%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "50340873",
+            "50617281",
+            "78266792",
+            "78970948",
+            "80143828"
+          ],
+          "relevantTitlePostIds": [
+            "50340873",
+            "50617281",
+            "78266792",
+            "78970948",
+            "80143828"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%8D%83%E7%BB%87%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78266792",
+            "75956121",
+            "64606530",
+            "58535400",
+            "64758931",
+            "64634844",
+            "58350746",
+            "58485124",
+            "58588086",
+            "58730996"
+          ],
+          "relevantTitlePostIds": [
+            "78266792",
+            "75956121",
+            "64606530",
+            "58535400",
+            "64758931",
+            "64634844",
+            "58350746",
+            "58485124",
+            "58588086",
+            "58730996"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-078"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "梦见月瑞希",
+      "region": "稻妻",
+      "keyword": "梦见月瑞希",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%A2%A6%E8%A7%81%E6%9C%88%E7%91%9E%E5%B8%8C%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80527436",
+            "78686617",
+            "77540856",
+            "79035033",
+            "73740955"
+          ],
+          "relevantTitlePostIds": [
+            "80527436",
+            "78686617",
+            "77540856",
+            "79035033",
+            "73740955"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%A2%A6%E8%A7%81%E6%9C%88%E7%91%9E%E5%B8%8C%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78263038",
+            "77292370",
+            "80143956",
+            "78701305",
+            "73740955",
+            "78306707",
+            "79433243",
+            "77412447",
+            "78460629",
+            "80451550"
+          ],
+          "relevantTitlePostIds": [
+            "78263038",
+            "77292370",
+            "80143956",
+            "78701305",
+            "73740955",
+            "78306707",
+            "79433243",
+            "77412447",
+            "78460629",
+            "80451550"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-075"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "柯莱",
+      "region": "须弥",
+      "keyword": "柯莱",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%9F%AF%E8%8E%B1%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%9F%AF%E8%8E%B1%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "70487608",
+            "79108110",
+            "70046336",
+            "58436061",
+            "75498249",
+            "69877597",
+            "58769808",
+            "58703902",
+            "70445067",
+            "36735835"
+          ],
+          "relevantTitlePostIds": [
+            "70487608",
+            "79108110",
+            "70046336",
+            "58436061",
+            "75498249",
+            "69877597",
+            "58769808",
+            "58703902",
+            "70445067",
+            "36735835"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-020",
+        "team-09"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "提纳里",
+      "region": "须弥",
+      "keyword": "提纳里",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%8F%90%E7%BA%B3%E9%87%8C%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "28229388",
+            "45877457",
+            "80520401"
+          ],
+          "relevantTitlePostIds": [
+            "28229388",
+            "45877457"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%8F%90%E7%BA%B3%E9%87%8C%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "80610457",
+            "56963977",
+            "62480175",
+            "69262619",
+            "68276063",
+            "69888834",
+            "68652466",
+            "50431513",
+            "59893778",
+            "57439076"
+          ],
+          "relevantTitlePostIds": [
+            "80610457",
+            "56963977",
+            "62480175",
+            "69262619",
+            "68276063",
+            "69888834",
+            "68652466",
+            "50431513",
+            "59893778",
+            "57439076"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-027",
+        "team-16"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "多莉",
+      "region": "须弥",
+      "keyword": "多莉",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A4%9A%E8%8E%89%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "45376991",
+            "80438797",
+            "75452572",
+            "80431346",
+            "80444813"
+          ],
+          "relevantTitlePostIds": [
+            "45376991",
+            "80438797",
+            "75452572",
+            "80431346",
+            "80444813"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A4%9A%E8%8E%89%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "69337526",
+            "58530145",
+            "50248484",
+            "50602259",
+            "58657091",
+            "37834164",
+            "76851232",
+            "80438797",
+            "49818467",
+            "75452572"
+          ],
+          "relevantTitlePostIds": [
+            "69337526",
+            "58530145",
+            "50248484",
+            "50602259",
+            "58657091",
+            "37834164",
+            "80438797",
+            "49818467",
+            "75452572"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-070"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "赛诺",
+      "region": "须弥",
+      "keyword": "赛诺",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%B5%9B%E8%AF%BA%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79256239",
+            "46267767",
+            "45977403",
+            "36342785",
+            "36966157"
+          ],
+          "relevantTitlePostIds": [
+            "79256239",
+            "46267767",
+            "45977403",
+            "36342785",
+            "36966157"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%B5%9B%E8%AF%BA%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76483923",
+            "76480300",
+            "80322660",
+            "79389787",
+            "77938838",
+            "80552716",
+            "76282139",
+            "77695799",
+            "77390833",
+            "80184002"
+          ],
+          "relevantTitlePostIds": [
+            "76483923",
+            "76480300",
+            "80322660",
+            "79389787",
+            "77938838",
+            "80552716",
+            "76282139",
+            "77695799",
+            "77390833",
+            "80184002"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-028"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "坎蒂丝",
+      "region": "须弥",
+      "keyword": "坎蒂丝",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%9D%8E%E8%92%82%E4%B8%9D%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "65438739",
+            "73473598",
+            "78824760",
+            "73872834",
+            "74049148"
+          ],
+          "relevantTitlePostIds": [
+            "65438739",
+            "73473598",
+            "73872834",
+            "74049148"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%9D%8E%E8%92%82%E4%B8%9D%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "74049148",
+            "73872834",
+            "65397318",
+            "58731696",
+            "54560891",
+            "68263601",
+            "54561281",
+            "58776364",
+            "73473598",
+            "79470404"
+          ],
+          "relevantTitlePostIds": [
+            "74049148",
+            "73872834",
+            "65397318",
+            "58731696",
+            "54560891",
+            "68263601",
+            "54561281",
+            "58776364",
+            "73473598",
+            "79470404"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-073"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "妮露",
+      "region": "须弥",
+      "keyword": "妮露",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A6%AE%E9%9C%B2%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "38312337",
+            "30340114",
+            "68628327",
+            "78163900"
+          ],
+          "relevantTitlePostIds": [
+            "38312337",
+            "30340114",
+            "68628327",
+            "78163900"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A6%AE%E9%9C%B2%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78446392",
+            "78285062",
+            "78163900",
+            "68433078",
+            "64376558",
+            "55446467",
+            "68590672",
+            "67405843",
+            "64784838",
+            "69031572"
+          ],
+          "relevantTitlePostIds": [
+            "78446392",
+            "78285062",
+            "78163900",
+            "68433078",
+            "64376558",
+            "55446467",
+            "68590672",
+            "67405843",
+            "64784838",
+            "69031572"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-020",
+        "team-09",
+        "classic-021",
+        "classic-056",
+        "classic-073"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "纳西妲",
+      "region": "须弥",
+      "keyword": "纳西妲",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%BA%B3%E8%A5%BF%E5%A6%B2%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79409045",
+            "69751133",
+            "79070372",
+            "79159357",
+            "79162543"
+          ],
+          "relevantTitlePostIds": [
+            "79409045",
+            "69751133",
+            "79070372",
+            "79159357",
+            "79162543"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%BA%B3%E8%A5%BF%E5%A6%B2%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "73372080",
+            "77524907",
+            "69751133",
+            "68365889",
+            "68006682",
+            "68376758",
+            "69097175",
+            "68469408",
+            "68297208",
+            "68376759"
+          ],
+          "relevantTitlePostIds": [
+            "73372080",
+            "77524907",
+            "69751133",
+            "68365889",
+            "68006682",
+            "68376758",
+            "69097175",
+            "68469408",
+            "68297208",
+            "68376759"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-09",
+        "classic-021",
+        "team-16",
+        "classic-028",
+        "classic-029",
+        "classic-033",
+        "classic-057",
+        "classic-058",
+        "classic-061",
+        "classic-063",
+        "classic-070",
+        "classic-073"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "莱依拉",
+      "region": "须弥",
+      "keyword": "莱依拉",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8E%B1%E4%BE%9D%E6%8B%89%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80430006",
+            "80375114",
+            "80338879",
+            "80394550",
+            "80384501"
+          ],
+          "relevantTitlePostIds": [
+            "80430006",
+            "80375114",
+            "80338879",
+            "80394550",
+            "80384501"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8E%B1%E4%BE%9D%E6%8B%89%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "80430006",
+            "80569781",
+            "73998349",
+            "64301346",
+            "64731685",
+            "65599148",
+            "64192812",
+            "52901698",
+            "64359508"
+          ],
+          "relevantTitlePostIds": [
+            "80430006",
+            "80569781",
+            "73998349",
+            "64301346",
+            "64731685",
+            "65599148",
+            "64192812",
+            "52901698",
+            "64359508"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-005",
+        "classic-039",
+        "classic-053"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "流浪者",
+      "region": "须弥",
+      "keyword": "流浪者",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%B5%81%E6%B5%AA%E8%80%85%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "41687096",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "41687096"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%B5%81%E6%B5%AA%E8%80%85%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75666837",
+            "75451782",
+            "75343150",
+            "75495586",
+            "68280782",
+            "75455901",
+            "68213153",
+            "69230420",
+            "52908429",
+            "75556550"
+          ],
+          "relevantTitlePostIds": [
+            "75666837",
+            "75451782",
+            "75343150",
+            "75495586",
+            "68280782",
+            "75455901",
+            "68213153",
+            "69230420",
+            "52908429",
+            "75556550"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-053"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "珐露珊",
+      "region": "须弥",
+      "keyword": "珐露珊",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%8F%90%E9%9C%B2%E7%8F%8A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "77458908",
+            "77916916",
+            "77916957",
+            "78302941",
+            "80497418"
+          ],
+          "relevantTitlePostIds": [
+            "77916916",
+            "77916957",
+            "78302941",
+            "80497418"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%8F%90%E9%9C%B2%E7%8F%8A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78302941",
+            "72123451",
+            "75343150",
+            "71373526",
+            "68533108",
+            "63672532",
+            "63845105",
+            "71910997",
+            "63953924"
+          ],
+          "relevantTitlePostIds": [
+            "78302941",
+            "72123451",
+            "75343150",
+            "71373526",
+            "68533108",
+            "63672532",
+            "63845105",
+            "71910997",
+            "63953924"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-053",
+        "team-11"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "艾尔海森",
+      "region": "须弥",
+      "keyword": "艾尔海森",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%89%BE%E5%B0%94%E6%B5%B7%E6%A3%AE%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "53284032",
+            "40327613",
+            "34576543",
+            "34514510",
+            "34485779"
+          ],
+          "relevantTitlePostIds": [
+            "53284032",
+            "40327613",
+            "34576543",
+            "34514510",
+            "34485779"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%89%BE%E5%B0%94%E6%B5%B7%E6%A3%AE%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75681880",
+            "69221179",
+            "68243036",
+            "53640866",
+            "63142941",
+            "53815092",
+            "53585357",
+            "52813366",
+            "53449550",
+            "53452929"
+          ],
+          "relevantTitlePostIds": [
+            "75681880",
+            "69221179",
+            "68243036",
+            "53640866",
+            "63142941",
+            "53815092",
+            "53585357",
+            "52813366",
+            "53449550",
+            "53452929"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-022",
+        "classic-023",
+        "classic-024",
+        "classic-025"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "迪希雅",
+      "region": "须弥",
+      "keyword": "迪希雅",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BF%AA%E5%B8%8C%E9%9B%85%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "36395391",
+            "36419943",
+            "78229886",
+            "76038574",
+            "73977627"
+          ],
+          "relevantTitlePostIds": [
+            "36395391",
+            "36419943",
+            "78229886",
+            "76038574",
+            "73977627"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%BF%AA%E5%B8%8C%E9%9B%85%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "56836861",
+            "69819573",
+            "66932543",
+            "71963459",
+            "62719907",
+            "68183574",
+            "62926659",
+            "64060100",
+            "62904958",
+            "47737461"
+          ],
+          "relevantTitlePostIds": [
+            "56836861",
+            "69819573",
+            "66932543",
+            "71963459",
+            "62719907",
+            "68183574",
+            "62926659",
+            "64060100",
+            "62904958",
+            "47737461"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-061",
+        "classic-077"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "卡维",
+      "region": "须弥",
+      "keyword": "卡维",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8D%A1%E7%BB%B4%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "38866023",
+            "75281645",
+            "68898156",
+            "80495906",
+            "80520401"
+          ],
+          "relevantTitlePostIds": [
+            "38866023",
+            "75281645",
+            "68898156",
+            "80495906"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%8D%A1%E7%BB%B4%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "69104863",
+            "68898156",
+            "68508400",
+            "75663386",
+            "68778658",
+            "68699830",
+            "54210563",
+            "56210775",
+            "51669838",
+            "75281645"
+          ],
+          "relevantTitlePostIds": [
+            "69104863",
+            "68898156",
+            "68508400",
+            "75663386",
+            "68778658",
+            "68699830",
+            "54210563",
+            "56210775",
+            "51669838",
+            "75281645"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-056"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "赛索斯",
+      "region": "须弥",
+      "keyword": "赛索斯",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%B5%9B%E7%B4%A2%E6%96%AF%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "53502387",
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579"
+          ],
+          "relevantTitlePostIds": [
+            "53502387"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%B5%9B%E7%B4%A2%E6%96%AF%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "72499518",
+            "67635964",
+            "67681634",
+            "67546552",
+            "53552190",
+            "53804204",
+            "72545797",
+            "59121372",
+            "76928263",
+            "70511370"
+          ],
+          "relevantTitlePostIds": [
+            "72499518",
+            "67635964",
+            "67681634",
+            "67546552",
+            "53552190",
+            "53804204",
+            "72545797",
+            "59121372",
+            "76928263",
+            "70511370"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-057"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "林尼",
+      "region": "枫丹",
+      "keyword": "林尼",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%9E%97%E5%B0%BC%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "42512993",
+            "42703231",
+            "42570439",
+            "43020851",
+            "42488281"
+          ],
+          "relevantTitlePostIds": [
+            "42512993",
+            "42703231",
+            "42570439",
+            "43020851",
+            "42488281"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E6%9E%97%E5%B0%BC%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75247492",
+            "78026469",
+            "78015848",
+            "75110102",
+            "75178270",
+            "74678199",
+            "75716479",
+            "58366802",
+            "59842457",
+            "59540018"
+          ],
+          "relevantTitlePostIds": [
+            "75247492",
+            "78026469",
+            "78015848",
+            "75110102",
+            "75178270",
+            "74678199",
+            "75716479",
+            "58366802",
+            "59842457",
+            "59540018"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-040",
+        "classic-041"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "琳妮特",
+      "region": "枫丹",
+      "keyword": "琳妮特",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%90%B3%E5%A6%AE%E7%89%B9%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79146929",
+            "80483785",
+            "77532016",
+            "78635212",
+            "77922244"
+          ],
+          "relevantTitlePostIds": [
+            "79146929",
+            "80483785",
+            "77532016",
+            "78635212",
+            "77922244"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%90%B3%E5%A6%AE%E7%89%B9%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79146929",
+            "80483785",
+            "77532016",
+            "65118961",
+            "64763434",
+            "51922533",
+            "79799722",
+            "53352388",
+            "52145955",
+            "42995742"
+          ],
+          "relevantTitlePostIds": [
+            "79146929",
+            "80483785",
+            "77532016",
+            "65118961",
+            "64763434",
+            "51922533",
+            "79799722",
+            "53352388",
+            "52145955",
+            "42995742"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-081",
+        "classic-038",
+        "classic-039"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "菲米尼",
+      "region": "枫丹",
+      "keyword": "菲米尼",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8F%B2%E7%B1%B3%E5%B0%BC%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "43501574",
+            "79355594",
+            "76511258",
+            "76548802",
+            "78851191"
+          ],
+          "relevantTitlePostIds": [
+            "43501574",
+            "79355594",
+            "76511258",
+            "76548802",
+            "78851191"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8F%B2%E7%B1%B3%E5%B0%BC%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "76511258",
+            "76548802",
+            "79355594",
+            "51922567",
+            "64118943",
+            "64118368",
+            "58933875",
+            "52105108",
+            "43153838",
+            "78851191"
+          ],
+          "relevantTitlePostIds": [
+            "76511258",
+            "76548802",
+            "79355594",
+            "51922567",
+            "64118943",
+            "64118368",
+            "58933875",
+            "52105108",
+            "43153838",
+            "78851191"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-033",
+        "classic-034",
+        "classic-035"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "那维莱特",
+      "region": "枫丹",
+      "keyword": "那维莱特",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%82%A3%E7%BB%B4%E8%8E%B1%E7%89%B9%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "43813976",
+            "63771544",
+            "44349907",
+            "43813047",
+            "44266352"
+          ],
+          "relevantTitlePostIds": [
+            "43813976",
+            "63771544",
+            "44349907",
+            "43813047",
+            "44266352"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%82%A3%E7%BB%B4%E8%8E%B1%E7%89%B9%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78289994",
+            "73157307",
+            "72892872",
+            "72778260",
+            "72130699",
+            "73460747",
+            "64211060",
+            "68321492",
+            "60149185",
+            "60116772"
+          ],
+          "relevantTitlePostIds": [
+            "78289994",
+            "73157307",
+            "72892872",
+            "72778260",
+            "72130699",
+            "73460747",
+            "64211060",
+            "68321492",
+            "60149185",
+            "60116772"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-036",
+        "classic-037",
+        "classic-038",
+        "classic-039"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "莱欧斯利",
+      "region": "枫丹",
+      "keyword": "莱欧斯利",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8E%B1%E6%AC%A7%E6%96%AF%E5%88%A9%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "62383504",
+            "62435665",
+            "44589845",
+            "44617620",
+            "44609114"
+          ],
+          "relevantTitlePostIds": [
+            "62383504",
+            "62435665",
+            "44589845",
+            "44617620",
+            "44609114"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8E%B1%E6%AC%A7%E6%96%AF%E5%88%A9%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79391991",
+            "76302270",
+            "66192422",
+            "76273402",
+            "74208081",
+            "77939218",
+            "62484323",
+            "62482348",
+            "62418468"
+          ],
+          "relevantTitlePostIds": [
+            "79391991",
+            "76302270",
+            "66192422",
+            "76273402",
+            "74208081",
+            "77939218",
+            "62484323",
+            "62482348",
+            "62418468"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-061",
+        "classic-062"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "芙宁娜",
+      "region": "枫丹",
+      "keyword": "芙宁娜",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8A%99%E5%AE%81%E5%A8%9C%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "45294474",
+            "48032152",
+            "62569440",
+            "54336197",
+            "45447132"
+          ],
+          "relevantTitlePostIds": [
+            "45294474",
+            "48032152",
+            "62569440",
+            "54336197",
+            "45447132"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8A%99%E5%AE%81%E5%A8%9C%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79143912",
+            "79352727",
+            "78459313",
+            "79282603",
+            "70341866",
+            "79536719",
+            "79312107",
+            "79121703",
+            "79296062",
+            "79840506"
+          ],
+          "relevantTitlePostIds": [
+            "79143912",
+            "79352727",
+            "78459313",
+            "79282603",
+            "70341866",
+            "79536719",
+            "79312107",
+            "79121703",
+            "79296062",
+            "79840506"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-012",
+        "classic-013",
+        "classic-043",
+        "classic-044",
+        "classic-045",
+        "classic-046",
+        "classic-047",
+        "classic-048",
+        "classic-049",
+        "classic-051",
+        "team-11",
+        "classic-060",
+        "classic-062",
+        "classic-075",
+        "classic-076",
+        "classic-078"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "夏洛蒂",
+      "region": "枫丹",
+      "keyword": "夏洛蒂",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A4%8F%E6%B4%9B%E8%92%82%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A4%8F%E6%B4%9B%E8%92%82%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "79311922",
+            "79363641",
+            "74068739",
+            "62489696",
+            "55515313",
+            "62520186",
+            "73855126",
+            "62776961",
+            "46133504",
+            "51247467"
+          ],
+          "relevantTitlePostIds": [
+            "79311922",
+            "79363641",
+            "74068739",
+            "62489696",
+            "55515313",
+            "62520186",
+            "73855126",
+            "62776961",
+            "46133504",
+            "51247467"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-043"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "娜维娅",
+      "region": "枫丹",
+      "keyword": "娜维娅",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A8%9C%E7%BB%B4%E5%A8%85%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "55664885",
+            "46925724",
+            "46781014",
+            "46825834",
+            "46992238"
+          ],
+          "relevantTitlePostIds": [
+            "55664885",
+            "46925724",
+            "46781014",
+            "46825834",
+            "46992238"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A8%9C%E7%BB%B4%E5%A8%85%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "64299444",
+            "64272980",
+            "62237095",
+            "64027886",
+            "64362070",
+            "64164910",
+            "64214960",
+            "76382730",
+            "75539826"
+          ],
+          "relevantTitlePostIds": [
+            "64299444",
+            "64272980",
+            "62237095",
+            "64027886",
+            "64362070",
+            "64164910",
+            "64214960",
+            "76382730",
+            "75539826"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-042",
+        "classic-043",
+        "classic-044"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "夏沃蕾",
+      "region": "枫丹",
+      "keyword": "夏沃蕾",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A4%8F%E6%B2%83%E8%95%BE%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "48054054",
+            "47886197",
+            "47827989",
+            "75777287",
+            "78416925"
+          ],
+          "relevantTitlePostIds": [
+            "48054054",
+            "47886197",
+            "47827989"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%A4%8F%E6%B2%83%E8%95%BE%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "71792216",
+            "71769196",
+            "58912469",
+            "62961015",
+            "65390218",
+            "57787100",
+            "54929869",
+            "47759239",
+            "47764570",
+            "47813361"
+          ],
+          "relevantTitlePostIds": [
+            "71792216",
+            "71769196",
+            "58912469",
+            "62961015",
+            "65390218",
+            "57787100",
+            "54929869",
+            "47759239",
+            "47764570",
+            "47813361"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-059"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "克洛琳德",
+      "region": "枫丹",
+      "keyword": "克洛琳德",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%85%8B%E6%B4%9B%E7%90%B3%E5%BE%B7%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "78416925",
+            "53508981",
+            "53548081",
+            "53502387",
+            "53520688"
+          ],
+          "relevantTitlePostIds": [
+            "78416925",
+            "53508981",
+            "53548081",
+            "53502387",
+            "53520688"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%85%8B%E6%B4%9B%E7%90%B3%E5%BE%B7%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78245672",
+            "75321187",
+            "78132894",
+            "75118968",
+            "74324480",
+            "75039619",
+            "61339731",
+            "61293006",
+            "61380512",
+            "75166713"
+          ],
+          "relevantTitlePostIds": [
+            "78245672",
+            "75321187",
+            "78132894",
+            "75118968",
+            "74324480",
+            "75039619",
+            "61339731",
+            "61293006",
+            "61380512",
+            "75166713"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-058",
+        "classic-059"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "希格雯",
+      "region": "枫丹",
+      "keyword": "希格雯",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%B8%8C%E6%A0%BC%E9%9B%AF%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "54267700",
+            "79355642",
+            "77314093",
+            "80427477"
+          ],
+          "relevantTitlePostIds": [
+            "54267700",
+            "79355642",
+            "77314093",
+            "80427477"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%B8%8C%E6%A0%BC%E9%9B%AF%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75151235",
+            "69329079",
+            "74923340",
+            "75142810",
+            "62082664",
+            "61942374",
+            "61831256",
+            "69957309",
+            "61942325",
+            "62153122"
+          ],
+          "relevantTitlePostIds": [
+            "75151235",
+            "69329079",
+            "74923340",
+            "75142810",
+            "62082664",
+            "61942374",
+            "61831256",
+            "69957309",
+            "61942325",
+            "62153122"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-045",
+        "classic-047"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "艾梅莉埃",
+      "region": "枫丹",
+      "keyword": "艾梅莉埃",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%89%BE%E6%A2%85%E8%8E%89%E5%9F%83%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "77145826",
+            "75379141",
+            "66201176",
+            "75108147",
+            "75907311"
+          ],
+          "relevantTitlePostIds": [
+            "77145826",
+            "75379141",
+            "66201176",
+            "75108147"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%89%BE%E6%A2%85%E8%8E%89%E5%9F%83%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75108147",
+            "74340680",
+            "66196228",
+            "66466458",
+            "66818118",
+            "66195299",
+            "66274052",
+            "66837337",
+            "66384469",
+            "66377395"
+          ],
+          "relevantTitlePostIds": [
+            "75108147",
+            "74340680",
+            "66196228",
+            "66466458",
+            "66818118",
+            "66195299",
+            "66274052",
+            "66837337",
+            "66384469",
+            "66377395"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-077"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "爱可菲",
+      "region": "枫丹",
+      "keyword": "爱可菲",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%88%B1%E5%8F%AF%E8%8F%B2%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "64215495",
+            "78857279",
+            "78945988",
+            "78897626",
+            "74224298"
+          ],
+          "relevantTitlePostIds": [
+            "64215495",
+            "78857279",
+            "78945988",
+            "78897626",
+            "74224298"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E7%88%B1%E5%8F%AF%E8%8F%B2%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78856255",
+            "79003896",
+            "78885136",
+            "78897626",
+            "78945988",
+            "78879246",
+            "74050845",
+            "78834122",
+            "78938413"
+          ],
+          "relevantTitlePostIds": [
+            "78856255",
+            "79003896",
+            "78885136",
+            "78897626",
+            "78945988",
+            "78879246",
+            "74050845",
+            "78834122",
+            "78938413"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-076"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "埃洛伊",
+      "region": "特殊及旅行者",
+      "keyword": "埃洛伊",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%9F%83%E6%B4%9B%E4%BC%8A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%9F%83%E6%B4%9B%E4%BC%8A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "52216219",
+            "52217400",
+            "37615481",
+            "42844778",
+            "35171564",
+            "43634176",
+            "79789079",
+            "27112326",
+            "75156156"
+          ],
+          "relevantTitlePostIds": [
+            "52216219",
+            "52217400",
+            "37615481",
+            "42844778",
+            "35171564",
+            "43634176",
+            "27112326"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-068"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "旅行者·风（空）",
+      "region": "特殊及旅行者",
+      "keyword": "风主",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%A3%8E%E4%B8%BB%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "80520401",
+            "75777287",
+            "79665424",
+            "78372579",
+            "80383540"
+          ],
+          "relevantTitlePostIds": []
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%A3%8E%E4%B8%BB%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "58423640",
+            "41581086",
+            "43149246",
+            "47612234",
+            "42788670",
+            "56242825",
+            "22259833",
+            "22258115",
+            "42300861",
+            "21830989"
+          ],
+          "relevantTitlePostIds": [
+            "58423640",
+            "41581086",
+            "43149246",
+            "47612234",
+            "42788670",
+            "56242825",
+            "22259833",
+            "22258115",
+            "42300861",
+            "21830989"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-066"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "旅行者·岩（空）",
+      "region": "特殊及旅行者",
+      "keyword": "岩主",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%B2%A9%E4%B8%BB%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "44702133",
+            "45043490",
+            "80520401",
+            "75777287",
+            "79665424"
+          ],
+          "relevantTitlePostIds": [
+            "44702133",
+            "45043490"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E5%B2%A9%E4%B8%BB%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "75045377",
+            "49361494",
+            "58555593",
+            "50669321",
+            "46762447",
+            "55457641",
+            "59415365",
+            "78266792",
+            "42319335",
+            "76420338"
+          ],
+          "relevantTitlePostIds": [
+            "75045377",
+            "49361494",
+            "58555593",
+            "50669321",
+            "46762447",
+            "55457641",
+            "59415365",
+            "42319335"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-067"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "旅行者·草（空）",
+      "region": "特殊及旅行者",
+      "keyword": "草主",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8D%89%E4%B8%BB%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "79336923",
+            "67092702",
+            "78867371",
+            "78180811",
+            "79938279"
+          ],
+          "relevantTitlePostIds": [
+            "67092702"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%8D%89%E4%B8%BB%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "58933632",
+            "40877308",
+            "69739529",
+            "42379158",
+            "43839771",
+            "46382509",
+            "28179332",
+            "79336923",
+            "34078880",
+            "31035935"
+          ],
+          "relevantTitlePostIds": [
+            "58933632",
+            "40877308",
+            "69739529",
+            "42379158",
+            "43839771",
+            "46382509",
+            "28179332",
+            "34078880",
+            "31035935"
+          ]
+        }
+      ],
+      "representedBy": [
+        "classic-020",
+        "classic-022"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "达达利亚",
+      "region": "枫丹及更早版本至冬角色",
+      "keyword": "达达利亚",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "42243246",
+            "36027199",
+            "80520401",
+            "75777287",
+            "79665424"
+          ],
+          "relevantTitlePostIds": [
+            "42243246",
+            "36027199"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "78306628",
+            "77372604",
+            "78127954",
+            "78116856",
+            "68790682",
+            "72490676",
+            "77718624",
+            "61459337",
+            "61585425",
+            "61217705"
+          ],
+          "relevantTitlePostIds": [
+            "78306628",
+            "77372604",
+            "78127954",
+            "78116856",
+            "68790682",
+            "72490676",
+            "77718624",
+            "61459337",
+            "61585425",
+            "61217705"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-18"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    },
+    {
+      "name": "阿蕾奇诺",
+      "region": "枫丹及更早版本至冬角色",
+      "keyword": "阿蕾奇诺",
+      "searched": [
+        "miyo",
+        "miyo-guide"
+      ],
+      "searches": [
+        {
+          "platform": "miyoushe",
+          "mode": "miyo",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%98%BF%E8%95%BE%E5%A5%87%E8%AF%BA%20%E9%85%8D%E9%98%9F%20%E6%89%8B%E6%B3%95",
+          "returnedPostIds": [
+            "52131713",
+            "52083989",
+            "77185586",
+            "70657257",
+            "80483785"
+          ],
+          "relevantTitlePostIds": [
+            "52131713",
+            "52083989",
+            "77185586",
+            "70657257",
+            "80483785"
+          ]
+        },
+        {
+          "platform": "miyoushe",
+          "mode": "miyo-guide",
+          "status": 200,
+          "retcode": 0,
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=10&keyword=%E9%98%BF%E8%95%BE%E5%A5%87%E8%AF%BA%20%E6%94%BB%E7%95%A5",
+          "returnedPostIds": [
+            "77417269",
+            "69545794",
+            "80483785",
+            "77156164",
+            "77367286",
+            "77881515",
+            "77442391",
+            "77357111",
+            "77331269",
+            "77634459"
+          ],
+          "relevantTitlePostIds": [
+            "77417269",
+            "69545794",
+            "80483785",
+            "77156164",
+            "77367286",
+            "77881515",
+            "77442391",
+            "77357111",
+            "77331269",
+            "77634459"
+          ]
+        }
+      ],
+      "representedBy": [
+        "team-13",
+        "classic-081"
+      ],
+      "status": "represented-in-candidate-not-every-role-optimized"
+    }
+  ],
+  "limitations": [
+    "小众角色的兼容性队伍不是热门程度认证。",
+    "没有覆盖当前引擎未映射的水主、雷主。",
+    "角色出现在某队不代表其所有玩法、命座与配装都已精调。",
+    "攻略内的充能和伤害数字未用于修改用户面板。"
+  ]
+}
