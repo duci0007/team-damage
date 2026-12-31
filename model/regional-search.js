@@ -64,7 +64,7 @@ function template (name) {
   return [plan(tpl.label, Array.from({ length: tpl.repeat || 1 }, () => tpl.lines).flat())]
 }
 
-function carries (name, seconds, cons) {
+export function regionalCarries (name, seconds, cons = {}) {
   const end = Math.round(seconds * 60)
   const base = template(name)
   switch (name) {
@@ -135,7 +135,7 @@ export function regionalPlans ({ names = [], duration = 120, cons = {}, actionTo
   const out = [], seen = new Set()
   for (const style of [0, 1, 2]) for (const main of mains) {
     const allies = names.filter(n => n !== main).sort()
-    for (const move of carries(main, duration, cons)) for (const order of permutations(allies)) {
+    for (const move of regionalCarries(main, duration, cons)) for (const order of permutations(allies)) {
       const parts = order.map(n => regionalSupport(n, names, actionToGcsim, style))
       if (parts.some(p => !p.lines.length)) continue
       const first = main === '米提亚' ? 'mitya' : move.pre?.length ? toGcsimChar(main) : toGcsimChar(order[0])

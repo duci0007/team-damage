@@ -24,6 +24,7 @@ import { buildAutoRotation, actionDuration, roleOf, isEffectiveDps } from './rot
 import { extractRotationBody } from './rotation-optimize.js'
 import { loadAtlasCandidates } from './rotation-atlas.js'
 import { regionalPlans, searchRegional } from './regional-search.js'
+import { buildHybridPlans, rankTeamPresets, searchHybrid } from './hybrid-rotations.js'
 import { abilityZh } from './ability-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
 
@@ -588,6 +589,16 @@ export async function probeTeam (members, settings = {}) {
   const names = members.map(m => m.name)
   const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
   const evaluate = createAxisEvaluator({ ...settings, charLines: lines, backend, memberCount: members.length })
+  if (names.length === 4 && duration >= 10 && duration <= 300) {
+    const plans = buildHybridPlans({ names, duration, cons: consMap, frames: await loadFrames(), actionToGcsim, wrap: wrapEnergyAwareLoop })
+    // 推荐初筛按同样的匹配档位，仅取前两条5次采样；正式计算再做完整复验。
+    for (const tier of [4, 3, 2, 1, 0]) {
+      const subset = plans.filter(p => p.matchCount === tier).slice(0, 2)
+      const rows = await Promise.all(subset.map(p => evaluate(p.body, duration, 5)))
+      const best = Math.max(0, ...rows.filter(Boolean).map(r => r.dps))
+      if (best > 0) return best
+    }
+  }
   const plans = lunarPlans(names, duration, consMap, Object.fromEntries(members.map(m => [m.name, m.av?.weapon?.name || m.weapon?.name])))
   if (plans.length) {
     let best = 0
@@ -845,6 +856,7 @@ export async function runGcsimAxis ({
   let scriptBody = ''
   let rotationText = ''
   let rotationProvenance = null
+  let rotationMatch = null
   let autoDur = null
   let skipWrap = false     // 候选实跑结果直接使用，不再包循环
   if (rotation?.rawScript) {
@@ -887,7 +899,17 @@ export async function runGcsimAxis ({
     // 本地优先：自动拼轴与本地整队脚本同口径实跑比较；KQM 仅在显式开启时作为额外候选。
     const frames = await loadFrames()
     const consMap = Object.fromEntries(calcable.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
-    const auto = await buildAutoBest(names, frames, charLines, { evaluate, warnings, enemyLv, duration, danicaC2, consMap, members: calcable, startEnergy, ignoreBurstEnergy })
+    let auto = await buildAutoBest(names, frames, charLines, { evaluate, warnings, enemyLv, duration, danicaC2, consMap, members: calcable, startEnergy, ignoreBurstEnergy })
+    // 旧通用轴失败不能挡住机制兜底（例如未加载喵喵时重击前置普攻未知）。
+    if (!auto && names.length === 4 && duration !== 0) {
+      const seconds = Number(duration) > 0 ? Number(duration) : 120
+      const plans = buildHybridPlans({ names, duration: seconds, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      const fallback = await searchHybrid({ plans, duration: seconds, evaluate, iterations, warnings })
+      if (fallback) {
+        auto = { scriptBody: fallback.body, totalSec: seconds, rotationText: fallback.text, mainDps: fallback.main }
+        warnings.push('旧通用轴无可用结果，已由固定队匹配/角色机制排轴继续计算')
+      }
+    }
     if (!auto) return { ok: false, reason: evaluate.failure() || '无法拼出手法' }
     const danicaOffField = auto.danicaOffField ?? names.some(n => n !== '达妮卡' && (roleOf(n) === 'dps' || isEffectiveDps(n, names)))
     const candidates = []
@@ -939,13 +961,13 @@ export async function runGcsimAxis ({
     for (const local of localCandidates) {
       const body = /^\s*active\s+/m.test(local.body) ? local.body : `active ${charMap[names[0]] || toGcsimChar(names[0])};\n${local.body}`
       const result = await evaluateCandidate(extendScript(body, local.duration, autoDuration, danicaOffField), autoDuration)
-      if (result) candidates.push({ ...result, source: local.source, text: local.text })
+      if (result) candidates.push({ ...result, source: local.source, text: local.text, matchCount: names.length === 4 ? 4 : 0 })
       else warnings.push(`${local.source} 实跑失败，跳过该候选`)
     }
 
     for (const atlas of atlasCandidates) {
       const result = await evaluateCandidate(atlas.body, commonDuration)
-      if (result) candidates.push({ ...result, source: atlas.source, text: atlas.text, provenance: atlas.provenance })
+      if (result) candidates.push({ ...result, source: atlas.source, text: atlas.text, provenance: atlas.provenance, matchCount: names.length === 4 ? 4 : 0 })
       else warnings.push(`${atlas.source} 当前面板实跑失败，跳过该候选`)
     }
 
@@ -1030,6 +1052,11 @@ export async function runGcsimAxis ({
       best = await searchRegional({ plans, original: best, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
       if (best.main === '桑多涅' && !sandroneSeeds.some(p => p.body === best.body)) sandroneSeeds.push(best)
     }
+    if (!best && names.length === 4 && duration !== 0 && autoDuration >= 10 && autoDuration <= 300) {
+      const plans = buildHybridPlans({ names, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      best = await searchHybrid({ plans, candidates, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
+      if (best) warnings.push('旧通用轴和专项候选无有效结果，已由角色机制组合继续计算')
+    }
     const baseline = best
     if (isMeltTeam(names) && autoDuration > 0 && duration !== 0) {
       const pickup = Number(calcable.find(m => m.name === '希诺宁')?.sets?.['悠古的磐岩']) >= 4
@@ -1051,6 +1078,17 @@ export async function runGcsimAxis ({
       }
       const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
       best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, budget)
+    }
+    if (names.length === 4 && duration !== 0 && autoDuration >= 10 && autoDuration <= 300) {
+      const exact = rankTeamPresets(names).find(p => p.matchCount === 4)
+      const inherited = [...candidates, best].map(p => exact ? { ...p, matchCount: 4, presetId: exact.id } : p)
+      const plans = buildHybridPlans({ names, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      const hybrid = await searchHybrid({ plans, candidates: inherited, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
+      if (hybrid) {
+        best = hybrid
+        rotationMatch = { count: hybrid.matchCount || 0, presetId: hybrid.presetId || null,
+          kind: hybrid.matchCount === 4 ? 'fixed' : hybrid.matchCount > 0 ? 'partial' : 'mechanisms', source: hybrid.source }
+      }
     }
     if (best.provenance) rotationProvenance = best.provenance
     else if (baseline?.provenance) rotationProvenance = { ...baseline.provenance, lineageOnly: true, note: '后续搜索改变了动作体；离线复验记录仅说明候选来源，不验证改后的动作体。' }
@@ -1245,6 +1283,7 @@ export async function runGcsimAxis ({
     histogram,
     rotationText,
     rotationProvenance,
+    ...(rotationMatch ? { rotationMatch } : {}),
     script,
     iterations: st.iterations,
     elapsedMs,

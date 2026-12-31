@@ -37,4 +37,6 @@ test('显式用户脚本不触发区域改写', { skip: !findExe(), timeout: 300
   const r = await runGcsimAxis({ calcable: members(), duration: 120, iterations: 20, rotation: { rawScript: body } })
   assert.equal(r.ok, true, r.reason)
   assert.ok(!r.warnings.some(w => /区域手法初筛/.test(w)))
+  assert.ok(!r.warnings.some(w => /混合排轴匹配/.test(w)))
+  assert.equal(r.rotationMatch, undefined)
 })

@@ -1,0 +1,5218 @@
+{
+  "date": "2026-12-31",
+  "counts": {
+    "canonicalCharactersAndElements": 129,
+    "fixedTeamSeeds": 47,
+    "benchmarkCases": 179,
+    "c0c6CandidateSimulations": 1154,
+    "errors": 0,
+    "unsupported": 0,
+    "testsPassed": 191,
+    "testsFailed": 0
+  },
+  "benchmark": {
+    "duration": 120,
+    "iterations": 1,
+    "constellations": [
+      0,
+      6
+    ],
+    "fixture": "tools/hybrid-fixtures.mjs: 90级、天赋9、西风R3、无套装、三主词条与20次强化。非账号面板和配装推荐。",
+    "scope": "129份角色记录各1组机制兜底队＋47条固定队种子＋3组部分/无匹配。每组测试最高匹配档生成候选。",
+    "selection": "独立集成测试覆盖4/3/0匹配、纯辅助驾驶员、最终单次迭代、推荐初筛、用户显式脚本不改写。单测覆盖低档高分不抢优先级、复验失败降档、别名/输入顺序、缺席主C与队友。",
+    "limitations": "通过表示这些固定夹具动作可执行，不是全部可能配队、全部能量/装备/命座或全局最优证明。未声明本次DPS提升百分比。"
+  },
+  "cases": [
+    {
+      "id": "aetheranemo",
+      "focal": "旅行者·风（空）",
+      "names": [
+        "旅行者·风（空）",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aethercryo",
+      "focal": "旅行者·冰（空）",
+      "names": [
+        "旅行者·冰（空）",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aetherdendro",
+      "focal": "旅行者·草（空）",
+      "names": [
+        "旅行者·草（空）",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aethergeo",
+      "focal": "旅行者·岩（空）",
+      "names": [
+        "旅行者·岩（空）",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aetherpyro",
+      "focal": "旅行者·火（空）",
+      "names": [
+        "旅行者·火（空）",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aino",
+      "focal": "爱诺",
+      "names": [
+        "爱诺",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "albedo",
+      "focal": "阿贝多",
+      "names": [
+        "阿贝多",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alhaitham",
+      "focal": "艾尔海森",
+      "names": [
+        "艾尔海森",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aloy",
+      "focal": "埃洛伊",
+      "names": [
+        "埃洛伊",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alyosha",
+      "focal": "阿罗夏",
+      "names": [
+        "阿罗夏",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber",
+      "focal": "安柏",
+      "names": [
+        "安柏",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anastasya",
+      "focal": "安娜丝塔夏",
+      "names": [
+        "安娜丝塔夏",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arlecchino",
+      "focal": "阿蕾奇诺",
+      "names": [
+        "阿蕾奇诺",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ayaka",
+      "focal": "神里绫华",
+      "names": [
+        "神里绫华",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ayato",
+      "focal": "神里绫人",
+      "names": [
+        "神里绫人",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baizhu",
+      "focal": "白术",
+      "names": [
+        "白术",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barbara",
+      "focal": "芭芭拉",
+      "names": [
+        "芭芭拉",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beidou",
+      "focal": "北斗",
+      "names": [
+        "北斗",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bennett",
+      "focal": "班尼特",
+      "names": [
+        "班尼特",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "candace",
+      "focal": "坎蒂丝",
+      "names": [
+        "坎蒂丝",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charlotte",
+      "focal": "夏洛蒂",
+      "names": [
+        "夏洛蒂",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chasca",
+      "focal": "恰斯卡",
+      "names": [
+        "恰斯卡",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chevreuse",
+      "focal": "夏沃蕾",
+      "names": [
+        "夏沃蕾",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chiori",
+      "focal": "千织",
+      "names": [
+        "千织",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chongyun",
+      "focal": "重云",
+      "names": [
+        "重云",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citlali",
+      "focal": "茜特菈莉",
+      "names": [
+        "茜特菈莉",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clorinde",
+      "focal": "克洛琳德",
+      "names": [
+        "克洛琳德",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collei",
+      "focal": "柯莱",
+      "names": [
+        "柯莱",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "columbina",
+      "focal": "哥伦比娅",
+      "names": [
+        "哥伦比娅",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyno",
+      "focal": "赛诺",
+      "names": [
+        "赛诺",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dahlia",
+      "focal": "塔利雅",
+      "names": [
+        "塔利雅",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danica",
+      "focal": "达妮卡",
+      "names": [
+        "达妮卡",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dehya",
+      "focal": "迪希雅",
+      "names": [
+        "迪希雅",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diluc",
+      "focal": "迪卢克",
+      "names": [
+        "迪卢克",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona",
+      "focal": "迪奥娜",
+      "names": [
+        "迪奥娜",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dori",
+      "focal": "多莉",
+      "names": [
+        "多莉",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "durin",
+      "focal": "杜林",
+      "names": [
+        "杜林",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emilie",
+      "focal": "艾梅莉埃",
+      "names": [
+        "艾梅莉埃",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "escoffier",
+      "focal": "爱可菲",
+      "names": [
+        "爱可菲",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eula",
+      "focal": "优菈",
+      "names": [
+        "优菈",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faruzan",
+      "focal": "珐露珊",
+      "names": [
+        "珐露珊",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fischl",
+      "focal": "菲谢尔",
+      "names": [
+        "菲谢尔",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flins",
+      "focal": "菲林斯",
+      "names": [
+        "菲林斯",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "freminet",
+      "focal": "菲米尼",
+      "names": [
+        "菲米尼",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "furina",
+      "focal": "芙宁娜",
+      "names": [
+        "芙宁娜",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "focal": "嘉明",
+      "names": [
+        "嘉明",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu",
+      "focal": "甘雨",
+      "names": [
+        "甘雨",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorou",
+      "focal": "五郎",
+      "names": [
+        "五郎",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heizou",
+      "focal": "鹿野院平藏",
+      "names": [
+        "鹿野院平藏",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hutao",
+      "focal": "胡桃",
+      "names": [
+        "胡桃",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iansan",
+      "focal": "伊安珊",
+      "names": [
+        "伊安珊",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ifa",
+      "focal": "伊法",
+      "names": [
+        "伊法",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "illuga",
+      "focal": "叶洛亚",
+      "names": [
+        "叶洛亚",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ineffa",
+      "focal": "伊涅芙",
+      "names": [
+        "伊涅芙",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itto",
+      "focal": "荒泷一斗",
+      "names": [
+        "荒泷一斗",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jahoda",
+      "focal": "雅珂达",
+      "names": [
+        "雅珂达",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jean",
+      "focal": "琴",
+      "names": [
+        "琴",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kachina",
+      "focal": "卡齐娜",
+      "names": [
+        "卡齐娜",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaeya",
+      "focal": "凯亚",
+      "names": [
+        "凯亚",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaveh",
+      "focal": "卡维",
+      "names": [
+        "卡维",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kazuha",
+      "focal": "枫原万叶",
+      "names": [
+        "枫原万叶",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keqing",
+      "focal": "刻晴",
+      "names": [
+        "刻晴",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinich",
+      "focal": "基尼奇",
+      "names": [
+        "基尼奇",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirara",
+      "focal": "绮良良",
+      "names": [
+        "绮良良",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klee",
+      "focal": "可莉",
+      "names": [
+        "可莉",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kokomi",
+      "focal": "珊瑚宫心海",
+      "names": [
+        "珊瑚宫心海",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuki",
+      "focal": "久岐忍",
+      "names": [
+        "久岐忍",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lanyan",
+      "focal": "蓝砚",
+      "names": [
+        "蓝砚",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lauma",
+      "focal": "菈乌玛",
+      "names": [
+        "菈乌玛",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layla",
+      "focal": "莱依拉",
+      "names": [
+        "莱依拉",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linnea",
+      "focal": "莉奈娅",
+      "names": [
+        "莉奈娅",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lisa",
+      "focal": "丽莎",
+      "names": [
+        "丽莎",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen",
+      "focal": "洛恩",
+      "names": [
+        "洛恩",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lynette",
+      "focal": "琳妮特",
+      "names": [
+        "琳妮特",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lyney",
+      "focal": "林尼",
+      "names": [
+        "林尼",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavuika",
+      "focal": "玛薇卡",
+      "names": [
+        "玛薇卡",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mika",
+      "focal": "米卡",
+      "names": [
+        "米卡",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitya",
+      "focal": "米提亚",
+      "names": [
+        "米提亚",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mizuki",
+      "focal": "梦见月瑞希",
+      "names": [
+        "梦见月瑞希",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mona",
+      "focal": "莫娜",
+      "names": [
+        "莫娜",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mualani",
+      "focal": "玛拉妮",
+      "names": [
+        "玛拉妮",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nahida",
+      "focal": "纳西妲",
+      "names": [
+        "纳西妲",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navia",
+      "focal": "娜维娅",
+      "names": [
+        "娜维娅",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nefer",
+      "focal": "奈芙尔",
+      "names": [
+        "奈芙尔",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neuvillette",
+      "focal": "那维莱特",
+      "names": [
+        "那维莱特",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nicole",
+      "focal": "尼可",
+      "names": [
+        "尼可",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nilou",
+      "focal": "妮露",
+      "names": [
+        "妮露",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ningguang",
+      "focal": "凝光",
+      "names": [
+        "凝光",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-presets",
+      "focal": null,
+      "names": [
+        "安柏",
+        "丽莎",
+        "凯亚",
+        "辛焱"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noelle",
+      "focal": "诺艾尔",
+      "names": [
+        "诺艾尔",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odette",
+      "focal": "奥黛塔",
+      "names": [
+        "奥黛塔",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ororon",
+      "focal": "欧洛伦",
+      "names": [
+        "欧洛伦",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partial-hutao",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "夜兰",
+        "迪奥娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            3
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partial-mualani",
+      "focal": null,
+      "names": [
+        "玛拉妮",
+        "希诺宁",
+        "砂糖",
+        "托马"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            3
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prune",
+      "focal": "布伦妮",
+      "names": [
+        "布伦妮",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qiqi",
+      "focal": "七七",
+      "names": [
+        "七七",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raiden",
+      "focal": "雷电将军",
+      "names": [
+        "雷电将军",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "razor",
+      "focal": "雷泽",
+      "names": [
+        "雷泽",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rosaria",
+      "focal": "罗莎莉亚",
+      "names": [
+        "罗莎莉亚",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandrone",
+      "focal": "桑多涅",
+      "names": [
+        "桑多涅",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sara",
+      "focal": "九条裟罗",
+      "names": [
+        "九条裟罗",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sayu",
+      "focal": "早柚",
+      "names": [
+        "早柚",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sethos",
+      "focal": "赛索斯",
+      "names": [
+        "赛索斯",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shenhe",
+      "focal": "申鹤",
+      "names": [
+        "申鹤",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigewinne",
+      "focal": "希格雯",
+      "names": [
+        "希格雯",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirk",
+      "focal": "丝柯克",
+      "names": [
+        "丝柯克",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sucrose",
+      "focal": "砂糖",
+      "names": [
+        "砂糖",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia",
+      "focal": "达达利亚",
+      "names": [
+        "达达利亚",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-01",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "行秋",
+        "夜兰",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-02",
+      "focal": null,
+      "names": [
+        "胡桃",
+        "夜兰",
+        "芙宁娜",
+        "闲云"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-03",
+      "focal": null,
+      "names": [
+        "雷电将军",
+        "香菱",
+        "班尼特",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-04",
+      "focal": null,
+      "names": [
+        "雷电将军",
+        "九条裟罗",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-05",
+      "focal": null,
+      "names": [
+        "神里绫华",
+        "申鹤",
+        "珊瑚宫心海",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-06",
+      "focal": null,
+      "names": [
+        "那维莱特",
+        "芙宁娜",
+        "希诺宁",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-07",
+      "focal": null,
+      "names": [
+        "艾尔海森",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-08",
+      "focal": null,
+      "names": [
+        "纳西妲",
+        "行秋",
+        "夜兰",
+        "久岐忍"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-09",
+      "focal": null,
+      "names": [
+        "妮露",
+        "纳西妲",
+        "珊瑚宫心海",
+        "柯莱"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-10",
+      "focal": null,
+      "names": [
+        "娜维娅",
+        "希诺宁",
+        "班尼特",
+        "香菱"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-11",
+      "focal": null,
+      "names": [
+        "魈",
+        "珐露珊",
+        "芙宁娜",
+        "闲云"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-12",
+      "focal": null,
+      "names": [
+        "流浪者",
+        "珐露珊",
+        "班尼特",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-13",
+      "focal": null,
+      "names": [
+        "阿蕾奇诺",
+        "夜兰",
+        "班尼特",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-14",
+      "focal": null,
+      "names": [
+        "宵宫",
+        "夜兰",
+        "云堇",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 3,
+          "valid": 3,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-15",
+      "focal": null,
+      "names": [
+        "荒泷一斗",
+        "五郎",
+        "千织",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-16",
+      "focal": null,
+      "names": [
+        "提纳里",
+        "八重神子",
+        "纳西妲",
+        "钟离"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-17",
+      "focal": null,
+      "names": [
+        "优菈",
+        "雷电将军",
+        "米卡",
+        "芙宁娜"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 5,
+          "valid": 5,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-18",
+      "focal": null,
+      "names": [
+        "达达利亚",
+        "香菱",
+        "班尼特",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-19",
+      "focal": null,
+      "names": [
+        "玛薇卡",
+        "希诺宁",
+        "班尼特",
+        "茜特菈莉"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-20",
+      "focal": null,
+      "names": [
+        "玛拉妮",
+        "希诺宁",
+        "砂糖",
+        "玛薇卡"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-21",
+      "focal": null,
+      "names": [
+        "基尼奇",
+        "艾梅莉埃",
+        "玛薇卡",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-22",
+      "focal": null,
+      "names": [
+        "恰斯卡",
+        "芙宁娜",
+        "欧洛伦",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-23",
+      "focal": null,
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "伊安珊",
+        "玛薇卡"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-24",
+      "focal": null,
+      "names": [
+        "玛薇卡",
+        "希诺宁",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-25",
+      "focal": null,
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "班尼特",
+        "伊安珊"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-26",
+      "focal": null,
+      "names": [
+        "玛薇卡",
+        "卡齐娜",
+        "茜特菈莉",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-27",
+      "focal": null,
+      "names": [
+        "伊法",
+        "爱诺",
+        "欧洛伦",
+        "伊涅芙"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-28",
+      "focal": null,
+      "names": [
+        "桑多涅",
+        "奥黛塔",
+        "阿罗夏",
+        "瓦列里"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-29",
+      "focal": null,
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "奥黛塔",
+        "尼可"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-30",
+      "focal": null,
+      "names": [
+        "桑多涅",
+        "阿罗夏",
+        "奥黛塔",
+        "达妮卡"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-31",
+      "focal": null,
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "奥黛塔",
+        "沃雅妮莎"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-32",
+      "focal": null,
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "沃雅妮莎",
+        "尼可"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-33",
+      "focal": null,
+      "names": [
+        "安娜丝塔夏",
+        "奥黛塔",
+        "达妮卡",
+        "阿罗夏"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-34",
+      "focal": null,
+      "names": [
+        "达妮卡",
+        "奥黛塔",
+        "七七",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-35",
+      "focal": null,
+      "names": [
+        "米提亚",
+        "瓦列里",
+        "七七",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-36",
+      "focal": null,
+      "names": [
+        "米提亚",
+        "瓦列里",
+        "奥黛塔",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-37",
+      "focal": null,
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "哥伦比娅",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-38",
+      "focal": null,
+      "names": [
+        "奈芙尔",
+        "菈乌玛",
+        "哥伦比娅",
+        "妮露"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-39",
+      "focal": null,
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "爱诺",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-40",
+      "focal": null,
+      "names": [
+        "奈芙尔",
+        "菈乌玛",
+        "爱诺",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-41",
+      "focal": null,
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "爱诺",
+        "雅珂达"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-42",
+      "focal": null,
+      "names": [
+        "兹白",
+        "哥伦比娅",
+        "叶洛亚",
+        "莉奈娅"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-43",
+      "focal": null,
+      "names": [
+        "法尔伽",
+        "杜林",
+        "尼可",
+        "布伦妮"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-44",
+      "focal": null,
+      "names": [
+        "洛恩",
+        "杜林",
+        "尼可",
+        "布伦妮"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-45",
+      "focal": null,
+      "names": [
+        "玛薇卡",
+        "尼可",
+        "茜特菈莉",
+        "砂糖"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-46",
+      "focal": null,
+      "names": [
+        "阿蕾奇诺",
+        "希诺宁",
+        "班尼特",
+        "茜特菈莉"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 6,
+          "valid": 6,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-47",
+      "focal": null,
+      "names": [
+        "丝柯克",
+        "爱可菲",
+        "芙宁娜",
+        "沃雅妮莎"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thoma",
+      "focal": "托马",
+      "names": [
+        "托马",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tighnari",
+      "focal": "提纳里",
+      "names": [
+        "提纳里",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valeriy",
+      "focal": "瓦列里",
+      "names": [
+        "瓦列里",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varesa",
+      "focal": "瓦雷莎",
+      "names": [
+        "瓦雷莎",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varka",
+      "focal": "法尔伽",
+      "names": [
+        "法尔伽",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "venti",
+      "focal": "温迪",
+      "names": [
+        "温迪",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vesna",
+      "focal": "薇斯纳",
+      "names": [
+        "薇斯纳",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vodyanitsa",
+      "focal": "沃雅妮莎",
+      "names": [
+        "沃雅妮莎",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wanderer",
+      "focal": "流浪者",
+      "names": [
+        "流浪者",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wriothesley",
+      "focal": "莱欧斯利",
+      "names": [
+        "莱欧斯利",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xiangling",
+      "focal": "香菱",
+      "names": [
+        "香菱",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xianyun",
+      "focal": "闲云",
+      "names": [
+        "闲云",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xiao",
+      "focal": "魈",
+      "names": [
+        "魈",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xilonen",
+      "focal": "希诺宁",
+      "names": [
+        "希诺宁",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 4,
+          "valid": 4,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xingqiu",
+      "focal": "行秋",
+      "names": [
+        "行秋",
+        "迪卢克",
+        "钟离",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xinyan",
+      "focal": "辛焱",
+      "names": [
+        "辛焱",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yaemiko",
+      "focal": "八重神子",
+      "names": [
+        "八重神子",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yanfei",
+      "focal": "烟绯",
+      "names": [
+        "烟绯",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yaoyao",
+      "focal": "瑶瑶",
+      "names": [
+        "瑶瑶",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yelan",
+      "focal": "夜兰",
+      "names": [
+        "夜兰",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yoimiya",
+      "focal": "宵宫",
+      "names": [
+        "宵宫",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yunjin",
+      "focal": "云堇",
+      "names": [
+        "云堇",
+        "迪卢克",
+        "钟离",
+        "行秋"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zhongli",
+      "focal": "钟离",
+      "names": [
+        "钟离",
+        "迪卢克",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zibai",
+      "focal": "兹白",
+      "names": [
+        "兹白",
+        "钟离",
+        "行秋",
+        "班尼特"
+      ],
+      "mechanismFallbackOnly": true,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

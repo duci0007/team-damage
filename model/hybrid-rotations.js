@@ -1,0 +1,127 @@
+import fs from 'node:fs'
+import { toGcsimChar } from './config.js'
+import { enumerateOrders, effectiveDpsOf } from './rotations.js'
+import { canonicalCharacterName, characterMechanism, characterPreActions, characterSupport, characterCarries } from './character-mechanisms.js'
+export const TEAM_PRESETS = Object.freeze(JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8')).map(p => Object.freeze(p)))
+
+/** 匹配只看规范角色集合；不按输入顺序、不把别名当成两个人。 */
+export function rankTeamPresets (names, presets = TEAM_PRESETS) {
+  const ids = names.map(toGcsimChar)
+  if (ids.length !== 4 || ids.some(id => !id) || new Set(ids).size !== 4) return []
+  return presets.map(p => {
+    const common = p.names.filter(n => ids.includes(toGcsimChar(n)))
+    return { ...p, matchCount: common.length, matchedNames: common }
+  }).filter(p => p.matchCount > 0).sort((a, b) => b.matchCount - a.matchCount || a.id.localeCompare(b.id))
+}
+
+function safeOrder (names, main, preference = []) {
+  const rest = names.filter(n => n !== main)
+  const preferred = [...new Set([...preference.filter(n => rest.includes(n)), ...rest.slice().sort()])]
+  const edges = []
+  for (const n of rest) {
+    const p = characterMechanism(n, names)
+    if (rest.includes('芙宁娜') && n !== '芙宁娜' && p.healer) edges.push(['芙宁娜', n])
+    if (p.snapshot) for (const m of rest) if (m !== n && characterMechanism(m, names).role === 'support') edges.push([m, n])
+  }
+  const out = []
+  while (out.length < rest.length) {
+    const next = preferred.find(n => !out.includes(n) && edges.every(([a, b]) => b !== n || out.includes(a)))
+    if (!next) return null
+    out.push(next)
+  }
+  return out.concat(main)
+}
+
+/** 部分匹配只借用现存角色的出场偏好；绝不从原始固定脚本中删人或替换名字。 */
+export function buildHybridPlans ({ names = [], duration = 120, cons = {}, frames, actionToGcsim, wrap, presets = TEAM_PRESETS } = {}) {
+  const ids = names.map(toGcsimChar)
+  if (names.length !== 4 || ids.some(id => !id) || new Set(ids).size !== 4 || !Number.isFinite(duration) || duration < 10 || duration > 300 ||
+      typeof actionToGcsim !== 'function' || typeof wrap !== 'function') return []
+  names = names.map(canonicalCharacterName).sort()
+  cons = Object.fromEntries(Object.entries(cons).map(([n, c]) => [canonicalCharacterName(n) || n, c]))
+  const ranked = rankTeamPresets(names, presets)
+  const mains = names.filter(n => characterMechanism(n, names).role === 'dps')
+  if (!mains.length) {
+    const preferred = effectiveDpsOf(names) || names.find(n => characterMechanism(n, names).driver)
+    mains.push(...(preferred ? [preferred, ...names.filter(n => n !== preferred)] : names))
+  }
+  const out = [], seen = new Set()
+  for (const count of [4, 3, 2, 1, 0]) {
+    const seeds = count ? ranked.filter(p => p.matchCount === count).slice(0, 4) : [{ id: null, names: [], order: [], main: null }]
+    const tierPlans = [], tierSeen = new Set()
+    for (const seed of seeds) {
+      const drivers = names.includes(seed.main) ? [seed.main, ...mains.filter(n => n !== seed.main)] : mains
+      for (const main of drivers) {
+        let canonicalOrders = enumerateOrders(names, { mainDps: main })
+        if (!canonicalOrders?.length) canonicalOrders = [names]
+        const preferred = seed.order?.length ? seed.order : canonicalOrders[0]
+        const orders = [safeOrder(names, main, preferred), ...canonicalOrders.map(o => safeOrder(names, main, o))].filter(Boolean)
+        for (const move of characterCarries({ name: main, names, duration, cons, frames, actionToGcsim }).slice(0, 2)) {
+          for (const style of [0, 1]) for (const order of orders.slice(0, 3)) {
+            const allies = order.filter(n => n !== main)
+            const support = allies.map(n => characterSupport(n, names, actionToGcsim, style))
+            if (support.some(p => !p.lines.length) || !move.lines.length) continue
+            const pre = order.flatMap(n => characterPreActions(n, names, main, actionToGcsim))
+            const lines = ['active ' + toGcsimChar(order[0]) + ';', ...pre, ...(move.pre || []), ...support.flatMap(p => p.lines), ...move.lines]
+            if (main === '米提亚' && !pre.length) lines.splice(1, 0, 'if .mitya.skill.cd == 0 { mitya skill[hold=1]; }')
+            const body = wrap(lines.join('\n'), duration, { danicaOffField: main !== '达妮卡' }).scriptBody
+            if (!body || seen.has(body) || tierSeen.has(body)) continue
+            tierSeen.add(body)
+            tierPlans.push({ body, duration, main, order, matchCount: count, presetId: seed.id, moveKey: move.text,
+              source: count ? '混合排轴 ' + count + '/4 · ' + seed.id : '全角色机制排轴',
+              text: (count ? '参考' + seed.names.join('/') + '，匹配' + count + '/4；' : '未使用固定队伍；') + support.map(p => p.text).concat(move.text).join(' → '),
+            })
+          }
+        }
+      }
+    }
+    // 先让每个主C/连段得到机会，再增加同一连段的辅助顺序，避免首个模板占满预算。
+    const groups = new Map()
+    for (const p of tierPlans) {
+      const key = p.main + '/' + p.moveKey
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(p)
+    }
+    let selected = 0
+    while (selected < 6 && [...groups.values()].some(g => g.length)) {
+      for (const g of groups.values()) {
+        if (!g.length || selected >= 6) continue
+        const { moveKey, ...p } = g.shift()
+        if (seen.has(p.body)) continue
+        seen.add(p.body); out.push(p); selected++
+      }
+    }
+  }
+  return out
+}
+
+/** 匹配数量是第一优先级，同档再按实跑DPS选择；高档全失败才降档。 */
+export async function searchHybrid ({ plans = [], candidates = [], duration, evaluate, iterations = 100, warnings = [] }) {
+  const merged = new Map()
+  for (const p of [...candidates, ...plans]) {
+    if (!p?.body) continue
+    const old = merged.get(p.body)
+    if (!old || (p.matchCount || 0) > (old.matchCount || 0)) merged.set(p.body, p)
+  }
+  const count = Math.max(100, Math.min(1000, Math.trunc(Number(iterations) || 100)))
+  for (const tier of [4, 3, 2, 1, 0]) {
+    const pool = [...merged.values()].filter(p => (p.matchCount || 0) === tier)
+    if (!pool.length) continue
+    const trials = []
+    for (let i = 0; i < pool.length; i += 2) {
+      const scored = await Promise.all(pool.slice(i, i + 2).map(async p => {
+        const r = await evaluate(p.body, duration, 20, false, p.fieldIndex)
+        return r && Number.isFinite(r.dps) && r.dps > 0 ? { ...p, ...r } : null
+      }))
+      trials.push(...scored.filter(Boolean))
+    }
+    for (const p of trials.sort((a, b) => b.dps - a.dps).slice(0, 2)) {
+      const r = await evaluate(p.body, duration, count, false, p.fieldIndex)
+      if (r && Number.isFinite(r.dps) && r.dps > 0) p.confirmed = { ...p, ...r, matchCount: tier }
+    }
+    const best = trials.filter(p => p.confirmed).map(p => p.confirmed).sort((a, b) => b.dps - a.dps)[0]
+    warnings.push('混合排轴匹配 ' + tier + '/4：有效' + trials.length + '/' + pool.length + '，前二复验' + count + '次' + (best ? '，采用' + best.source : '；本档无可用复验，继续降档'))
+    if (best) return best
+  }
+  return null
+}
