@@ -255,7 +255,8 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
   let firstActive = ''
   let danicaExpanded = false
   let danicaOffFieldTail = null
-  for (const raw of String(scriptBody || '').split(/\r?\n/)) {
+  const source = String(scriptBody || '').replace(/(^|\n)([ \t]*)xiao jump;[ \t]*\r?\n[ \t]*xiao ((?:low|high)_plunge(?:\[[^\]]*\])?);/g, '$1$2xiao jump, $3;')
+  for (const raw of source.split(/\r?\n/)) {
     const t = raw.trim()
     if (!t) continue
     const am = /^active\s+([a-z_][a-z0-9_]*)\s*;\s*$/i.exec(t)
@@ -334,6 +335,13 @@ export function wrapEnergyAwareLoop (scriptBody, durationSec, { danicaOffField =
       const isSkill = /^skill(?:\[[^\]]*\])?(?::\d+)?$/i.test(action)
       const isCharge = /^charge(?:\[[^\]]*\])?$/i.test(action)
       const isHoldSkill = /^skill\[[^\]]*hold\s*=\s*[1-9]/i.test(action)
+      if (char === 'xiao' && action === 'jump' && /^(low_plunge|high_plunge)/.test(actions[i + 1] || '')) {
+        flush()
+        lines.push('  if .xiao.status.xiaoburst > 12 || .xiao.status.xianyun-airborne-buff > 60 {',
+          '    xiao jump, ' + actions[i + 1] + ';', '  } else { xiao attack; }')
+        i++
+        continue
+      }
       if (gamingPlunge && isSkill && i + 1 < actions.length && /^(low_plunge|high_plunge)$/i.test(actions[i + 1])) {
         flush()
         lines.push('  if .gaming.skill.ready {', `    gaming ${action}, ${actions[i + 1]};`, '  }')

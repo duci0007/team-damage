@@ -12,6 +12,7 @@ import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { artifactStats, charSection, missingWeaponAtkRate, panelStats, resolveEquipment, toGcsimChar, toGcsimWeapon } from './config.js'
 import { findExe, engineStatus, engineIssue, withWasm } from './gcsim-engine.js'
+import { engineTalentLevels } from './talent-levels.js'
 
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 // v5 及更早的记录可能把战斗被动误减到真实词条上。
@@ -154,7 +155,7 @@ export class PanelCalibrator {
     return JSON.stringify([
       gName,
       av.level, av.promote, av.cons,
-      av.talent?.a?.original, av.talent?.e?.original, av.talent?.q?.original,
+      ...engineTalentLevels(av, gName).levels,
       av.weapon?.name, av.weapon?.affix, av.weapon?.level, av.weapon?.promote,
       member?.sets ?? av.artis?.sets ?? {},
       // 同样的总攻击可能来自不同的百分比和固定值，换装后不能共用增量。

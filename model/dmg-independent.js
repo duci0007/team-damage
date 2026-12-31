@@ -16,6 +16,8 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { calcHits, defenseZone, resistanceZone } from './dmg-core.js'
 import { parseWeaponSkill, applyBuffs, parseSetBonus, parseResonance } from './buff-parse.js'
+import { toGcsimChar } from './config.js'
+import { effectiveTalentLevel } from './talent-levels.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -169,7 +171,7 @@ export async function collectBuffs (panel, ctx = {}) {
     buffs.push(...p.buffs.map(b => ({ ...b, source: 'passive', note: p.name })))
   }
 
-  const level = key => ctx.talentLv?.[key] ?? panel.av?.talent?.[key]?.level ?? panel.av?.originalTalent?.[key] ?? 9
+  const level = key => ctx.talentLv?.[key] ?? effectiveTalentLevel(panel.av, toGcsimChar(panel.name), key)
   if (panel.name === '桑多涅' && cons >= 2 && ctx.cond?.charged && ctx.cond?.stellar) {
     // 只计本次发射前已累积的层数，不借用极星辉域层数，也不默认满层。
     const stacks = Math.max(0, Math.min(3, Math.trunc(Number(ctx.cond.stacks) || 0)))
@@ -344,7 +346,7 @@ export async function calcCharDamage (uid, charName, opts = {}) {
   const attr = applied.attr
 
   const talentLv = Object.fromEntries(['a', 'e', 'q'].map(key => [
-    key, opts.talentLv?.[key] ?? panel.av?.talent?.[key]?.level ?? panel.av?.originalTalent?.[key] ?? 9,
+    key, opts.talentLv?.[key] ?? effectiveTalentLevel(panel.av, toGcsimChar(panel.name), key),
   ]))
   const skills = await listSkills(charName, talentLv, panel.av?.cons ?? 0)
   const elem = panel.av ? ELEM_ZH[panel.av.elem] : ''

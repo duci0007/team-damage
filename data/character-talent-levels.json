@@ -1,0 +1,1426 @@
+{
+  "schema": 1,
+  "sourceBundleSha256": "4ce45ded53eb9ec3dd3d0685a17dabe9f39e377035ce89bb7f5ea6d4553897dc",
+  "description": "原始天赋缺失时，仅从显示等级中扣除该角色已经解锁的+3命座；不把外部队友加级预置到角色基础天赋。",
+  "characters": {
+    "hutao": {
+      "names": [
+        "胡桃"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "zhongli": {
+      "names": [
+        "钟离"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "yelan": {
+      "names": [
+        "夜兰"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "mona": {
+      "names": [
+        "莫娜"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "bennett": {
+      "names": [
+        "班尼特"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "xiangling": {
+      "names": [
+        "香菱"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "xingqiu": {
+      "names": [
+        "行秋"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "kazuha": {
+      "names": [
+        "枫原万叶"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "sucrose": {
+      "names": [
+        "砂糖"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "nahida": {
+      "names": [
+        "纳西妲"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "furina": {
+      "names": [
+        "芙宁娜"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "xilonen": {
+      "names": [
+        "希诺宁"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "faruzan": {
+      "names": [
+        "珐露珊"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "xiao": {
+      "names": [
+        "魈"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "yunjin": {
+      "names": [
+        "云堇"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "shenhe": {
+      "names": [
+        "申鹤"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "gorou": {
+      "names": [
+        "五郎"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "sara": {
+      "names": [
+        "九条裟罗"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "diona": {
+      "names": [
+        "迪奥娜"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "thoma": {
+      "names": [
+        "托马"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "xianyun": {
+      "names": [
+        "闲云"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "yaemiko": {
+      "names": [
+        "八重神子"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "qiqi": {
+      "names": [
+        "七七"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "venti": {
+      "names": [
+        "温迪"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "fischl": {
+      "names": [
+        "菲谢尔"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "nilou": {
+      "names": [
+        "妮露"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "baizhu": {
+      "names": [
+        "白术"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "wriothesley": {
+      "names": [
+        "莱欧斯利"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "wanderer": {
+      "names": [
+        "流浪者"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "citlali": {
+      "names": [
+        "茜特菈莉"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "mavuika": {
+      "names": [
+        "玛薇卡"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "escoffier": {
+      "names": [
+        "爱可菲"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "skirk": {
+      "names": [
+        "丝柯克"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "arlecchino": {
+      "names": [
+        "阿蕾奇诺"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "neuvillette": {
+      "names": [
+        "那维莱特"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "raiden": {
+      "names": [
+        "雷电将军"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "ayaka": {
+      "names": [
+        "神里绫华"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "ganyu": {
+      "names": [
+        "甘雨"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "klee": {
+      "names": [
+        "可莉"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "keqing": {
+      "names": [
+        "刻晴"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "tartaglia": {
+      "names": [
+        "达达利亚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "albedo": {
+      "names": [
+        "阿贝多"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "alhaitham": {
+      "names": [
+        "艾尔海森"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "amber": {
+      "names": [
+        "安柏"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "ayato": {
+      "names": [
+        "神里绫人"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "barbara": {
+      "names": [
+        "芭芭拉"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "beidou": {
+      "names": [
+        "北斗"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "candace": {
+      "names": [
+        "坎蒂丝"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "charlotte": {
+      "names": [
+        "夏洛蒂"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "chasca": {
+      "names": [
+        "恰斯卡"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "chevreuse": {
+      "names": [
+        "夏沃蕾"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "chiori": {
+      "names": [
+        "千织"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "chongyun": {
+      "names": [
+        "重云"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "collei": {
+      "names": [
+        "柯莱"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "cyno": {
+      "names": [
+        "赛诺"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "dehya": {
+      "names": [
+        "迪希雅"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "diluc": {
+      "names": [
+        "迪卢克"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "dori": {
+      "names": [
+        "多莉"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "emilie": {
+      "names": [
+        "艾梅莉埃"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "eula": {
+      "names": [
+        "优菈"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "freminet": {
+      "names": [
+        "菲米尼"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 5,
+        "q": 0
+      },
+      "maxConstellation": 6
+    },
+    "gaming": {
+      "names": [
+        "嘉明"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "heizou": {
+      "names": [
+        "鹿野院平藏"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "jean": {
+      "names": [
+        "琴"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "kachina": {
+      "names": [
+        "卡齐娜"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "kaveh": {
+      "names": [
+        "卡维"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "kirara": {
+      "names": [
+        "绮良良"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "kokomi": {
+      "names": [
+        "珊瑚宫心海"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "layla": {
+      "names": [
+        "莱依拉"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "lisa": {
+      "names": [
+        "丽莎"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "lynette": {
+      "names": [
+        "琳妮特"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "lyney": {
+      "names": [
+        "林尼"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "mika": {
+      "names": [
+        "米卡"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "navia": {
+      "names": [
+        "娜维娅"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "ningguang": {
+      "names": [
+        "凝光"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "noelle": {
+      "names": [
+        "诺艾尔"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "ororon": {
+      "names": [
+        "欧洛伦"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "razor": {
+      "names": [
+        "雷泽"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "rosaria": {
+      "names": [
+        "罗莎莉亚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "sayu": {
+      "names": [
+        "早柚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "sethos": {
+      "names": [
+        "赛索斯"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "kuki": {
+      "names": [
+        "久岐忍"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "sigewinne": {
+      "names": [
+        "希格雯"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "tighnari": {
+      "names": [
+        "提纳里"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "yaoyao": {
+      "names": [
+        "瑶瑶"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "yoimiya": {
+      "names": [
+        "宵宫"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "mizuki": {
+      "names": [
+        "梦见月瑞希"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "iansan": {
+      "names": [
+        "伊安珊"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "columbina": {
+      "names": [
+        "哥伦比娅"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "ineffa": {
+      "names": [
+        "伊涅芙"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "nicole": {
+      "names": [
+        "尼可"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "odette": {
+      "names": [
+        "奥黛塔"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "flins": {
+      "names": [
+        "菲林斯"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "zibai": {
+      "names": [
+        "兹白"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "durin": {
+      "names": [
+        "杜林"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "alyosha": {
+      "names": [
+        "阿罗夏"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "nefer": {
+      "names": [
+        "奈芙尔"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "lauma": {
+      "names": [
+        "菈乌玛"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "linnea": {
+      "names": [
+        "莉奈娅"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "illuga": {
+      "names": [
+        "叶洛亚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "sandrone": {
+      "names": [
+        "桑多涅"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 0,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "prune": {
+      "names": [
+        "布伦妮"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "varka": {
+      "names": [
+        "法尔伽"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "anastasya": {
+      "names": [
+        "安娜丝塔夏"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "danica": {
+      "names": [
+        "达妮卡"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "mitya": {
+      "names": [
+        "米提亚"
+      ],
+      "constellations": {
+        "a": 5,
+        "e": 3,
+        "q": 0
+      },
+      "maxConstellation": 6
+    },
+    "valeriy": {
+      "names": [
+        "瓦列里"
+      ],
+      "constellations": {
+        "a": 3,
+        "e": 5,
+        "q": 0
+      },
+      "maxConstellation": 6
+    },
+    "ifa": {
+      "names": [
+        "伊法"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "clorinde": {
+      "names": [
+        "克洛琳德"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "kaeya": {
+      "names": [
+        "凯亚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "aloy": {
+      "names": [
+        "埃洛伊"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 0
+    },
+    "kinich": {
+      "names": [
+        "基尼奇"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "dahlia": {
+      "names": [
+        "塔利雅"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "yanfei": {
+      "names": [
+        "烟绯"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "aino": {
+      "names": [
+        "爱诺"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "mualani": {
+      "names": [
+        "玛拉妮"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "varesa": {
+      "names": [
+        "瓦雷莎"
+      ],
+      "constellations": {
+        "a": 5,
+        "e": 0,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "itto": {
+      "names": [
+        "荒泷一斗"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "lanyan": {
+      "names": [
+        "蓝砚"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "xinyan": {
+      "names": [
+        "辛焱"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "jahoda": {
+      "names": [
+        "雅珂达"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "lohen": {
+      "names": [
+        "洛恩"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "vodyanitsa": {
+      "names": [
+        "沃雅妮莎"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "vesna": {
+      "names": [
+        "薇斯纳"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "aetherdendro": {
+      "names": [
+        "旅行者·草（空）"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    },
+    "aethergeo": {
+      "names": [
+        "旅行者·岩（空）"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "aethercryo": {
+      "names": [
+        "旅行者·冰（空）"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "aetheranemo": {
+      "names": [
+        "旅行者·风（空）"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 5,
+        "q": 3
+      },
+      "maxConstellation": 6
+    },
+    "aetherpyro": {
+      "names": [
+        "旅行者·火（空）"
+      ],
+      "constellations": {
+        "a": 0,
+        "e": 3,
+        "q": 5
+      },
+      "maxConstellation": 6
+    }
+  }
+}

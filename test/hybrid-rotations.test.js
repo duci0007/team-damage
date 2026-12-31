@@ -130,7 +130,8 @@ test('无常规主C时比较不同驾驶员，雷神不多补第五A，闲云跳
   assert.ok(plunge.some(p => /hutao jump, low_plunge/.test(p.body)))
   assert.ok(plunge.some(p => /\.hutao\.status\.xianyun-airborne-buff/.test(p.body)))
   const xiao = buildHybridPlans({ ...options, names: ['魈', '珐露珊', '芙宁娜', '闲云'] })
-  for (const p of xiao.filter(p => p.main === '魈')) assert.doesNotMatch(p.body, /\.xiao\.status\.xianyun-airborne-buff/)
+  // 魈可由自身Q或闲云提供腾空，不再假设普通跳跃也能下落。
+  for (const p of xiao.filter(p => p.main === '魈')) assert.match(p.body, /\.xiao\.status\.xiaoburst > 12 \|\| \.xiao\.status\.xianyun-airborne-buff > 60/)
 })
 
 test('角色别名保持命座分支，纯辅助预设的空排列也能正常补全', () => {

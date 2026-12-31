@@ -43,6 +43,14 @@ function gatedTokens (name, tokens, actionToGcsim, { landAfterJump = false } = {
       previousNormal = false
       continue
     }
+    // Jump/plunge must share a live Q or Xianyun airborne window.
+    const next = actionToGcsim(tokens[index + 1], id)
+    if (id === 'xiao' && mapped === 'jump' && /^(low_plunge|high_plunge)/.test(next || '')) {
+      out.push('if .xiao.status.xiaoburst > 12 || .xiao.status.xianyun-airborne-buff > 60 { xiao jump, ' + next + '; } else { xiao attack; }')
+      previousNormal = false
+      index++
+      continue
+    }
     const needsNormal = ['sword', 'polearm'].includes(profile.weapon) || ['heizou', 'wriothesley', 'prune', 'tartaglia'].includes(id)
     if (/^charge\b/.test(mapped) && needsNormal && !previousNormal && !['skirk', 'arlecchino', 'furina'].includes(id)) mapped = 'attack, ' + mapped
     if (/^skill\b/.test(mapped)) out.push('if .' + id + '.skill.ready { ' + id + ' ' + mapped + '; }')

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 const PLUGIN_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 import { targetLine } from './enemy.js'
+import { engineTalentLevels } from './talent-levels.js'
 
 /** miao 元素键 → gcsim stats 键 */
 export const ELEM_STAT = {
@@ -176,11 +177,9 @@ export function charSection (member, opts = {}) {
   // char 行：等级 / 命座 / 天赋
   // 注意1：gcsim 的 talent 只能填 1–10（**不含命座加成**）。
   //   miao 的 talent[k].level 含命座加成（如 C3 莫娜 Q=13），必须用 original。
-  const talent = av.talent || {}
-  const clampTalent = (v) => Math.min(10, Math.max(1, Math.round(v || 1)))
-  const t = (k) => clampTalent(talent[k]?.original ?? av.originalTalent?.[k] ?? talent[k]?.level ?? 1)
+  const { cons, levels } = engineTalentLevels(av, gcsimName)
   const { level, cap } = levelOf(av)
-  lines.push(`${gcsimName} char lvl=${level}/${cap} cons=${av.cons || 0} talent=${t('a')},${t('e')},${t('q')};`)
+  lines.push(`${gcsimName} char lvl=${level}/${cap} cons=${cons} talent=${levels.join(',')};`)
 
   const w = av.weapon || {}
   const { weapon, mappedSets } = resolveEquipment(member)

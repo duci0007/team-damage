@@ -1,0 +1,429 @@
+diff --git a/internal/characters/alhaitham/burst.go b/internal/characters/alhaitham/burst.go
+index 048c94f..7e1e46d 100644
+--- a/internal/characters/alhaitham/burst.go
++++ b/internal/characters/alhaitham/burst.go
+@@ -33,7 +33,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		Element:    attributes.Dendro,
+ 		Durability: 25,
+ 		Mult:       burstAtk[c.TalentLvlBurst()],
+-		FlatDmg:    burstEm[c.TalentLvlSkill()] * c.Stat(attributes.EM),
++		FlatDmg:    burstEm[c.TalentLvlBurst()] * c.Stat(attributes.EM),
+ 	}
+ 
+ 	// X number of hits depending on mirrors when casted
+diff --git a/internal/characters/baizhu/skill.go b/internal/characters/baizhu/skill.go
+index c7d3700..74a585c 100644
+--- a/internal/characters/baizhu/skill.go
++++ b/internal/characters/baizhu/skill.go
+@@ -125,7 +125,7 @@ func (c *char) skillHealing() {
+ 			Caller:  c.Index(),
+ 			Target:  -1,
+ 			Message: "Universal Diagnosis Healing",
+-			Src:     skillHealPP[c.TalentLvlBurst()]*c.MaxHP() + skillHealFlat[c.TalentLvlBurst()],
++			Src:     skillHealPP[c.TalentLvlSkill()]*c.MaxHP() + skillHealFlat[c.TalentLvlSkill()],
+ 			Bonus:   c.Stat(attributes.Heal),
+ 		})
+ 	}, skillReturnTravel)
+diff --git a/internal/characters/flins/attack.go b/internal/characters/flins/attack.go
+index 193146a..bd07ad5 100644
+--- a/internal/characters/flins/attack.go
++++ b/internal/characters/flins/attack.go
+@@ -39,10 +39,10 @@ func init() {
+ 
+ 	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3][1], 67)
+ 	attackFrames[3][action.ActionAttack] = 39
+-	attackFrames[3][action.ActionAttack] = 40
++	attackFrames[3][action.ActionCharge] = 40
+ 
+ 	attackFrames[4] = frames.InitNormalCancelSlice(attackHitmarks[4][0], 68)
+-	attackFrames[4][action.ActionWalk] = 58
++	attackFrames[4][action.ActionAttack] = 58
+ }
+ 
+ // Normal attack damage queue generator
+diff --git a/internal/characters/flins/charge.go b/internal/characters/flins/charge.go
+index 2cfad2d..bb39642 100644
+--- a/internal/characters/flins/charge.go
++++ b/internal/characters/flins/charge.go
+@@ -20,7 +20,7 @@ func init() {
+ 	chargeFrames[action.ActionDash] = chargeHitmark
+ 	chargeFrames[action.ActionJump] = chargeHitmark
+ 	chargeFrames[action.ActionWalk] = 52
+-	chargeFrames[action.ActionSwap] = 43
++	chargeFrames[action.ActionSwap] = 35
+ }
+ 
+ // Charge attack damage queue generator
+diff --git a/internal/characters/sigewinne/burst.go b/internal/characters/sigewinne/burst.go
+index b4cfc47..a11428b 100644
+--- a/internal/characters/sigewinne/burst.go
++++ b/internal/characters/sigewinne/burst.go
+@@ -150,7 +150,7 @@ func (c *char) burstWave() {
+ 		StrikeType:   attacks.StrikeTypeDefault,
+ 		Element:      attributes.Hydro,
+ 		Durability:   25,
+-		FlatDmg:      burstDMG[c.TalentLvlAttack()] * c.MaxHP(),
++		FlatDmg:      burstDMG[c.TalentLvlBurst()] * c.MaxHP(),
+ 		HitlagFactor: 0.01,
+ 	}
+ 	c.Core.QueueAttack(ai, ap, 0, 0, c.c2CB)
+diff --git a/internal/characters/traveler/common/anemo/stats.go b/internal/characters/traveler/common/anemo/stats.go
+index 4d18cd9..48de620 100644
+--- a/internal/characters/traveler/common/anemo/stats.go
++++ b/internal/characters/traveler/common/anemo/stats.go
+@@ -302,38 +302,40 @@ var (
+ 		1.08,
+ 		1.14,
+ 	}
++	// burst: GustSurge - Tornado DMG: {0}
+ 	burstDot = []float64{
+-		0.376,
+-		0.4042,
+-		0.4324,
+-		0.47,
+-		0.4982,
+-		0.5264,
+-		0.564,
+-		0.6016,
+-		0.6392,
+-		0.6768,
+-		0.7144,
+-		0.752,
+-		0.799,
+-		0.846,
+-		0.893,
++		0.808,
++		0.8686,
++		0.9292,
++		1.01,
++		1.0706,
++		1.1312,
++		1.212,
++		1.2928,
++		1.3736,
++		1.4544,
++		1.5352,
++		1.616,
++		1.717,
++		1.818,
++		1.919,
+ 	}
++	// burst: GustSurge - Additional Elemental DMG: {1}
+ 	burstAbsorbDot = []float64{
+-		0.188,
+-		0.2021,
+-		0.2162,
+-		0.235,
+-		0.2491,
+-		0.2632,
+-		0.282,
+-		0.3008,
+-		0.3196,
+-		0.3384,
+-		0.3572,
+-		0.376,
+-		0.3995,
+-		0.423,
+-		0.4465,
++		0.248,
++		0.2666,
++		0.2852,
++		0.31,
++		0.3286,
++		0.3472,
++		0.372,
++		0.3968,
++		0.4216,
++		0.4464,
++		0.4712,
++		0.496,
++		0.527,
++		0.558,
++		0.589,
+ 	}
+ )
+diff --git a/internal/characters/traveler/common/dendro/stats.go b/internal/characters/traveler/common/dendro/stats.go
+index 6bb73dc..3145c67 100644
+--- a/internal/characters/traveler/common/dendro/stats.go
++++ b/internal/characters/traveler/common/dendro/stats.go
+@@ -195,7 +195,7 @@ var (
+ 		1.523,
+ 		1.6032,
+ 		1.7034,
+-		1.80036,
++		1.8036,
+ 		1.9038,
+ 	}
+ 	burstExplode = []float64{
+diff --git a/internal/characters/varka/skill.go b/internal/characters/varka/skill.go
+index cbc91a7..58149ab 100644
+--- a/internal/characters/varka/skill.go
++++ b/internal/characters/varka/skill.go
+@@ -47,7 +47,7 @@ func init() {
+ 	specialSkillFrames[action.ActionBurst] = 55
+ 	specialSkillFrames[action.ActionDash] = 75 - 19
+ 	specialSkillFrames[action.ActionJump] = 85 - 30
+-	specialSkillFrames[action.ActionWalk] = 65
++	specialSkillFrames[action.ActionSwap] = 65
+ }
+ 
+ func (c *char) onExitField() {
+diff --git a/internal/characters/xianyun/cons.go b/internal/characters/xianyun/cons.go
+index a00930a..c37dfb2 100644
+--- a/internal/characters/xianyun/cons.go
++++ b/internal/characters/xianyun/cons.go
+@@ -22,9 +22,8 @@ const (
+ )
+ 
+ var (
+-	c4Ratio   = []float64{0, 0.5, 0.8, 1.5}
+-	c6Buff    = []float64{0, 0.15, 0.35, 0.7}
+-	c2BuffMod []float64
++	c4Ratio = []float64{0, 0.5, 0.8, 1.5}
++	c6Buff  = []float64{0, 0.15, 0.35, 0.7}
+ )
+ 
+ func (c *char) c1() {
+@@ -39,8 +38,8 @@ func (c *char) c2() {
+ 		return
+ 	}
+ 
+-	c2BuffMod = make([]float64, attributes.EndStatType)
+-	c2BuffMod[attributes.ATKP] = 0.20
++	c.c2BuffMod = make([]float64, attributes.EndStatType)
++	c.c2BuffMod[attributes.ATKP] = 0.20
+ 
+ 	c.a4Max = 18000
+ 	c.a4Ratio = 4
+@@ -55,7 +54,7 @@ func (c *char) c2buff() {
+ 		Base:         modifier.NewBaseWithHitlag(c2Key, c2Dur),
+ 		AffectedStat: attributes.ATKP,
+ 		Amount: func() []float64 {
+-			return c2BuffMod
++			return c.c2BuffMod
+ 		},
+ 	})
+ }
+diff --git a/internal/characters/xianyun/xianyun.go b/internal/characters/xianyun/xianyun.go
+index b1e4ea2..49e61ed 100644
+--- a/internal/characters/xianyun/xianyun.go
++++ b/internal/characters/xianyun/xianyun.go
+@@ -22,6 +22,7 @@ type char struct {
+ 	a4Max               float64
+ 	a4Ratio             float64
+ 	adeptalAssistStacks int
++	c2BuffMod           []float64
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+diff --git a/internal/characters/xiao/jump.go b/internal/characters/xiao/jump.go
+index 91d03f6..7fff217 100644
+--- a/internal/characters/xiao/jump.go
++++ b/internal/characters/xiao/jump.go
+@@ -16,12 +16,19 @@ func init() {
+ 
+ func (c *char) Jump(p map[string]int) (action.Info, error) {
+ 	if c.StatusIsActive(burstBuffKey) && !c.StatusIsActive(player.XianyunAirborneBuff) {
++		c.burstJump = true
+ 		return action.Info{
+ 			Frames:          frames.NewAbilFunc(burstJumpFrames),
+ 			AnimationLength: burstJumpFrames[action.InvalidAction],
+ 			CanQueueAfter:   burstJumpFrames[action.ActionLowPlunge], // earliest cancel
+ 			State:           action.JumpState,
++			OnRemoved: func(next action.AnimationState) {
++				if next != action.JumpState {
++					c.burstJump = false
++				}
++			},
+ 		}, nil
+ 	}
++	c.burstJump = false
+ 	return c.Character.Jump(p)
+ }
+diff --git a/internal/characters/xiao/plunge.go b/internal/characters/xiao/plunge.go
+index ca50482..c99a631 100644
+--- a/internal/characters/xiao/plunge.go
++++ b/internal/characters/xiao/plunge.go
+@@ -98,6 +98,7 @@ func init() {
+ // Default = 0
+ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 	defer c.Core.Player.SetAirborne(player.Grounded)
++
+ 	if c.Core.Player.CurrentState() != action.JumpState {
+ 		return action.Info{}, errors.New("only plunge after using jump")
+ 	}
+@@ -113,7 +114,7 @@ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 	var lowPlungeHitmark int
+ 	var collisionHitmark int
+ 	switch {
+-	case c.StatusIsActive(player.XianyunAirborneBuff) && c.StatusIsActive(burstBuffKey):
++	case c.Core.Player.Airborne() == player.AirborneXianyun && c.burstJump:
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(lowPlungeFramesXYX),
+ 			AnimationLength: lowPlungeFramesXYX[action.InvalidAction],
+@@ -124,7 +125,7 @@ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 		lowPlungeRadius = 4
+ 		lowPlungeHitmark = lowPlungeHitmarkXYX
+ 		collisionHitmark = collisionHitmarkXYX
+-	case c.StatusIsActive(player.XianyunAirborneBuff):
++	case c.Core.Player.Airborne() == player.AirborneXianyun:
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(lowPlungeFramesXY),
+ 			AnimationLength: lowPlungeFramesXY[action.InvalidAction],
+@@ -135,7 +136,7 @@ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 		lowPlungeRadius = 3
+ 		lowPlungeHitmark = lowPlungeHitmarkXY
+ 		collisionHitmark = collisionHitmarkXY
+-	default:
++	case c.burstJump:
+ 		// assumed to be Xiao burst active
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(lowPlungeFramesX),
+@@ -147,6 +148,8 @@ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 		lowPlungeRadius = 4
+ 		lowPlungeHitmark = highPlungeHitmarkX
+ 		collisionHitmark = collisionHitmarkX
++	default:
++		return action.Info{}, errors.New("low_plunge can only be used while airborne")
+ 	}
+ 
+ 	if collision > 0 {
+@@ -180,7 +183,10 @@ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ // Use the "collision" optional argument if you want to do a falling hit on the way down
+ // Default = 0
+ func (c *char) HighPlungeAttack(p map[string]int) (action.Info, error) {
+-	defer c.Core.Player.SetAirborne(player.Grounded)
++	defer func() {
++		c.Core.Player.SetAirborne(player.Grounded)
++		c.burstJump = false
++	}()
+ 	if c.Core.Player.CurrentState() != action.JumpState {
+ 		return action.Info{}, errors.New("only plunge after using jump")
+ 	}
+@@ -196,7 +202,7 @@ func (c *char) HighPlungeAttack(p map[string]int) (action.Info, error) {
+ 	var highPlungeHitmark int
+ 	var collisionHitmark int
+ 	switch {
+-	case c.StatusIsActive(player.XianyunAirborneBuff) && c.StatusIsActive(burstBuffKey):
++	case c.Core.Player.Airborne() == player.AirborneXianyun && c.burstJump:
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(highPlungeFramesXYX),
+ 			AnimationLength: highPlungeFramesXYX[action.InvalidAction],
+@@ -207,7 +213,7 @@ func (c *char) HighPlungeAttack(p map[string]int) (action.Info, error) {
+ 		highPlungeRadius = 6
+ 		highPlungeHitmark = highPlungeHitmarkXYX
+ 		collisionHitmark = collisionHitmarkXYX
+-	case c.StatusIsActive(player.XianyunAirborneBuff):
++	case c.Core.Player.Airborne() == player.AirborneXianyun:
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(highPlungeFramesXY),
+ 			AnimationLength: highPlungeFramesXY[action.InvalidAction],
+@@ -218,7 +224,7 @@ func (c *char) HighPlungeAttack(p map[string]int) (action.Info, error) {
+ 		highPlungeRadius = 5
+ 		highPlungeHitmark = highPlungeHitmarkXY
+ 		collisionHitmark = collisionHitmarkXY
+-	default:
++	case c.burstJump:
+ 		// assumed to be Xiao burst active
+ 		a = action.Info{
+ 			Frames:          frames.NewAbilFunc(highPlungeFramesX),
+@@ -230,6 +236,8 @@ func (c *char) HighPlungeAttack(p map[string]int) (action.Info, error) {
+ 		highPlungeRadius = 6
+ 		highPlungeHitmark = highPlungeHitmarkX
+ 		collisionHitmark = collisionHitmarkX
++	default:
++		return action.Info{}, errors.New("high_plunge can only be used while airborne")
+ 	}
+ 
+ 	if collision > 0 {
+diff --git a/internal/characters/xiao/xiao.go b/internal/characters/xiao/xiao.go
+index ffca714..af4b383 100644
+--- a/internal/characters/xiao/xiao.go
++++ b/internal/characters/xiao/xiao.go
+@@ -14,10 +14,11 @@ import (
+ // Xiao specific character implementation
+ type char struct {
+ 	*tmpl.Character
+-	qStarted int
+-	a4stacks int
+-	a4buff   []float64
+-	c6Count  int
++	burstJump bool
++	qStarted  int
++	a4stacks  int
++	a4buff    []float64
++	c6Count   int
+ }
+ 
+ // Initializes character
+diff --git a/internal/characters/yanfei/yanfei.go b/internal/characters/yanfei/yanfei.go
+index 27ccc46..4eef6e3 100644
+--- a/internal/characters/yanfei/yanfei.go
++++ b/internal/characters/yanfei/yanfei.go
+@@ -66,10 +66,14 @@ func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
+ 
+ // Hook that clears yanfei burst status and seals when she leaves the field
+ func (c *char) onExitField() {
+-	c.Core.Events.Subscribe(event.OnCharacterSwap, func(_ ...any) {
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		prev := args[0].(int)
++		if prev != c.Index() {
++			return
++		}
+ 		c.sealCount = 0
+ 		c.DeleteStatus(sealBuffKey)
+-		c.Core.Status.Delete("yanfeiburst")
++		c.DeleteStatus(burstBuffKey)
+ 	}, "yanfei-exit")
+ }
+ 
+diff --git a/internal/characters/yelan/burst.go b/internal/characters/yelan/burst.go
+index b4670bb..0b7e820 100644
+--- a/internal/characters/yelan/burst.go
++++ b/internal/characters/yelan/burst.go
+@@ -10,10 +10,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ )
+ 
+-var (
+-	burstFrames []int
+-	burstTravel = 20
+-)
++var burstFrames []int
+ 
+ // initial hit
+ const (
+@@ -46,9 +43,10 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	}
+ 
+ 	travel, ok := p["travel"]
+-	if ok {
+-		burstTravel = travel
++	if !ok {
++		travel = 20
+ 	}
++	c.burstTravel = travel
+ 
+ 	// apply hydro every 3rd hit
+ 	// triggered on normal attack or yelan's skill
+@@ -114,7 +112,7 @@ func (c *char) summonExquisiteThrow() {
+ 				nil,
+ 				0.5,
+ 			),
+-			burstTravel+i*6,
++			c.burstTravel+i*6,
+ 		)
+ 	}
+ 	if c.Base.Cons >= 2 && c.c2icd <= c.Core.F {
+diff --git a/internal/characters/yelan/yelan.go b/internal/characters/yelan/yelan.go
+index 87675c8..91cfaac 100644
+--- a/internal/characters/yelan/yelan.go
++++ b/internal/characters/yelan/yelan.go
+@@ -25,6 +25,7 @@ type char struct {
+ 	c2icd        int
+ 	c6count      int
+ 	c4count      int // keep track of number of enemies tagged
++	burstTravel  int
+ 	burstWatcher *minazuki.Watcher
+ }
+ 
