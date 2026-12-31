@@ -7,7 +7,7 @@ const cases = [
   ['完整固定队', ['胡桃', '行秋', '夜兰', '钟离'], 4, 'fixed'],
   ['三人匹配后补齐新队友', ['胡桃', '行秋', '夜兰', '迪奥娜'], 3, 'partial'],
   ['完全无匹配由角色机制组合', ['安柏', '丽莎', '凯亚', '辛焱'], 0, 'mechanisms'],
-  ['没有常规主C仍排驾驶员', ['钟离', '迪奥娜', '七七', '丽莎'], 1, 'partial'],
+  ['没有三人匹配由机制排驾驶员', ['钟离', '迪奥娜', '七七', '丽莎'], 0, 'mechanisms'],
 ]
 for (const [title, names, count, kind] of cases) test(title + '：真实入口保留实际四人、充能和120秒', { skip: !findExe(), timeout: 180000 }, async () => {
   const r = await runGcsimAxis({ calcable: hybridMembers(names), duration: 120, iterations: 20 })
@@ -19,6 +19,17 @@ for (const [title, names, count, kind] of cases) test(title + '：真实入口�
   assert.doesNotMatch(r.script, /ignore_burst_energy=true/)
   assert.deepEqual(r.members.map(m => m.name), names)
   if (count === 3) assert.doesNotMatch(r.script, /\bzhongli\b/)
+})
+
+test('火神队希诺宁换万叶：保留三人固定核心，并实际删除缺席角色', { skip: !findExe(), timeout: 180000 }, async () => {
+  const names = ['玛薇卡', '班尼特', '茜特菈莉', '枫原万叶']
+  const r = await runGcsimAxis({ calcable: hybridMembers(names), duration: 120, iterations: 20 })
+  assert.equal(r.ok, true, r.reason)
+  assert.equal(r.rotationMatch?.count, 3)
+  assert.equal(r.rotationMatch?.presetId, 'team-19')
+  assert.deepEqual(r.rotationMatch?.replacement, { removed: ['希诺宁'], added: ['枫原万叶'] })
+  assert.doesNotMatch(r.script, /\bxilonen\b/)
+  assert.match(r.script, /mavuika charge:2, charge\[hold=32\]/)
 })
 
 test('最终只请求单次迭代也会执行匹配，不绕回旧通用轴', { skip: !findExe(), timeout: 180000 }, async () => {

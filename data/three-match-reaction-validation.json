@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-31",
+  "names": [
+    "玛薇卡",
+    "班尼特",
+    "茜特菈莉",
+    "枫原万叶"
+  ],
+  "baseTeam": [
+    "玛薇卡",
+    "希诺宁",
+    "茜特菈莉",
+    "班尼特"
+  ],
+  "threshold": 3,
+  "sample": "公开固定测试面板；VV仅在对照组实际装备，不向用户面板强加套装",
+  "rows": [
+    {
+      "key": "c0-vv0-0",
+      "cons": 0,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 603,
+      "pyroA4Triggers": 14,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c0-vv0-1",
+      "cons": 0,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 701,
+      "pyroA4Triggers": 40,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c0-vv1-0",
+      "cons": 0,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 603,
+      "pyroA4Triggers": 14,
+      "pyroVVTriggers": 28
+    },
+    {
+      "key": "c0-vv1-1",
+      "cons": 0,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 701,
+      "pyroA4Triggers": 40,
+      "pyroVVTriggers": 36
+    },
+    {
+      "key": "c6-vv0-0",
+      "cons": 6,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 603,
+      "pyroA4Triggers": 14,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c6-vv0-1",
+      "cons": 6,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 701,
+      "pyroA4Triggers": 38,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c6-vv1-0",
+      "cons": 6,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 603,
+      "pyroA4Triggers": 14,
+      "pyroVVTriggers": 28
+    },
+    {
+      "key": "c6-vv1-1",
+      "cons": 6,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 701,
+      "pyroA4Triggers": 36,
+      "pyroVVTriggers": 38
+    }
+  ]
+}

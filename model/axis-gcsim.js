@@ -592,7 +592,7 @@ export async function probeTeam (members, settings = {}) {
   if (names.length === 4 && duration >= 10 && duration <= 300) {
     const plans = buildHybridPlans({ names, duration, cons: consMap, frames: await loadFrames(), actionToGcsim, wrap: wrapEnergyAwareLoop })
     // 推荐初筛按同样的匹配档位，仅取前两条5次采样；正式计算再做完整复验。
-    for (const tier of [4, 3, 2, 1, 0]) {
+    for (const tier of [4, 3, 0]) {
       const subset = plans.filter(p => p.matchCount === tier).slice(0, 2)
       const rows = await Promise.all(subset.map(p => evaluate(p.body, duration, 5)))
       const best = Math.max(0, ...rows.filter(Boolean).map(r => r.dps))
@@ -1087,7 +1087,8 @@ export async function runGcsimAxis ({
       if (hybrid) {
         best = hybrid
         rotationMatch = { count: hybrid.matchCount || 0, presetId: hybrid.presetId || null,
-          kind: hybrid.matchCount === 4 ? 'fixed' : hybrid.matchCount > 0 ? 'partial' : 'mechanisms', source: hybrid.source }
+          kind: hybrid.matchCount === 4 ? 'fixed' : hybrid.matchCount >= 3 ? 'partial' : 'mechanisms', source: hybrid.source,
+          ...(hybrid.replacement ? { replacement: hybrid.replacement } : {}) }
       }
     }
     if (best.provenance) rotationProvenance = best.provenance

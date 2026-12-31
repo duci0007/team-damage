@@ -20,13 +20,46 @@ test('所有已映射角色/元素形态都有独立机制记录，别名不重�
   assert.notEqual(characterMechanism('旅行者·冰（空）').id, characterMechanism('旅行者·草（空）').id)
 })
 
-test('固定队按4→3→2→1匹配排序，输入顺序和别名不影响匹配数', () => {
+test('固定队仅接受4或3人匹配，输入顺序和别名不影响匹配数', () => {
   assert.ok(TEAM_PRESETS.length >= 40)
   const a = rankTeamPresets(['胡桃', '行秋', '夜兰', '钟离'])
   assert.equal(a[0].matchCount, 4)
   assert.deepEqual(a, rankTeamPresets(['钟离', '夜兰', '行秋', '胡桃']))
   assert.deepEqual(rankTeamPresets(['丹妮卡', '达妮卡', '七七', '砂糖']), [])
   assert.deepEqual(rankTeamPresets(['未知角色', '七七', '砂糖', '钟离']), [])
+})
+
+test('只有两人或一人相同不借固定队，直接按实际角色机制生成', async () => {
+  const names = ['胡桃', '行秋', '迪奥娜', '丽莎']
+  const presets = [{ id: 'two', names: ['胡桃', '行秋', '夜兰', '钟离'], main: '胡桃', order: ['钟离', '行秋', '夜兰', '胡桃'] }]
+  assert.deepEqual(rankTeamPresets(names, presets), [])
+  const plans = buildHybridPlans({ ...options, names, presets })
+  assert.ok(plans.length)
+  assert.ok(plans.every(p => p.matchCount === 0 && p.presetId === null))
+  const calls = []
+  const r = await searchHybrid({ duration: 120, plans: [{ body: 'bad-two', matchCount: 2 }, { body: 'pure', matchCount: 0 }],
+    evaluate: async body => { calls.push(body); return { dps: body === 'bad-two' ? 999999 : 50 } },
+  })
+  assert.equal(r.body, 'pure')
+  assert.ok(!calls.includes('bad-two'))
+})
+
+test('火神融化三人核心沿用原连段，删除希诺宁并在挂火后、挂冰前插入万叶', () => {
+  const names = ['玛薇卡', '班尼特', '茜特菈莉', '枫原万叶']
+  const plans = buildHybridPlans({ ...options, names }).filter(p => p.matchCount === 3)
+  assert.ok(plans.length)
+  assert.ok(plans.every(p => p.presetId === 'team-19'))
+  for (const p of plans) {
+    assert.deepEqual(p.replacement, { removed: ['希诺宁'], added: ['枫原万叶'] })
+    assert.doesNotMatch(p.body, /\bxilonen\b/)
+    assert.match(p.body, /mavuika charge:2, charge\[hold=32\], charge\[final=1\]/)
+    assert.ok(p.body.indexOf('bennett attack, skill') < p.body.indexOf('kazuha skill'))
+    assert.ok(p.body.indexOf('kazuha skill') < p.body.indexOf('citlali skill'))
+    assert.ok(p.body.indexOf('citlali attack:2') < p.body.indexOf('mavuika skill[hold=1]'))
+    assert.doesNotMatch(p.body, /add set|add stats|resist=|energy/)
+  }
+  assert.ok(plans.some(p => !p.body.includes('kazuha burst')))
+  assert.ok(plans.some(p => p.body.includes('kazuha burst')))
 })
 
 test('部分匹配只借出场偏好，所有动作和状态只能引用当前四人', () => {

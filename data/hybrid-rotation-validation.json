@@ -1,14 +1,22 @@
 {
   "date": "2026-12-31",
+  "matchThreshold": 3,
+  "matchTiers": [
+    4,
+    3,
+    0
+  ],
   "counts": {
     "canonicalCharactersAndElements": 129,
     "fixedTeamSeeds": 47,
-    "benchmarkCases": 179,
-    "c0c6CandidateSimulations": 1154,
+    "benchmarkCases": 180,
+    "c0c6CandidateSimulations": 1104,
     "errors": 0,
     "unsupported": 0,
-    "testsPassed": 191,
-    "testsFailed": 0
+    "testsPassed": 194,
+    "testsFailed": 0,
+    "kazuhaReactionChecks": 8,
+    "kazuhaIterationsPerCheck": 100
   },
   "benchmark": {
     "duration": 120,
@@ -17,10 +25,10 @@
       0,
       6
     ],
-    "fixture": "tools/hybrid-fixtures.mjs: 90级、天赋9、西风R3、无套装、三主词条与20次强化。非账号面板和配装推荐。",
-    "scope": "129份角色记录各1组机制兜底队＋47条固定队种子＋3组部分/无匹配。每组测试最高匹配档生成候选。",
-    "selection": "独立集成测试覆盖4/3/0匹配、纯辅助驾驶员、最终单次迭代、推荐初筛、用户显式脚本不改写。单测覆盖低档高分不抢优先级、复验失败降档、别名/输入顺序、缺席主C与队友。",
-    "limitations": "通过表示这些固定夹具动作可执行，不是全部可能配队、全部能量/装备/命座或全局最优证明。未声明本次DPS提升百分比。"
+    "fixture": "tools/hybrid-fixtures.mjs",
+    "scope": "129份角色记录＋47条固定队种子＋4组部分/无匹配；固定夹具不是账号面板和最优手法证明。",
+    "rules": "至少3人相同才借固定队。4优先3；1/2人相同直接走0档。三人核心只保留在场成员块，新增角色按机制前置插入。",
+    "limitations": "仅证明本轮固定夹具可执行及专项反应事件成立，不覆盖所有可能面板、配队、命座与战斗环境。"
   },
   "cases": [
     {
@@ -1776,16 +1784,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 2,
-          "valid": 2,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             0
           ]
         },
         {
           "cons": 6,
-          "candidates": 2,
-          "valid": 2,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             0
           ]
@@ -2704,16 +2712,45 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 3,
-          "valid": 3,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             3
           ]
         },
         {
           "cons": 6,
-          "candidates": 3,
-          "valid": 3,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partial-mavuika-kazuha",
+      "focal": null,
+      "names": [
+        "玛薇卡",
+        "班尼特",
+        "茜特菈莉",
+        "枫原万叶"
+      ],
+      "mechanismFallbackOnly": false,
+      "rows": [
+        {
+          "cons": 0,
+          "candidates": 2,
+          "valid": 2,
+          "matchCounts": [
+            3
+          ]
+        },
+        {
+          "cons": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             3
           ]
@@ -2733,16 +2770,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             3
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             3
           ]
@@ -3284,16 +3321,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 3,
-          "valid": 3,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 3,
-          "valid": 3,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
@@ -3371,16 +3408,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
@@ -3400,16 +3437,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 3,
+          "valid": 3,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 3,
+          "valid": 3,
           "matchCounts": [
             4
           ]
@@ -3632,16 +3669,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 5,
-          "valid": 5,
+          "candidates": 3,
+          "valid": 3,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 5,
-          "valid": 5,
+          "candidates": 3,
+          "valid": 3,
           "matchCounts": [
             4
           ]
@@ -3661,16 +3698,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 6,
+          "valid": 6,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 6,
+          "valid": 6,
           "matchCounts": [
             4
           ]
@@ -3690,16 +3727,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 4,
-          "valid": 4,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
@@ -4154,16 +4191,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
@@ -4183,16 +4220,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
@@ -4212,16 +4249,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             4
           ]
@@ -4270,16 +4307,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 4,
+          "valid": 4,
           "matchCounts": [
             4
           ]
@@ -4444,16 +4481,16 @@
       "rows": [
         {
           "cons": 0,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]
         },
         {
           "cons": 6,
-          "candidates": 6,
-          "valid": 6,
+          "candidates": 2,
+          "valid": 2,
           "matchCounts": [
             4
           ]

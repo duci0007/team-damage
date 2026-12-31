@@ -22,6 +22,8 @@ export function characterMechanism (name, names = [], mode = null) {
   return {
     name: key, id: toGcsimChar(key), element: metadata[key]?.element, weapon: metadata[key]?.weapon,
     ...base, healer: isHealer(key), snapshot: isSnapshotChar(key), modes: Object.keys(CHAR_MODES[key] || {}),
+    ...(['枫原万叶', '砂糖'].includes(key) ? { swirlSetup: { elements: ['pyro', 'hydro', 'electro', 'cryo'],
+      requirement: '实际队友先挂目标元素；扩散、增伤和装备减抗按引擎事件触发，不预置生效' } } : {}),
     description: base.note || key + '：' + base.open + '；循环' + (base.loop || '后台技能') + '；资源由引擎判定',
     source: traveller[key] ? 'explicit-traveller-rotation' : CHAR_ROTATIONS[key] ? 'character-rotation' : 'unreviewed',
   }
@@ -64,6 +66,10 @@ export function characterSupport (name, names, actionToGcsim, style = 0) {
   const key = canonicalCharacterName(name)
   if (!key) return { lines: [], text: '' }
   const p = characterMechanism(key, names, CHAR_MODES[key]?.support ? 'support' : null)
+  if (key === '枫原万叶') return { text: '枫原万叶：目标元素附着后E下落' + (style ? 'Q就绪释放' : '（省Q对照）'), lines: [
+    'if .kazuha.skill.ready { kazuha skill, high_plunge; }',
+    ...(style ? ['if .kazuha.burst.ready { kazuha burst; }'] : []),
+  ] }
   if (offFieldBurstOnly.has(key)) return { lines: gatedTokens(key, ['Q'], actionToGcsim), text: key + '仅Q（不占用站场强化）' }
   if (CHAR_MODES[key]?.support || traveller[key]) {
     const tokens = split(p.open)

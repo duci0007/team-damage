@@ -17,6 +17,7 @@ const cases = Object.values(CHARACTER_MECHANISMS).map(p => {
 }).concat(TEAM_PRESETS.map(p => ({ id: p.id, names: p.names })), [
   { id: 'partial-hutao', names: ['胡桃', '行秋', '夜兰', '迪奥娜'] },
   { id: 'partial-mualani', names: ['玛拉妮', '希诺宁', '砂糖', '托马'] },
+  { id: 'partial-mavuika-kazuha', names: ['玛薇卡', '班尼特', '茜特菈莉', '枫原万叶'] },
   { id: 'no-presets', names: ['安柏', '丽莎', '凯亚', '辛焱'], pure: true },
 ])
 let completed = 0

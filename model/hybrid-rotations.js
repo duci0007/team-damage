@@ -11,17 +11,35 @@ export function rankTeamPresets (names, presets = TEAM_PRESETS) {
   return presets.map(p => {
     const common = p.names.filter(n => ids.includes(toGcsimChar(n)))
     return { ...p, matchCount: common.length, matchedNames: common }
-  }).filter(p => p.matchCount > 0).sort((a, b) => b.matchCount - a.matchCount || a.id.localeCompare(b.id))
+  }).filter(p => p.matchCount >= 3).sort((a, b) => b.matchCount - a.matchCount ||
+    Number(!!b.memberBlocks) - Number(!!a.memberBlocks) || a.id.localeCompare(b.id))
 }
 
-function safeOrder (names, main, preference = []) {
+function safeOrder (names, main, preference = [], fixedCore = []) {
   const rest = names.filter(n => n !== main)
   const preferred = [...new Set([...preference.filter(n => rest.includes(n)), ...rest.slice().sort()])]
   const edges = []
+  const core = fixedCore.filter(n => rest.includes(n))
+  for (let i = 1; i < core.length; i++) edges.push([core[i - 1], core[i]])
   for (const n of rest) {
     const p = characterMechanism(n, names)
     if (rest.includes('芙宁娜') && n !== '芙宁娜' && p.healer) edges.push(['芙宁娜', n])
     if (p.snapshot) for (const m of rest) if (m !== n && characterMechanism(m, names).role === 'support') edges.push([m, n])
+  }
+  // 插入扩散辅助前，先由实际队友挂上主C对应元素，再避免其他元素提前覆盖。
+  for (const n of rest) {
+    const dependency = characterMechanism(n, names).swirlSetup
+    const element = characterMechanism(main, names).element
+    if (!dependency?.elements.includes(element)) continue
+    const applier = rest.find(m => m !== n && characterMechanism(m, names).element === element &&
+      characterMechanism(m, names).role !== 'dps')
+    if (!applier) continue
+    edges.push([applier, n])
+    for (const other of rest) {
+      if (other === n || other === applier) continue
+      const p = characterMechanism(other, names)
+      if (dependency.elements.includes(p.element) && p.element !== element) edges.push([n, other])
+    }
   }
   const out = []
   while (out.length < rest.length) {
@@ -46,20 +64,31 @@ export function buildHybridPlans ({ names = [], duration = 120, cons = {}, frame
     mains.push(...(preferred ? [preferred, ...names.filter(n => n !== preferred)] : names))
   }
   const out = [], seen = new Set()
-  for (const count of [4, 3, 2, 1, 0]) {
-    const seeds = count ? ranked.filter(p => p.matchCount === count).slice(0, 4) : [{ id: null, names: [], order: [], main: null }]
+  for (const count of [4, 3, 0]) {
+    const coreKeys = new Set()
+    const seeds = count ? ranked.filter(p => p.matchCount === count).filter(p => {
+      // 同一三人核心不重复借用多个缺席的第四人；优先有分成员动作块的固定轴。
+      const key = p.matchedNames.slice().sort().join('/') + '|' + p.main
+      if (coreKeys.has(key)) return false
+      coreKeys.add(key)
+      return true
+    }).slice(0, 4) : [{ id: null, names: [], order: [], main: null }]
     const tierPlans = [], tierSeen = new Set()
     for (const seed of seeds) {
-      const drivers = names.includes(seed.main) ? [seed.main, ...mains.filter(n => n !== seed.main)] : mains
+      const drivers = names.includes(seed.main) ? [seed.main] : mains
       for (const main of drivers) {
         let canonicalOrders = enumerateOrders(names, { mainDps: main })
         if (!canonicalOrders?.length) canonicalOrders = [names]
         const preferred = seed.order?.length ? seed.order : canonicalOrders[0]
-        const orders = [safeOrder(names, main, preferred), ...canonicalOrders.map(o => safeOrder(names, main, o))].filter(Boolean)
-        for (const move of characterCarries({ name: main, names, duration, cons, frames, actionToGcsim }).slice(0, 2)) {
+        const fixedCore = count === 3 ? (seed.order || []).filter(n => seed.matchedNames.includes(n)) : []
+        const orders = [safeOrder(names, main, preferred, fixedCore), ...canonicalOrders.map(o => safeOrder(names, main, o, fixedCore))].filter(Boolean)
+        const coreMove = seed.memberBlocks?.[main]
+        const moves = coreMove ? [coreMove] : characterCarries({ name: main, names, duration, cons, frames, actionToGcsim }).slice(0, 2)
+        for (const move of moves) {
           for (const style of [0, 1]) for (const order of orders.slice(0, 3)) {
             const allies = order.filter(n => n !== main)
-            const support = allies.map(n => characterSupport(n, names, actionToGcsim, style))
+            const support = allies.map(n => seed.memberBlocks?.[n] || characterSupport(n, names, actionToGcsim,
+              count === 3 && seed.names.includes(n) ? 0 : style))
             if (support.some(p => !p.lines.length) || !move.lines.length) continue
             const pre = order.flatMap(n => characterPreActions(n, names, main, actionToGcsim))
             const lines = ['active ' + toGcsimChar(order[0]) + ';', ...pre, ...(move.pre || []), ...support.flatMap(p => p.lines), ...move.lines]
@@ -69,6 +98,7 @@ export function buildHybridPlans ({ names = [], duration = 120, cons = {}, frame
             tierSeen.add(body)
             tierPlans.push({ body, duration, main, order, matchCount: count, presetId: seed.id, moveKey: move.text,
               source: count ? '混合排轴 ' + count + '/4 · ' + seed.id : '全角色机制排轴',
+              replacement: count === 3 ? { removed: seed.names.filter(n => !names.includes(n)), added: names.filter(n => !seed.names.includes(n)) } : null,
               text: (count ? '参考' + seed.names.join('/') + '，匹配' + count + '/4；' : '未使用固定队伍；') + support.map(p => p.text).concat(move.text).join(' → '),
             })
           }
@@ -100,11 +130,12 @@ export async function searchHybrid ({ plans = [], candidates = [], duration, eva
   const merged = new Map()
   for (const p of [...candidates, ...plans]) {
     if (!p?.body) continue
+    if (p.matchCount > 0 && p.matchCount < 3) continue
     const old = merged.get(p.body)
     if (!old || (p.matchCount || 0) > (old.matchCount || 0)) merged.set(p.body, p)
   }
   const count = Math.max(100, Math.min(1000, Math.trunc(Number(iterations) || 100)))
-  for (const tier of [4, 3, 2, 1, 0]) {
+  for (const tier of [4, 3, 0]) {
     const pool = [...merged.values()].filter(p => (p.matchCount || 0) === tier)
     if (!pool.length) continue
     const trials = []

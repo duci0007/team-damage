@@ -333,13 +333,54 @@
     ],
     "main": "玛薇卡",
     "order": [
-      "希诺宁",
       "班尼特",
+      "希诺宁",
       "茜特菈莉",
       "玛薇卡"
     ],
     "origin": "existing-regional-fixture",
-    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。"
+    "note": "仅提供固定队构成和出场偏好；部分匹配重新组合实际角色机制，不裁剪原脚本。顺序不是社区最优认证。",
+    "coreSource": "config/scripts/纳塔01社区.txt",
+    "memberBlocks": {
+      "班尼特": {
+        "text": "班尼特AE，Q最多等12帧就绪释放",
+        "lines": [
+          "bennett attack, skill;",
+          "let deadline = f() + 12;",
+          "while !.bennett.burst.ready && f() < deadline { wait(1); }",
+          "if .bennett.burst.ready { bennett burst; }"
+        ]
+      },
+      "希诺宁": {
+        "text": "希诺宁E两次普攻",
+        "lines": [
+          "if .xilonen.skill.ready { xilonen skill, attack:2; }"
+        ]
+      },
+      "茜特菈莉": {
+        "text": "茜特菈莉E，Q最多等54帧，普攻2次",
+        "lines": [
+          "if .citlali.skill.ready { citlali skill; }",
+          "let stop = f() + 54;",
+          "while !.citlali.burst.ready && f() < stop { wait(1); }",
+          "if .citlali.burst.ready { citlali burst; }",
+          "citlali attack:2;"
+        ]
+      },
+      "玛薇卡": {
+        "text": "玛薇卡沿用社区融化核心：长E重击Q→两圈延长32帧收尾→直收→冲刺取消落剑",
+        "lines": [
+          "mavuika skill[hold=1], charge;",
+          "if .mavuika.burst.ready { mavuika burst; }",
+          "mavuika charge:2, charge[hold=32], charge[final=1];",
+          "while !.mavuika.dash.ready { wait(1); }",
+          "if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika charge, charge[final=1]; }",
+          "while !.mavuika.dash.ready { wait(1); }\nif .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }",
+          "while !.mavuika.dash.ready { wait(1); }\nif .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }",
+          "while !.mavuika.dash.ready { wait(1); }\nif .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }"
+        ]
+      }
+    }
   },
   {
     "id": "team-20",
