@@ -115,7 +115,7 @@ export const CHAR_ROTATIONS = {
   托马: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 护盾 + Q 大铠 15 秒（普攻刷新护盾）' },
   辛焱: { role: 'sustain', open: 'E,Q', loop: 'E', burst: 'start', hold: 12, note: 'E 火盾 12 秒（按防御力生成，3 级盾持续挂火）' },
   梦见月瑞希: { role: 'sustain', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: 'E 梦浮结界 5 秒治疗/牵引；Q 12 秒持续治疗 + 扩散增伤' },
-  希诺宁: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 15, note: 'E 减抗' },
+  希诺宁: { role: 'support', open: 'E,普攻,普攻,Q', loop: '', burst: 'start', hold: 15, note: '至少两枚转化采样时，E 后两次命中激活采样减抗' },
   茜特菈莉: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 12, note: '减抗（需冻结/融化）' },
   夏沃蕾: { role: 'support', open: 'E,Q', loop: 'E', burst: 'start', hold: 12 },
   芙宁娜: { role: 'support', open: 'E,Q', loop: '', burst: 'start', hold: 18, note: 'Q 气氛值增伤' },
@@ -149,7 +149,7 @@ export const CHAR_ROTATIONS = {
   爱可菲: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 20 },
   伊涅芙: { role: 'sub', starReaction: true, open: 'E,Q', loop: 'E', burst: 'start', hold: 20 },
   哥伦比娅: { role: 'sub', starReaction: true, open: 'E,Q', loop: 'E', burst: 'start', hold: 25 },
-  伊安珊: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 12 },
+  伊安珊: { role: 'sub', open: 'E,普攻,Q', loop: '', burst: 'start', hold: 12 },
   欧洛伦: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 15 },
   爱诺: { role: 'sub', open: 'E,Q', loop: '', burst: 'start', hold: 14, note: 'E 后 Q 启动后台水弹 14 秒（Q 期间持续挂水）' },
   丽莎: { role: 'sub', open: 'E长按[hold=1],Q', loop: '', burst: 'start', hold: 15, note: '长按 E 引爆导电层，Q 蔷薇雷光 15 秒脱手落雷 + 减防' },
@@ -188,11 +188,10 @@ export const CHAR_ROTATIONS = {
   莱欧斯利: { role: 'dps', open: 'E', loop: '重击', burst: 'start', hold: 0 },
   克洛琳德: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },
   阿蕾奇诺: { role: 'dps', open: 'E', loop: '普攻', burst: 'end', hold: 0 },
-  // 玛薇卡：Q 进「燔天之火」8 秒，期间用重击输出；hold=8 让站场窗口按状态算
-  // （之前是 0，走 mainLoopTimes=6 的兜底，和她的真实窗口无关）
+  // 死生之炉基础持续 7 秒；逐帧状态、卡肉和夜魂消耗由 gcsim 判定。
   玛薇卡: {
-    role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 8,
-    note: 'E → Q 进燔天之火 → 重击站场 8 秒（冲撞重击需要贴身）',
+    role: 'dps', open: 'E,Q', loop: '重击', burst: 'start', hold: 7,
+    note: 'E → Q 进入死生之炉 → 重击站场 7 秒（冲撞重击需要贴身）',
   },
   恰斯卡: { role: 'dps', open: 'E', loop: '瞄准', burst: 'start', hold: 0 },
   瓦雷莎: { role: 'dps', open: 'E', loop: '普攻', burst: 'start', hold: 0 },

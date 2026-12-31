@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔23 · 阿蕾奇诺 / 砂糖 / 班尼特 / 茜特菈莉
+# 阿蕾奇诺E → 班尼特QE → 砂糖E → 茜特菈莉EQA → 阿蕾奇诺重击后N5冲刺×3
+# 配队参考 https://keqingmains.com/q/citlali-quickguide/
+active arlecchino;
+while f() < 7200 {
+  arlecchino skill;
+  if .bennett.burst.ready { bennett burst; } bennett skill;
+  sucrose skill;
+  citlali skill; if .citlali.burst.ready { citlali burst; } citlali attack;
+  arlecchino charge; for let j=0; j<3; j=j+1 { arlecchino attack:5, dash; }
+}

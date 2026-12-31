@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔22进阶 · 阿蕾奇诺 / 希诺宁 / 班尼特 / 茜特菈莉
+# 起手E，茜特菈莉EQ后补两次普攻，阿蕾奇诺重击接三组五段普攻冲刺（辅助Q按就绪情况释放）
+active arlecchino;
+while f() < 7200 {
+  arlecchino skill;
+  if .bennett.burst.ready { bennett burst; } bennett skill;
+  xilonen skill, attack:2;
+  citlali skill; if .citlali.burst.ready { citlali burst; } citlali attack:2;
+  arlecchino charge; for let j=0; j<3; j=j+1 { arlecchino attack:5, dash; }
+  wait(1);
+}

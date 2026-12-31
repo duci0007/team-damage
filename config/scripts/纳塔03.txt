@@ -1,0 +1,26 @@
+# duration: 120
+# 纳塔03 · 玛薇卡 / 欧洛伦 / 夏沃蕾 / 班尼特
+# 夏沃蕾EQ（可补E） → 欧洛伦EQ → 班尼特EQ → 玛薇卡有Q时长E就绪则冲刺上车，Q后重击落剑×5，缺Q补短E（技能就绪才放）
+# 配队参考 https://keqingmains.com/q/mavuika-quickguide/
+active chevreuse;
+while f() < 7200 {
+  if .chevreuse.skill.ready { chevreuse skill; }
+  if .chevreuse.burst.ready { chevreuse burst; }
+  if .chevreuse.skill.ready { chevreuse skill; }
+  if .ororon.skill.ready { ororon skill; }
+  if .ororon.burst.ready { ororon burst; }
+  if .bennett.skill.ready { bennett skill; }
+  if .bennett.burst.ready { bennett burst; }
+  if .mavuika.burst.ready {
+    if .mavuika.skill.cd == 0 { mavuika skill[hold=1], dash; }
+    mavuika burst;
+    mavuika charge, charge[final=1];
+    mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];
+    mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];
+    mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];
+    mavuika dash[charge_cancel=1, travel=6], charge[hold=40], charge[final=1];
+  } else {
+    if .mavuika.skill.cd == 0 { mavuika skill; }
+  }
+  wait(1);
+}

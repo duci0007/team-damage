@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔33进阶 · 伊法 / 爱诺 / 欧洛伦 / 伊涅芙
+# Q就绪先放，E后至多十二发，提前切回辅助（辅助Q按就绪情况释放）
+active aino;
+while f() < 7200 {
+  aino skill; if .aino.burst.ready { aino burst; }
+  ineffa skill; if .ineffa.burst.ready { ineffa burst; }
+  ororon skill; if .ororon.burst.ready { ororon burst; }
+  if .ifa.burst.ready { ifa burst; } ifa skill; for let j=0; j<12; j=j+1 { if .ifa.nightsoul.state { ifa charge; } }
+  wait(1);
+}

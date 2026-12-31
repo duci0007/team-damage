@@ -295,6 +295,9 @@ export const CHAR_MAP = {
   // 以下 3 个是 gcsim 主线未收录、但 kirara-sim（gcsim 社区分支）已实现的新角色，
   // 帧数据从其源码解析后并入 data/gcsim-frames.json
   洛恩: 'lohen', 沃雅妮莎: 'vodyanitsa', 薇斯纳: 'vesna',
+  // 明确指定元素和主角的内部键；不把未注明元素的「旅行者」自动猜成某元素。
+  '旅行者·草（空）': 'aetherdendro', '旅行者·岩（空）': 'aethergeo', '旅行者·冰（空）': 'aethercryo',
+  '旅行者·风（空）': 'aetheranemo', '旅行者·火（空）': 'aetherpyro',
   // 缺少可靠映射时由调用方报告未支持，不切换到其他伤害公式。
 }
 
@@ -349,6 +352,37 @@ export function toGcsimSet (name) {
 
 export class EquipmentError extends Error {}
 
+// 配套源码的 talkingstick 仅调用 common.NewNoEffect；不能把“可装载”当成被动已实现。
+const INCOMPLETE_WEAPONS = { talkingstick: '被动尚未实现，仅有基础属性' }
+
+/** 明确暴露引擎默认假设；这些说明不是额外增益，也不会改变面板或强行触发效果。 */
+export function equipmentWarnings (member) {
+  const weapon = toGcsimWeapon(member?.av?.weapon?.name || member?.weapon?.name)
+  const notes = {
+    kitaincrossspear: '喜多院扣能默认在命中后23帧，近似公开实测22～24帧区间；EQ是否成功仍由角色收招与实际能量判定',
+    katsuragikirinagamasa: '桂木扣能默认在命中后23帧，近似公开实测22～24帧区间；爱诺收招较慢，仍保留QE对照候选',
+    blacktassel: '黑缨枪对史莱姆增伤未实现；当前按通用目标、不含该特攻计算',
+    sapwoodblade: '原木刀未指定拾取延迟，按不拾取种识之叶计算，不含拾取精通',
+    forestregalia: '森林王器未指定拾取延迟，按不拾取种识之叶计算，不含拾取精通',
+    moonpiercer: '贯月矢未指定拾取延迟，按不拾取苏生之叶计算，不含拾取攻击加成',
+    ultimateoverlordsmegamagicsword: '究极霸王超级魔剑按引擎默认已帮助6位美露莘计算；面板未提供任务进度',
+    harbingerofdawn: '黎明神剑按模拟中的实际生命比例判定；通用木桩不会自动造成敌人伤害',
+    serpentspine: '螭骨剑从0层随时间叠层；通用木桩不会自动模拟受击掉层',
+    sacrificialjade: '遗祀玉珑不预置开局后台增益，按本次模拟实际前后台时间触发',
+    lostprayertothesacredwinds: '四风原典不预置开局层数，按本次模拟实际站场时间叠层',
+    alleyhunter: '暗巷猎手不预置开局层数，按本次模拟实际前后台时间叠层',
+  }
+  const out = notes[weapon] ? [memberName(member) + '：' + notes[weapon]] : []
+  for (const [name, count] of Object.entries(member?.sets ?? member?.av?.artis?.sets ?? {})) {
+    if (count >= 1 && ['祭火之人','祭水之人','祭雷之人','祭冰之人'].includes(name)) out.push(memberName(member) + '：' + name + '1件套元素附着时长缩短未实现，不影响通用木桩伤害')
+    const key = toGcsimSet(name)
+    if ((key === 'lavawalker' || key === 'thundersoother') && count >= 2) out.push(memberName(member) + '：' + name + '2件套抗性效果未实现；4件套伤害条件由引擎另行判定')
+    if (key === 'defenderswill' && count >= 4) out.push(memberName(member) + '：守护之心4件套抗性效果未实现')
+    if (key === 'huskofopulentdreams' && count >= 4) out.push(memberName(member) + '：华馆从0层按前后台事件叠层，未预置开战前满层')
+  }
+  return out
+}
+
 /** 同一入口供整轴、配队、校准及角色评价使用。散件不激活套装时仍保留主副词条。 */
 export function resolveEquipment (member) {
   const { av, char } = member
@@ -357,6 +391,7 @@ export function resolveEquipment (member) {
   const weapon = toGcsimWeapon(item.name)
   const errors = []
   if (!weapon) errors.push(item.name ? '未实装武器「' + item.name + '」' : '面板缺少武器')
+  if (INCOMPLETE_WEAPONS[weapon]) errors.push('未完整实装武器「' + item.name + '」：' + INCOMPLETE_WEAPONS[weapon])
   const type = value => WEAPON_TYPE[value] || String(value || '').toLowerCase()
   const expected = type(char?.detail?.weapon || char?.weaponType || char?.weaponTypeName)
   const actual = type((weapon && _miao?.Weapon?.get?.(item.name, 'gs')?.type) || item.type)

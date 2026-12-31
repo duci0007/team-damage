@@ -1,0 +1,240 @@
+diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
+index 977d81b..848a9e8 100644
+--- a/internal/characters/columbina/cons.go
++++ b/internal/characters/columbina/cons.go
+@@ -23,6 +23,7 @@ const (
+ 	c4Key        = "columbina-c4"
+ 	c4IcdKey     = "columbina-c4-icd"
+ 	c6Key        = "columbina-c6"
++	c6HydroKey   = c6Key + "-hydro"
+ 	c6LCKey      = c6Key + "-lc"
+ 	c6LBKey      = c6Key + "-lb"
+ 	c6LCrKey     = c6Key + "-lcr"
+@@ -61,7 +62,7 @@ func (c *char) c1OnSkill() {
+ }
+ 
+ func (c *char) c1OnGravityTick(maxReaction lunarReaction) {
+-	if c.Base.Cons < 1 {
++	if c.Base.Cons < 1 || c.Core.Player.GetMoonsignLevel() < 2 {
+ 		return
+ 	}
+ 	switch maxReaction {
+@@ -208,15 +209,13 @@ func (c *char) c6Init() {
+ 			return
+ 		}
+ 
+-		atk := args[1].(*info.AttackEvent)
+-
+-		char := c.Core.Player.Chars()[atk.Info.ActorIndex]
++		char := c.Core.Player.Chars()[ae.Info.ActorIndex]
+ 		addBuff := false
+-		switch atk.Info.Element {
++		switch ae.Info.Element {
+ 		case attributes.Electro:
+ 			addBuff = char.StatusIsActive(c6LCKey)
+ 		case attributes.Hydro:
+-			addBuff = char.StatusIsActive(c6LCKey) || char.StatusIsActive(c6LCrKey) || char.StatusIsActive(c6LBKey)
++			addBuff = char.StatusIsActive(c6HydroKey)
+ 		case attributes.Geo:
+ 			addBuff = char.StatusIsActive(c6LCrKey)
+ 		case attributes.Dendro:
+@@ -230,77 +229,30 @@ func (c *char) c6Init() {
+ 		ae.Snapshot.Stats[attributes.CD] += 0.8
+ 	}, c6Key+"-reaction-attack")
+ 
+-	c.Core.Events.Subscribe(event.OnLunarCharged, func(args ...any) {
+-		if _, ok := args[0].(*enemy.Enemy); !ok {
+-			return
+-		}
+-
+-		if !c.ReactBonusModIsActive(burstBuffKey) {
+-			return
+-		}
+-
+-		for _, char := range c.Core.Player.Chars() {
+-			char.AddAttackMod(character.AttackMod{
+-				Base: modifier.NewBaseWithHitlag(c6LCKey, 8*60),
+-				Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+-					switch atk.Info.Element {
+-					case attributes.Electro:
+-					case attributes.Hydro:
+-					default:
+-						return nil
+-					}
+-					return c.c6Buff
+-				},
+-			})
+-		}
+-	}, c6LCKey)
+-	c.Core.Events.Subscribe(event.OnLunarBloom, func(args ...any) {
+-		if _, ok := args[0].(*enemy.Enemy); !ok {
+-			return
+-		}
+-
+-		if !c.ReactBonusModIsActive(burstBuffKey) {
+-			return
+-		}
+-
+-		for _, char := range c.Core.Player.Chars() {
+-			char.AddAttackMod(character.AttackMod{
+-				Base: modifier.NewBaseWithHitlag(c6LBKey, 8*60),
+-				Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+-					switch atk.Info.Element {
+-					case attributes.Dendro:
+-					case attributes.Hydro:
+-					default:
+-						return nil
+-					}
+-					return c.c6Buff
+-				},
+-			})
+-		}
+-	}, c6LBKey)
+-
+-	c.Core.Events.Subscribe(event.OnLunarCrystallize, func(args ...any) {
+-		if _, ok := args[0].(*enemy.Enemy); !ok {
+-			return
+-		}
+-
+-		if !c.ReactBonusModIsActive(burstBuffKey) {
+-			return
+-		}
+-
+-		for _, char := range c.Core.Player.Chars() {
+-			char.AddAttackMod(character.AttackMod{
+-				Base: modifier.NewBaseWithHitlag(c6LCrKey, 8*60),
+-				Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+-					switch atk.Info.Element {
+-					case attributes.Geo:
+-					case attributes.Hydro:
+-					default:
+-						return nil
+-					}
+-					return c.c6Buff
+-				},
+-			})
+-		}
+-	}, c6LCrKey)
++	// Different reactions refresh the same Hydro buff, never stack it.
++	subscribe := func(e event.Event, key string, ele attributes.Element) {
++		c.Core.Events.Subscribe(e, func(args ...any) {
++			if _, ok := args[0].(*enemy.Enemy); !ok || !c.ReactBonusModIsActive(burstBuffKey) {
++				return
++			}
++			for _, char := range c.Core.Player.Chars() {
++				apply := func(k string, element attributes.Element) {
++					char.AddAttackMod(character.AttackMod{
++						Base: modifier.NewBaseWithHitlag(k, 8*60),
++						Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++							if atk.Info.Element == element {
++								return c.c6Buff
++							}
++							return nil
++						},
++					})
++				}
++				apply(key, ele)
++				apply(c6HydroKey, attributes.Hydro)
++			}
++		}, key)
++	}
++	subscribe(event.OnLunarCharged, c6LCKey, attributes.Electro)
++	subscribe(event.OnLunarBloom, c6LBKey, attributes.Dendro)
++	subscribe(event.OnLunarCrystallize, c6LCrKey, attributes.Geo)
+ }
+diff --git a/internal/characters/columbina/skill.go b/internal/characters/columbina/skill.go
+index fcedd47..b071246 100644
+--- a/internal/characters/columbina/skill.go
++++ b/internal/characters/columbina/skill.go
+@@ -237,9 +237,10 @@ func (c *char) gravityTick(clearGravity bool) {
+ 	c.c1OnGravityTick(maxReaction)
+ 	c.c2OnGravityTick(maxReaction)
+ 
++	// One interference triggers C4 once. All five Bloom hits share that proc.
++	ai.FlatDmg = c.c4OnGravityTickFlatDMG(maxReaction)
+ 	for _, delay := range skillHitmarks[maxReaction] {
+ 		c.QueueCharTask(func() {
+-			ai.FlatDmg = c.c4OnGravityTickFlatDMG(maxReaction)
+ 			c.Core.QueueAttack(ai, ap, 0, travel)
+ 		}, delay)
+ 	}
+diff --git a/internal/characters/flins/burst.go b/internal/characters/flins/burst.go
+index b6adb65..f2b71c9 100644
+--- a/internal/characters/flins/burst.go
++++ b/internal/characters/flins/burst.go
+@@ -74,7 +74,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		}
+ 
+ 		midHits := 2
+-		if c.Core.Player.GetMoonsignLevel() >= 2 {
++		if c.Core.Player.GetMoonsignLevel() >= 2 && c.Core.Status.Duration(reactable.LcKey) > 0 {
+ 			midHits += 2
+ 		}
+ 
+@@ -88,7 +88,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		c.Core.QueueAttack(ai, ap, 0, burstHitmarkFinal)
+ 	}, burstHitmarkInitial)
+ 
+-	c.SetCD(action.ActionBurst, 15*60)
++	c.SetCD(action.ActionBurst, 20*60)
+ 
+ 	c.ConsumeEnergy(4)
+ 
+diff --git a/internal/characters/flins/charge.go b/internal/characters/flins/charge.go
+index 72407c7..2cfad2d 100644
+--- a/internal/characters/flins/charge.go
++++ b/internal/characters/flins/charge.go
+@@ -75,7 +75,7 @@ func (c *char) skillChargeAttack() (action.Info, error) {
+ 		StrikeType:     attacks.StrikeTypeSlash,
+ 		Element:        attributes.Electro,
+ 		Durability:     25,
+-		Mult:           skillCharge[c.TalentLvlAttack()],
++		Mult:           skillCharge[c.TalentLvlSkill()],
+ 		IgnoreInfusion: true,
+ 	}
+ 
+diff --git a/internal/characters/lauma/asc.go b/internal/characters/lauma/asc.go
+index 7af96c8..8f2d0a9 100644
+--- a/internal/characters/lauma/asc.go
++++ b/internal/characters/lauma/asc.go
+@@ -68,7 +68,7 @@ func (c *char) a1Ascendant() {
+ 		char.AddAttackMod(character.AttackMod{
+ 			Base: modifier.NewBase("lauma-a1-ascendant", -1),
+ 			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+-				if atk.Info.AttackTag == attacks.AttackTagDirectLunarBloom {
++				if c.StatusIsActive(a1Key) && atk.Info.AttackTag == attacks.AttackTagDirectLunarBloom {
+ 					return m
+ 				}
+ 				return nil
+@@ -82,16 +82,15 @@ func (c *char) a4Init() {
+ 		return
+ 	}
+ 
+-	// increase skill dmg of self by EM * 0.4% up to 32%
++	// increase skill dmg of self by EM * 0.04% up to 32%
+ 	m := make([]float64, attributes.EndStatType)
+-	em := c.Stat(attributes.EM)
+-	m[attributes.DmgP] = min(0.004*em, 0.32)
+ 	c.AddAttackMod(character.AttackMod{
+ 		Base: modifier.NewBase("lauma-a4", -1),
+ 		Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+ 			if atk.Info.AttackTag != attacks.AttackTagElementalArt && atk.Info.AttackTag != attacks.AttackTagElementalArtHold {
+ 				return nil
+ 			}
++			m[attributes.DmgP] = min(0.0004*atk.Snapshot.Stats[attributes.EM], 0.32)
+ 			return m
+ 		},
+ 	})
+diff --git a/internal/characters/lauma/cons.go b/internal/characters/lauma/cons.go
+index 5bcfcc1..8fcfd84 100644
+--- a/internal/characters/lauma/cons.go
++++ b/internal/characters/lauma/cons.go
+@@ -124,7 +124,7 @@ func (c *char) c4RefundCB(a info.AttackCB) {
+ 	if c.StatusIsActive(c4IcdKey) {
+ 		return
+ 	}
+-	c.AddEnergy("lauma-c4", 5)
++	c.AddEnergy("lauma-c4", 4)
+ 	c.AddStatus(c4IcdKey, 5*60, true)
+ }
+ 

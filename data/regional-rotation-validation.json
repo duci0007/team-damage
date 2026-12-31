@@ -1,0 +1,1379 @@
+{
+  "date": "2026-12-31",
+  "durationSeconds": 120,
+  "comparisonIterations": 1000,
+  "testFixture": "90级、天赋9、西风R3、无套装、三主词条及20次强化；详见tools/regional-benchmark.mjs。非用户面板，不是配装推荐。",
+  "baseline": "既有角色模板、本地120秒脚本、自动轴、月反应/星反应/荣耀候选的初筛前二与原模板，均复验1000次后取最优。没有声称穷举全部队伍和微调。",
+  "adoption": "新轴超过旧轴至少0.5%，且超过约两倍抽样标准误；否则保留旧轴。",
+  "counts": {
+    "characters": 38,
+    "teams": 30,
+    "c0c6SmokeSimulations": 1416,
+    "smokeErrorsAfterFix": 0,
+    "improvedTeams": 10,
+    "retainedTeams": 20,
+    "tracedTeams": 30,
+    "unitAndIntegrationTests": 176,
+    "testFailures": 0
+  },
+  "rows": [
+    {
+      "id": "01",
+      "names": [
+        "玛薇卡",
+        "希诺宁",
+        "班尼特",
+        "茜特菈莉"
+      ],
+      "focals": [
+        "玛薇卡",
+        "茜特菈莉"
+      ],
+      "main": "玛薇卡",
+      "control": {
+        "dps": 41865.63936377337,
+        "sd": 2193.769579292658,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 33939.12727561284,
+        "sd": 2289.893778214102,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 12,
+      "selectedSource": "本地脚本 纳塔01社区",
+      "selectedText": "本地手法（纳塔01社区）",
+      "trace": {
+        "lastAction": 7185,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          125,
+          21,
+          21,
+          113
+        ]
+      }
+    },
+    {
+      "id": "02",
+      "names": [
+        "玛拉妮",
+        "希诺宁",
+        "砂糖",
+        "玛薇卡"
+      ],
+      "focals": [
+        "玛拉妮"
+      ],
+      "main": "玛拉妮",
+      "control": {
+        "dps": 27151.351564038996,
+        "sd": 1444.723427316425,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 28462.06869144117,
+        "sd": 1915.7688258584767,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 4.827447076845237,
+      "baselineCandidates": 10,
+      "selectedSource": "区域手法比较",
+      "selectedText": "砂糖EQ（可补E） → 希诺宁：E 后两段普攻，至少两枚转化采样时激活减抗，Q 就绪释放 → 玛薇卡EQ → 玛拉妮Q起手→E满三层撕咬至夜魂结束",
+      "trace": {
+        "lastAction": 7184,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          89,
+          27,
+          48,
+          42
+        ]
+      }
+    },
+    {
+      "id": "03",
+      "names": [
+        "基尼奇",
+        "艾梅莉埃",
+        "玛薇卡",
+        "班尼特"
+      ],
+      "focals": [
+        "基尼奇"
+      ],
+      "main": "基尼奇",
+      "control": {
+        "dps": 32605.405765172138,
+        "sd": 1114.9538772509281,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 32555.696969126915,
+        "sd": 1104.0657068582404,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 10,
+      "selectedSource": "角色模板 基尼奇",
+      "selectedText": "班尼特EQ → 艾梅莉埃EQ → 玛薇卡EQ → 基尼奇：E 钩索后环绕射击，满 20 夜魂发射贯鳞炮，结束后 Q 就绪释放（队友技能就绪时施放）",
+      "trace": {
+        "lastAction": 7183,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          366,
+          324,
+          149,
+          38
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "names": [
+        "恰斯卡",
+        "芙宁娜",
+        "欧洛伦",
+        "班尼特"
+      ],
+      "focals": [
+        "恰斯卡",
+        "欧洛伦"
+      ],
+      "main": "恰斯卡",
+      "control": {
+        "dps": 34280.604833895384,
+        "sd": 1068.9179377632543,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 32933.53107049278,
+        "sd": 1063.5033090390343,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 10,
+      "selectedSource": "本地脚本 纳塔10进阶",
+      "selectedText": "本地手法（纳塔10进阶）",
+      "trace": {
+        "lastAction": 7149,
+        "actors": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "hitCounts": [
+          296,
+          177,
+          143,
+          13
+        ]
+      }
+    },
+    {
+      "id": "05",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "伊安珊",
+        "玛薇卡"
+      ],
+      "focals": [
+        "瓦雷莎"
+      ],
+      "main": "瓦雷莎",
+      "control": {
+        "dps": 44578.41543767721,
+        "sd": 1145.1906612364019,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 42590.687653941095,
+        "sd": 1325.9685091277563,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 10,
+      "selectedSource": "本地脚本 纳塔13",
+      "selectedText": "本地手法（纳塔13）",
+      "trace": {
+        "lastAction": 7191,
+        "actors": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "hitCounts": [
+          157,
+          84,
+          24,
+          76
+        ]
+      }
+    },
+    {
+      "id": "06",
+      "names": [
+        "玛薇卡",
+        "希诺宁",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "focals": [
+        "希诺宁"
+      ],
+      "main": "玛薇卡",
+      "control": {
+        "dps": 46344.92777309519,
+        "sd": 1791.4600238380513,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 46216.14794704794,
+        "sd": 1831.105247625081,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 10,
+      "selectedSource": "角色模板 玛薇卡",
+      "selectedText": "希诺宁：E 后两段普攻，至少两枚转化采样时激活减抗，Q 就绪释放 → 芙宁娜EQ → 班尼特EQ → 玛薇卡：Q 就绪时长 E 冲刺接 Q，驰轮车重击落剑五轮；否则点按 E 维持焚曜之环（队友技能就绪时施放）",
+      "trace": {
+        "lastAction": 7198,
+        "actors": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "hitCounts": [
+          123,
+          43,
+          136,
+          18
+        ]
+      }
+    },
+    {
+      "id": "07",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "班尼特",
+        "伊安珊"
+      ],
+      "focals": [
+        "伊安珊"
+      ],
+      "main": "瓦雷莎",
+      "control": {
+        "dps": 40126.82316526272,
+        "sd": 1017.6453036952012,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 38190.64560031118,
+        "sd": 1086.0754654887548,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 9,
+      "selectedSource": "本地脚本 纳塔14",
+      "selectedText": "本地手法（纳塔14）",
+      "trace": {
+        "lastAction": 7196,
+        "actors": [
+          0,
+          2,
+          3,
+          1
+        ],
+        "hitCounts": [
+          179,
+          57,
+          18,
+          30
+        ]
+      }
+    },
+    {
+      "id": "08",
+      "names": [
+        "玛薇卡",
+        "卡齐娜",
+        "茜特菈莉",
+        "班尼特"
+      ],
+      "focals": [
+        "卡齐娜"
+      ],
+      "main": "玛薇卡",
+      "control": {
+        "dps": 26246.555969786845,
+        "sd": 1039.9070993460848,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 29167.529048147593,
+        "sd": 1524.089729533164,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 11.128976623535536,
+      "baselineCandidates": 9,
+      "selectedSource": "区域手法比较",
+      "selectedText": "班尼特EQ → 卡齐娜只E → 茜特菈莉EQA → 玛薇卡：Q 就绪时长 E 冲刺接 Q，驰轮车重击落剑五轮；否则点按 E 维持焚曜之环",
+      "trace": {
+        "lastAction": 7200,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          123,
+          31,
+          112,
+          20
+        ]
+      }
+    },
+    {
+      "id": "09",
+      "names": [
+        "伊法",
+        "爱诺",
+        "欧洛伦",
+        "伊涅芙"
+      ],
+      "focals": [
+        "伊法"
+      ],
+      "main": "伊法",
+      "control": {
+        "dps": 29219.029166133223,
+        "sd": 435.4264944181835,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 28811.850275476827,
+        "sd": 481.9275162772538,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 12,
+      "selectedSource": "本地脚本 纳塔33进阶",
+      "selectedText": "本地手法（纳塔33进阶）",
+      "trace": {
+        "lastAction": 7195,
+        "actors": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "hitCounts": [
+          192,
+          145,
+          169,
+          157
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "names": [
+        "桑多涅",
+        "奥黛塔",
+        "阿罗夏",
+        "瓦列里"
+      ],
+      "focals": [
+        "桑多涅"
+      ],
+      "main": "桑多涅",
+      "control": {
+        "dps": 45667.61636241393,
+        "sd": 1332.2040525986704,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 39726.74138269191,
+        "sd": 1605.8417982246237,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 22,
+      "selectedSource": "角色模板 瓦列里",
+      "selectedText": "奥黛塔EQE → 阿罗夏EQ → 桑多涅A重击E重击Q → 瓦列里：E 得 40 冲击势能、0.8 秒内普攻自动变臼炮直射（.valeriy.momentum/.directive）→ Q 弹幕（队友技能就绪时施放）",
+      "trace": {
+        "lastAction": 7180,
+        "actors": [
+          1,
+          2,
+          0,
+          3
+        ],
+        "hitCounts": [
+          186,
+          159,
+          126,
+          104
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "奥黛塔",
+        "尼可"
+      ],
+      "focals": [
+        "奥黛塔"
+      ],
+      "main": "薇斯纳",
+      "control": {
+        "dps": 34100.668687820755,
+        "sd": 1212.7406843801114,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 48727.92157673654,
+        "sd": 1190.859115888135,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 42.89432862101026,
+      "baselineCandidates": 15,
+      "selectedSource": "区域手法比较",
+      "selectedText": "奥黛塔双E→Q→特殊E → 珐露珊EQ → 尼可只E → 薇斯纳EA重EA重Q，特殊E就绪优先，缺剑意补A重",
+      "trace": {
+        "lastAction": 7191,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          290,
+          101,
+          154,
+          7
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "names": [
+        "桑多涅",
+        "阿罗夏",
+        "奥黛塔",
+        "达妮卡"
+      ],
+      "focals": [
+        "阿罗夏"
+      ],
+      "main": "桑多涅",
+      "control": {
+        "dps": 52468.07394470078,
+        "sd": 1459.0068731424105,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 50000.163435151095,
+        "sd": 2146.2718259534377,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 27,
+      "selectedSource": "星反应分支",
+      "selectedText": "桑多涅：阿罗夏EQ → 奥黛塔EQE → 达妮卡放锚护持Q → 桑多涅A重击E重击Q（按就绪条件）",
+      "trace": {
+        "lastAction": 7007,
+        "actors": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "hitCounts": [
+          213,
+          95,
+          159,
+          63
+        ]
+      }
+    },
+    {
+      "id": "13",
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "奥黛塔",
+        "沃雅妮莎"
+      ],
+      "focals": [
+        "薇斯纳"
+      ],
+      "main": "薇斯纳",
+      "control": {
+        "dps": 37701.276318191754,
+        "sd": 1487.158064967555,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 48689.00169398937,
+        "sd": 1312.2029679302407,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 29.144173483845105,
+      "baselineCandidates": 15,
+      "selectedSource": "区域手法比较",
+      "selectedText": "沃雅妮莎EQ → 珐露珊EQ → 奥黛塔EQE → 薇斯纳EA重EA重Q，特殊E就绪优先，缺剑意补A重",
+      "trace": {
+        "lastAction": 7196,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          323,
+          126,
+          162,
+          42
+        ]
+      }
+    },
+    {
+      "id": "14",
+      "names": [
+        "薇斯纳",
+        "珐露珊",
+        "沃雅妮莎",
+        "尼可"
+      ],
+      "focals": [
+        "沃雅妮莎"
+      ],
+      "main": "薇斯纳",
+      "control": {
+        "dps": 15786.428297085917,
+        "sd": 635.3802331358191,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 20703.444273660523,
+        "sd": 669.3823191703398,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 31.14710866854069,
+      "baselineCandidates": 15,
+      "selectedSource": "区域手法比较",
+      "selectedText": "珐露珊EQ → 尼可只E → 沃雅妮莎Q就绪先放→E → 薇斯纳EA重EA重Q，特殊E就绪优先，缺剑意补A重",
+      "trace": {
+        "lastAction": 7168,
+        "actors": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "hitCounts": [
+          304,
+          65,
+          46,
+          7
+        ]
+      }
+    },
+    {
+      "id": "15",
+      "names": [
+        "安娜丝塔夏",
+        "奥黛塔",
+        "达妮卡",
+        "阿罗夏"
+      ],
+      "focals": [
+        "安娜丝塔夏"
+      ],
+      "main": "安娜丝塔夏",
+      "control": {
+        "dps": 65714.91946711851,
+        "sd": 2400.429249553634,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 63434.316125833175,
+        "sd": 2171.2244279580655,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 92,
+      "selectedSource": "安娜丝塔夏裁灭",
+      "selectedText": "阿罗夏EQ → 奥黛塔EQE → 达妮卡放锚护持Q → 安娜丝塔夏长E 3A Q 5A 裁灭一段 3A 二段 3A（按就绪条件）",
+      "trace": {
+        "lastAction": 7188,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          220,
+          148,
+          83,
+          114
+        ]
+      }
+    },
+    {
+      "id": "16",
+      "names": [
+        "达妮卡",
+        "奥黛塔",
+        "七七",
+        "砂糖"
+      ],
+      "focals": [
+        "达妮卡"
+      ],
+      "main": "达妮卡",
+      "control": {
+        "dps": 30348.35091968804,
+        "sd": 1090.8060087559002,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 28774.044178036278,
+        "sd": 1097.98656925133,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 13,
+      "selectedSource": "星反应分支",
+      "selectedText": "达妮卡：七七EQ → 砂糖EQ → 奥黛塔EQE → 达妮卡放锚后普攻叠心意转形态（按就绪条件）",
+      "trace": {
+        "lastAction": 7094,
+        "actors": [
+          2,
+          3,
+          1,
+          0
+        ],
+        "hitCounts": [
+          135,
+          150,
+          125,
+          79
+        ]
+      }
+    },
+    {
+      "id": "17",
+      "names": [
+        "米提亚",
+        "瓦列里",
+        "七七",
+        "砂糖"
+      ],
+      "focals": [
+        "米提亚"
+      ],
+      "main": "米提亚",
+      "control": {
+        "dps": 25138.168271660907,
+        "sd": 898.3011105637963,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 24667.89780017986,
+        "sd": 552.4578479824283,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 19,
+      "selectedSource": "星反应分支",
+      "selectedText": "米提亚：米提亚长E → 砂糖EQ → 七七EQ → 瓦列里EAQ → 米提亚重击Q重击（按就绪条件）",
+      "trace": {
+        "lastAction": 7179,
+        "actors": [
+          0,
+          3,
+          2,
+          1
+        ],
+        "hitCounts": [
+          97,
+          105,
+          114,
+          58
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "names": [
+        "米提亚",
+        "瓦列里",
+        "奥黛塔",
+        "砂糖"
+      ],
+      "focals": [
+        "瓦列里"
+      ],
+      "main": "米提亚",
+      "control": {
+        "dps": 32084.287173778634,
+        "sd": 766.0436944984345,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 30230.21244472388,
+        "sd": 1104.3362009573532,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 20,
+      "selectedSource": "星反应分支",
+      "selectedText": "米提亚：米提亚长E → 奥黛塔EQE → 瓦列里EAQ → 砂糖EQ → 米提亚重击Q重击（按就绪条件）",
+      "trace": {
+        "lastAction": 7190,
+        "actors": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "hitCounts": [
+          96,
+          101,
+          135,
+          63
+        ]
+      }
+    },
+    {
+      "id": "19",
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "哥伦比娅",
+        "砂糖"
+      ],
+      "focals": [
+        "伊涅芙",
+        "菲林斯"
+      ],
+      "main": "菲林斯",
+      "control": {
+        "dps": 50516.65730816522,
+        "sd": 1253.2206429833038,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 44864.289702716,
+        "sd": 1102.1509444639541,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 57,
+      "selectedSource": "月感电",
+      "selectedText": "伊涅芙EAQ → 哥伦比娅EAQ → 砂糖EQ（缺能改EAA） → 菲林斯EE 4A冲刺2A 小Q 4AE小Q 4A冲刺2A → 直接循环（Q就绪释放，首个小Q最多等0帧）",
+      "trace": {
+        "lastAction": 7154,
+        "actors": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "hitCounts": [
+          173,
+          166,
+          126,
+          70
+        ]
+      }
+    },
+    {
+      "id": "20",
+      "names": [
+        "奈芙尔",
+        "菈乌玛",
+        "哥伦比娅",
+        "妮露"
+      ],
+      "focals": [
+        "菈乌玛"
+      ],
+      "main": "奈芙尔",
+      "control": {
+        "dps": 47170.042485960614,
+        "sd": 1660.3776407234325,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 45509.19179488289,
+        "sd": 1079.7390869869744,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 69,
+      "selectedSource": "月绽放",
+      "selectedText": "妮露EAAE → 菈乌玛EQ → 哥伦比娅EQ → 奈芙尔 E重击×3Q（Q就绪释放），菈乌玛草露≥2长E，否则短E",
+      "trace": {
+        "lastAction": 7199,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          220,
+          68,
+          162,
+          183
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "爱诺",
+        "砂糖"
+      ],
+      "focals": [
+        "爱诺"
+      ],
+      "main": "菲林斯",
+      "control": {
+        "dps": 37808.02916709879,
+        "sd": 1049.4557799899237,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 31041.470552828203,
+        "sd": 1018.3636688224938,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 39,
+      "selectedSource": "月感电",
+      "selectedText": "爱诺EQ → 伊涅芙 → 砂糖 → 菲林斯 双E起手2A双小Q（Q就绪释放），砂糖EQ尝试染色",
+      "trace": {
+        "lastAction": 7175,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          161,
+          152,
+          160,
+          83
+        ]
+      }
+    },
+    {
+      "id": "22",
+      "names": [
+        "奈芙尔",
+        "菈乌玛",
+        "爱诺",
+        "砂糖"
+      ],
+      "focals": [
+        "奈芙尔"
+      ],
+      "main": "奈芙尔",
+      "control": {
+        "dps": 35871.89152917247,
+        "sd": 1141.155838576322,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 32190.527707837107,
+        "sd": 1486.638313924094,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 51,
+      "selectedSource": "月绽放",
+      "selectedText": "菈乌玛EQ → 爱诺EQ → 砂糖 → 奈芙尔 E重击×3Q（Q就绪释放），菈乌玛草露≥1长E，否则短E",
+      "trace": {
+        "lastAction": 7186,
+        "actors": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "hitCounts": [
+          207,
+          67,
+          128,
+          18
+        ]
+      }
+    },
+    {
+      "id": "23",
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "爱诺",
+        "雅珂达"
+      ],
+      "focals": [
+        "雅珂达"
+      ],
+      "main": "菲林斯",
+      "control": {
+        "dps": 38508.460080084704,
+        "sd": 1303.0450173145855,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 33693.94249238964,
+        "sd": 1069.5718702855786,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 34,
+      "selectedSource": "月感电",
+      "selectedText": "伊涅芙 → 爱诺EQ → 雅珂达 → 菲林斯 双E起手4A双小Q（Q就绪释放）",
+      "trace": {
+        "lastAction": 7196,
+        "actors": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "hitCounts": [
+          148,
+          156,
+          150,
+          152
+        ]
+      }
+    },
+    {
+      "id": "24",
+      "names": [
+        "兹白",
+        "哥伦比娅",
+        "叶洛亚",
+        "莉奈娅"
+      ],
+      "focals": [
+        "哥伦比娅",
+        "叶洛亚",
+        "莉奈娅",
+        "兹白"
+      ],
+      "main": "兹白",
+      "control": {
+        "dps": 70209.63458976403,
+        "sd": 1601.8205098270298,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 55424.4390183331,
+        "sd": 2511.0279374382694,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 40,
+      "selectedSource": "月结晶",
+      "selectedText": "莉奈娅EQ → 哥伦比娅EQ → 叶洛亚EQ → 兹白 E后4组4A接E（Q就绪释放）",
+      "trace": {
+        "lastAction": 7169,
+        "actors": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "hitCounts": [
+          292,
+          90,
+          72,
+          130
+        ]
+      }
+    },
+    {
+      "id": "25",
+      "names": [
+        "法尔伽",
+        "杜林",
+        "尼可",
+        "布伦妮"
+      ],
+      "focals": [
+        "法尔伽",
+        "布伦妮",
+        "杜林"
+      ],
+      "main": "法尔伽",
+      "control": {
+        "dps": 24833.280279336206,
+        "sd": 1350.3799814925203,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 25676.870238697156,
+        "sd": 3414.1451768150087,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 3.3970138051512277,
+      "baselineCandidates": 10,
+      "selectedSource": "区域手法比较",
+      "selectedText": "尼可只E → 杜林Q→EE → 布伦妮EQ（不重复染色E） → 法尔伽：E→普攻接特殊 E/重击；C0/C1+ 段数按 .varka.cons 分支，持狼的武功歌追加一次重击",
+      "trace": {
+        "lastAction": 7179,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          214,
+          91,
+          7,
+          93
+        ]
+      }
+    },
+    {
+      "id": "26",
+      "names": [
+        "洛恩",
+        "杜林",
+        "尼可",
+        "布伦妮"
+      ],
+      "focals": [
+        "洛恩"
+      ],
+      "main": "洛恩",
+      "control": {
+        "dps": 21347.051333064872,
+        "sd": 673.0356613558456,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 27537.256703205025,
+        "sd": 963.2500494647074,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 28.997941090589975,
+      "baselineCandidates": 10,
+      "selectedSource": "区域手法比较",
+      "selectedText": "布伦妮EQ（不重复染色E） → 尼可只E → 杜林Q→EE → 洛恩E→A重穿插就绪特殊E→Q",
+      "trace": {
+        "lastAction": 7142,
+        "actors": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "hitCounts": [
+          276,
+          109,
+          6,
+          88
+        ]
+      }
+    },
+    {
+      "id": "27",
+      "names": [
+        "玛薇卡",
+        "尼可",
+        "茜特菈莉",
+        "砂糖"
+      ],
+      "focals": [
+        "尼可"
+      ],
+      "main": "玛薇卡",
+      "control": {
+        "dps": 25379.996873365675,
+        "sd": 1212.9407652128948,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 29422.702051100616,
+        "sd": 1599.7778614515407,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 15.928706366301594,
+      "baselineCandidates": 9,
+      "selectedSource": "区域手法比较",
+      "selectedText": "砂糖EQ（可补E） → 茜特菈莉EQA → 尼可只E → 玛薇卡：Q 就绪时长 E 冲刺接 Q，驰轮车重击落剑五轮；否则点按 E 维持焚曜之环",
+      "trace": {
+        "lastAction": 7195,
+        "actors": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "hitCounts": [
+          125,
+          7,
+          125,
+          58
+        ]
+      }
+    },
+    {
+      "id": "28",
+      "names": [
+        "达达利亚",
+        "香菱",
+        "班尼特",
+        "枫原万叶"
+      ],
+      "focals": [
+        "达达利亚"
+      ],
+      "main": "达达利亚",
+      "control": {
+        "dps": 20726.597723805422,
+        "sd": 704.0713279364201,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 21733.15659039086,
+        "sd": 819.9046921863733,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 4.8563632102019305,
+      "baselineCandidates": 2,
+      "selectedSource": "区域手法比较",
+      "selectedText": "班尼特EQ → 香菱EQ → 枫原万叶E下落Q → 达达利亚远程Q→E→2A重闪×4（近战状态门控）",
+      "trace": {
+        "lastAction": 7193,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          142,
+          102,
+          23,
+          165
+        ]
+      }
+    },
+    {
+      "id": "29",
+      "names": [
+        "阿蕾奇诺",
+        "希诺宁",
+        "班尼特",
+        "茜特菈莉"
+      ],
+      "focals": [
+        "阿蕾奇诺"
+      ],
+      "main": "阿蕾奇诺",
+      "control": {
+        "dps": 31286.92485488478,
+        "sd": 1346.3326298015118,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 27323.98294132144,
+        "sd": 4819.905450790115,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": false,
+      "gainPercent": 0,
+      "baselineCandidates": 11,
+      "selectedSource": "本地脚本 纳塔22进阶",
+      "selectedText": "本地手法（纳塔22进阶）",
+      "trace": {
+        "lastAction": 7193,
+        "actors": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "hitCounts": [
+          149,
+          21,
+          14,
+          112
+        ]
+      }
+    },
+    {
+      "id": "30",
+      "names": [
+        "丝柯克",
+        "爱可菲",
+        "芙宁娜",
+        "沃雅妮莎"
+      ],
+      "focals": [
+        "丝柯克"
+      ],
+      "main": "丝柯克",
+      "control": {
+        "dps": 57873.96844272104,
+        "sd": 922.8629833142192,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "regional": {
+        "dps": 58718.356740184696,
+        "sd": 978.3790067441978,
+        "iterations": 1000,
+        "duration": 120
+      },
+      "changed": true,
+      "gainPercent": 1.4590122643816317,
+      "baselineCandidates": 4,
+      "selectedSource": "区域手法比较",
+      "selectedText": "芙宁娜EQ → 爱可菲EQ → 沃雅妮莎EQ → 丝柯克：E 后 A2→Q→A5D→A5D→A5D→A2CD→A5D→A2（七相一闪连段）",
+      "trace": {
+        "lastAction": 7186,
+        "actors": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "hitCounts": [
+          245,
+          127,
+          142,
+          39
+        ]
+      }
+    }
+  ]
+}

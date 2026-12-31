@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔08 · 基尼奇 / 艾梅莉埃 / 班尼特 / 香菱
+# 班尼特EQ → 艾梅莉埃有Q放Q否则E → 香菱EQ → 基尼奇E环射满20开炮→Q
+# 配队参考 https://keqingmains.com/q/kinich-quickguide/
+active bennett;
+while f() < 7200 {
+  bennett skill; if .bennett.burst.ready { bennett burst; }
+  if .emilie.burst.ready { emilie burst; } else { emilie skill; }
+  xiangling skill; if .xiangling.burst.ready { xiangling burst; }
+  kinich skill; while .kinich.nightsoul.state { if .kinich.nightsoul.points >= 20 { kinich skill[hold=1]; } else { kinich attack[direction=1]; } } if .kinich.burst.ready { kinich burst; }
+}

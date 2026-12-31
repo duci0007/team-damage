@@ -12,16 +12,18 @@ import { DEFAULT_CONFIG } from './defaults.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { charSection, EquipmentError, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
+import { charSection, EquipmentError, equipmentWarnings, toGcsimChar, injectMiao, weaponTypeOf } from './config.js'
 import { runIterations, runDualCaliber, applyStartEnergy } from './gcsim-runner.js'
 import { runEngine, canRun, engineIssue, engineStatus } from './gcsim-engine.js'
-import { lunarPlans } from './lunar-search.js'
+import { lunarPlans, searchLunar } from './lunar-search.js'
 import { lunarBuffAudit } from './gcsim.js'
 import { isMeltTeam, meltSample, searchMelt } from './melt-search.js'
 import { buffPlans } from './buff-plans.js'
 import { drivers, starPlans, starPool, needsField, fieldActive, honorOpeners } from './star-search.js'
 import { buildAutoRotation, actionDuration, roleOf, isEffectiveDps } from './rotations.js'
 import { extractRotationBody } from './rotation-optimize.js'
+import { loadAtlasCandidates } from './rotation-atlas.js'
+import { regionalPlans, searchRegional } from './regional-search.js'
 import { abilityZh } from './ability-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
 
@@ -85,7 +87,7 @@ export function segsToGcsimScript (segs, { warnings = null, pickup = null } = {}
   for (const [charName, action] of segs) {
     const gName = toGcsimChar(charName)
     if (!gName) { warn(`角色「${charName}」没有 gcsim 映射，已跳过`); continue }
-    const gAction = actionToGcsim(action)
+    const gAction = actionToGcsim(action, gName)
     if (!gAction) { warn(`动作「${action}」没有 gcsim 映射，已跳过`); continue }
     if (cur !== gName) {
       flush()
@@ -94,7 +96,7 @@ export function segsToGcsimScript (segs, { warnings = null, pickup = null } = {}
       lines.push(`active ${gName};`)
     }
     // 多动作别名（EE → "skill, skill"）在这里展开成多个动作
-    const expanded = String(gAction).split(',').map(x => x.trim()).filter(Boolean)
+    const expanded = splitActionTokens(gAction)
     for (const act of expanded) {
       if (act === 'charge' && lastAct !== 'attack' && !CHARGE_FREE.has(gName)) {
         const wt = weaponTypeOf(charName)
@@ -146,7 +148,7 @@ export function stripGlobalLines (script, { keepEnergy = true } = {}) {
  * 允许返回多动作串（如 EE → 'skill, skill'，由 segsToGcsimScript 展开）。
  * 返回 null 表示无法映射 —— 调用方必须收集成 warning，不能静默丢。
  */
-export function actionToGcsim (action) {
+export function actionToGcsim (action, actor = '') {
   const a = String(action || '').trim()
   if (!a) return null
   // 重复写法（普攻×5 / 重击×5 / E×3 / 下落×3 / Q×2 / 跳×2）：先映射基动作再按次数展开。
@@ -156,7 +158,7 @@ export function actionToGcsim (action) {
     const base = repeated[1].trim()
     const count = Number(repeated[2])
     if (count < 1 || count > 12 || /[×xX]\s*\d+$/.test(base)) return null
-    const one = actionToGcsim(base)
+    const one = actionToGcsim(base, actor)
     if (one) return Array(count).fill(one).join(', ')
   }
   if (/^(E|战技)$/i.test(a)) return 'skill'
@@ -165,7 +167,8 @@ export function actionToGcsim (action) {
   if (/^(AA|普攻×2|普攻x2)$/i.test(a)) return 'attack, attack'
   // 只匹配完整动作；保留发动参数，不把「假重击」或拼写错误当成有效动作。
   const charged = /^(?:重击|charge)(\[[^\[\]\r\n;]+\])?$/i.exec(a)
-  if (charged) return 'charge' + (charged[1] || '')
+  // 两名弓手的蓄力重击在 gcsim 中是 aim，charge 会直接报未实现。
+  if (charged) return (actor === 'jahoda' || actor === 'linnea' ? 'aim' : 'charge') + (charged[1] || '')
   const skill = /^(?:E(?:长按|短按)|(?:长按|短按)E?)(\[[^\[\]\r\n;]+\])?$/i.exec(a)
   if (skill) return 'skill' + (skill[1] || (a.includes('长按') ? '[hold=1]' : '[hold=0]'))
   if (/^(普攻|A\d*|attack)$/i.test(a)) return 'attack'
@@ -558,7 +561,7 @@ export function createAxisEvaluator (settings, engine = runEngine) {
           if (issue) return fail(issue)
           const dps = result.stats.dps.mean
           const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
-          const value = { active, dps, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
+          const value = { active, dps, dpsSD: result.stats.dps.sd, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
           if (candidateBody.includes('.anastasya.edict')) {
             value.doomThird = result.stats.source_damage_instances?.some(row =>
               Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
@@ -573,7 +576,7 @@ export function createAxisEvaluator (settings, engine = runEngine) {
     // 共享的是内部统计；各调用仍须单独检查站场约束并生成公开返回结构。
     if (!score) return null
     if (fieldIndex >= 0 && !score.active.has(fieldIndex)) return null
-    return { dps: score.dps, duration: candidateUseDur, body: candidateBody, sample: score.sample, doomThird: score.doomThird }
+    return { dps: score.dps, ...(Number.isFinite(score.dpsSD) ? { dpsSD: score.dpsSD } : {}), duration: candidateUseDur, body: candidateBody, sample: score.sample, doomThird: score.doomThird }
   }
   return Object.assign(evaluate, { stats, failure: () => firstError })
 }
@@ -585,14 +588,13 @@ export async function probeTeam (members, settings = {}) {
   const names = members.map(m => m.name)
   const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
   const evaluate = createAxisEvaluator({ ...settings, charLines: lines, backend, memberCount: members.length })
-  const plans = lunarPlans(names, duration, consMap)
+  const plans = lunarPlans(names, duration, consMap, Object.fromEntries(members.map(m => [m.name, m.av?.weapon?.name || m.weapon?.name])))
   if (plans.length) {
     let best = 0
     // 初筛使用两种相反的辅助顺序。完整比较留给正式复验。
-    for (const plan of new Set([plans[0], plans[5], ...plans.filter(p => p.probe)].filter(Boolean))) {
-      const score = await evaluate(plan.body, duration, 5)
-      if (score) best = Math.max(best, score.dps)
-    }
+    const probes = new Set([plans[0], plans[5], ...plans.filter(p => p.probe)].filter(Boolean))
+    const scores = await Promise.all([...probes].map(plan => evaluate(plan.body, duration, 5)))
+    for (const score of scores) if (score) best = Math.max(best, score.dps)
     if (best) return best
   }
   // 队伍推荐初筛也试女皇站场，不能只看原先连按三段的第一条默认轴。
@@ -839,8 +841,10 @@ export async function runGcsimAxis ({
   const warnings = []
 
   // ── 手法 ──
+  warnings.push(...calcable.flatMap(equipmentWarnings).map(note => '装备条件：' + note))
   let scriptBody = ''
   let rotationText = ''
+  let rotationProvenance = null
   let autoDur = null
   let skipWrap = false     // 候选实跑结果直接使用，不再包循环
   if (rotation?.rawScript) {
@@ -908,6 +912,8 @@ export async function runGcsimAxis ({
     const commonDuration = Number(duration) > 0
       ? Number(duration)
       : (duration === 0 ? auto.totalSec : (Math.max(Number(auto.totalSec) || 0, ...localCandidates.map(c => Number(c.duration) || 0), ...validHits.map(h => Number(h.duration) || 0)) || null))
+    // 离线复验库只提供动作候选；队伍、命座、武器和队友投资必须匹配，DPS仍按当前面板实跑。
+    const atlasCandidates = loadAtlasCandidates({ members: calcable, names, durationSec: commonDuration, warnings })
 
     // 角色机制模板：按角色自身状态/命座/武器在 gcsim 里分支，不绑定成型队伍
     let templateCandidates = []
@@ -937,6 +943,12 @@ export async function runGcsimAxis ({
       else warnings.push(`${local.source} 实跑失败，跳过该候选`)
     }
 
+    for (const atlas of atlasCandidates) {
+      const result = await evaluateCandidate(atlas.body, commonDuration)
+      if (result) candidates.push({ ...result, source: atlas.source, text: atlas.text, provenance: atlas.provenance })
+      else warnings.push(`${atlas.source} 当前面板实跑失败，跳过该候选`)
+    }
+
     for (const tplCand of templateCandidates) {
       const result = await evaluateCandidate(tplCand.body, commonDuration || auto.totalSec)
       if (result) {
@@ -964,17 +976,8 @@ export async function runGcsimAxis ({
     }
 
     if (duration !== 0 && autoDuration >= 60) {
-      const plans = lunarPlans(names, autoDuration, consMap)
-      const trials = []
-      for (const plan of plans) {
-        const r = await evaluateCandidate(plan.body, autoDuration, 20)
-        if (r) trials.push({ ...plan, ...r })
-      }
-      for (const plan of trials.sort((a, b) => b.dps - a.dps).slice(0, 2)) {
-        const r = await evaluateCandidate(plan.body, autoDuration, compareIterations)
-        if (r) candidates.push({ ...plan, ...r })
-      }
-      if (plans.length) warnings.push(plans[0].source + '专项手法有效 ' + trials.length + '/' + plans.length)
+      const plans = lunarPlans(names, autoDuration, consMap, Object.fromEntries(calcable.map(m => [m.name, m.av?.weapon?.name || m.weapon?.name])))
+      candidates.push(...await searchLunar(plans, autoDuration, evaluateCandidate, compareIterations, warnings))
     }
     if (names.includes('梦见月瑞希') && duration !== 0 && autoDuration >= 60) {
       const { dreamPlans } = await import('./rotation-templates.js')
@@ -1022,6 +1025,11 @@ export async function runGcsimAxis ({
       }
     }
     let best = chooseBestRotationCandidate(candidates)
+    if (best && duration !== 0 && autoDuration >= 60 && iterations >= 20) {
+      const plans = regionalPlans({ names, duration: autoDuration, cons: consMap, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      best = await searchRegional({ plans, original: best, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
+      if (best.main === '桑多涅' && !sandroneSeeds.some(p => p.body === best.body)) sandroneSeeds.push(best)
+    }
     const baseline = best
     if (isMeltTeam(names) && autoDuration > 0 && duration !== 0) {
       const pickup = Number(calcable.find(m => m.name === '希诺宁')?.sets?.['悠古的磐岩']) >= 4
@@ -1043,6 +1051,13 @@ export async function runGcsimAxis ({
       }
       const labels = Object.fromEntries(names.map(n => [charMap[n], n]))
       best = await refineTiming(best, autoDuration, evaluateCandidate, labels, warnings, budget)
+    }
+    if (best.provenance) rotationProvenance = best.provenance
+    else if (baseline?.provenance) rotationProvenance = { ...baseline.provenance, lineageOnly: true, note: '后续搜索改变了动作体；离线复验记录仅说明候选来源，不验证改后的动作体。' }
+    if (rotationProvenance) {
+      warnings.push('采用已验证候选来源后仍按当前面板实跑；离线 DPS 不代表当前面板结果。')
+      if (rotationProvenance.lineageOnly) warnings.push(rotationProvenance.note)
+      for (const note of rotationProvenance.engineModelCaveats.slice(0, 3)) warnings.push('手法适用说明：' + note)
     }
     scriptBody = best.body
     rotationText = best.text
@@ -1229,6 +1244,7 @@ export async function runGcsimAxis ({
     timeline,
     histogram,
     rotationText,
+    rotationProvenance,
     script,
     iterations: st.iterations,
     elapsedMs,

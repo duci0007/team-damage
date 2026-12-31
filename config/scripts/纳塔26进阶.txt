@@ -1,0 +1,10 @@
+# duration: 120
+# 纳塔26进阶 · 瓦雷莎 / 欧洛伦 / 夏沃蕾 / 玛薇卡
+# 欧洛伦、夏沃蕾、玛薇卡先铺场，瓦雷莎七次下落，优先EA，缺E用重击，强化Q就绪时放（辅助Q按就绪情况释放）
+active ororon;
+while f() < 7200 {
+  ororon skill; if .ororon.burst.ready { ororon burst; }
+  if .chevreuse.burst.ready { chevreuse burst; } chevreuse skill[hold=1];
+  if .mavuika.burst.ready { mavuika burst; } mavuika skill;
+  for let j=0; j<7; j=j+1 { if .varesa.skill.ready { varesa skill, attack, high_plunge[collision=1]; } else { varesa charge, high_plunge[collision=1]; } if .varesa.energy >= 30 && .varesa.status.apex-drive { varesa burst; } }
+}

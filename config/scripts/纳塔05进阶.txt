@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔05进阶 · 玛拉妮 / 钟离 / 枫原万叶 / 香菱
+# 普攻起手，辅助铺场后开E，叠满三层才咬，第三口后有Q就放（辅助Q按就绪情况释放）
+active mualani;
+while f() < 7200 {
+  mualani attack;
+  kazuha skill, high_plunge; if .kazuha.burst.ready { kazuha burst; }
+  xiangling skill; if .xiangling.burst.ready { xiangling burst; }
+  zhongli skill[hold=1];
+  mualani skill; let bites = 0; while .mualani.nightsoul.state { if .mualani.momentum >= 3 { mualani attack; bites = bites + 1; if bites == 3 && .mualani.burst.ready { mualani burst; } } else { mualani walk[f=1]; } }
+}

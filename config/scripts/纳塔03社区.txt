@@ -1,0 +1,27 @@
+# duration: 120
+# 纳塔03社区 · 玛薇卡 / 欧洛伦 / 夏沃蕾 / 班尼特
+# 班尼特EQ → 欧洛伦EQ → 夏沃蕾Q长E → 玛薇卡长E重击Q → 重击落剑 → 6次冲刺取消接重击落剑（队友Q按就绪情况释放，末段受夜魂限制）
+active bennett;
+while f() < 7200 {
+  bennett skill;
+  if .bennett.burst.ready { bennett burst; }
+  ororon skill;
+  if .ororon.burst.ready { ororon burst; }
+  if .chevreuse.burst.ready { chevreuse burst; }
+  chevreuse skill[hold=1];
+  mavuika skill[hold=1], charge, burst;
+  mavuika charge, charge[final=1];
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  wait(1);
+}

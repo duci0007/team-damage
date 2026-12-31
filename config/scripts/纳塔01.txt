@@ -1,0 +1,30 @@
+# duration: 120
+# 纳塔01 · 玛薇卡 / 希诺宁 / 班尼特 / 茜特菈莉
+# 玛薇卡长E冲刺 → 班尼特AE，最多等0.2秒开Q → 希诺宁EN2 → 茜特菈莉EQ → 玛薇卡Q接重击落剑，再打4轮冲刺取消接双段重击落剑
+# 配队参考 https://keqingmains.com/q/mavuika-quickguide/
+active mavuika;
+while f() < 7200 {
+mavuika skill[hold=1], dash;
+bennett attack;
+bennett skill;
+let deadline = f() + 12; while !.bennett.burst.ready && f() < deadline { wait(1); }
+if .bennett.burst.ready { bennett burst; }
+xilonen skill, attack:2;
+citlali skill;
+if .citlali.burst.ready { citlali burst; }
+mavuika burst;
+mavuika charge, charge[final=1];
+while !.mavuika.dash.ready { wait(1); }
+if .mavuika.nightsoul.points > 10 + 0.9 * (6 / 6 + 1) || .mavuika.status.mavuika-burst { mavuika dash[charge_cancel=1, travel=6], charge; } else { mavuika jump; }
+mavuika charge, charge[final=1];
+while !.mavuika.dash.ready { wait(1); }
+if .mavuika.nightsoul.points > 10 + 0.9 * (6 / 6 + 1) || .mavuika.status.mavuika-burst { mavuika dash[charge_cancel=1, travel=6], charge; } else { mavuika jump; }
+mavuika charge, charge[final=1];
+while !.mavuika.dash.ready { wait(1); }
+if .mavuika.nightsoul.points > 10 + 0.9 * (6 / 6 + 1) || .mavuika.status.mavuika-burst { mavuika dash[charge_cancel=1, travel=6], charge; } else { mavuika jump; }
+mavuika charge, charge[final=1];
+while !.mavuika.dash.ready { wait(1); }
+if .mavuika.nightsoul.points > 10 + 0.9 * (6 / 6 + 1) || .mavuika.status.mavuika-burst { mavuika dash[charge_cancel=1, travel=6], charge; } else { mavuika jump; }
+mavuika charge, charge[final=1];
+wait(1);
+}

@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔20进阶 · 娜维娅 / 希诺宁 / 班尼特 / 香菱
+# Q就绪先开，辅助铺场后两组长E、普攻四段、冲刺、普攻两段（辅助Q按就绪情况释放）
+active navia;
+while f() < 7200 {
+  if .navia.burst.ready { navia burst; }
+  bennett skill; if .bennett.burst.ready { bennett burst; }
+  xilonen skill, attack:2;
+  xiangling skill; if .xiangling.burst.ready { xiangling burst; }
+  for let j=0; j<2; j=j+1 { navia skill[hold=1], attack:4, dash, attack:2; }
+  wait(1);
+}

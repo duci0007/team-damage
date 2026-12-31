@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔17 · 恰斯卡 / 芙宁娜 / 伊安珊 / 班尼特
+# 芙宁娜E冲刺Q → 班尼特QE → 伊安珊EAQ → 恰斯卡E满蓄×5→Q
+# 配队参考 https://keqingmains.com/q/iansan-quickguide/
+active furina;
+while f() < 7200 {
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  if .bennett.burst.ready { bennett burst; } bennett skill;
+  iansan skill, attack; if .iansan.burst.ready { iansan burst; }
+  chasca skill; for let j=0; j<5; j=j+1 { if .chasca.nightsoul.state { chasca aim[bullets=6]; } } if .chasca.burst.ready { chasca burst; }
+}

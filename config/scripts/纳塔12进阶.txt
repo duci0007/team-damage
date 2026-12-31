@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔12进阶 · 恰斯卡 / 芙宁娜 / 菲谢尔 / 班尼特
+# Q就绪先Q，再E，尝试四轮六发；仍有夜魂时末轮最多装四发（辅助Q按就绪情况释放）
+active furina;
+while f() < 7200 {
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  if .bennett.burst.ready { bennett burst; } bennett skill;
+  if .fischl.skill.ready { fischl skill; } else { if .fischl.burst.ready { fischl burst; } }
+  if .chasca.burst.ready { chasca burst; } chasca skill; for let j=0; j<4; j=j+1 { if .chasca.nightsoul.state { chasca aim[bullets=6]; } } if .chasca.nightsoul.state { chasca aim[bullets=4]; }
+  wait(1);
+}

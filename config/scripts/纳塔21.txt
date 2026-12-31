@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔21 · 玛拉妮 / 希诺宁 / 砂糖 / 香菱
+# 玛拉妮A挂水 → 希诺宁EN2 → 砂糖E → 香菱EQ → 玛拉妮E移动叠满3层咬至夜魂结束→Q
+# 配队参考 https://keqingmains.com/q/xilonen-quickguide/
+active mualani;
+while f() < 7200 {
+  mualani attack;
+  xilonen skill, attack:2;
+  sucrose skill;
+  xiangling skill; if .xiangling.burst.ready { xiangling burst; }
+  mualani skill; while .mualani.nightsoul.state { if .mualani.momentum >= 3 { mualani attack; } else { mualani walk[f=4]; } } if .mualani.burst.ready { mualani burst; }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isMeltTeam, meltPlan, meltSample, searchMelt } from '../model/melt-search.js'
+import { isMeltTeam, meltPlan, meltReferencePlan, meltSample, searchMelt } from '../model/melt-search.js'
 
 test('仅目标队启用融化搜索；按装备拾取和按时长续轮', () => {
   assert.ok(isMeltTeam(['玛薇卡','希诺宁','班尼特','茜特菈莉']))
@@ -43,7 +43,10 @@ test('单、双衔接独立组合，Q前重击不提前放火环，保留等待�
   assert.ok(body.includes('citlali attack;') && body.includes('mavuika skill[hold=1], charge, burst;'))
   assert.ok(body.indexOf('citlali attack;') < body.indexOf('mavuika skill'))
   assert.equal(body.match(/charge_cancel=1/g).length,3)
-  assert.equal(body.match(/nightsoul.points/g).length,1)
+  assert.equal(body.match(/nightsoul\.points > 13/g).length,3)
+  assert.equal(body.match(/nightsoul\.points > 18/g).length,1)
+  assert.equal(body.match(/nightsoul\.points > 0/g).length,2)
+  assert.ok(!body.includes('mavuika jump;'))
   assert.ok(body.includes('wait(32);') && !body.includes('pick_up_crystallize'))
 })
 
@@ -62,4 +65,41 @@ test('两种起手各覆盖16种衔接，按复验队伍DPS而非融化数决定
     const options = beforeQ ? {beforeQ,guard:12,iceReady:true,finishWait:32} : {}
     assert.ok(seen.has(meltPlan(120,{...options,hold:0,pattern}).body))
   }
+})
+
+test('挂冰相位不能跨目标或把无火附着的重击当成挂火', () => {
+  const ca = 'Flamestrider Charged Attack (Cyclic)'
+  const app = (frame, target, applied_ele, abil = ca) => ({ frame, event:'element', msg:'application', char_index:0,
+    logs:{ target, applied_ele, abil, after:['pyro: 6.904'] } })
+  const events = [{ event:'damage', frame:10, char_index:0, logs:{ target:1, abil:'Sunfell Slice' } },
+    app(24,1,'none'), app(30,1,'pyro'), app(32,2,'cryo','ice'), app(40,1,'cryo','ice')]
+  assert.equal(meltSample(events).gap,10)
+})
+
+test('单冰攻略：磐岩先班尼特后希诺宁；其他套装先希诺宁，按指定轴长续轮', () => {
+  for (const pickup of [false, true]) {
+    const { body } = meltReferencePlan(75, { guide:true, normals:0, pickup })
+    assert.equal(body.indexOf('bennett skill') < body.indexOf('xilonen skill'), pickup)
+    assert.equal(body.includes('pick_up_crystallize("pyro")'), pickup)
+    assert.equal(body.match(/charge:3/g).length, 2)
+    assert.ok(body.includes('f() < 4500') && !body.includes('citlali attack'))
+    assert.ok(body.includes('if .citlali.burst.ready') && body.includes('if .bennett.burst.ready'))
+  }
+})
+
+test('低分社区对照仍须等预算复验，同体原轴不丢来源、不重复跑', async () => {
+  const control = meltReferencePlan(120, { pickup:true })
+  const run = async original => {
+    let verified = 0
+    const best = await searchMelt({ duration:120, pickup:true, iterations:200, original, warnings:[],
+      evaluate:async (body,d,n) => {
+        const match = body === control.body
+        if (match && n === 200) verified++
+        return {body,dps:match ? (n === 30 ? 1 : 500) : 100}
+      } })
+    assert.equal(verified,1)
+    return best.source
+  }
+  assert.equal(await run({body:'old',source:'旧轴'}),'社区融化')
+  assert.equal(await run({...control,source:'原轴'}),'原轴')
 })

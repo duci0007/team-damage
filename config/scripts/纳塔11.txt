@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔11 · 恰斯卡 / 芙宁娜 / 班尼特 / 香菱
+# 芙宁娜E冲刺Q → 班尼特QE → 香菱EQ → 恰斯卡E满蓄×5→Q
+# 配队参考 https://keqingmains.com/q/chasca-quickguide/
+active furina;
+while f() < 7200 {
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  if .bennett.burst.ready { bennett burst; } bennett skill;
+  xiangling skill; if .xiangling.burst.ready { xiangling burst; }
+  chasca skill; for let j=0; j<5; j=j+1 { if .chasca.nightsoul.state { chasca aim[bullets=6]; } } if .chasca.burst.ready { chasca burst; }
+}

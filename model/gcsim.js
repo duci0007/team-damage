@@ -80,6 +80,13 @@ function coverageNote (name, hits, buffs, logs, names) {
     const dolls = ['Tamato', 'Tamato - Construct'].map(key => hitsBy(chiori, 'Fluttering Hasode (' + key + ')'))
     notes.push('千织人偶命中 ' + dolls[0] + ' 次，第二人偶 ' + dolls[1] + ' 次')
   }
+  // a1精通在E后也能生效，不能据它满覆盖就声称爆发增益正常。
+  for (const support of ['叶洛亚', '爱诺']) {
+    const index = names.indexOf(support)
+    if (index < 0) continue
+    const count = logs.filter(e => e.char_index === index && e.event === 'action' && e.logs?.action === 'burst').length
+    notes.push(support + 'Q ' + count + '次' + (support === '叶洛亚' && !count ? '（无爆发加值）' : ''))
+  }
   return notes.join('；')
 }
 export function lunarBuffAudit (logs, names) {

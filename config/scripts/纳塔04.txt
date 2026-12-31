@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔04 · 玛拉妮 / 希诺宁 / 砂糖 / 玛薇卡
+# 玛拉妮A挂水 → 玛薇卡E → 希诺宁EN2 → 砂糖E → 玛拉妮Q→E移动叠满3层咬至夜魂结束
+# 配队参考 https://keqingmains.com/q/mualani-quickguide/
+active mualani;
+while f() < 7200 {
+  mualani attack;
+  mavuika skill;
+  xilonen skill, attack:2;
+  sucrose skill;
+  if .mualani.burst.ready { mualani burst; } mualani skill; while .mualani.nightsoul.state { if .mualani.momentum >= 3 { mualani attack; } else { mualani walk[f=4]; } }
+}

@@ -1,0 +1,25 @@
+# duration: 120
+# 纳塔02社区 · 玛薇卡 / 芙宁娜 / 希诺宁 / 班尼特
+# 芙宁娜E冲刺Q → 班尼特EQ → 希诺宁E两次普攻Q → 玛薇卡长E冲刺重击Q → 两转落剑 → 5次冲刺取消接重击落剑（队友Q按就绪情况释放，末段受夜魂限制）
+active furina;
+while f() < 7200 {
+  furina skill, dash;
+  if .furina.burst.ready { furina burst; }
+  bennett skill;
+  if .bennett.burst.ready { bennett burst; }
+  xilonen skill, attack:2;
+  if .xilonen.burst.ready { xilonen burst; }
+  mavuika skill[hold=1], dash, charge, burst;
+  mavuika charge:2, charge[final=1];
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 14 { mavuika dash[charge_cancel=1,travel=9], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 14 { mavuika dash[charge_cancel=1,travel=9], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 14 { mavuika dash[charge_cancel=1,travel=9], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 14 { mavuika dash[charge_cancel=1,travel=9], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 14 { mavuika dash[charge_cancel=1,travel=9], charge, charge[final=1]; }
+  wait(1);
+}

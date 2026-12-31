@@ -1,0 +1,177 @@
+diff --git a/internal/weapons/claymore/nagamasa/config.yml b/internal/weapons/claymore/nagamasa/config.yml
+index 78d7ed5..cba30fe 100644
+--- a/internal/weapons/claymore/nagamasa/config.yml
++++ b/internal/weapons/claymore/nagamasa/config.yml
+@@ -4,3 +4,8 @@ name: katsuragikirinagamasa
+ 
+ shortcuts:
+   - nagamasa
++
++details:
++  - text: "Energy drain defaults to 23 elapsed frames after the skill hit (KQM measured ~22-24f, latency-dependent). Regeneration and ICD are unchanged."
++    params:
++      drain_delay: "Frames from skill hit to energy drain; default 23, range 0-120. 0 is the legacy immediate-drain control."
+diff --git a/internal/weapons/claymore/nagamasa/nagamasa.go b/internal/weapons/claymore/nagamasa/nagamasa.go
+index 25e2e8c..e92f386 100644
+--- a/internal/weapons/claymore/nagamasa/nagamasa.go
++++ b/internal/weapons/claymore/nagamasa/nagamasa.go
+@@ -3,6 +3,7 @@ package nagamasa
+ import (
+ 	"fmt"
+ 
++	"github.com/genshinsim/gcsim/internal/weapons/common"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+@@ -25,6 +26,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 	// for the next 6s. This effect can occur once every 10s. Can be triggered
+ 	// even when the character is not on the field.0
+ 	w := &Weapon{}
++	drainDelay, err := common.SkillEnergyDrainDelay(p.Params)
++	if err != nil {
++		return nil, fmt.Errorf("nagamasa: %w", err)
++	}
+ 	r := p.Refine
+ 
+ 	m := make([]float64, attributes.EndStatType)
+@@ -55,7 +60,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 			return
+ 		}
+ 		char.AddStatus(icdKey, 600, true)
+-		char.AddEnergy("nagamasa", -3)
++		common.QueueSkillEnergyDrain(c, char, "nagamasa", drainDelay)
+ 		for i := 120; i <= 360; i += 120 {
+ 			// use char queue for hitlag
+ 			char.QueueCharTask(func() {
+diff --git a/internal/weapons/common/energy_drain.go b/internal/weapons/common/energy_drain.go
+new file mode 100644
+index 0000000..175f96f
+--- /dev/null
++++ b/internal/weapons/common/energy_drain.go
+@@ -0,0 +1,34 @@
++package common
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++)
++
++// SkillEnergyDrainDelay models the measured delay between a Kitain/Nagamasa
++// skill hit and its energy drain. KQM TCL reports about 22-24 frames, varying
++// with latency. 23 is an approximation, not a simulation of network latency.
++// Explicit 0 retains the old immediate-drain behavior for controlled tests.
++func SkillEnergyDrainDelay(params map[string]int) (int, error) {
++	delay, ok := params["drain_delay"]
++	if !ok {
++		delay = 23
++	}
++	if delay < 0 || delay > 120 {
++		return 0, fmt.Errorf("drain_delay must be between 0 and 120 frames, got %d", delay)
++	}
++	return delay, nil
++}
++
++func QueueSkillEnergyDrain(c *core.Core, char *character.CharWrapper, source string, delay int) {
++	drain := func() { char.AddEnergy(source, -3) }
++	if delay == 0 {
++		drain()
++		return
++	}
++	// The observed drain delay is real elapsed time, not animation time; character
++	// hitlag must not extend this task. Regeneration/ICD scheduling is unchanged.
++	c.Tasks.Add(drain, delay)
++}
+diff --git a/internal/weapons/common/energy_drain_test.go b/internal/weapons/common/energy_drain_test.go
+new file mode 100644
+index 0000000..39b0071
+--- /dev/null
++++ b/internal/weapons/common/energy_drain_test.go
+@@ -0,0 +1,28 @@
++package common
++
++import "testing"
++
++func TestSkillEnergyDrainDelay(t *testing.T) {
++	for _, tc := range []struct {
++		name   string
++		params map[string]int
++		want   int
++		fail   bool
++	}{
++		{"default", nil, 23, false},
++		{"unrelated param", map[string]int{"other": 9}, 23, false},
++		{"legacy", map[string]int{"drain_delay": 0}, 0, false},
++		{"measured low", map[string]int{"drain_delay": 22}, 22, false},
++		{"measured high", map[string]int{"drain_delay": 24}, 24, false},
++		{"upper bound", map[string]int{"drain_delay": 120}, 120, false},
++		{"negative", map[string]int{"drain_delay": -1}, 0, true},
++		{"too high", map[string]int{"drain_delay": 121}, 0, true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			got, err := SkillEnergyDrainDelay(tc.params)
++			if (err != nil) != tc.fail || got != tc.want {
++				t.Fatalf("got (%d, %v), want (%d, error=%v)", got, err, tc.want, tc.fail)
++			}
++		})
++	}
++}
+diff --git a/internal/weapons/spear/kitain/config.yml b/internal/weapons/spear/kitain/config.yml
+index 8ea7c1b..f9a8118 100644
+--- a/internal/weapons/spear/kitain/config.yml
++++ b/internal/weapons/spear/kitain/config.yml
+@@ -4,3 +4,8 @@ name: kitaincrossspear
+ 
+ shortcuts:
+   - kitain
++
++details:
++  - text: "Energy drain defaults to 23 elapsed frames after the skill hit (KQM measured ~22-24f, latency-dependent). Regeneration and ICD are unchanged."
++    params:
++      drain_delay: "Frames from skill hit to energy drain; default 23, range 0-120. 0 is the legacy immediate-drain control."
+diff --git a/internal/weapons/spear/kitain/kitain.go b/internal/weapons/spear/kitain/kitain.go
+index 8a8abbd..4730104 100644
+--- a/internal/weapons/spear/kitain/kitain.go
++++ b/internal/weapons/spear/kitain/kitain.go
+@@ -3,6 +3,7 @@ package kitain
+ import (
+ 	"fmt"
+ 
++	"github.com/genshinsim/gcsim/internal/weapons/common"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+@@ -25,6 +26,10 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 	// for the next 6s. This effect can occur once every 10s. Can be triggered
+ 	// even when the character is not on the field.
+ 	w := &Weapon{}
++	drainDelay, err := common.SkillEnergyDrainDelay(p.Params)
++	if err != nil {
++		return nil, fmt.Errorf("kitain: %w", err)
++	}
+ 	r := p.Refine
+ 	const icdKey = "kitain-icd"
+ 
+@@ -55,7 +60,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 			return
+ 		}
+ 		char.AddStatus(icdKey, 600, true)
+-		char.AddEnergy("kitain", -3)
++		common.QueueSkillEnergyDrain(c, char, "kitain", drainDelay)
+ 		for i := 120; i <= 360; i += 120 {
+ 			// assuming the ticks gets affected by hitlag
+ 			char.QueueCharTask(func() {
+diff --git a/internal/weapons/sword/urakumisugiri/urakumisugiri.go b/internal/weapons/sword/urakumisugiri/urakumisugiri.go
+index 4d5d5d0..b658d83 100644
+--- a/internal/weapons/sword/urakumisugiri/urakumisugiri.go
++++ b/internal/weapons/sword/urakumisugiri/urakumisugiri.go
+@@ -78,7 +78,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 
+ 	c.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
+ 		atk := args[1].(*info.AttackEvent)
+-		if atk.Info.Element != attributes.Geo {
++		if atk.Info.Element != attributes.Geo || atk.Info.ActorIndex != c.Player.Active() {
+ 			return
+ 		}
+ 		char.AddStatus(buffKey, 900, true)

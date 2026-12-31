@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔19 · 那维莱特 / 芙宁娜 / 希诺宁 / 枫原万叶
+# 那维莱特E → 芙宁娜E冲刺Q → 希诺宁EN2Q → 枫原万叶E下落Q → 那维莱特Q两次重击E→万叶E下落→那维两次重击
+# 配队参考 https://keqingmains.com/q/xilonen-quickguide/
+active neuvillette;
+while f() < 7200 {
+  neuvillette skill;
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  xilonen skill, attack:2; if .xilonen.burst.ready { xilonen burst; }
+  kazuha skill, high_plunge; if .kazuha.burst.ready { kazuha burst; }
+  if .neuvillette.burst.ready { neuvillette burst; } neuvillette charge:2, skill; kazuha skill, high_plunge; neuvillette charge:2;
+}

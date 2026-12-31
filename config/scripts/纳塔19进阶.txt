@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔19进阶 · 那维莱特 / 芙宁娜 / 希诺宁 / 枫原万叶
+# 首喷后Q，再喷一次接E，风辅补E后再喷两次（辅助Q按就绪情况释放）
+active neuvillette;
+while f() < 7200 {
+  neuvillette skill;
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  xilonen skill, attack:2; if .xilonen.burst.ready { xilonen burst; }
+  kazuha skill, high_plunge; if .kazuha.burst.ready { kazuha burst; }
+  neuvillette charge; if .neuvillette.burst.ready { neuvillette burst; } neuvillette charge:1, skill; kazuha skill, high_plunge; neuvillette charge:2;
+  wait(1);
+}

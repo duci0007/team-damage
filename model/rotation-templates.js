@@ -9,7 +9,7 @@
  *             持有「狼的武功歌」时重击后追加一次 charge
  *   · 兹白：E 进月相后 4 次「N4 → E」，Q 就绪时在循环内插 Q N1
  *   · 丝柯克：E 后 A2→Q→A5D→A5D→A5D→A2CD→A5D→A2
- *   · 恰斯卡：C6 立即蓄力时 aim 必须 bullets=6，否则 bullets=4
+ *   · 恰斯卡：aim:4 / aim:6 是射击次数；单次装填使用引擎默认 6 发
  *   · 甘雨（主C）：E→A5→Q（未就绪则续 A）→N1
  *
  * 模板只描述「该角色自己的动作块」，同队其他角色仍按各自默认手法拼入；
@@ -79,7 +79,7 @@ export const CHAR_TEMPLATES = {
   },
   恰斯卡: {
     gcsim: 'chasca',
-    label: '恰斯卡染色弹：E 后蓄力射击；C6 立即蓄力时 aim 必须 6 发，否则 4 发；Q 就绪优先',
+    label: '恰斯卡染色弹：E 后 Q 就绪优先，六命瞄准 6 次，否则 4 次（每次默认装填 6 发）',
     lines: [
       'if .chasca.skill.ready { chasca skill; }',
       'if .chasca.burst.ready { chasca burst; }',
@@ -159,7 +159,7 @@ export const CHAR_TEMPLATES = {
   },
   菲林斯: {
     gcsim: 'flins',
-    label: '菲林斯：E 进熔火态 → E 枪暴 → Q 雷震交响；Q 就绪优先、无 Q 则重击',
+    label: '菲林斯：E 进入幽焰显迹 → E 北国枪阵 → Q 雷霆交响；Q 就绪优先、无 Q 则重击',
     lines: [
       'if .flins.skill.cd == 0 { flins skill; }',
       'if .flins.skill.cd == 0 { flins skill; }',
@@ -170,21 +170,20 @@ export const CHAR_TEMPLATES = {
 
   玛薇卡: {
     gcsim: 'mavuika',
-    // 「双码头」：每段冲撞重击（charge[hold=6] + charge[final=1] 落剑）后紧跟
-    // dash[charge_cancel=1] 取消后摇再起下一段。
-    // 2026-12-26 排列组合重扫（测试面板，120s / 100 迭代）：
-    //   最优 = 长按 E 起手（skill[hold=1], dash）+ Q + 4 段 dash[charge_cancel] 冲刺取消
-    //   后接 charge/charge[final=1]（每段 dt=6，最后一段 charge[hold=40] 落剑）→ 70,946 DPS
-    //   （旧 C3F/C2F 长蓄起手与短按 E 起手都更低；纯 D*C1F 连打 5 刀与 dt=10 均更差）。
-    label: '玛薇卡：E 进燔天之火 → Q 爆发 → 「双码头」重击连段：冲撞重击+落剑后冲刺取消后摇，连打 5 刀',
+    // 战意与冷却都由引擎判定。Q 未就绪时点按 E 补后台伤害，不在车外排队重击。
+    label: '玛薇卡：Q 就绪时长 E 冲刺接 Q，驰轮车重击落剑五轮；否则点按 E 维持焚曜之环',
     lines: [
-      'if .mavuika.skill.cd == 0 { mavuika skill[hold=1], dash; }',
-      'if .mavuika.burst.ready { mavuika burst; }',
-      'mavuika charge, charge[final=1];',
-      'mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
-      'mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
-      'mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
-      'mavuika dash[charge_cancel=1, travel=6], charge[hold=40], charge[final=1];',
+      'if .mavuika.burst.ready {',
+      '  if .mavuika.skill.cd == 0 { mavuika skill[hold=1], dash; }',
+      '  mavuika burst;',
+      '  mavuika charge, charge[final=1];',
+      '  mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
+      '  mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
+      '  mavuika dash[charge_cancel=1, travel=6], charge, charge[final=1];',
+      '  mavuika dash[charge_cancel=1, travel=6], charge[hold=40], charge[final=1];',
+      '} else {',
+      '  if .mavuika.skill.cd == 0 { mavuika skill; }',
+      '}',
     ],
   },
   茜特菈莉: {
@@ -205,9 +204,9 @@ export const CHAR_TEMPLATES = {
   },
   伊安珊: {
     gcsim: 'iansan',
-    label: '伊安珊：E 夜魂冲刺叠层，Q 增攻；E 冷却好就补，Q 就绪优先',
+    label: '伊安珊：E 后点按普攻触发雷霆飞缒，Q 就绪增攻',
     lines: [
-      'if .iansan.skill.cd == 0 { iansan skill; }',
+      'if .iansan.skill.ready { iansan skill, attack; }',
       'if .iansan.burst.ready { iansan burst; }',
     ],
   },
@@ -237,25 +236,35 @@ export const CHAR_TEMPLATES = {
   },
   希诺宁: {
     gcsim: 'xilonen',
-    label: '希诺宁：E 减抗（夜魂态），Q 治疗；E 冷却好就补，Q 就绪优先',
+    label: '希诺宁：E 后两段普攻，至少两枚转化采样时激活减抗，Q 就绪释放',
     lines: [
-      'if .xilonen.skill.cd == 0 { xilonen skill; }',
+      'if .xilonen.skill.ready { xilonen skill, attack:2; }',
       'if .xilonen.burst.ready { xilonen burst; }',
     ],
   },
   玛拉妮: {
     gcsim: 'mualani',
-    label: '玛拉妮：E 进入逐浪（.mualani.momentum 叠层），重击/普攻输出，Q 就绪优先',
+    label: '玛拉妮：E 后移动叠浪势，满三层撕咬，夜魂结束后 Q 就绪释放',
     lines: [
-      'if .mualani.skill.cd == 0 { mualani skill; }',
+      'if .mualani.skill.ready {',
+      '  mualani skill;',
+      '  while .mualani.nightsoul.state {',
+      '    if .mualani.momentum >= 3 { mualani attack; } else { mualani walk[f=4]; }',
+      '  }',
+      '}',
       'if .mualani.burst.ready { mualani burst; }',
     ],
   },
   基尼奇: {
     gcsim: 'kinich',
-    label: '基尼奇：E 钩索（.kinich.nightsoul，盲区判定），普攻输出，Q 就绪优先',
+    label: '基尼奇：E 钩索后环绕射击，满 20 夜魂发射贯鳞炮，结束后 Q 就绪释放',
     lines: [
-      'if .kinich.skill.cd == 0 { kinich skill; }',
+      'if .kinich.skill.cd == 0 {',
+      '  kinich skill;',
+      '  while .kinich.nightsoul.state {',
+      '    if .kinich.nightsoul.points >= 20 { kinich skill[hold=1]; } else { kinich attack[direction=1]; }',
+      '  }',
+      '}',
       'if .kinich.burst.ready { kinich burst; }',
     ],
   },
@@ -325,9 +334,10 @@ export const CHAR_TEMPLATES = {
   },
   伊法: {
     gcsim: 'ifa',
-    label: '伊法：E 升空进夜魂（.ifa.nightsoul），普攻转化疗弹，Q 镇静域',
+    label: '伊法：E 升空后点按三次援护射击，Q 就绪释放',
     lines: [
-      'if .ifa.skill.cd == 0 { ifa skill; }',
+      // 夜魂期间再次点按 E 会主动结束飞行，此时 skill.ready 也为真。
+      'if !.ifa.nightsoul.state && .ifa.skill.ready { ifa skill, attack:3; }',
       'if .ifa.burst.ready { ifa burst; }',
     ],
   },
@@ -465,10 +475,15 @@ export function supportPlan (name, names, actionToGcsim) {
   const g = toGcsimChar(name)
   if (!g) return { lines: [], text: '' }
   const actions = []
+  // E 和依赖它的追击必须一起通过就绪判断；冷却时不打普通白字。
+  if (g === 'iansan' || g === 'xilonen' || g === 'ifa') {
+    const tpl = CHAR_TEMPLATES[name]
+    if (tpl) return { lines: [...tpl.lines], text: tpl.label }
+  }
   const r = rotationOf(name, names)
   const lines = []
   const emit = (token, optional = false) => {
-    const mapped = actionToGcsim(token)
+    const mapped = actionToGcsim(token, g)
     if (!mapped) return
     const acts = String(mapped).split(',').map(s => s.trim()).filter(Boolean)
     if (!acts.length) return

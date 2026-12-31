@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔26 · 瓦雷莎 / 欧洛伦 / 夏沃蕾 / 玛薇卡
+# 瓦雷莎EA下落 → 欧洛伦EQ → 夏沃蕾Q长E → 玛薇卡QE → 瓦雷莎EA下落或重击下落×6，可强化时Q
+# 配队参考 https://keqingmains.com/q/ororon-quickguide/
+active varesa;
+while f() < 7200 {
+  varesa skill, attack, high_plunge[collision=1];
+  ororon skill; if .ororon.burst.ready { ororon burst; }
+  if .chevreuse.burst.ready { chevreuse burst; } chevreuse skill[hold=1];
+  if .mavuika.burst.ready { mavuika burst; } mavuika skill;
+  for let j=0; j<6; j=j+1 { if .varesa.skill.ready { varesa skill, attack, high_plunge[collision=1]; } else { varesa charge, high_plunge[collision=1]; } if .varesa.energy >= 30 && .varesa.status.apex-drive { varesa burst; } }
+}

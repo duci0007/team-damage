@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔28 · 阿蕾奇诺 / 卡齐娜 / 千织 / 班尼特
+# 阿蕾奇诺E → 千织EE → 卡齐娜E → 班尼特EQ → 阿蕾奇诺重击后N4冲刺×4
+# 配队参考 https://keqingmains.com/q/kachina-quickguide/
+active arlecchino;
+while f() < 7200 {
+  arlecchino skill;
+  chiori skill, skill;
+  kachina skill;
+  bennett skill; if .bennett.burst.ready { bennett burst; }
+  arlecchino charge; for let j=0; j<4; j=j+1 { arlecchino attack:4, dash; }
+}

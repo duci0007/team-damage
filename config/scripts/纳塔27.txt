@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔27 · 伊法 / 行秋 / 伊涅芙 / 欧洛伦
+# 欧洛伦EQ → 行秋EQ → 伊涅芙EQ → 伊法QE长按援护至夜魂结束
+# 配队参考 https://keqingmains.com/q/ororon-quickguide/
+active ororon;
+while f() < 7200 {
+  ororon skill; if .ororon.burst.ready { ororon burst; }
+  xingqiu skill; if .xingqiu.burst.ready { xingqiu burst; }
+  ineffa skill; if .ineffa.burst.ready { ineffa burst; }
+  if .ifa.burst.ready { ifa burst; } ifa skill; while .ifa.nightsoul.state { ifa charge; }
+}

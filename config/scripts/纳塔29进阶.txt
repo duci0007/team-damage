@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔29进阶 · 那维莱特 / 芙宁娜 / 琳妮特 / 卡齐娜
+# 首喷后Q，再喷一次接E，风辅补E后再喷两次（辅助Q按就绪情况释放）
+active neuvillette;
+while f() < 7200 {
+  neuvillette skill;
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  kachina skill;
+  lynette skill; if .lynette.burst.ready { lynette burst; }
+  neuvillette charge; if .neuvillette.burst.ready { neuvillette burst; } neuvillette charge:1, skill; lynette skill; neuvillette charge:2;
+  wait(1);
+}

@@ -1,0 +1,26 @@
+diff --git a/internal/characters/iansan/charge.go b/internal/characters/iansan/charge.go
+index 240d956..d52e5ec 100644
+--- a/internal/characters/iansan/charge.go
++++ b/internal/characters/iansan/charge.go
+@@ -92,7 +92,7 @@ func (c *char) chargedSwift() action.Info {
+ 		Durability:       25,
+ 		HitlagFactor:     0.01,
+ 		HitlagHaltFrames: 0.05 * 60,
+-		Mult:             swift[c.TalentLvlSkill()],
++		Mult:             swift[c.TalentLvlAttack()],
+ 	}
+ 	c.Core.QueueAttack(
+ 		ai,
+diff --git a/internal/characters/mavuika/attack.go b/internal/characters/mavuika/attack.go
+index 8988bf6..6a6967a 100644
+--- a/internal/characters/mavuika/attack.go
++++ b/internal/characters/mavuika/attack.go
+@@ -140,7 +140,7 @@ func (c *char) bikeAttack() action.Info {
+ 		PoiseDMG:         bikeAttackPoiseDMG[c.NormalCounter],
+ 		Element:          attributes.Pyro,
+ 		Durability:       25,
+-		Mult:             skillAttack[c.NormalCounter][c.TalentLvlAttack()],
++		Mult:             skillAttack[c.NormalCounter][c.TalentLvlSkill()],
+ 		HitlagFactor:     0.01,
+ 		HitlagHaltFrames: bikeAttackHitlagHaltFrame[c.NormalCounter] * 60,
+ 		IgnoreInfusion:   true,

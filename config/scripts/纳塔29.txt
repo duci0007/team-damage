@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔29 · 那维莱特 / 芙宁娜 / 琳妮特 / 卡齐娜
+# 那维莱特E → 芙宁娜E冲刺Q → 卡齐娜E → 琳妮特EQ → 那维莱特Q两次重击E→琳妮特E→那维两次重击
+# 配队参考 https://keqingmains.com/q/kachina-quickguide/
+active neuvillette;
+while f() < 7200 {
+  neuvillette skill;
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  kachina skill;
+  lynette skill; if .lynette.burst.ready { lynette burst; }
+  if .neuvillette.burst.ready { neuvillette burst; } neuvillette charge:2, skill; lynette skill; neuvillette charge:2;
+}

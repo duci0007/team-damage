@@ -1,0 +1,12 @@
+# duration: 120
+# 纳塔14 · 瓦雷莎 / 夏沃蕾 / 班尼特 / 伊安珊
+# 瓦雷莎EA下落 → 班尼特EQ → 伊安珊EAQ → 夏沃蕾Q长E → 瓦雷莎EA下落或重击下落×6，可强化时Q
+# 配队参考 https://keqingmains.com/q/varesa-quickguide/
+active varesa;
+while f() < 7200 {
+  varesa skill, attack, high_plunge[collision=1];
+  bennett skill; if .bennett.burst.ready { bennett burst; }
+  iansan skill, attack; if .iansan.burst.ready { iansan burst; }
+  if .chevreuse.burst.ready { chevreuse burst; } chevreuse skill[hold=1];
+  for let j=0; j<6; j=j+1 { if .varesa.skill.ready { varesa skill, attack, high_plunge[collision=1]; } else { varesa charge, high_plunge[collision=1]; } if .varesa.energy >= 30 && .varesa.status.apex-drive { varesa burst; } }
+}

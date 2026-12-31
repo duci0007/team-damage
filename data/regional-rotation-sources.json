@@ -1,0 +1,2421 @@
+{
+  "date": "2026-12-31",
+  "entries": [
+    {
+      "name": "玛薇卡",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "保留战意门控与既有融化专项；新增的辅助顺序/缩轴仅作实跑候选。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%8E%9B%E8%96%87%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%8E%9B%E8%96%87%E5%8D%A1%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%8E%9B%E8%96%87%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75777287",
+        "title": "【玛薇卡】｜融化配队与手法-万字进阶教程",
+        "url": "https://www.miyoushe.com/ys/article/75777287",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000106,
+          "element": "pyro",
+          "weapon": "claymore",
+          "allegiance": "维茨特兰"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "玛薇卡",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "玛拉妮",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "三层浪势才撕咬，比较Q前置和后置；夜魂值由引擎消耗。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%8E%9B%E6%8B%89%E5%A6%AE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%8E%9B%E6%8B%89%E5%A6%AE%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%8E%9B%E6%8B%89%E5%A6%AE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79744740",
+        "title": "【V7.2攻略】「玛拉妮」的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/79744740",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000102,
+          "element": "hydro",
+          "weapon": "catalyst",
+          "allegiance": "梅兹特利"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "玛拉妮",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "基尼奇",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较E内Q延长夜魂与原尾Q；非主C时只保留Q后台，避免误射低夜魂炮。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%9F%BA%E5%B0%BC%E5%A5%87%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%9F%BA%E5%B0%BC%E5%A5%87%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%9F%BA%E5%B0%BC%E5%A5%87%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "63178613",
+        "title": "基尼奇和伊安珊双草配队的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/63178613",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000101,
+          "element": "dendro",
+          "weapon": "claymore",
+          "allegiance": "维茨特兰"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "基尼奇",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "恰斯卡",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较4/5次六发装填，明确bullets=6，不把射击次数误当装填数。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%81%B0%E6%96%AF%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%81%B0%E6%96%AF%E5%8D%A1%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%81%B0%E6%96%AF%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "60723153",
+        "title": "火神、奶奶带恰斯卡玩的手法",
+        "url": "https://www.miyoushe.com/ys/article/60723153",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000104,
+          "element": "anemo",
+          "weapon": "bow",
+          "allegiance": "特拉洛坎"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "恰斯卡",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "瓦雷莎",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较4/6组下落，强化Q同时受状态和就绪检查；保留原模板对照。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%93%A6%E9%9B%B7%E8%8E%8E%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%93%A6%E9%9B%B7%E8%8E%8E%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%93%A6%E9%9B%B7%E8%8E%8E%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79762419",
+        "title": "【V7.2攻略】「瓦雷莎」的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/79762419",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000111,
+          "element": "electro",
+          "weapon": "catalyst",
+          "allegiance": "特特奥坎"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "瓦雷莎",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "希诺宁",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EN2Q、EQN2、EN2；减抗仍要求引擎实际激活采样。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%B8%8C%E8%AF%BA%E5%AE%81%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%B8%8C%E8%AF%BA%E5%AE%81%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%B8%8C%E8%AF%BA%E5%AE%81%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "58426380",
+        "title": "希诺宁手法千万别EAA，要EQAA",
+        "url": "https://www.miyoushe.com/ys/article/58426380",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000103,
+          "element": "geo",
+          "weapon": "sword",
+          "allegiance": "纳茨卡延"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "希诺宁",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "茜特菈莉",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ、QE、EQA与不同辅助顺序；不预设冻结/融化已经触发。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%8C%9C%E7%89%B9%E8%8F%88%E8%8E%89%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%8C%9C%E7%89%B9%E8%8F%88%E8%8E%89%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8C%9C%E7%89%B9%E8%8F%88%E8%8E%89%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "67571710",
+        "title": "关于仆人和茜特菈莉融化手法",
+        "url": "https://www.miyoushe.com/ys/article/67571710",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000107,
+          "element": "cryo",
+          "weapon": "catalyst",
+          "allegiance": "米克特兰"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "茜特菈莉",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "伊安珊",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "EA绑定同一个就绪块，比较QEA；不在E冷却时打白字A。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E4%BC%8A%E5%AE%89%E7%8F%8A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E4%BC%8A%E5%AE%89%E7%8F%8A%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BC%8A%E5%AE%89%E7%8F%8A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "63178613",
+        "title": "基尼奇和伊安珊双草配队的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/63178613",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000110,
+          "element": "electro",
+          "weapon": "polearm",
+          "allegiance": "特特奥坎"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "伊安珊",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "欧洛伦",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "保留Q的独立挂雷，比较EQ/QE，不把烬城增伤当作常驻。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%AC%A7%E6%B4%9B%E4%BC%A6%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%AC%A7%E6%B4%9B%E4%BC%A6%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%AC%A7%E6%B4%9B%E4%BC%A6%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "60094699",
+        "title": "为啥龙王队欧洛伦勇者触发不稳定？【附：无希的龙王欧洛伦手法】",
+        "url": "https://www.miyoushe.com/ys/article/60094699",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000105,
+          "element": "electro",
+          "weapon": "bow",
+          "allegiance": "米克特兰"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "欧洛伦",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "卡齐娜",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ、QE、只E，伤害和结晶按引擎结算。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%8D%A1%E9%BD%90%E5%A8%9C%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%8D%A1%E9%BD%90%E5%A8%9C%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8D%A1%E9%BD%90%E5%A8%9C%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79147563",
+        "title": "【V7.2攻略】「卡齐娜」的全面解析攻略",
+        "url": "https://www.miyoushe.com/ys/article/79147563",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000100,
+          "element": "geo",
+          "weapon": "polearm",
+          "allegiance": "纳茨卡延"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "卡齐娜",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "伊法",
+      "region": "纳塔",
+      "reviewedAt": "2026-12-31",
+      "change": "独立驾驶员分支持续射击到夜魂结束，辅助位保留三次射击就绪块。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E4%BC%8A%E6%B3%95%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E4%BC%8A%E6%B3%95%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BC%8A%E6%B3%95%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "64482740",
+        "title": "伊法超强感电武装队！角色亲自教学，伊法武装输出手法攻略",
+        "url": "https://www.miyoushe.com/ys/article/64482740",
+        "evidence": "文字有限；仅发现，机制以本地四源复核"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000113,
+          "element": "anemo",
+          "weapon": "catalyst",
+          "allegiance": "特拉洛坎"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "伊法",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "桑多涅",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "队友六排列与Q/E前后置，保留现有分段重击搜索；不改解码规则。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%A1%91%E5%A4%9A%E6%B6%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%A1%91%E5%A4%9A%E6%B6%85%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%A1%91%E5%A4%9A%E6%B6%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "76900216",
+        "title": "平民桑多涅输出手法",
+        "url": "https://www.miyoushe.com/ys/article/76900216",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000133,
+          "element": "cryo",
+          "weapon": "claymore",
+          "allegiance": "愚人众"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "桑多涅",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "奥黛塔",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "比较原EQE和双E→Q→特殊E；后置顺序保留充能机会成本。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%A5%A5%E9%BB%9B%E5%A1%94%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%A5%A5%E9%BB%9B%E5%A1%94%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A5%A5%E9%BB%9B%E5%A1%94%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "77858627",
+        "title": "【V7.0】7分钟讲清楚奥黛塔技能释放顺序及输出手法",
+        "url": "https://www.miyoushe.com/ys/article/77858627",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000150,
+          "element": "cryo",
+          "weapon": "sword",
+          "allegiance": "科洛列夫茨基剧团"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "奥黛塔",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "阿罗夏",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ/QE和队友顺序，不固定假定西风产球。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E9%98%BF%E7%BD%97%E5%A4%8F%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E9%98%BF%E7%BD%97%E5%A4%8F%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%98%BF%E7%BD%97%E5%A4%8F%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "77484392",
+        "title": "桑多涅 奥黛塔 阿罗夏 砂糖 手法演示",
+        "url": "https://www.miyoushe.com/ys/article/77484392",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000148,
+          "element": "electro",
+          "weapon": "polearm",
+          "allegiance": "至冬"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "阿罗夏",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "薇斯纳",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "新增A重攒风羽、就绪优先特殊E至强化结束；15秒状态由引擎判定。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%96%87%E6%96%AF%E7%BA%B3%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%96%87%E6%96%AF%E7%BA%B3%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%96%87%E6%96%AF%E7%BA%B3%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "78347221",
+        "title": "【V7.1攻略】「薇斯纳」的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/78347221",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000143,
+          "element": "anemo",
+          "weapon": "sword",
+          "allegiance": "冬契军"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "薇斯纳",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "沃雅妮莎",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ/QE与辅助顺序，不把减抗治疗提前计入。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%B2%83%E9%9B%85%E5%A6%AE%E8%8E%8E%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%B2%83%E9%9B%85%E5%A6%AE%E8%8E%8E%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%B2%83%E9%9B%85%E5%A6%AE%E8%8E%8E%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "78376877",
+        "title": "【V7.1】沃雅妮莎培养攻略｜真的要抽沃吗？7种队伍分析",
+        "url": "https://www.miyoushe.com/ys/article/78376877",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000140,
+          "element": "hydro",
+          "weapon": "catalyst",
+          "allegiance": "科洛列夫茨基剧团"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "沃雅妮莎",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "安娜丝塔夏",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "复用荣耀专项：长E、Q加护、裁灭及C6门控；辅助用短E。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%AE%89%E5%A8%9C%E4%B8%9D%E5%A1%94%E5%A4%8F%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%AE%89%E5%A8%9C%E4%B8%9D%E5%A1%94%E5%A4%8F%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%AE%89%E5%A8%9C%E4%B8%9D%E5%A1%94%E5%A4%8F%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "80304850",
+        "title": "【V7.3攻略】「安娜丝塔夏」的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/80304850",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000149,
+          "element": "cryo",
+          "weapon": "bow",
+          "allegiance": "苍星王廷"
+        },
+        "lunarisCache": {
+          "available": false
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "达妮卡",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "复用放锚/护持与站场荡除分支；不把二命开局效果套到零命。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%BE%BE%E5%A6%AE%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%BE%BE%E5%A6%AE%E5%8D%A1%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BE%BE%E5%A6%AE%E5%8D%A1%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "80311480",
+        "title": "【V7.3攻略】「达妮卡」的操作手法",
+        "url": "https://www.miyoushe.com/ys/article/80311480",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000147,
+          "element": "electro",
+          "weapon": "claymore",
+          "allegiance": "至冬宫"
+        },
+        "lunarisCache": {
+          "available": false
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "米提亚",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "长E先手站场/短E辅助分开；重击受过载炉心和信标数限制。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%B1%B3%E6%8F%90%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%B1%B3%E6%8F%90%E4%BA%9A%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%B1%B3%E6%8F%90%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79440034",
+        "title": "20米提亚手法,n6小宝17wdps,一轮循环鞭3次",
+        "url": "https://www.miyoushe.com/ys/article/79440034",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000136,
+          "element": "electro",
+          "weapon": "catalyst",
+          "allegiance": "至冬皇家能源协会"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "米提亚",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "瓦列里",
+      "region": "至冬",
+      "reviewedAt": "2026-12-31",
+      "change": "E→A绑定，比较QEA；势能、特殊重击和指令由引擎结算。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%93%A6%E5%88%97%E9%87%8C%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%93%A6%E5%88%97%E9%87%8C%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%93%A6%E5%88%97%E9%87%8C%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79547941",
+        "title": "【V7.2】瓦列里角色攻略：星超导体系的最后一块拼图",
+        "url": "https://www.miyoushe.com/ys/article/79547941",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000137,
+          "element": "electro",
+          "weapon": "sword",
+          "allegiance": "愚人众第一近卫掷弹兵团"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "瓦列里",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "伊涅芙",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ/QE/EAQ；仍由月反应专项和当前UID决定。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E4%BC%8A%E6%B6%85%E8%8A%99%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E4%BC%8A%E6%B6%85%E8%8A%99%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%BC%8A%E6%B6%85%E8%8A%99%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "77986982",
+        "title": "【V7.0】伊涅芙 角色攻略",
+        "url": "https://www.miyoushe.com/ys/article/77986982",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000116,
+          "element": "electro",
+          "weapon": "polearm",
+          "allegiance": "叮铃哐啷蛋卷工坊"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "伊涅芙",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "菈乌玛",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ/QE、切入后草露阈值长E；不在换人前判定草露。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%8F%88%E4%B9%8C%E7%8E%9B%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%8F%88%E4%B9%8C%E7%8E%9B%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8F%88%E4%B9%8C%E7%8E%9B%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "70027028",
+        "title": "关于0命奈芙尔菈乌玛规避痛点手法",
+        "url": "https://www.miyoushe.com/ys/article/70027028",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000119,
+          "element": "dendro",
+          "weapon": "catalyst",
+          "allegiance": "霜月之子"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "菈乌玛",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "爱诺",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "EQ/QE吃球次序保留武器扣能和后台挂水限制。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E7%88%B1%E8%AF%BA%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E7%88%B1%E8%AF%BA%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E7%88%B1%E8%AF%BA%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "78790061",
+        "title": "最强月绽放构筑，爱诺！公式打法保姆教学！",
+        "url": "https://www.miyoushe.com/ys/article/78790061",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000121,
+          "element": "hydro",
+          "weapon": "claymore",
+          "allegiance": "叮铃哐啷蛋卷工坊"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "爱诺",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "菲林斯",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "比较双E→普攻→小Q段数，沿用现有命座/充能专项。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%8F%B2%E6%9E%97%E6%96%AF%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%8F%B2%E6%9E%97%E6%96%AF%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8F%B2%E6%9E%97%E6%96%AF%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "72515428",
+        "title": "菲林斯手法是啥啊",
+        "url": "https://www.miyoushe.com/ys/article/72515428",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000120,
+          "element": "electro",
+          "weapon": "polearm",
+          "allegiance": "执灯人"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "菲林斯",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "奈芙尔",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "新增长按重击闪避候选，与原长按和草露轴同预算比较。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%A5%88%E8%8A%99%E5%B0%94%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%A5%88%E8%8A%99%E5%B0%94%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%A5%88%E8%8A%99%E5%B0%94%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "69871362",
+        "title": "还在按住攻击键不动？试试奈芙尔的新手法！",
+        "url": "https://www.miyoushe.com/ys/article/69871362",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000122,
+          "element": "dendro",
+          "weapon": "catalyst",
+          "allegiance": "秘闻馆"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "奈芙尔",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "雅珂达",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "EQ/QE比较，不额外凭空填满猫猫密藏瓶。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E9%9B%85%E7%8F%82%E8%BE%BE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E9%9B%85%E7%8F%82%E8%BE%BE%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%9B%85%E7%8F%82%E8%BE%BE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "72192710",
+        "title": "【观测枢】月之四菲林斯-哥伦比娅-伊涅芙-雅珂达队伍前瞻攻略",
+        "url": "https://www.miyoushe.com/ys/article/72192710",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000124,
+          "element": "anemo",
+          "weapon": "bow",
+          "allegiance": "秘闻馆"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "雅珂达",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "哥伦比娅",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "EQ/QE/EAQ比较，不预发引力干涉和月兆伤害。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%93%A5%E4%BC%A6%E6%AF%94%E5%A8%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%93%A5%E4%BC%A6%E6%AF%94%E5%A8%85%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%93%A5%E4%BC%A6%E6%AF%94%E5%A8%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "76981912",
+        "title": "【月之八】哥伦比娅全攻略：从月曜三核到星超导新时代",
+        "url": "https://www.miyoushe.com/ys/article/76981912",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000125,
+          "element": "hydro",
+          "weapon": "catalyst",
+          "allegiance": "银月之庭"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "哥伦比娅",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "叶洛亚",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ/QE/长EQ；减能武器时仍沿用既有扣能时序。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%8F%B6%E6%B4%9B%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%8F%B6%E6%B4%9B%E4%BA%9A%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%8F%B6%E6%B4%9B%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "73106800",
+        "title": "【月之四】叶洛亚角色攻略",
+        "url": "https://www.miyoushe.com/ys/article/73106800",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000127,
+          "element": "geo",
+          "weapon": "polearm",
+          "allegiance": "执灯人"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "叶洛亚",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 2
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "莉奈娅",
+      "region": "挪德卡莱",
+      "reviewedAt": "2026-12-31",
+      "change": "比较原四E、EQ、只E，不预设百万吨或高命收益。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%8E%89%E5%A5%88%E5%A8%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%8E%89%E5%A5%88%E5%A8%85%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%8E%89%E5%A5%88%E5%A8%85%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79637698",
+        "title": "莉奈娅攻略",
+        "url": "https://www.miyoushe.com/ys/article/79637698",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000130,
+          "element": "geo",
+          "weapon": "bow",
+          "allegiance": "冒险家协会"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "莉奈娅",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "法尔伽",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "保留命座和狼的武功歌分支，比较杜林/尼可/布伦妮动作顺序。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%B3%95%E5%B0%94%E4%BC%BD%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%B3%95%E5%B0%94%E4%BC%BD%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%B3%95%E5%B0%94%E4%BC%BD%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75911302",
+        "title": "法尔伽队手法",
+        "url": "https://www.miyoushe.com/ys/article/75911302",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000128,
+          "element": "anemo",
+          "weapon": "claymore",
+          "allegiance": "西风骑士团"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "法尔伽",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "洛恩",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "新增A重穿插特殊E；满争胜分支受真实状态限制。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%B4%9B%E6%81%A9%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%B4%9B%E6%81%A9%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%B4%9B%E6%81%A9%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75907311",
+        "title": "【月之七】洛恩培养攻略｜手法、武器、圣遗物、3种配队",
+        "url": "https://www.miyoushe.com/ys/article/75907311",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000129,
+          "element": "cryo",
+          "weapon": "polearm",
+          "allegiance": "西风骑士团"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "洛恩",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "尼可",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "比较只E与EQ，不让Q成为所有队伍的必做动作。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%B0%BC%E5%8F%AF%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%B0%BC%E5%8F%AF%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%B0%BC%E5%8F%AF%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75680757",
+        "title": "有手法，尼可更适合火神",
+        "url": "https://www.miyoushe.com/ys/article/75680757",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000131,
+          "element": "pyro",
+          "weapon": "catalyst",
+          "allegiance": "魔女会"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "尼可",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "布伦妮",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "比较染色重E与不追加染色E，考虑充能吃球机会成本。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%B8%83%E4%BC%A6%E5%A6%AE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%B8%83%E4%BC%A6%E5%A6%AE%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%B8%83%E4%BC%A6%E5%A6%AE%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75486125",
+        "title": "【月之七】| 布伦妮-进阶配装攻略",
+        "url": "https://www.miyoushe.com/ys/article/75486125",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000132,
+          "element": "anemo",
+          "weapon": "catalyst",
+          "allegiance": "蒙德城"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "布伦妮",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "杜林",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "比较EQ和QEE，形态与冷却仍由引擎判定。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E6%9D%9C%E6%9E%97%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E6%9D%9C%E6%9E%97%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E6%9D%9C%E6%9E%97%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "75648742",
+        "title": "杜林冷启动手法小贴士（瓦雷莎超载队）",
+        "url": "https://www.miyoushe.com/ys/article/75648742",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000123,
+          "element": "pyro",
+          "weapon": "sword",
+          "allegiance": "魔女会"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "杜林",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "兹白",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "保留N4灵驹飞踏与命座门控，比较辅助Q前置和缩轴。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E5%85%B9%E7%99%BD%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E5%85%B9%E7%99%BD%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E5%85%B9%E7%99%BD%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "79765249",
+        "title": "兹白一般输出手法(战技穿插4普攻)",
+        "url": "https://www.miyoushe.com/ys/article/79765249",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000126,
+          "element": "geo",
+          "weapon": "sword",
+          "allegiance": "璃月港"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "兹白",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "达达利亚",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "新增远程Q→E、N2C/N3C候选；近战状态检查，切人后自然进入冷却。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E8%BE%BE%E8%BE%BE%E5%88%A9%E4%BA%9A%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "31463228",
+        "title": "【公子】达达利亚及万达国际角色/手法攻略",
+        "url": "https://www.miyoushe.com/ys/article/31463228",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000033,
+          "element": "hydro",
+          "weapon": "bow",
+          "allegiance": "愚人众"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "达达利亚",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 4
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "阿蕾奇诺",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "E先手放队友前，回场重击回契，比较N4D/N6D，不强制Q清契。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E9%98%BF%E8%95%BE%E5%A5%87%E8%AF%BA%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E9%98%BF%E8%95%BE%E5%A5%87%E8%AF%BA%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E9%98%BF%E8%95%BE%E5%A5%87%E8%AF%BA%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "67382372",
+        "title": "阿蕾奇诺输出手法",
+        "url": "https://www.miyoushe.com/ys/article/67382372",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000096,
+          "element": "pyro",
+          "weapon": "polearm",
+          "allegiance": "愚人众"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "阿蕾奇诺",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    },
+    {
+      "name": "丝柯克",
+      "region": "同期及关联",
+      "reviewedAt": "2026-12-31",
+      "change": "保留现有连段，比较冰水队友EQ/QE与顺序。",
+      "priority": [
+        "bilibili",
+        "douyin",
+        "miyoushe"
+      ],
+      "searches": [
+        {
+          "platform": "bilibili",
+          "url": "https://search.bilibili.com/all?keyword=%E4%B8%9D%E6%9F%AF%E5%85%8B%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "HTTP200返回验证码页，未读视频"
+        },
+        {
+          "platform": "douyin",
+          "url": "https://www.douyin.com/search/%E4%B8%9D%E6%9F%AF%E5%85%8B%20%E6%89%8B%E6%B3%95?type=video",
+          "httpStatus": 200,
+          "contentVerified": false,
+          "note": "动态校验脚本，未读视频"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://bbs-api.miyoushe.com/post/wapi/searchPosts?gids=2&size=5&keyword=%E4%B8%9D%E6%9F%AF%E5%85%8B%20%E6%89%8B%E6%B3%95",
+          "httpStatus": 200,
+          "contentVerified": true,
+          "note": "已读取公开帖子文字；不是全部结果都可用"
+        }
+      ],
+      "community": {
+        "platform": "miyoushe",
+        "id": "73272756",
+        "title": "关于丝柯克手法提升（优化版）",
+        "url": "https://www.miyoushe.com/ys/article/73272756",
+        "evidence": "可读文字；作为待实跑假设，不等同于权威结论"
+      },
+      "crossCheck": {
+        "miao": {
+          "id": 10000114,
+          "element": "cryo",
+          "weapon": "sword",
+          "allegiance": "寰宇劫灭"
+        },
+        "lunarisCache": {
+          "available": true,
+          "name": "丝柯克",
+          "skillSections": [
+            "normalattack",
+            "elementalskill",
+            "elementalburst",
+            "leveling"
+          ],
+          "energyEntries": 1
+        },
+        "calc73Snapshot": {
+          "available": true
+        },
+        "bundledEngineSource": "bin/bundled/gcsim-source.zip"
+      }
+    }
+  ]
+}

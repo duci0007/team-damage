@@ -1,0 +1,27 @@
+# duration: 120
+# 纳塔25社区 · 玛薇卡 / 欧洛伦 / 夏沃蕾 / 伊安珊
+# 欧洛伦EQ → 伊安珊EAQ → 夏沃蕾Q长E → 玛薇卡长E重击Q → 重击落剑 → 6次冲刺取消接重击落剑（队友Q按就绪情况释放，末段受夜魂限制）
+active ororon;
+while f() < 7200 {
+  ororon skill;
+  if .ororon.burst.ready { ororon burst; }
+  iansan skill, attack;
+  if .iansan.burst.ready { iansan burst; }
+  if .chevreuse.burst.ready { chevreuse burst; }
+  chevreuse skill[hold=1];
+  mavuika skill[hold=1], charge, burst;
+  mavuika charge, charge[final=1];
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  while !.mavuika.dash.ready { wait(1); }
+  if .mavuika.status.mavuika-burst || .mavuika.nightsoul.points > 13 { mavuika dash[charge_cancel=1,travel=6], charge, charge[final=1]; }
+  wait(1);
+}

@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔32 · 伊法 / 芙宁娜 / 欧洛伦 / 早柚
+# 早柚短暂长按E接Q → 芙宁娜E冲刺Q → 欧洛伦EQ → 伊法QE长按援护至夜魂结束
+# 配队参考 https://keqingmains.com/q/ifa-quickguide/
+active sayu;
+while f() < 7200 {
+  sayu skill[short_hold=1]; if .sayu.burst.ready { sayu burst; }
+  furina skill, dash; if .furina.burst.ready { furina burst; }
+  ororon skill; if .ororon.burst.ready { ororon burst; }
+  if .ifa.burst.ready { ifa burst; } ifa skill; while .ifa.nightsoul.state { ifa charge; }
+}

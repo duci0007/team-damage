@@ -1,0 +1,23 @@
+# duration: 120
+# 纳塔09 · 基尼奇 / 行秋 / 托马 / 班尼特
+# 行秋EQ（可补E） → 托马EQ（可补E） → 班尼特EQ → 基尼奇E环射满20开炮→Q（技能就绪才放）
+# 配队参考 https://keqingmains.com/q/kinich-quickguide/
+active xingqiu;
+while f() < 7200 {
+  if .xingqiu.skill.ready { xingqiu skill; }
+  if .xingqiu.burst.ready { xingqiu burst; }
+  if .xingqiu.skill.ready { xingqiu skill; }
+  if .thoma.skill.ready { thoma skill; }
+  if .thoma.burst.ready { thoma burst; }
+  if .thoma.skill.ready { thoma skill; }
+  if .bennett.skill.ready { bennett skill; }
+  if .bennett.burst.ready { bennett burst; }
+  if .kinich.skill.cd == 0 {
+    kinich skill;
+    while .kinich.nightsoul.state {
+      if .kinich.nightsoul.points >= 20 { kinich skill[hold=1]; } else { kinich attack[direction=1]; }
+    }
+  }
+  if .kinich.burst.ready { kinich burst; }
+  wait(1);
+}

@@ -1,0 +1,11 @@
+# duration: 120
+# 纳塔31 · 伊法 / 行秋 / 北斗 / 菲谢尔
+# 北斗EQ → 行秋EQ → 菲谢尔E或Q续奥兹 → 伊法QE长按援护至夜魂结束
+# 配队参考 https://keqingmains.com/q/ifa-quickguide/
+active beidou;
+while f() < 7200 {
+  beidou skill; if .beidou.burst.ready { beidou burst; }
+  xingqiu skill; if .xingqiu.burst.ready { xingqiu burst; }
+  if .fischl.skill.ready { fischl skill; } else { if .fischl.burst.ready { fischl burst; } }
+  if .ifa.burst.ready { ifa burst; } ifa skill; while .ifa.nightsoul.state { ifa charge; }
+}
