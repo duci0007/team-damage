@@ -18,7 +18,7 @@ try {
     if (vv) members[3].sets = { 翠绿之影: 4 }
     const sections = await buildCharSections(members)
     assert.equal(sections.unsupported.length, 0, sections.issues.join(';'))
-    const plans = buildHybridPlans({ names, duration: 120, cons: Object.fromEntries(names.map(n => [n, cons])),
+    const plans = buildHybridPlans({ names, members, duration: 120, cons: Object.fromEntries(names.map(n => [n, cons])),
       frames, actionToGcsim, wrap: wrapEnergyAwareLoop }).filter(p => p.matchCount === 3)
     assert.ok(plans.length)
     for (let i = 0; i < plans.length; i++) {

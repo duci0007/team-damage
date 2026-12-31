@@ -34,6 +34,24 @@
       "pyroVVTriggers": 0
     },
     {
+      "key": "c0-vv0-2",
+      "cons": 0,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 705,
+      "pyroA4Triggers": 12,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c0-vv0-3",
+      "cons": 0,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 800,
+      "pyroA4Triggers": 34,
+      "pyroVVTriggers": 0
+    },
+    {
       "key": "c0-vv1-0",
       "cons": 0,
       "vv": true,
@@ -50,6 +68,24 @@
       "firstBurst": 701,
       "pyroA4Triggers": 40,
       "pyroVVTriggers": 36
+    },
+    {
+      "key": "c0-vv1-2",
+      "cons": 0,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 705,
+      "pyroA4Triggers": 12,
+      "pyroVVTriggers": 24
+    },
+    {
+      "key": "c0-vv1-3",
+      "cons": 0,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 800,
+      "pyroA4Triggers": 31,
+      "pyroVVTriggers": 34
     },
     {
       "key": "c6-vv0-0",
@@ -70,6 +106,24 @@
       "pyroVVTriggers": 0
     },
     {
+      "key": "c6-vv0-2",
+      "cons": 6,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 705,
+      "pyroA4Triggers": 12,
+      "pyroVVTriggers": 0
+    },
+    {
+      "key": "c6-vv0-3",
+      "cons": 6,
+      "vv": false,
+      "iterations": 100,
+      "firstBurst": 800,
+      "pyroA4Triggers": 37,
+      "pyroVVTriggers": 0
+    },
+    {
       "key": "c6-vv1-0",
       "cons": 6,
       "vv": true,
@@ -84,8 +138,26 @@
       "vv": true,
       "iterations": 100,
       "firstBurst": 701,
-      "pyroA4Triggers": 36,
-      "pyroVVTriggers": 38
+      "pyroA4Triggers": 38,
+      "pyroVVTriggers": 36
+    },
+    {
+      "key": "c6-vv1-2",
+      "cons": 6,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 705,
+      "pyroA4Triggers": 12,
+      "pyroVVTriggers": 24
+    },
+    {
+      "key": "c6-vv1-3",
+      "cons": 6,
+      "vv": true,
+      "iterations": 100,
+      "firstBurst": 800,
+      "pyroA4Triggers": 37,
+      "pyroVVTriggers": 36
     }
   ]
 }

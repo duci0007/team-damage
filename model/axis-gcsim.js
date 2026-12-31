@@ -25,6 +25,7 @@ import { extractRotationBody } from './rotation-optimize.js'
 import { loadAtlasCandidates } from './rotation-atlas.js'
 import { regionalPlans, searchRegional } from './regional-search.js'
 import { buildHybridPlans, rankTeamPresets, searchHybrid } from './hybrid-rotations.js'
+import { buildMechanismContext, mechanismSummary, auditMechanismEvents } from './mechanism-registry.js'
 import { abilityZh } from './ability-zh.js'
 import { simulatePolestarStacks, stacksToMult } from './stellar-conduct.js'
 
@@ -590,10 +591,11 @@ export async function probeTeam (members, settings = {}) {
   const consMap = Object.fromEntries(members.map(m => [m.name, Number(m.av?.cons ?? m.cons) || 0]))
   const evaluate = createAxisEvaluator({ ...settings, charLines: lines, backend, memberCount: members.length })
   if (names.length === 4 && duration >= 10 && duration <= 300) {
-    const plans = buildHybridPlans({ names, duration, cons: consMap, frames: await loadFrames(), actionToGcsim, wrap: wrapEnergyAwareLoop })
+    const plans = buildHybridPlans({ names, members, duration, cons: consMap, frames: await loadFrames(), actionToGcsim, wrap: wrapEnergyAwareLoop })
     // 推荐初筛按同样的匹配档位，仅取前两条5次采样；正式计算再做完整复验。
     for (const tier of [4, 3, 0]) {
-      const subset = plans.filter(p => p.matchCount === tier).slice(0, 2)
+      const pool = plans.filter(p => p.matchCount === tier)
+      const subset = [...new Set([pool[0], pool.find(p => p.equipmentVariant) || pool[1]])].filter(Boolean)
       const rows = await Promise.all(subset.map(p => evaluate(p.body, duration, 5)))
       const best = Math.max(0, ...rows.filter(Boolean).map(r => r.dps))
       if (best > 0) return best
@@ -903,7 +905,7 @@ export async function runGcsimAxis ({
     // 旧通用轴失败不能挡住机制兜底（例如未加载喵喵时重击前置普攻未知）。
     if (!auto && names.length === 4 && duration !== 0) {
       const seconds = Number(duration) > 0 ? Number(duration) : 120
-      const plans = buildHybridPlans({ names, duration: seconds, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      const plans = buildHybridPlans({ names, members: calcable, duration: seconds, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
       const fallback = await searchHybrid({ plans, duration: seconds, evaluate, iterations, warnings })
       if (fallback) {
         auto = { scriptBody: fallback.body, totalSec: seconds, rotationText: fallback.text, mainDps: fallback.main }
@@ -1053,7 +1055,7 @@ export async function runGcsimAxis ({
       if (best.main === '桑多涅' && !sandroneSeeds.some(p => p.body === best.body)) sandroneSeeds.push(best)
     }
     if (!best && names.length === 4 && duration !== 0 && autoDuration >= 10 && autoDuration <= 300) {
-      const plans = buildHybridPlans({ names, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      const plans = buildHybridPlans({ names, members: calcable, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
       best = await searchHybrid({ plans, candidates, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
       if (best) warnings.push('旧通用轴和专项候选无有效结果，已由角色机制组合继续计算')
     }
@@ -1082,13 +1084,14 @@ export async function runGcsimAxis ({
     if (names.length === 4 && duration !== 0 && autoDuration >= 10 && autoDuration <= 300) {
       const exact = rankTeamPresets(names).find(p => p.matchCount === 4)
       const inherited = [...candidates, best].map(p => exact ? { ...p, matchCount: 4, presetId: exact.id } : p)
-      const plans = buildHybridPlans({ names, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
+      const plans = buildHybridPlans({ names, members: calcable, duration: autoDuration, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
       const hybrid = await searchHybrid({ plans, candidates: inherited, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
       if (hybrid) {
         best = hybrid
         rotationMatch = { count: hybrid.matchCount || 0, presetId: hybrid.presetId || null,
           kind: hybrid.matchCount === 4 ? 'fixed' : hybrid.matchCount >= 3 ? 'partial' : 'mechanisms', source: hybrid.source,
-          ...(hybrid.replacement ? { replacement: hybrid.replacement } : {}) }
+          ...(hybrid.replacement ? { replacement: hybrid.replacement } : {}),
+          mechanisms: hybrid.mechanisms || mechanismSummary(buildMechanismContext(names, calcable)) }
       }
     }
     if (best.provenance) rotationProvenance = best.provenance
@@ -1267,6 +1270,7 @@ export async function runGcsimAxis ({
 
   const out = {
     ok: true,
+    mechanismAudit: auditMechanismEvents(primary.sampleLogs, buildMechanismContext(names, calcable)),
     engine: 'gcsim',
     backend: simResult.backend,
     melt, lunarBuffs, searchStats: evaluate.stats,

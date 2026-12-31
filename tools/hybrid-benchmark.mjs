@@ -29,7 +29,7 @@ for (const c of cases.filter(c => !only.length || only.includes(c.id))) {
     const members = hybridMembers(c.names, cons)
     const sections = await buildCharSections(members)
     if (sections.unsupported.length) { rows.push({ cons, unsupported: sections.unsupported, issues: sections.issues }); continue }
-    const plans = buildHybridPlans({ names: c.names, duration: 120, frames,
+    const plans = buildHybridPlans({ names: c.names, members, duration: 120, frames,
       cons: Object.fromEntries(c.names.map(n => [n, cons])), actionToGcsim, wrap: wrapEnergyAwareLoop,
       ...(c.pure ? { presets: [] } : {}),
     })

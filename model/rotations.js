@@ -57,8 +57,9 @@ export const HEALERS = new Set([
 
 /** 锁面板技能角色：Q/E 在释放瞬间快照，必须排在辅助上完 buff 之后 */
 export const SNAPSHOT_CHARS = new Set([
-  '香菱', '行秋', '北斗', '甘雨', '菲谢尔', '罗莎莉亚', '凯亚', '重云', '阿贝多', '迪希雅', '千织', '爱可菲',
+  '香菱', '北斗', '甘雨', '菲谢尔', '罗莎莉亚', '凯亚', '重云', '阿贝多', '迪希雅', '千织', '爱可菲',
 ])
+// 行秋雨帘剑在每次剑雨生成时重新取面板，不是施放Q时锁定全程；参见引擎xingqiu/burst.go。
 
 export function isHealer (charName) {
   return HEALERS.has(charName)

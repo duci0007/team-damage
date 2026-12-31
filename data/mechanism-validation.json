@@ -1,0 +1,7679 @@
+{
+  "date": "2026-12-31",
+  "sourceBundleSha256": "80c716c46306558dde746c4284d03056454d26ad9f88fdc4ca3409ace90ee9ed",
+  "coverage": {
+    "characters": 129,
+    "weapons": 256,
+    "sets": 57,
+    "sourceUnresolved": 0,
+    "plannerRuleFamilies": 14,
+    "weaponIdsWithPlannerRules": 15,
+    "setIdsWithPlannerRules": 8
+  },
+  "verified": {
+    "testsPassed": 204,
+    "testsFailed": 0,
+    "characterCases": 180,
+    "characterCandidates": 2212,
+    "equipmentCases": 638,
+    "equipmentCandidates": 1246,
+    "expectedRejections": 15,
+    "triggerCases": 7,
+    "triggerIterationsPerCase": 100,
+    "swirlC0C6ControlCases": 16,
+    "errors": 0
+  },
+  "equipmentScope": "全部映射武器R1/R5、全部映射套装2/4件；不完整/未映射项目验证应拒绝。每项独立夹具，不等于全部组合。",
+  "triggerCases": [
+    {
+      "id": "combined-relay-swirl-noblesse",
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "砂糖"
+      ],
+      "main": "香菱",
+      "variant": "gear-next-recipient-sucrose",
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "香菱",
+            "kind": "character",
+            "id": "xiangling",
+            "observedEvents": 28,
+            "firstFrame": 567,
+            "lastFrame": 7123,
+            "messages": [
+              "guoba self infusion applied"
+            ]
+          },
+          {
+            "owner": "行秋",
+            "kind": "weapon",
+            "id": "sacrificialsword",
+            "observedEvents": 5,
+            "firstFrame": 13,
+            "lastFrame": 6269,
+            "messages": [
+              "sacrificial proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 89,
+            "firstFrame": 285,
+            "lastFrame": 7141,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 8,
+            "firstFrame": 317,
+            "lastFrame": 7159,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "set",
+            "id": "noblesseoblige",
+            "observedEvents": 7,
+            "firstFrame": 251,
+            "lastFrame": 6507,
+            "messages": [
+              "noblesse 4pc proc"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "character",
+            "id": "sucrose",
+            "observedEvents": 32,
+            "firstFrame": 377,
+            "lastFrame": 7011,
+            "messages": [
+              "sucrose a1 triggered",
+              "sucrose a4 triggered"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "set",
+            "id": "viridescentvenerer",
+            "observedEvents": 14,
+            "firstFrame": 377,
+            "lastFrame": 6634,
+            "messages": [
+              "vv 4pc proc: vvhydro",
+              "vv 4pc proc: vvpyro"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "vv-2pc",
+            "recipient": "砂糖",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "set",
+                "id": "viridescentvenerer"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "xingqiu-a4",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "行秋",
+                "kind": "character",
+                "id": "xingqiu"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "香菱",
+            "observedApplications": 7,
+            "firstFrame": 251,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 6507
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "行秋",
+            "observedApplications": 7,
+            "firstFrame": 251,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 6507
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "班尼特",
+            "observedApplications": 7,
+            "firstFrame": 251,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 6507
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "砂糖",
+            "observedApplications": 7,
+            "firstFrame": 251,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 6507
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 14,
+            "firstFrame": 285,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 7141
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "砂糖",
+            "observedApplications": 7,
+            "firstFrame": 345,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6601
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "行秋",
+            "observedApplications": 5,
+            "firstFrame": 377,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6633
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "香菱",
+            "observedApplications": 7,
+            "firstFrame": 377,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6633
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "行秋",
+            "observedApplications": 7,
+            "firstFrame": 377,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6633
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "班尼特",
+            "observedApplications": 7,
+            "firstFrame": 377,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6633
+          },
+          {
+            "key": "ttds",
+            "recipient": "香菱",
+            "observedApplications": 4,
+            "firstFrame": 451,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "weapon",
+                "id": "thrillingtalesofdragonslayers"
+              }
+            ],
+            "lastFrame": 6707
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "香菱",
+            "observedApplications": 11,
+            "firstFrame": 465,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6721
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "香菱",
+            "observedApplications": 2,
+            "firstFrame": 1349,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 4477
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "班尼特",
+            "observedApplications": 2,
+            "firstFrame": 1349,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 4477
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "行秋",
+            "observedApplications": 2,
+            "firstFrame": 1677,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 4805
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "deepwood4",
+      "names": [
+        "纳西妲",
+        "菲谢尔",
+        "行秋",
+        "久岐忍"
+      ],
+      "main": "纳西妲",
+      "variant": null,
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "纳西妲",
+            "kind": "character",
+            "id": "nahida",
+            "observedEvents": 2,
+            "firstFrame": 0,
+            "lastFrame": 480,
+            "messages": [
+              "tri-karma cd reduced"
+            ]
+          },
+          {
+            "owner": "纳西妲",
+            "kind": "weapon",
+            "id": "favoniuscodex",
+            "observedEvents": 12,
+            "firstFrame": 355,
+            "lastFrame": 7050,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "纳西妲",
+            "kind": "set",
+            "id": "deepwoodmemories",
+            "observedEvents": 64,
+            "firstFrame": 348,
+            "lastFrame": 7196,
+            "messages": [
+              "dm 4pc proc"
+            ]
+          },
+          {
+            "owner": "菲谢尔",
+            "kind": "character",
+            "id": "fischl",
+            "observedEvents": 90,
+            "firstFrame": 274,
+            "lastFrame": 6877,
+            "messages": [
+              "Oz activated",
+              "Oz ticked",
+              "Oz not removed, src changed",
+              "Oz removed"
+            ]
+          },
+          {
+            "owner": "菲谢尔",
+            "kind": "weapon",
+            "id": "favoniuswarbow",
+            "observedEvents": 6,
+            "firstFrame": 294,
+            "lastFrame": 6222,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "行秋",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 2,
+            "firstFrame": 4904,
+            "lastFrame": 6649,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "久岐忍",
+            "kind": "character",
+            "id": "kuki",
+            "observedEvents": 59,
+            "firstFrame": 153,
+            "lastFrame": 7149,
+            "messages": [
+              "Bell activated",
+              "Bell ticking"
+            ]
+          },
+          {
+            "owner": "久岐忍",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 8,
+            "firstFrame": 141,
+            "lastFrame": 7151,
+            "messages": [
+              "favonius proc'd"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "dm-2pc",
+            "recipient": "纳西妲",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "纳西妲",
+                "kind": "set",
+                "id": "deepwoodmemories"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "xingqiu-a4",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "行秋",
+                "kind": "character",
+                "id": "xingqiu"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "kuki-a1",
+            "recipient": "久岐忍",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "久岐忍",
+                "kind": "character",
+                "id": "kuki"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "nahida-a1",
+            "recipient": "纳西妲",
+            "observedApplications": 1,
+            "firstFrame": 463,
+            "candidateSources": [
+              {
+                "owner": "纳西妲",
+                "kind": "character",
+                "id": "nahida"
+              }
+            ],
+            "lastFrame": 463
+          },
+          {
+            "key": "nahida-a1",
+            "recipient": "菲谢尔",
+            "observedApplications": 1,
+            "firstFrame": 463,
+            "candidateSources": [
+              {
+                "owner": "纳西妲",
+                "kind": "character",
+                "id": "nahida"
+              }
+            ],
+            "lastFrame": 463
+          },
+          {
+            "key": "nahida-a1",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 463,
+            "candidateSources": [
+              {
+                "owner": "纳西妲",
+                "kind": "character",
+                "id": "nahida"
+              }
+            ],
+            "lastFrame": 463
+          },
+          {
+            "key": "nahida-a1",
+            "recipient": "久岐忍",
+            "observedApplications": 1,
+            "firstFrame": 463,
+            "candidateSources": [
+              {
+                "owner": "纳西妲",
+                "kind": "character",
+                "id": "nahida"
+              }
+            ],
+            "lastFrame": 463
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "duplicate-noblesse-no-double-count",
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "砂糖"
+      ],
+      "main": "香菱",
+      "variant": "gear-trigger-window",
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "香菱",
+            "kind": "character",
+            "id": "xiangling",
+            "observedEvents": 24,
+            "firstFrame": 525,
+            "lastFrame": 6776,
+            "messages": [
+              "guoba self infusion applied"
+            ]
+          },
+          {
+            "owner": "香菱",
+            "kind": "weapon",
+            "id": "favoniuslance",
+            "observedEvents": 10,
+            "firstFrame": 516,
+            "lastFrame": 6486,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "行秋",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 8,
+            "firstFrame": 283,
+            "lastFrame": 6298,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 78,
+            "firstFrame": 86,
+            "lastFrame": 6872,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 8,
+            "firstFrame": 118,
+            "lastFrame": 6666,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "set",
+            "id": "noblesseoblige",
+            "observedEvents": 7,
+            "firstFrame": 52,
+            "lastFrame": 7178,
+            "messages": [
+              "noblesse 4pc proc"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "character",
+            "id": "sucrose",
+            "observedEvents": 44,
+            "firstFrame": 178,
+            "lastFrame": 6749,
+            "messages": [
+              "sucrose a1 triggered",
+              "sucrose a4 triggered"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "weapon",
+            "id": "favoniuscodex",
+            "observedEvents": 8,
+            "firstFrame": 1451,
+            "lastFrame": 6244,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "set",
+            "id": "noblesseoblige",
+            "observedEvents": 4,
+            "firstFrame": 193,
+            "lastFrame": 5502,
+            "messages": [
+              "noblesse 4pc proc"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "xingqiu-a4",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "行秋",
+                "kind": "character",
+                "id": "xingqiu"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "香菱",
+            "observedApplications": 5,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              },
+              {
+                "owner": "砂糖",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "行秋",
+            "observedApplications": 5,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              },
+              {
+                "owner": "砂糖",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "班尼特",
+            "observedApplications": 5,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              },
+              {
+                "owner": "砂糖",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "砂糖",
+            "observedApplications": 5,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              },
+              {
+                "owner": "砂糖",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 12,
+            "firstFrame": 86,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6692
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "砂糖",
+            "observedApplications": 10,
+            "firstFrame": 146,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6752
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6749
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "班尼特",
+            "observedApplications": 8,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6749
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "行秋",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "班尼特",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "行秋",
+            "observedApplications": 10,
+            "firstFrame": 326,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6812
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "行秋",
+            "observedApplications": 4,
+            "firstFrame": 330,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 446,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6392
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "noblesse4",
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "砂糖"
+      ],
+      "main": "香菱",
+      "variant": "gear-trigger-window",
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "香菱",
+            "kind": "character",
+            "id": "xiangling",
+            "observedEvents": 24,
+            "firstFrame": 525,
+            "lastFrame": 6776,
+            "messages": [
+              "guoba self infusion applied"
+            ]
+          },
+          {
+            "owner": "香菱",
+            "kind": "weapon",
+            "id": "favoniuslance",
+            "observedEvents": 10,
+            "firstFrame": 466,
+            "lastFrame": 6632,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "行秋",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 7,
+            "firstFrame": 408,
+            "lastFrame": 6298,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 78,
+            "firstFrame": 86,
+            "lastFrame": 6872,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 8,
+            "firstFrame": 118,
+            "lastFrame": 6714,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "set",
+            "id": "noblesseoblige",
+            "observedEvents": 7,
+            "firstFrame": 52,
+            "lastFrame": 7178,
+            "messages": [
+              "noblesse 4pc proc"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "character",
+            "id": "sucrose",
+            "observedEvents": 44,
+            "firstFrame": 178,
+            "lastFrame": 6749,
+            "messages": [
+              "sucrose a1 triggered",
+              "sucrose a4 triggered"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "weapon",
+            "id": "favoniuscodex",
+            "observedEvents": 8,
+            "firstFrame": 259,
+            "lastFrame": 6749,
+            "messages": [
+              "favonius proc'd"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "xingqiu-a4",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "行秋",
+                "kind": "character",
+                "id": "xingqiu"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "香菱",
+            "observedApplications": 7,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "行秋",
+            "observedApplications": 7,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "班尼特",
+            "observedApplications": 7,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "nob-4pc",
+            "recipient": "砂糖",
+            "observedApplications": 7,
+            "firstFrame": 52,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "set",
+                "id": "noblesseoblige"
+              }
+            ],
+            "lastFrame": 7178
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 12,
+            "firstFrame": 86,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6692
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "砂糖",
+            "observedApplications": 10,
+            "firstFrame": 146,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6752
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6749
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "班尼特",
+            "observedApplications": 8,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6749
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "行秋",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "班尼特",
+            "observedApplications": 6,
+            "firstFrame": 178,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "行秋",
+            "observedApplications": 10,
+            "firstFrame": 326,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6812
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "行秋",
+            "observedApplications": 4,
+            "firstFrame": 330,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 5639
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "香菱",
+            "observedApplications": 6,
+            "firstFrame": 446,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6392
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "petra2",
+      "names": [
+        "玛薇卡",
+        "班尼特",
+        "茜特菈莉",
+        "钟离"
+      ],
+      "main": "玛薇卡",
+      "variant": null,
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "玛薇卡",
+            "kind": "character",
+            "id": "mavuika",
+            "observedEvents": 17,
+            "firstFrame": 421,
+            "lastFrame": 6872,
+            "messages": [
+              "switching to bike state",
+              "fighting spirit consumed",
+              "switching to ring state"
+            ]
+          },
+          {
+            "owner": "玛薇卡",
+            "kind": "weapon",
+            "id": "favoniusgreatsword",
+            "observedEvents": 9,
+            "firstFrame": 618,
+            "lastFrame": 7200,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 63,
+            "firstFrame": 105,
+            "lastFrame": 7156,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 7,
+            "firstFrame": 14,
+            "lastFrame": 6487,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "茜特菈莉",
+            "kind": "weapon",
+            "id": "favoniuscodex",
+            "observedEvents": 7,
+            "firstFrame": 313,
+            "lastFrame": 6798,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "钟离",
+            "kind": "character",
+            "id": "zhongli",
+            "observedEvents": 113,
+            "firstFrame": 493,
+            "lastFrame": 7184,
+            "messages": [
+              "Stele checking for tick",
+              "Stele ticked"
+            ]
+          },
+          {
+            "owner": "钟离",
+            "kind": "weapon",
+            "id": "favoniuslance",
+            "observedEvents": 4,
+            "firstFrame": 1439,
+            "lastFrame": 6824,
+            "messages": [
+              "favonius proc'd"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "archaic-2pc",
+            "recipient": "钟离",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "mavuika-a1",
+            "recipient": "玛薇卡",
+            "observedApplications": 10,
+            "firstFrame": 36,
+            "candidateSources": [
+              {
+                "owner": "玛薇卡",
+                "kind": "character",
+                "id": "mavuika"
+              }
+            ],
+            "lastFrame": 6668
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 5,
+            "firstFrame": 105,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6556
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "茜特菈莉",
+            "observedApplications": 5,
+            "firstFrame": 165,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6616
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "钟离",
+            "observedApplications": 5,
+            "firstFrame": 405,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6856
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "玛薇卡",
+            "observedApplications": 5,
+            "firstFrame": 465,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6916
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "petra4",
+      "names": [
+        "玛薇卡",
+        "班尼特",
+        "茜特菈莉",
+        "钟离"
+      ],
+      "main": "玛薇卡",
+      "variant": "gear-trigger-window",
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "玛薇卡",
+            "kind": "character",
+            "id": "mavuika",
+            "observedEvents": 24,
+            "firstFrame": 544,
+            "lastFrame": 7135,
+            "messages": [
+              "switching to bike state",
+              "fighting spirit consumed",
+              "switching to ring state"
+            ]
+          },
+          {
+            "owner": "玛薇卡",
+            "kind": "weapon",
+            "id": "favoniusgreatsword",
+            "observedEvents": 7,
+            "firstFrame": 712,
+            "lastFrame": 6686,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 78,
+            "firstFrame": 105,
+            "lastFrame": 6770,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 6,
+            "firstFrame": 36,
+            "lastFrame": 5959,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "茜特菈莉",
+            "kind": "weapon",
+            "id": "favoniuscodex",
+            "observedEvents": 6,
+            "firstFrame": 292,
+            "lastFrame": 6237,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "钟离",
+            "kind": "character",
+            "id": "zhongli",
+            "observedEvents": 111,
+            "firstFrame": 299,
+            "lastFrame": 7084,
+            "messages": [
+              "Stele checking for tick",
+              "Stele ticked"
+            ]
+          },
+          {
+            "owner": "钟离",
+            "kind": "weapon",
+            "id": "favoniuslance",
+            "observedEvents": 5,
+            "firstFrame": 179,
+            "lastFrame": 4935,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "钟离",
+            "kind": "set",
+            "id": "archaicpetra",
+            "observedEvents": 6,
+            "firstFrame": 260,
+            "lastFrame": 6205,
+            "messages": [
+              "archaic petra proc'd"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "archaic-2pc",
+            "recipient": "钟离",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "mavuika-a1",
+            "recipient": "玛薇卡",
+            "observedApplications": 10,
+            "firstFrame": 36,
+            "candidateSources": [
+              {
+                "owner": "玛薇卡",
+                "kind": "character",
+                "id": "mavuika"
+              }
+            ],
+            "lastFrame": 6786
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 6,
+            "firstFrame": 105,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6050
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "钟离",
+            "observedApplications": 6,
+            "firstFrame": 165,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6110
+          },
+          {
+            "key": "archaic-4pc",
+            "recipient": "玛薇卡",
+            "observedApplications": 6,
+            "firstFrame": 260,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 6205
+          },
+          {
+            "key": "archaic-4pc",
+            "recipient": "班尼特",
+            "observedApplications": 6,
+            "firstFrame": 260,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 6205
+          },
+          {
+            "key": "archaic-4pc",
+            "recipient": "茜特菈莉",
+            "observedApplications": 6,
+            "firstFrame": 260,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 6205
+          },
+          {
+            "key": "archaic-4pc",
+            "recipient": "钟离",
+            "observedApplications": 6,
+            "firstFrame": 260,
+            "candidateSources": [
+              {
+                "owner": "钟离",
+                "kind": "set",
+                "id": "archaicpetra"
+              }
+            ],
+            "lastFrame": 6205
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "茜特菈莉",
+            "observedApplications": 6,
+            "firstFrame": 285,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6230
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "玛薇卡",
+            "observedApplications": 6,
+            "firstFrame": 585,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6530
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    },
+    {
+      "id": "ttds",
+      "names": [
+        "香菱",
+        "行秋",
+        "班尼特",
+        "砂糖"
+      ],
+      "main": "香菱",
+      "variant": "gear-next-recipient-sucrose",
+      "observed": {
+        "interpretation": "single-sample-observed-logs-not-uptime",
+        "rows": [
+          {
+            "owner": "香菱",
+            "kind": "character",
+            "id": "xiangling",
+            "observedEvents": 25,
+            "firstFrame": 506,
+            "lastFrame": 7138,
+            "messages": [
+              "guoba self infusion applied"
+            ]
+          },
+          {
+            "owner": "香菱",
+            "kind": "weapon",
+            "id": "favoniuslance",
+            "observedEvents": 9,
+            "firstFrame": 447,
+            "lastFrame": 7079,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "行秋",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 7,
+            "firstFrame": 121,
+            "lastFrame": 6238,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "character",
+            "id": "bennett",
+            "observedEvents": 84,
+            "firstFrame": 224,
+            "lastFrame": 7156,
+            "messages": [
+              "bennett field - adding attack"
+            ]
+          },
+          {
+            "owner": "班尼特",
+            "kind": "weapon",
+            "id": "favoniussword",
+            "observedEvents": 7,
+            "firstFrame": 256,
+            "lastFrame": 6888,
+            "messages": [
+              "favonius proc'd"
+            ]
+          },
+          {
+            "owner": "砂糖",
+            "kind": "character",
+            "id": "sucrose",
+            "observedEvents": 33,
+            "firstFrame": 316,
+            "lastFrame": 7100,
+            "messages": [
+              "sucrose a1 triggered",
+              "sucrose a4 triggered"
+            ]
+          }
+        ],
+        "modifiers": [
+          {
+            "key": "xingqiu-a4",
+            "recipient": "行秋",
+            "observedApplications": 1,
+            "firstFrame": 0,
+            "candidateSources": [
+              {
+                "owner": "行秋",
+                "kind": "character",
+                "id": "xingqiu"
+              }
+            ],
+            "lastFrame": 0
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "班尼特",
+            "observedApplications": 13,
+            "firstFrame": 224,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6856
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "砂糖",
+            "observedApplications": 7,
+            "firstFrame": 284,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6916
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "行秋",
+            "observedApplications": 5,
+            "firstFrame": 316,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6948
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "香菱",
+            "observedApplications": 7,
+            "firstFrame": 316,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6948
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "行秋",
+            "observedApplications": 7,
+            "firstFrame": 316,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6948
+          },
+          {
+            "key": "sucrose-a4",
+            "recipient": "班尼特",
+            "observedApplications": 7,
+            "firstFrame": 316,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 6948
+          },
+          {
+            "key": "ttds",
+            "recipient": "香菱",
+            "observedApplications": 4,
+            "firstFrame": 390,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "weapon",
+                "id": "thrillingtalesofdragonslayers"
+              }
+            ],
+            "lastFrame": 7022
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "香菱",
+            "observedApplications": 13,
+            "firstFrame": 404,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 7036
+          },
+          {
+            "key": "bennett-field",
+            "recipient": "行秋",
+            "observedApplications": 6,
+            "firstFrame": 824,
+            "candidateSources": [
+              {
+                "owner": "班尼特",
+                "kind": "character",
+                "id": "bennett"
+              }
+            ],
+            "lastFrame": 6236
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "香菱",
+            "observedApplications": 2,
+            "firstFrame": 1432,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 4726
+          },
+          {
+            "key": "sucrose-a1",
+            "recipient": "班尼特",
+            "observedApplications": 2,
+            "firstFrame": 1432,
+            "candidateSources": [
+              {
+                "owner": "砂糖",
+                "kind": "character",
+                "id": "sucrose"
+              }
+            ],
+            "lastFrame": 4726
+          }
+        ]
+      },
+      "verifiedByAssertions": true
+    }
+  ],
+  "equipmentCases": [
+    {
+      "id": "s-adaycarvedfromrisingwinds-2",
+      "kind": "set",
+      "key": "adaycarvedfromrisingwinds",
+      "label": "风起之日",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-adaycarvedfromrisingwinds-4",
+      "kind": "set",
+      "key": "adaycarvedfromrisingwinds",
+      "label": "风起之日",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-archaicpetra-2",
+      "kind": "set",
+      "key": "archaicpetra",
+      "label": "悠古的磐岩",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-archaicpetra-4",
+      "kind": "set",
+      "key": "archaicpetra",
+      "label": "悠古的磐岩",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-aubadeofmorningstarandmoon-2",
+      "kind": "set",
+      "key": "aubadeofmorningstarandmoon",
+      "label": "晨星与月的晓歌",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-aubadeofmorningstarandmoon-4",
+      "kind": "set",
+      "key": "aubadeofmorningstarandmoon",
+      "label": "晨星与月的晓歌",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-berserker-2",
+      "kind": "set",
+      "key": "berserker",
+      "label": "战狂",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-berserker-4",
+      "kind": "set",
+      "key": "berserker",
+      "label": "战狂",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-blizzardstrayer-2",
+      "kind": "set",
+      "key": "blizzardstrayer",
+      "label": "冰风迷途的勇士",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-blizzardstrayer-4",
+      "kind": "set",
+      "key": "blizzardstrayer",
+      "label": "冰风迷途的勇士",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-bloodstainedchivalry-2",
+      "kind": "set",
+      "key": "bloodstainedchivalry",
+      "label": "染血的骑士道",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-bloodstainedchivalry-4",
+      "kind": "set",
+      "key": "bloodstainedchivalry",
+      "label": "染血的骑士道",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-braveheart-2",
+      "kind": "set",
+      "key": "braveheart",
+      "label": "勇士之心",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-braveheart-4",
+      "kind": "set",
+      "key": "braveheart",
+      "label": "勇士之心",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-celestialgift-2",
+      "kind": "set",
+      "key": "celestialgift",
+      "label": "天之美赐",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-celestialgift-4",
+      "kind": "set",
+      "key": "celestialgift",
+      "label": "天之美赐",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-crimsonwitchofflames-2",
+      "kind": "set",
+      "key": "crimsonwitchofflames",
+      "label": "炽烈的炎之魔女",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-crimsonwitchofflames-4",
+      "kind": "set",
+      "key": "crimsonwitchofflames",
+      "label": "炽烈的炎之魔女",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-deepwoodmemories-2",
+      "kind": "set",
+      "key": "deepwoodmemories",
+      "label": "深林的记忆",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-deepwoodmemories-4",
+      "kind": "set",
+      "key": "deepwoodmemories",
+      "label": "深林的记忆",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-defenderswill-2",
+      "kind": "set",
+      "key": "defenderswill",
+      "label": "守护之心",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-defenderswill-4",
+      "kind": "set",
+      "key": "defenderswill",
+      "label": "守护之心",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-desertpavilionchronicle-2",
+      "kind": "set",
+      "key": "desertpavilionchronicle",
+      "label": "沙上楼阁史话",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-desertpavilionchronicle-4",
+      "kind": "set",
+      "key": "desertpavilionchronicle",
+      "label": "沙上楼阁史话",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-disenchantmentindeepshadow-2",
+      "kind": "set",
+      "key": "disenchantmentindeepshadow",
+      "label": "影中沉凝的幻灭",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-disenchantmentindeepshadow-4",
+      "kind": "set",
+      "key": "disenchantmentindeepshadow",
+      "label": "影中沉凝的幻灭",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-echoesofanoffering-2",
+      "kind": "set",
+      "key": "echoesofanoffering",
+      "label": "来歆余响",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-echoesofanoffering-4",
+      "kind": "set",
+      "key": "echoesofanoffering",
+      "label": "来歆余响",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-emblemofseveredfate-2",
+      "kind": "set",
+      "key": "emblemofseveredfate",
+      "label": "绝缘之旗印",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-emblemofseveredfate-4",
+      "kind": "set",
+      "key": "emblemofseveredfate",
+      "label": "绝缘之旗印",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-finaleofthedeepgalleries-2",
+      "kind": "set",
+      "key": "finaleofthedeepgalleries",
+      "label": "深廊终曲",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-finaleofthedeepgalleries-4",
+      "kind": "set",
+      "key": "finaleofthedeepgalleries",
+      "label": "深廊终曲",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-flowerofparadiselost-2",
+      "kind": "set",
+      "key": "flowerofparadiselost",
+      "label": "乐园遗落之花",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-flowerofparadiselost-4",
+      "kind": "set",
+      "key": "flowerofparadiselost",
+      "label": "乐园遗落之花",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-fragmentofharmonicwhimsy-2",
+      "kind": "set",
+      "key": "fragmentofharmonicwhimsy",
+      "label": "谐律异想断章",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-fragmentofharmonicwhimsy-4",
+      "kind": "set",
+      "key": "fragmentofharmonicwhimsy",
+      "label": "谐律异想断章",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gambler-2",
+      "kind": "set",
+      "key": "gambler",
+      "label": "赌徒",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gambler-4",
+      "kind": "set",
+      "key": "gambler",
+      "label": "赌徒",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gildeddreams-2",
+      "kind": "set",
+      "key": "gildeddreams",
+      "label": "饰金之梦",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gildeddreams-4",
+      "kind": "set",
+      "key": "gildeddreams",
+      "label": "饰金之梦",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gladiatorsfinale-2",
+      "kind": "set",
+      "key": "gladiatorsfinale",
+      "label": "角斗士的终幕礼",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-gladiatorsfinale-4",
+      "kind": "set",
+      "key": "gladiatorsfinale",
+      "label": "角斗士的终幕礼",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-goldentroupe-2",
+      "kind": "set",
+      "key": "goldentroupe",
+      "label": "黄金剧团",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-goldentroupe-4",
+      "kind": "set",
+      "key": "goldentroupe",
+      "label": "黄金剧团",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-heartofdepth-2",
+      "kind": "set",
+      "key": "heartofdepth",
+      "label": "沉沦之心",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-heartofdepth-4",
+      "kind": "set",
+      "key": "heartofdepth",
+      "label": "沉沦之心",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-heartofthefurnace-2",
+      "kind": "set",
+      "key": "heartofthefurnace",
+      "label": "炉火融炼之心",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-heartofthefurnace-4",
+      "kind": "set",
+      "key": "heartofthefurnace",
+      "label": "炉火融炼之心",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-huskofopulentdreams-2",
+      "kind": "set",
+      "key": "huskofopulentdreams",
+      "label": "华馆梦醒形骸记",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-huskofopulentdreams-4",
+      "kind": "set",
+      "key": "huskofopulentdreams",
+      "label": "华馆梦醒形骸记",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-instructor-2",
+      "kind": "set",
+      "key": "instructor",
+      "label": "教官",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-instructor-4",
+      "kind": "set",
+      "key": "instructor",
+      "label": "教官",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-lavawalker-2",
+      "kind": "set",
+      "key": "lavawalker",
+      "label": "渡过烈火的贤人",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-lavawalker-4",
+      "kind": "set",
+      "key": "lavawalker",
+      "label": "渡过烈火的贤人",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-longnightsoath-2",
+      "kind": "set",
+      "key": "longnightsoath",
+      "label": "长夜之誓",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-longnightsoath-4",
+      "kind": "set",
+      "key": "longnightsoath",
+      "label": "长夜之誓",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-maidenbeloved-2",
+      "kind": "set",
+      "key": "maidenbeloved",
+      "label": "被怜爱的少女",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-maidenbeloved-4",
+      "kind": "set",
+      "key": "maidenbeloved",
+      "label": "被怜爱的少女",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-marechausseehunter-2",
+      "kind": "set",
+      "key": "marechausseehunter",
+      "label": "逐影猎人",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-marechausseehunter-4",
+      "kind": "set",
+      "key": "marechausseehunter",
+      "label": "逐影猎人",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-martialartist-2",
+      "kind": "set",
+      "key": "martialartist",
+      "label": "武人",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-martialartist-4",
+      "kind": "set",
+      "key": "martialartist",
+      "label": "武人",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nightoftheskysunveiling-2",
+      "kind": "set",
+      "key": "nightoftheskysunveiling",
+      "label": "穹境示现之夜",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nightoftheskysunveiling-4",
+      "kind": "set",
+      "key": "nightoftheskysunveiling",
+      "label": "穹境示现之夜",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nighttimewhispersintheechoingwoods-2",
+      "kind": "set",
+      "key": "nighttimewhispersintheechoingwoods",
+      "label": "回声之林夜话",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nighttimewhispersintheechoingwoods-4",
+      "kind": "set",
+      "key": "nighttimewhispersintheechoingwoods",
+      "label": "回声之林夜话",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-noblesseoblige-2",
+      "kind": "set",
+      "key": "noblesseoblige",
+      "label": "昔日宗室之仪",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-noblesseoblige-4",
+      "kind": "set",
+      "key": "noblesseoblige",
+      "label": "昔日宗室之仪",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nymphsdream-2",
+      "kind": "set",
+      "key": "nymphsdream",
+      "label": "水仙之梦",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-nymphsdream-4",
+      "kind": "set",
+      "key": "nymphsdream",
+      "label": "水仙之梦",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-obsidiancodex-2",
+      "kind": "set",
+      "key": "obsidiancodex",
+      "label": "黑曜秘典",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-obsidiancodex-4",
+      "kind": "set",
+      "key": "obsidiancodex",
+      "label": "黑曜秘典",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-oceanhuedclam-2",
+      "kind": "set",
+      "key": "oceanhuedclam",
+      "label": "海染砗磲",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-oceanhuedclam-4",
+      "kind": "set",
+      "key": "oceanhuedclam",
+      "label": "海染砗磲",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-paleflame-2",
+      "kind": "set",
+      "key": "paleflame",
+      "label": "苍白之火",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-paleflame-4",
+      "kind": "set",
+      "key": "paleflame",
+      "label": "苍白之火",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-resolutionofsojourner-2",
+      "kind": "set",
+      "key": "resolutionofsojourner",
+      "label": "行者之心",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-resolutionofsojourner-4",
+      "kind": "set",
+      "key": "resolutionofsojourner",
+      "label": "行者之心",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-retracingbolide-2",
+      "kind": "set",
+      "key": "retracingbolide",
+      "label": "逆飞的流星",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-retracingbolide-4",
+      "kind": "set",
+      "key": "retracingbolide",
+      "label": "逆飞的流星",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scarletproof-2",
+      "kind": "set",
+      "key": "scarletproof",
+      "label": "血红之证",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scarletproof-4",
+      "kind": "set",
+      "key": "scarletproof",
+      "label": "血红之证",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scholar-2",
+      "kind": "set",
+      "key": "scholar",
+      "label": "学士",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scholar-4",
+      "kind": "set",
+      "key": "scholar",
+      "label": "学士",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scrolloftheheroofcindercity-2",
+      "kind": "set",
+      "key": "scrolloftheheroofcindercity",
+      "label": "烬城勇者绘卷",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-scrolloftheheroofcindercity-4",
+      "kind": "set",
+      "key": "scrolloftheheroofcindercity",
+      "label": "烬城勇者绘卷",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-shimenawasreminiscence-2",
+      "kind": "set",
+      "key": "shimenawasreminiscence",
+      "label": "追忆之注连",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-shimenawasreminiscence-4",
+      "kind": "set",
+      "key": "shimenawasreminiscence",
+      "label": "追忆之注连",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-silkenmoonsserenade-2",
+      "kind": "set",
+      "key": "silkenmoonsserenade",
+      "label": "纺月的夜歌",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-silkenmoonsserenade-4",
+      "kind": "set",
+      "key": "silkenmoonsserenade",
+      "label": "纺月的夜歌",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-songofdayspast-2",
+      "kind": "set",
+      "key": "songofdayspast",
+      "label": "昔时之歌",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-songofdayspast-4",
+      "kind": "set",
+      "key": "songofdayspast",
+      "label": "昔时之歌",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-tenacityofthemillelith-2",
+      "kind": "set",
+      "key": "tenacityofthemillelith",
+      "label": "千岩牢固",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-tenacityofthemillelith-4",
+      "kind": "set",
+      "key": "tenacityofthemillelith",
+      "label": "千岩牢固",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-theexile-2",
+      "kind": "set",
+      "key": "theexile",
+      "label": "流放者",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-theexile-4",
+      "kind": "set",
+      "key": "theexile",
+      "label": "流放者",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-thunderingfury-2",
+      "kind": "set",
+      "key": "thunderingfury",
+      "label": "如雷的盛怒",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-thunderingfury-4",
+      "kind": "set",
+      "key": "thunderingfury",
+      "label": "如雷的盛怒",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-thundersoother-2",
+      "kind": "set",
+      "key": "thundersoother",
+      "label": "平息鸣雷的尊者",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-thundersoother-4",
+      "kind": "set",
+      "key": "thundersoother",
+      "label": "平息鸣雷的尊者",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-unfinishedreverie-2",
+      "kind": "set",
+      "key": "unfinishedreverie",
+      "label": "未竟的遐思",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-unfinishedreverie-4",
+      "kind": "set",
+      "key": "unfinishedreverie",
+      "label": "未竟的遐思",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-vermillionhereafter-2",
+      "kind": "set",
+      "key": "vermillionhereafter",
+      "label": "辰砂往生录",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-vermillionhereafter-4",
+      "kind": "set",
+      "key": "vermillionhereafter",
+      "label": "辰砂往生录",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-viridescentvenerer-2",
+      "kind": "set",
+      "key": "viridescentvenerer",
+      "label": "翠绿之影",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-viridescentvenerer-4",
+      "kind": "set",
+      "key": "viridescentvenerer",
+      "label": "翠绿之影",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-vourukashasglow-2",
+      "kind": "set",
+      "key": "vourukashasglow",
+      "label": "花海甘露之光",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-vourukashasglow-4",
+      "kind": "set",
+      "key": "vourukashasglow",
+      "label": "花海甘露之光",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-wandererstroupe-2",
+      "kind": "set",
+      "key": "wandererstroupe",
+      "label": "流浪大地的乐团",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-wandererstroupe-4",
+      "kind": "set",
+      "key": "wandererstroupe",
+      "label": "流浪大地的乐团",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-yaotianfengcuihuayin-2",
+      "kind": "set",
+      "key": "yaotianfengcuihuayin",
+      "label": "遥天奉翠华引",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-yaotianfengcuihuayin-4",
+      "kind": "set",
+      "key": "yaotianfengcuihuayin",
+      "label": "遥天奉翠华引",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "s-zhaoshizhiyi-2",
+      "kind": "set",
+      "key": "zhaoshizhiyi",
+      "label": "肇史之遗",
+      "pieces": 2,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "s-zhaoshizhiyi-4",
+      "kind": "set",
+      "key": "zhaoshizhiyi",
+      "label": "肇史之遗",
+      "pieces": 4,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "unsupported-set-___",
+      "kind": "set",
+      "key": null,
+      "label": "???",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-冒险家",
+      "kind": "set",
+      "key": null,
+      "label": "冒险家",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-冰之川与雪之砂",
+      "kind": "set",
+      "key": null,
+      "label": "冰之川与雪之砂",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-奇迹",
+      "kind": "set",
+      "key": null,
+      "label": "奇迹",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-幸运儿",
+      "kind": "set",
+      "key": null,
+      "label": "幸运儿",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-游医",
+      "kind": "set",
+      "key": null,
+      "label": "游医",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-祭冰之人",
+      "kind": "set",
+      "key": null,
+      "label": "祭冰之人",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-祭水之人",
+      "kind": "set",
+      "key": null,
+      "label": "祭水之人",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-祭火之人",
+      "kind": "set",
+      "key": null,
+      "label": "祭火之人",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-祭雷之人",
+      "kind": "set",
+      "key": null,
+      "label": "祭雷之人",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-set-祭风之人",
+      "kind": "set",
+      "key": null,
+      "label": "祭风之人",
+      "pieces": 4,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "unsupported-weapon-「一心传」名刀",
+      "kind": "weapon",
+      "key": null,
+      "label": "「一心传」名刀",
+      "refine": 1,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "w-absolution-r1",
+      "kind": "weapon",
+      "key": "absolution",
+      "label": "赦罪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-absolution-r5",
+      "kind": "weapon",
+      "key": "absolution",
+      "label": "赦罪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-akuoumaru-r1",
+      "kind": "weapon",
+      "key": "akuoumaru",
+      "label": "恶王丸",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-akuoumaru-r5",
+      "kind": "weapon",
+      "key": "akuoumaru",
+      "label": "恶王丸",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-alleyhunter-r1",
+      "kind": "weapon",
+      "key": "alleyhunter",
+      "label": "暗巷猎手",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-alleyhunter-r5",
+      "kind": "weapon",
+      "key": "alleyhunter",
+      "label": "暗巷猎手",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-amenomakageuchi-r1",
+      "kind": "weapon",
+      "key": "amenomakageuchi",
+      "label": "天目影打刀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-amenomakageuchi-r5",
+      "kind": "weapon",
+      "key": "amenomakageuchi",
+      "label": "天目影打刀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-amosbow-r1",
+      "kind": "weapon",
+      "key": "amosbow",
+      "label": "阿莫斯之弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-amosbow-r5",
+      "kind": "weapon",
+      "key": "amosbow",
+      "label": "阿莫斯之弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-angelosheptades-r1",
+      "kind": "weapon",
+      "key": "angelosheptades",
+      "label": "尘光七谕",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-angelosheptades-r5",
+      "kind": "weapon",
+      "key": "angelosheptades",
+      "label": "尘光七谕",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-apprenticesnotes-r1",
+      "kind": "weapon",
+      "key": "apprenticesnotes",
+      "label": "学徒笔记",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-apprenticesnotes-r5",
+      "kind": "weapon",
+      "key": "apprenticesnotes",
+      "label": "学徒笔记",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-aquasimulacra-r1",
+      "kind": "weapon",
+      "key": "aquasimulacra",
+      "label": "若水",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-aquasimulacra-r5",
+      "kind": "weapon",
+      "key": "aquasimulacra",
+      "label": "若水",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-aquilafavonia-r1",
+      "kind": "weapon",
+      "key": "aquilafavonia",
+      "label": "风鹰剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-aquilafavonia-r5",
+      "kind": "weapon",
+      "key": "aquilafavonia",
+      "label": "风鹰剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ashgravendrinkinghorn-r1",
+      "kind": "weapon",
+      "key": "ashgravendrinkinghorn",
+      "label": "苍纹角杯",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ashgravendrinkinghorn-r5",
+      "kind": "weapon",
+      "key": "ashgravendrinkinghorn",
+      "label": "苍纹角杯",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-astralvulturescrimsonplumage-r1",
+      "kind": "weapon",
+      "key": "astralvulturescrimsonplumage",
+      "label": "星鹫赤羽",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-astralvulturescrimsonplumage-r5",
+      "kind": "weapon",
+      "key": "astralvulturescrimsonplumage",
+      "label": "星鹫赤羽",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ateaspoonoftranscendence-r1",
+      "kind": "weapon",
+      "key": "ateaspoonoftranscendence",
+      "label": "超越之匙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ateaspoonoftranscendence-r5",
+      "kind": "weapon",
+      "key": "ateaspoonoftranscendence",
+      "label": "超越之匙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athameartis-r1",
+      "kind": "weapon",
+      "key": "athameartis",
+      "label": "黑蚀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athameartis-r5",
+      "kind": "weapon",
+      "key": "athameartis",
+      "label": "黑蚀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athousandblazingsuns-r1",
+      "kind": "weapon",
+      "key": "athousandblazingsuns",
+      "label": "焚曜千阳",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athousandblazingsuns-r5",
+      "kind": "weapon",
+      "key": "athousandblazingsuns",
+      "label": "焚曜千阳",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athousandfloatingdreams-r1",
+      "kind": "weapon",
+      "key": "athousandfloatingdreams",
+      "label": "千夜浮梦",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-athousandfloatingdreams-r5",
+      "kind": "weapon",
+      "key": "athousandfloatingdreams",
+      "label": "千夜浮梦",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-azurelight-r1",
+      "kind": "weapon",
+      "key": "azurelight",
+      "label": "苍耀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-azurelight-r5",
+      "kind": "weapon",
+      "key": "azurelight",
+      "label": "苍耀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-balladoftheboundlessblue-r1",
+      "kind": "weapon",
+      "key": "balladoftheboundlessblue",
+      "label": "无垠蔚蓝之歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-balladoftheboundlessblue-r5",
+      "kind": "weapon",
+      "key": "balladoftheboundlessblue",
+      "label": "无垠蔚蓝之歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-balladofthefjords-r1",
+      "kind": "weapon",
+      "key": "balladofthefjords",
+      "label": "峡湾长歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-balladofthefjords-r5",
+      "kind": "weapon",
+      "key": "balladofthefjords",
+      "label": "峡湾长歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beaconofthereedsea-r1",
+      "kind": "weapon",
+      "key": "beaconofthereedsea",
+      "label": "苇海信标",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beaconofthereedsea-r5",
+      "kind": "weapon",
+      "key": "beaconofthereedsea",
+      "label": "苇海信标",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beginnersprotector-r1",
+      "kind": "weapon",
+      "key": "beginnersprotector",
+      "label": "新手长枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beginnersprotector-r5",
+      "kind": "weapon",
+      "key": "beginnersprotector",
+      "label": "新手长枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beyondthechrysalis-r1",
+      "kind": "weapon",
+      "key": "beyondthechrysalis",
+      "label": "蝶变",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-beyondthechrysalis-r5",
+      "kind": "weapon",
+      "key": "beyondthechrysalis",
+      "label": "蝶变",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffagate-r1",
+      "kind": "weapon",
+      "key": "blackcliffagate",
+      "label": "黑岩绯玉",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffagate-r5",
+      "kind": "weapon",
+      "key": "blackcliffagate",
+      "label": "黑岩绯玉",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackclifflongsword-r1",
+      "kind": "weapon",
+      "key": "blackclifflongsword",
+      "label": "黑岩长剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackclifflongsword-r5",
+      "kind": "weapon",
+      "key": "blackclifflongsword",
+      "label": "黑岩长剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffpole-r1",
+      "kind": "weapon",
+      "key": "blackcliffpole",
+      "label": "黑岩刺枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffpole-r5",
+      "kind": "weapon",
+      "key": "blackcliffpole",
+      "label": "黑岩刺枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffslasher-r1",
+      "kind": "weapon",
+      "key": "blackcliffslasher",
+      "label": "黑岩斩刀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffslasher-r5",
+      "kind": "weapon",
+      "key": "blackcliffslasher",
+      "label": "黑岩斩刀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffwarbow-r1",
+      "kind": "weapon",
+      "key": "blackcliffwarbow",
+      "label": "黑岩战弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackcliffwarbow-r5",
+      "kind": "weapon",
+      "key": "blackcliffwarbow",
+      "label": "黑岩战弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackmarrowlantern-r1",
+      "kind": "weapon",
+      "key": "blackmarrowlantern",
+      "label": "乌髓孑灯",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blackmarrowlantern-r5",
+      "kind": "weapon",
+      "key": "blackmarrowlantern",
+      "label": "乌髓孑灯",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blacktassel-r1",
+      "kind": "weapon",
+      "key": "blacktassel",
+      "label": "黑缨枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-blacktassel-r5",
+      "kind": "weapon",
+      "key": "blacktassel",
+      "label": "黑缨枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bladeofatonement-r1",
+      "kind": "weapon",
+      "key": "bladeofatonement",
+      "label": "救赎之斩",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bladeofatonement-r5",
+      "kind": "weapon",
+      "key": "bladeofatonement",
+      "label": "救赎之斩",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bloodsoakedruins-r1",
+      "kind": "weapon",
+      "key": "bloodsoakedruins",
+      "label": "血染荒城",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bloodsoakedruins-r5",
+      "kind": "weapon",
+      "key": "bloodsoakedruins",
+      "label": "血染荒城",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bloodtaintedgreatsword-r1",
+      "kind": "weapon",
+      "key": "bloodtaintedgreatsword",
+      "label": "沐浴龙血的剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-bloodtaintedgreatsword-r5",
+      "kind": "weapon",
+      "key": "bloodtaintedgreatsword",
+      "label": "沐浴龙血的剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-breezebornerefrain-r1",
+      "kind": "weapon",
+      "key": "breezebornerefrain",
+      "label": "柔风游弦",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-breezebornerefrain-r5",
+      "kind": "weapon",
+      "key": "breezebornerefrain",
+      "label": "柔风游弦",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-calamityofeshu-r1",
+      "kind": "weapon",
+      "key": "calamityofeshu",
+      "label": "厄水之祸",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-calamityofeshu-r5",
+      "kind": "weapon",
+      "key": "calamityofeshu",
+      "label": "厄水之祸",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-calamityqueller-r1",
+      "kind": "weapon",
+      "key": "calamityqueller",
+      "label": "息灾",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-calamityqueller-r5",
+      "kind": "weapon",
+      "key": "calamityqueller",
+      "label": "息灾",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cashflowsupervision-r1",
+      "kind": "weapon",
+      "key": "cashflowsupervision",
+      "label": "金流监督",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cashflowsupervision-r5",
+      "kind": "weapon",
+      "key": "cashflowsupervision",
+      "label": "金流监督",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-chainbreaker-r1",
+      "kind": "weapon",
+      "key": "chainbreaker",
+      "label": "碎链",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-chainbreaker-r5",
+      "kind": "weapon",
+      "key": "chainbreaker",
+      "label": "碎链",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-chunchao-r1",
+      "kind": "weapon",
+      "key": "chunchao",
+      "label": "春潮",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-chunchao-r5",
+      "kind": "weapon",
+      "key": "chunchao",
+      "label": "春潮",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cinnabarspindle-r1",
+      "kind": "weapon",
+      "key": "cinnabarspindle",
+      "label": "辰砂之纺锤",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cinnabarspindle-r5",
+      "kind": "weapon",
+      "key": "cinnabarspindle",
+      "label": "辰砂之纺锤",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-clashofkings-r1",
+      "kind": "weapon",
+      "key": "clashofkings",
+      "label": "群王局戏",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-clashofkings-r5",
+      "kind": "weapon",
+      "key": "clashofkings",
+      "label": "群王局戏",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cloudforged-r1",
+      "kind": "weapon",
+      "key": "cloudforged",
+      "label": "筑云",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cloudforged-r5",
+      "kind": "weapon",
+      "key": "cloudforged",
+      "label": "筑云",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-compoundbow-r1",
+      "kind": "weapon",
+      "key": "compoundbow",
+      "label": "钢轮弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-compoundbow-r5",
+      "kind": "weapon",
+      "key": "compoundbow",
+      "label": "钢轮弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-coolsteel-r1",
+      "kind": "weapon",
+      "key": "coolsteel",
+      "label": "冷刃",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-coolsteel-r5",
+      "kind": "weapon",
+      "key": "coolsteel",
+      "label": "冷刃",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-covenantoffrostandsnow-r1",
+      "kind": "weapon",
+      "key": "covenantoffrostandsnow",
+      "label": "霜雪誓约",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-covenantoffrostandsnow-r5",
+      "kind": "weapon",
+      "key": "covenantoffrostandsnow",
+      "label": "霜雪誓约",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cranesechoingcall-r1",
+      "kind": "weapon",
+      "key": "cranesechoingcall",
+      "label": "鹤鸣余音",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-cranesechoingcall-r5",
+      "kind": "weapon",
+      "key": "cranesechoingcall",
+      "label": "鹤鸣余音",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-crescentpike-r1",
+      "kind": "weapon",
+      "key": "crescentpike",
+      "label": "流月针",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-crescentpike-r5",
+      "kind": "weapon",
+      "key": "crescentpike",
+      "label": "流月针",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-crimsonmoonssemblance-r1",
+      "kind": "weapon",
+      "key": "crimsonmoonssemblance",
+      "label": "赤月之形",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-crimsonmoonssemblance-r5",
+      "kind": "weapon",
+      "key": "crimsonmoonssemblance",
+      "label": "赤月之形",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-darkironsword-r1",
+      "kind": "weapon",
+      "key": "darkironsword",
+      "label": "暗铁剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-darkironsword-r5",
+      "kind": "weapon",
+      "key": "darkironsword",
+      "label": "暗铁剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dawningfrost-r1",
+      "kind": "weapon",
+      "key": "dawningfrost",
+      "label": "霜辰",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dawningfrost-r5",
+      "kind": "weapon",
+      "key": "dawningfrost",
+      "label": "霜辰",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-deathmatch-r1",
+      "kind": "weapon",
+      "key": "deathmatch",
+      "label": "决斗之枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-deathmatch-r5",
+      "kind": "weapon",
+      "key": "deathmatch",
+      "label": "决斗之枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-debateclub-r1",
+      "kind": "weapon",
+      "key": "debateclub",
+      "label": "以理服人",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-debateclub-r5",
+      "kind": "weapon",
+      "key": "debateclub",
+      "label": "以理服人",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dialoguesofthedesertsages-r1",
+      "kind": "weapon",
+      "key": "dialoguesofthedesertsages",
+      "label": "沙中伟贤的对答",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dialoguesofthedesertsages-r5",
+      "kind": "weapon",
+      "key": "dialoguesofthedesertsages",
+      "label": "沙中伟贤的对答",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-disasterandremorse-r1",
+      "kind": "weapon",
+      "key": "disasterandremorse",
+      "label": "灾悔",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-disasterandremorse-r5",
+      "kind": "weapon",
+      "key": "disasterandremorse",
+      "label": "灾悔",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dodocotales-r1",
+      "kind": "weapon",
+      "key": "dodocotales",
+      "label": "嘟嘟可故事集",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dodocotales-r5",
+      "kind": "weapon",
+      "key": "dodocotales",
+      "label": "嘟嘟可故事集",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dragonsbane-r1",
+      "kind": "weapon",
+      "key": "dragonsbane",
+      "label": "匣里灭辰",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dragonsbane-r5",
+      "kind": "weapon",
+      "key": "dragonsbane",
+      "label": "匣里灭辰",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dragonspinespear-r1",
+      "kind": "weapon",
+      "key": "dragonspinespear",
+      "label": "龙脊长枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dragonspinespear-r5",
+      "kind": "weapon",
+      "key": "dragonspinespear",
+      "label": "龙脊长枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dullblade-r1",
+      "kind": "weapon",
+      "key": "dullblade",
+      "label": "无锋剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-dullblade-r5",
+      "kind": "weapon",
+      "key": "dullblade",
+      "label": "无锋剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-earthshaker-r1",
+      "kind": "weapon",
+      "key": "earthshaker",
+      "label": "撼地者",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-earthshaker-r5",
+      "kind": "weapon",
+      "key": "earthshaker",
+      "label": "撼地者",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-echoesoftheheart-r1",
+      "kind": "weapon",
+      "key": "echoesoftheheart",
+      "label": "寸心余响",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-echoesoftheheart-r5",
+      "kind": "weapon",
+      "key": "echoesoftheheart",
+      "label": "寸心余响",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-elegyfortheend-r1",
+      "kind": "weapon",
+      "key": "elegyfortheend",
+      "label": "终末嗟叹之诗",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-elegyfortheend-r5",
+      "kind": "weapon",
+      "key": "elegyfortheend",
+      "label": "终末嗟叹之诗",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-emberwell-r1",
+      "kind": "weapon",
+      "key": "emberwell",
+      "label": "引火之源",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-emberwell-r5",
+      "kind": "weapon",
+      "key": "emberwell",
+      "label": "引火之源",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-emeraldorb-r1",
+      "kind": "weapon",
+      "key": "emeraldorb",
+      "label": "翡玉法球",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-emeraldorb-r5",
+      "kind": "weapon",
+      "key": "emeraldorb",
+      "label": "翡玉法球",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-endoftheline-r1",
+      "kind": "weapon",
+      "key": "endoftheline",
+      "label": "竭泽",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-endoftheline-r5",
+      "kind": "weapon",
+      "key": "endoftheline",
+      "label": "竭泽",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-engulfinglightning-r1",
+      "kind": "weapon",
+      "key": "engulfinglightning",
+      "label": "薙草之稻光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-engulfinglightning-r5",
+      "kind": "weapon",
+      "key": "engulfinglightning",
+      "label": "薙草之稻光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-etherlightspindlelute-r1",
+      "kind": "weapon",
+      "key": "etherlightspindlelute",
+      "label": "天光的纺琴",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-etherlightspindlelute-r5",
+      "kind": "weapon",
+      "key": "etherlightspindlelute",
+      "label": "天光的纺琴",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-everlastingmoonglow-r1",
+      "kind": "weapon",
+      "key": "everlastingmoonglow",
+      "label": "不灭月华",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-everlastingmoonglow-r5",
+      "kind": "weapon",
+      "key": "everlastingmoonglow",
+      "label": "不灭月华",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-exaiphanesblade-r1",
+      "kind": "weapon",
+      "key": "exaiphanesblade",
+      "label": "星锋剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-exaiphanesblade-r5",
+      "kind": "weapon",
+      "key": "exaiphanesblade",
+      "label": "星锋剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-eyeofperception-r1",
+      "kind": "weapon",
+      "key": "eyeofperception",
+      "label": "昭心",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-eyeofperception-r5",
+      "kind": "weapon",
+      "key": "eyeofperception",
+      "label": "昭心",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fadingtwilight-r1",
+      "kind": "weapon",
+      "key": "fadingtwilight",
+      "label": "落霞",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fadingtwilight-r5",
+      "kind": "weapon",
+      "key": "fadingtwilight",
+      "label": "落霞",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fangofthemountainking-r1",
+      "kind": "weapon",
+      "key": "fangofthemountainking",
+      "label": "山王长牙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fangofthemountainking-r5",
+      "kind": "weapon",
+      "key": "fangofthemountainking",
+      "label": "山王长牙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuscodex-r1",
+      "kind": "weapon",
+      "key": "favoniuscodex",
+      "label": "西风秘典",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuscodex-r5",
+      "kind": "weapon",
+      "key": "favoniuscodex",
+      "label": "西风秘典",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniusgreatsword-r1",
+      "kind": "weapon",
+      "key": "favoniusgreatsword",
+      "label": "西风大剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniusgreatsword-r5",
+      "kind": "weapon",
+      "key": "favoniusgreatsword",
+      "label": "西风大剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuslance-r1",
+      "kind": "weapon",
+      "key": "favoniuslance",
+      "label": "西风长枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuslance-r5",
+      "kind": "weapon",
+      "key": "favoniuslance",
+      "label": "西风长枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniussword-r1",
+      "kind": "weapon",
+      "key": "favoniussword",
+      "label": "西风剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniussword-r5",
+      "kind": "weapon",
+      "key": "favoniussword",
+      "label": "西风剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuswarbow-r1",
+      "kind": "weapon",
+      "key": "favoniuswarbow",
+      "label": "西风猎弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-favoniuswarbow-r5",
+      "kind": "weapon",
+      "key": "favoniuswarbow",
+      "label": "西风猎弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ferrousshadow-r1",
+      "kind": "weapon",
+      "key": "ferrousshadow",
+      "label": "铁影阔剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ferrousshadow-r5",
+      "kind": "weapon",
+      "key": "ferrousshadow",
+      "label": "铁影阔剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-festeringdesire-r1",
+      "kind": "weapon",
+      "key": "festeringdesire",
+      "label": "腐殖之剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-festeringdesire-r5",
+      "kind": "weapon",
+      "key": "festeringdesire",
+      "label": "腐殖之剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-filletblade-r1",
+      "kind": "weapon",
+      "key": "filletblade",
+      "label": "吃虎鱼刀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-filletblade-r5",
+      "kind": "weapon",
+      "key": "filletblade",
+      "label": "吃虎鱼刀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-finaleofthedeep-r1",
+      "kind": "weapon",
+      "key": "finaleofthedeep",
+      "label": "海渊终曲",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-finaleofthedeep-r5",
+      "kind": "weapon",
+      "key": "finaleofthedeep",
+      "label": "海渊终曲",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flameforgedinsight-r1",
+      "kind": "weapon",
+      "key": "flameforgedinsight",
+      "label": "拾慧铸熔",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flameforgedinsight-r5",
+      "kind": "weapon",
+      "key": "flameforgedinsight",
+      "label": "拾慧铸熔",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fleuvecendreferryman-r1",
+      "kind": "weapon",
+      "key": "fleuvecendreferryman",
+      "label": "灰河渡手",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fleuvecendreferryman-r5",
+      "kind": "weapon",
+      "key": "fleuvecendreferryman",
+      "label": "灰河渡手",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flowerwreathedfeathers-r1",
+      "kind": "weapon",
+      "key": "flowerwreathedfeathers",
+      "label": "缀花之翎",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flowerwreathedfeathers-r5",
+      "kind": "weapon",
+      "key": "flowerwreathedfeathers",
+      "label": "缀花之翎",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flowingpurity-r1",
+      "kind": "weapon",
+      "key": "flowingpurity",
+      "label": "纯水流华",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-flowingpurity-r5",
+      "kind": "weapon",
+      "key": "flowingpurity",
+      "label": "纯水流华",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fluteofezpitzal-r1",
+      "kind": "weapon",
+      "key": "fluteofezpitzal",
+      "label": "息燧之笛",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fluteofezpitzal-r5",
+      "kind": "weapon",
+      "key": "fluteofezpitzal",
+      "label": "息燧之笛",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-footprintoftherainbow-r1",
+      "kind": "weapon",
+      "key": "footprintoftherainbow",
+      "label": "虹的行迹",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-footprintoftherainbow-r5",
+      "kind": "weapon",
+      "key": "footprintoftherainbow",
+      "label": "虹的行迹",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-forestregalia-r1",
+      "kind": "weapon",
+      "key": "forestregalia",
+      "label": "森林王器",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-forestregalia-r5",
+      "kind": "weapon",
+      "key": "forestregalia",
+      "label": "森林王器",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-forgedbythegoldenmelody-r1",
+      "kind": "weapon",
+      "key": "forgedbythegoldenmelody",
+      "label": "金律铸影",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-forgedbythegoldenmelody-r5",
+      "kind": "weapon",
+      "key": "forgedbythegoldenmelody",
+      "label": "金律铸影",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fracturedhalo-r1",
+      "kind": "weapon",
+      "key": "fracturedhalo",
+      "label": "支离轮光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fracturedhalo-r5",
+      "kind": "weapon",
+      "key": "fracturedhalo",
+      "label": "支离轮光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-freedomsworn-r1",
+      "kind": "weapon",
+      "key": "freedomsworn",
+      "label": "苍古自由之誓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-freedomsworn-r5",
+      "kind": "weapon",
+      "key": "freedomsworn",
+      "label": "苍古自由之誓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-frostbearer-r1",
+      "kind": "weapon",
+      "key": "frostbearer",
+      "label": "忍冬之果",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-frostbearer-r5",
+      "kind": "weapon",
+      "key": "frostbearer",
+      "label": "忍冬之果",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-frostbreath-r1",
+      "kind": "weapon",
+      "key": "frostbreath",
+      "label": "寒息",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-frostbreath-r5",
+      "kind": "weapon",
+      "key": "frostbreath",
+      "label": "寒息",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fruitfulhook-r1",
+      "kind": "weapon",
+      "key": "fruitfulhook",
+      "label": "硕果钩",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fruitfulhook-r5",
+      "kind": "weapon",
+      "key": "fruitfulhook",
+      "label": "硕果钩",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fruitoffulfillment-r1",
+      "kind": "weapon",
+      "key": "fruitoffulfillment",
+      "label": "盈满之实",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-fruitoffulfillment-r5",
+      "kind": "weapon",
+      "key": "fruitoffulfillment",
+      "label": "盈满之实",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-gestofthemightywolf-r1",
+      "kind": "weapon",
+      "key": "gestofthemightywolf",
+      "label": "狼的武功歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-gestofthemightywolf-r5",
+      "kind": "weapon",
+      "key": "gestofthemightywolf",
+      "label": "狼的武功歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-goldenfrostboundoath-r1",
+      "kind": "weapon",
+      "key": "goldenfrostboundoath",
+      "label": "霜结的誓金枝",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-goldenfrostboundoath-r5",
+      "kind": "weapon",
+      "key": "goldenfrostboundoath",
+      "label": "霜结的誓金枝",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hakushinring-r1",
+      "kind": "weapon",
+      "key": "hakushinring",
+      "label": "白辰之环",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hakushinring-r5",
+      "kind": "weapon",
+      "key": "hakushinring",
+      "label": "白辰之环",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-halberd-r1",
+      "kind": "weapon",
+      "key": "halberd",
+      "label": "钺矛",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-halberd-r5",
+      "kind": "weapon",
+      "key": "halberd",
+      "label": "钺矛",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hamayumi-r1",
+      "kind": "weapon",
+      "key": "hamayumi",
+      "label": "破魔之弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hamayumi-r5",
+      "kind": "weapon",
+      "key": "hamayumi",
+      "label": "破魔之弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-harangeppakufutsu-r1",
+      "kind": "weapon",
+      "key": "harangeppakufutsu",
+      "label": "波乱月白经津",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-harangeppakufutsu-r5",
+      "kind": "weapon",
+      "key": "harangeppakufutsu",
+      "label": "波乱月白经津",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-harbingerofdawn-r1",
+      "kind": "weapon",
+      "key": "harbingerofdawn",
+      "label": "黎明神剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-harbingerofdawn-r5",
+      "kind": "weapon",
+      "key": "harbingerofdawn",
+      "label": "黎明神剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hereticsmoltenblade-r1",
+      "kind": "weapon",
+      "key": "hereticsmoltenblade",
+      "label": "熔猎异端之刃",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hereticsmoltenblade-r5",
+      "kind": "weapon",
+      "key": "hereticsmoltenblade",
+      "label": "熔猎异端之刃",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-huntersbow-r1",
+      "kind": "weapon",
+      "key": "huntersbow",
+      "label": "猎弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-huntersbow-r5",
+      "kind": "weapon",
+      "key": "huntersbow",
+      "label": "猎弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hunterspath-r1",
+      "kind": "weapon",
+      "key": "hunterspath",
+      "label": "猎人之径",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hunterspath-r5",
+      "kind": "weapon",
+      "key": "hunterspath",
+      "label": "猎人之径",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hymnofthemaelstrom-r1",
+      "kind": "weapon",
+      "key": "hymnofthemaelstrom",
+      "label": "漩流颂歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-hymnofthemaelstrom-r5",
+      "kind": "weapon",
+      "key": "hymnofthemaelstrom",
+      "label": "漩流颂歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ibispiercer-r1",
+      "kind": "weapon",
+      "key": "ibispiercer",
+      "label": "鹮穿之喙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ibispiercer-r5",
+      "kind": "weapon",
+      "key": "ibispiercer",
+      "label": "鹮穿之喙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ironpoint-r1",
+      "kind": "weapon",
+      "key": "ironpoint",
+      "label": "铁尖枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ironpoint-r5",
+      "kind": "weapon",
+      "key": "ironpoint",
+      "label": "铁尖枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ironsting-r1",
+      "kind": "weapon",
+      "key": "ironsting",
+      "label": "铁蜂刺",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ironsting-r5",
+      "kind": "weapon",
+      "key": "ironsting",
+      "label": "铁蜂刺",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-jadefallssplendor-r1",
+      "kind": "weapon",
+      "key": "jadefallssplendor",
+      "label": "碧落之珑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-jadefallssplendor-r5",
+      "kind": "weapon",
+      "key": "jadefallssplendor",
+      "label": "碧落之珑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-jadevista-r1",
+      "kind": "weapon",
+      "key": "jadevista",
+      "label": "悬黎千钧",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-jadevista-r5",
+      "kind": "weapon",
+      "key": "jadevista",
+      "label": "悬黎千钧",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kagotsurubeisshin-r1",
+      "kind": "weapon",
+      "key": "kagotsurubeisshin",
+      "label": "笼钓瓶一心",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kagotsurubeisshin-r5",
+      "kind": "weapon",
+      "key": "kagotsurubeisshin",
+      "label": "笼钓瓶一心",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kagurasverity-r1",
+      "kind": "weapon",
+      "key": "kagurasverity",
+      "label": "神乐之真意",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kagurasverity-r5",
+      "kind": "weapon",
+      "key": "kagurasverity",
+      "label": "神乐之真意",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-katsuragikirinagamasa-r1",
+      "kind": "weapon",
+      "key": "katsuragikirinagamasa",
+      "label": "桂木斩长正",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-katsuragikirinagamasa-r5",
+      "kind": "weapon",
+      "key": "katsuragikirinagamasa",
+      "label": "桂木斩长正",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-keyofkhajnisut-r1",
+      "kind": "weapon",
+      "key": "keyofkhajnisut",
+      "label": "圣显之钥",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-keyofkhajnisut-r5",
+      "kind": "weapon",
+      "key": "keyofkhajnisut",
+      "label": "圣显之钥",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kingssquire-r1",
+      "kind": "weapon",
+      "key": "kingssquire",
+      "label": "王下近侍",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kingssquire-r5",
+      "kind": "weapon",
+      "key": "kingssquire",
+      "label": "王下近侍",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kitaincrossspear-r1",
+      "kind": "weapon",
+      "key": "kitaincrossspear",
+      "label": "喜多院十文字",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-kitaincrossspear-r5",
+      "kind": "weapon",
+      "key": "kitaincrossspear",
+      "label": "喜多院十文字",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lightbearingmoonshard-r1",
+      "kind": "weapon",
+      "key": "lightbearingmoonshard",
+      "label": "朏魄含光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lightbearingmoonshard-r5",
+      "kind": "weapon",
+      "key": "lightbearingmoonshard",
+      "label": "朏魄含光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lightoffoliarincision-r1",
+      "kind": "weapon",
+      "key": "lightoffoliarincision",
+      "label": "裁叶萃光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lightoffoliarincision-r5",
+      "kind": "weapon",
+      "key": "lightoffoliarincision",
+      "label": "裁叶萃光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lionsroar-r1",
+      "kind": "weapon",
+      "key": "lionsroar",
+      "label": "匣里龙吟",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lionsroar-r5",
+      "kind": "weapon",
+      "key": "lionsroar",
+      "label": "匣里龙吟",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lithicblade-r1",
+      "kind": "weapon",
+      "key": "lithicblade",
+      "label": "千岩古剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lithicblade-r5",
+      "kind": "weapon",
+      "key": "lithicblade",
+      "label": "千岩古剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lithicspear-r1",
+      "kind": "weapon",
+      "key": "lithicspear",
+      "label": "千岩长枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lithicspear-r5",
+      "kind": "weapon",
+      "key": "lithicspear",
+      "label": "千岩长枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lostprayertothesacredwinds-r1",
+      "kind": "weapon",
+      "key": "lostprayertothesacredwinds",
+      "label": "四风原典",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lostprayertothesacredwinds-r5",
+      "kind": "weapon",
+      "key": "lostprayertothesacredwinds",
+      "label": "四风原典",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lumidouceelegy-r1",
+      "kind": "weapon",
+      "key": "lumidouceelegy",
+      "label": "柔灯挽歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-lumidouceelegy-r5",
+      "kind": "weapon",
+      "key": "lumidouceelegy",
+      "label": "柔灯挽歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-luxurioussealord-r1",
+      "kind": "weapon",
+      "key": "luxurioussealord",
+      "label": "衔珠海皇",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-luxurioussealord-r5",
+      "kind": "weapon",
+      "key": "luxurioussealord",
+      "label": "衔珠海皇",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-magicguide-r1",
+      "kind": "weapon",
+      "key": "magicguide",
+      "label": "魔导绪论",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-magicguide-r5",
+      "kind": "weapon",
+      "key": "magicguide",
+      "label": "魔导绪论",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mailedflower-r1",
+      "kind": "weapon",
+      "key": "mailedflower",
+      "label": "饰铁之花",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mailedflower-r5",
+      "kind": "weapon",
+      "key": "mailedflower",
+      "label": "饰铁之花",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-makhairaaquamarine-r1",
+      "kind": "weapon",
+      "key": "makhairaaquamarine",
+      "label": "玛海菈的水色",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-makhairaaquamarine-r5",
+      "kind": "weapon",
+      "key": "makhairaaquamarine",
+      "label": "玛海菈的水色",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mappamare-r1",
+      "kind": "weapon",
+      "key": "mappamare",
+      "label": "万国诸海图谱",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mappamare-r5",
+      "kind": "weapon",
+      "key": "mappamare",
+      "label": "万国诸海图谱",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-masterkey-r1",
+      "kind": "weapon",
+      "key": "masterkey",
+      "label": "万能钥匙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-masterkey-r5",
+      "kind": "weapon",
+      "key": "masterkey",
+      "label": "万能钥匙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-memoryofdust-r1",
+      "kind": "weapon",
+      "key": "memoryofdust",
+      "label": "尘世之锁",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-memoryofdust-r5",
+      "kind": "weapon",
+      "key": "memoryofdust",
+      "label": "尘世之锁",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-messenger-r1",
+      "kind": "weapon",
+      "key": "messenger",
+      "label": "信使",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-messenger-r5",
+      "kind": "weapon",
+      "key": "messenger",
+      "label": "信使",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-missivewindspear-r1",
+      "kind": "weapon",
+      "key": "missivewindspear",
+      "label": "风信之锋",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-missivewindspear-r5",
+      "kind": "weapon",
+      "key": "missivewindspear",
+      "label": "风信之锋",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mistsplitterreforged-r1",
+      "kind": "weapon",
+      "key": "mistsplitterreforged",
+      "label": "雾切之回光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mistsplitterreforged-r5",
+      "kind": "weapon",
+      "key": "mistsplitterreforged",
+      "label": "雾切之回光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mitternachtswaltz-r1",
+      "kind": "weapon",
+      "key": "mitternachtswaltz",
+      "label": "幽夜华尔兹",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mitternachtswaltz-r5",
+      "kind": "weapon",
+      "key": "mitternachtswaltz",
+      "label": "幽夜华尔兹",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-moonpiercer-r1",
+      "kind": "weapon",
+      "key": "moonpiercer",
+      "label": "贯月矢",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-moonpiercer-r5",
+      "kind": "weapon",
+      "key": "moonpiercer",
+      "label": "贯月矢",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-moonweaversdawn-r1",
+      "kind": "weapon",
+      "key": "moonweaversdawn",
+      "label": "织月者的曙色",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-moonweaversdawn-r5",
+      "kind": "weapon",
+      "key": "moonweaversdawn",
+      "label": "织月者的曙色",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mountainbracingbolt-r1",
+      "kind": "weapon",
+      "key": "mountainbracingbolt",
+      "label": "镇山之钉",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mountainbracingbolt-r5",
+      "kind": "weapon",
+      "key": "mountainbracingbolt",
+      "label": "镇山之钉",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mouunsmoon-r1",
+      "kind": "weapon",
+      "key": "mouunsmoon",
+      "label": "曚云之月",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-mouunsmoon-r5",
+      "kind": "weapon",
+      "key": "mouunsmoon",
+      "label": "曚云之月",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-newbough-r1",
+      "kind": "weapon",
+      "key": "newbough",
+      "label": "新枝",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-newbough-r5",
+      "kind": "weapon",
+      "key": "newbough",
+      "label": "新枝",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-nightweaverslookingglass-r1",
+      "kind": "weapon",
+      "key": "nightweaverslookingglass",
+      "label": "纺夜天镜",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-nightweaverslookingglass-r5",
+      "kind": "weapon",
+      "key": "nightweaverslookingglass",
+      "label": "纺夜天镜",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-nocturnescurtaincall-r1",
+      "kind": "weapon",
+      "key": "nocturnescurtaincall",
+      "label": "帷间夜曲",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-nocturnescurtaincall-r5",
+      "kind": "weapon",
+      "key": "nocturnescurtaincall",
+      "label": "帷间夜曲",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-oathsworneye-r1",
+      "kind": "weapon",
+      "key": "oathsworneye",
+      "label": "证誓之明瞳",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-oathsworneye-r5",
+      "kind": "weapon",
+      "key": "oathsworneye",
+      "label": "证誓之明瞳",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-oldmercspal-r1",
+      "kind": "weapon",
+      "key": "oldmercspal",
+      "label": "佣兵重剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-oldmercspal-r5",
+      "kind": "weapon",
+      "key": "oldmercspal",
+      "label": "佣兵重剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-otherworldlystory-r1",
+      "kind": "weapon",
+      "key": "otherworldlystory",
+      "label": "异世界行记",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-otherworldlystory-r5",
+      "kind": "weapon",
+      "key": "otherworldlystory",
+      "label": "异世界行记",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-peakpatrolsong-r1",
+      "kind": "weapon",
+      "key": "peakpatrolsong",
+      "label": "岩峰巡歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-peakpatrolsong-r5",
+      "kind": "weapon",
+      "key": "peakpatrolsong",
+      "label": "岩峰巡歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-pocketgrimoire-r1",
+      "kind": "weapon",
+      "key": "pocketgrimoire",
+      "label": "口袋魔导书",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-pocketgrimoire-r5",
+      "kind": "weapon",
+      "key": "pocketgrimoire",
+      "label": "口袋魔导书",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-polarstar-r1",
+      "kind": "weapon",
+      "key": "polarstar",
+      "label": "冬极白星",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-polarstar-r5",
+      "kind": "weapon",
+      "key": "polarstar",
+      "label": "冬极白星",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-portablepowersaw-r1",
+      "kind": "weapon",
+      "key": "portablepowersaw",
+      "label": "便携动力锯",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-portablepowersaw-r5",
+      "kind": "weapon",
+      "key": "portablepowersaw",
+      "label": "便携动力锯",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-predator-r1",
+      "kind": "weapon",
+      "key": "predator",
+      "label": "掠食者",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-predator-r5",
+      "kind": "weapon",
+      "key": "predator",
+      "label": "掠食者",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-primordialjadecutter-r1",
+      "kind": "weapon",
+      "key": "primordialjadecutter",
+      "label": "磐岩结绿",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-primordialjadecutter-r5",
+      "kind": "weapon",
+      "key": "primordialjadecutter",
+      "label": "磐岩结绿",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-primordialjadewingedspear-r1",
+      "kind": "weapon",
+      "key": "primordialjadewingedspear",
+      "label": "和璞鸢",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-primordialjadewingedspear-r5",
+      "kind": "weapon",
+      "key": "primordialjadewingedspear",
+      "label": "和璞鸢",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prospectorsdrill-r1",
+      "kind": "weapon",
+      "key": "prospectorsdrill",
+      "label": "勘探钻机",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prospectorsdrill-r5",
+      "kind": "weapon",
+      "key": "prospectorsdrill",
+      "label": "勘探钻机",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prospectorsshovel-r1",
+      "kind": "weapon",
+      "key": "prospectorsshovel",
+      "label": "掘金之锹",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prospectorsshovel-r5",
+      "kind": "weapon",
+      "key": "prospectorsshovel",
+      "label": "掘金之锹",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypeamber-r1",
+      "kind": "weapon",
+      "key": "prototypeamber",
+      "label": "试作金珀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypeamber-r5",
+      "kind": "weapon",
+      "key": "prototypeamber",
+      "label": "试作金珀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypearchaic-r1",
+      "kind": "weapon",
+      "key": "prototypearchaic",
+      "label": "试作古华",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypearchaic-r5",
+      "kind": "weapon",
+      "key": "prototypearchaic",
+      "label": "试作古华",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypecrescent-r1",
+      "kind": "weapon",
+      "key": "prototypecrescent",
+      "label": "试作澹月",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypecrescent-r5",
+      "kind": "weapon",
+      "key": "prototypecrescent",
+      "label": "试作澹月",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototyperancour-r1",
+      "kind": "weapon",
+      "key": "prototyperancour",
+      "label": "试作斩岩",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototyperancour-r5",
+      "kind": "weapon",
+      "key": "prototyperancour",
+      "label": "试作斩岩",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypestarglitter-r1",
+      "kind": "weapon",
+      "key": "prototypestarglitter",
+      "label": "试作星镰",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-prototypestarglitter-r5",
+      "kind": "weapon",
+      "key": "prototypestarglitter",
+      "label": "试作星镰",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rainbowserpentsrainbow-r1",
+      "kind": "weapon",
+      "key": "rainbowserpentsrainbow",
+      "label": "虹蛇的雨弦",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rainbowserpentsrainbow-r5",
+      "kind": "weapon",
+      "key": "rainbowserpentsrainbow",
+      "label": "虹蛇的雨弦",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rainslasher-r1",
+      "kind": "weapon",
+      "key": "rainslasher",
+      "label": "雨裁",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rainslasher-r5",
+      "kind": "weapon",
+      "key": "rainslasher",
+      "label": "雨裁",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rangegauge-r1",
+      "kind": "weapon",
+      "key": "rangegauge",
+      "label": "测距规",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rangegauge-r5",
+      "kind": "weapon",
+      "key": "rangegauge",
+      "label": "测距规",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ravenbow-r1",
+      "kind": "weapon",
+      "key": "ravenbow",
+      "label": "鸦羽弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ravenbow-r5",
+      "kind": "weapon",
+      "key": "ravenbow",
+      "label": "鸦羽弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-recurvebow-r1",
+      "kind": "weapon",
+      "key": "recurvebow",
+      "label": "反曲弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-recurvebow-r5",
+      "kind": "weapon",
+      "key": "recurvebow",
+      "label": "反曲弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-redhornstonethresher-r1",
+      "kind": "weapon",
+      "key": "redhornstonethresher",
+      "label": "赤角石溃杵",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-redhornstonethresher-r5",
+      "kind": "weapon",
+      "key": "redhornstonethresher",
+      "label": "赤角石溃杵",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-reliquaryoftruth-r1",
+      "kind": "weapon",
+      "key": "reliquaryoftruth",
+      "label": "真语秘匣",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-reliquaryoftruth-r5",
+      "kind": "weapon",
+      "key": "reliquaryoftruth",
+      "label": "真语秘匣",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rightfulreward-r1",
+      "kind": "weapon",
+      "key": "rightfulreward",
+      "label": "公义的酬报",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rightfulreward-r5",
+      "kind": "weapon",
+      "key": "rightfulreward",
+      "label": "公义的酬报",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ringofyaxche-r1",
+      "kind": "weapon",
+      "key": "ringofyaxche",
+      "label": "木棉之环",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ringofyaxche-r5",
+      "kind": "weapon",
+      "key": "ringofyaxche",
+      "label": "木棉之环",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalbow-r1",
+      "kind": "weapon",
+      "key": "royalbow",
+      "label": "宗室长弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalbow-r5",
+      "kind": "weapon",
+      "key": "royalbow",
+      "label": "宗室长弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalgreatsword-r1",
+      "kind": "weapon",
+      "key": "royalgreatsword",
+      "label": "宗室大剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalgreatsword-r5",
+      "kind": "weapon",
+      "key": "royalgreatsword",
+      "label": "宗室大剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalgrimoire-r1",
+      "kind": "weapon",
+      "key": "royalgrimoire",
+      "label": "宗室秘法录",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalgrimoire-r5",
+      "kind": "weapon",
+      "key": "royalgrimoire",
+      "label": "宗室秘法录",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royallongsword-r1",
+      "kind": "weapon",
+      "key": "royallongsword",
+      "label": "宗室长剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royallongsword-r5",
+      "kind": "weapon",
+      "key": "royallongsword",
+      "label": "宗室长剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalspear-r1",
+      "kind": "weapon",
+      "key": "royalspear",
+      "label": "宗室猎枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-royalspear-r5",
+      "kind": "weapon",
+      "key": "royalspear",
+      "label": "宗室猎枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rust-r1",
+      "kind": "weapon",
+      "key": "rust",
+      "label": "弓藏",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-rust-r5",
+      "kind": "weapon",
+      "key": "rust",
+      "label": "弓藏",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificersstaff-r1",
+      "kind": "weapon",
+      "key": "sacrificersstaff",
+      "label": "圣祭者的辉杖",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificersstaff-r5",
+      "kind": "weapon",
+      "key": "sacrificersstaff",
+      "label": "圣祭者的辉杖",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialbow-r1",
+      "kind": "weapon",
+      "key": "sacrificialbow",
+      "label": "祭礼弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialbow-r5",
+      "kind": "weapon",
+      "key": "sacrificialbow",
+      "label": "祭礼弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialfragments-r1",
+      "kind": "weapon",
+      "key": "sacrificialfragments",
+      "label": "祭礼残章",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialfragments-r5",
+      "kind": "weapon",
+      "key": "sacrificialfragments",
+      "label": "祭礼残章",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialgreatsword-r1",
+      "kind": "weapon",
+      "key": "sacrificialgreatsword",
+      "label": "祭礼大剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialgreatsword-r5",
+      "kind": "weapon",
+      "key": "sacrificialgreatsword",
+      "label": "祭礼大剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialjade-r1",
+      "kind": "weapon",
+      "key": "sacrificialjade",
+      "label": "遗祀玉珑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialjade-r5",
+      "kind": "weapon",
+      "key": "sacrificialjade",
+      "label": "遗祀玉珑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialsword-r1",
+      "kind": "weapon",
+      "key": "sacrificialsword",
+      "label": "祭礼剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sacrificialsword-r5",
+      "kind": "weapon",
+      "key": "sacrificialsword",
+      "label": "祭礼剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sapwoodblade-r1",
+      "kind": "weapon",
+      "key": "sapwoodblade",
+      "label": "原木刀",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sapwoodblade-r5",
+      "kind": "weapon",
+      "key": "sapwoodblade",
+      "label": "原木刀",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-scionoftheblazingsun-r1",
+      "kind": "weapon",
+      "key": "scionoftheblazingsun",
+      "label": "烈阳之嗣",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-scionoftheblazingsun-r5",
+      "kind": "weapon",
+      "key": "scionoftheblazingsun",
+      "label": "烈阳之嗣",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-seasonedhuntersbow-r1",
+      "kind": "weapon",
+      "key": "seasonedhuntersbow",
+      "label": "历练的猎弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-seasonedhuntersbow-r5",
+      "kind": "weapon",
+      "key": "seasonedhuntersbow",
+      "label": "历练的猎弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sequenceofsolitude-r1",
+      "kind": "weapon",
+      "key": "sequenceofsolitude",
+      "label": "冷寂迸音",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sequenceofsolitude-r5",
+      "kind": "weapon",
+      "key": "sequenceofsolitude",
+      "label": "冷寂迸音",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-serenityscall-r1",
+      "kind": "weapon",
+      "key": "serenityscall",
+      "label": "谧音吹哨",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-serenityscall-r5",
+      "kind": "weapon",
+      "key": "serenityscall",
+      "label": "谧音吹哨",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-serpentspine-r1",
+      "kind": "weapon",
+      "key": "serpentspine",
+      "label": "螭骨剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-serpentspine-r5",
+      "kind": "weapon",
+      "key": "serpentspine",
+      "label": "螭骨剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sharpshootersoath-r1",
+      "kind": "weapon",
+      "key": "sharpshootersoath",
+      "label": "神射手之誓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sharpshootersoath-r5",
+      "kind": "weapon",
+      "key": "sharpshootersoath",
+      "label": "神射手之誓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silverlight-r1",
+      "kind": "weapon",
+      "key": "silverlight",
+      "label": "银釭",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silverlight-r5",
+      "kind": "weapon",
+      "key": "silverlight",
+      "label": "银釭",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silvershowerheartstrings-r1",
+      "kind": "weapon",
+      "key": "silvershowerheartstrings",
+      "label": "白雨心弦",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silvershowerheartstrings-r5",
+      "kind": "weapon",
+      "key": "silvershowerheartstrings",
+      "label": "白雨心弦",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silversword-r1",
+      "kind": "weapon",
+      "key": "silversword",
+      "label": "银剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-silversword-r5",
+      "kind": "weapon",
+      "key": "silversword",
+      "label": "银剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skyridergreatsword-r1",
+      "kind": "weapon",
+      "key": "skyridergreatsword",
+      "label": "飞天大御剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skyridergreatsword-r5",
+      "kind": "weapon",
+      "key": "skyridergreatsword",
+      "label": "飞天大御剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skyridersword-r1",
+      "kind": "weapon",
+      "key": "skyridersword",
+      "label": "飞天御剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skyridersword-r5",
+      "kind": "weapon",
+      "key": "skyridersword",
+      "label": "飞天御剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardatlas-r1",
+      "kind": "weapon",
+      "key": "skywardatlas",
+      "label": "天空之卷",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardatlas-r5",
+      "kind": "weapon",
+      "key": "skywardatlas",
+      "label": "天空之卷",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardblade-r1",
+      "kind": "weapon",
+      "key": "skywardblade",
+      "label": "天空之刃",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardblade-r5",
+      "kind": "weapon",
+      "key": "skywardblade",
+      "label": "天空之刃",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardharp-r1",
+      "kind": "weapon",
+      "key": "skywardharp",
+      "label": "天空之翼",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardharp-r5",
+      "kind": "weapon",
+      "key": "skywardharp",
+      "label": "天空之翼",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardpride-r1",
+      "kind": "weapon",
+      "key": "skywardpride",
+      "label": "天空之傲",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardpride-r5",
+      "kind": "weapon",
+      "key": "skywardpride",
+      "label": "天空之傲",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardspine-r1",
+      "kind": "weapon",
+      "key": "skywardspine",
+      "label": "天空之脊",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-skywardspine-r5",
+      "kind": "weapon",
+      "key": "skywardspine",
+      "label": "天空之脊",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-slingshot-r1",
+      "kind": "weapon",
+      "key": "slingshot",
+      "label": "弹弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-slingshot-r5",
+      "kind": "weapon",
+      "key": "slingshot",
+      "label": "弹弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-snarehook-r1",
+      "kind": "weapon",
+      "key": "snarehook",
+      "label": "罗网勾针",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-snarehook-r5",
+      "kind": "weapon",
+      "key": "snarehook",
+      "label": "罗网勾针",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-snowtombedstarsilver-r1",
+      "kind": "weapon",
+      "key": "snowtombedstarsilver",
+      "label": "雪葬的星银",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-snowtombedstarsilver-r5",
+      "kind": "weapon",
+      "key": "snowtombedstarsilver",
+      "label": "雪葬的星银",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-solarpearl-r1",
+      "kind": "weapon",
+      "key": "solarpearl",
+      "label": "匣里日月",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-solarpearl-r5",
+      "kind": "weapon",
+      "key": "solarpearl",
+      "label": "匣里日月",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofbrokenpines-r1",
+      "kind": "weapon",
+      "key": "songofbrokenpines",
+      "label": "松籁响起之时",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofbrokenpines-r5",
+      "kind": "weapon",
+      "key": "songofbrokenpines",
+      "label": "松籁响起之时",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofstillness-r1",
+      "kind": "weapon",
+      "key": "songofstillness",
+      "label": "静谧之曲",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofstillness-r5",
+      "kind": "weapon",
+      "key": "songofstillness",
+      "label": "静谧之曲",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofthevigil-r1",
+      "kind": "weapon",
+      "key": "songofthevigil",
+      "label": "戍望谣歌",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-songofthevigil-r5",
+      "kind": "weapon",
+      "key": "songofthevigil",
+      "label": "戍望谣歌",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-splendoroftranquilwaters-r1",
+      "kind": "weapon",
+      "key": "splendoroftranquilwaters",
+      "label": "静水流涌之辉",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-splendoroftranquilwaters-r5",
+      "kind": "weapon",
+      "key": "splendoroftranquilwaters",
+      "label": "静水流涌之辉",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-staffofhoma-r1",
+      "kind": "weapon",
+      "key": "staffofhoma",
+      "label": "护摩之杖",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-staffofhoma-r5",
+      "kind": "weapon",
+      "key": "staffofhoma",
+      "label": "护摩之杖",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-staffofthescarletsands-r1",
+      "kind": "weapon",
+      "key": "staffofthescarletsands",
+      "label": "赤沙之杖",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-staffofthescarletsands-r5",
+      "kind": "weapon",
+      "key": "staffofthescarletsands",
+      "label": "赤沙之杖",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-starcallerswatch-r1",
+      "kind": "weapon",
+      "key": "starcallerswatch",
+      "label": "祭星者之望",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-starcallerswatch-r5",
+      "kind": "weapon",
+      "key": "starcallerswatch",
+      "label": "祭星者之望",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-starsealededict-r1",
+      "kind": "weapon",
+      "key": "starsealededict",
+      "label": "秘星典谕",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-starsealededict-r5",
+      "kind": "weapon",
+      "key": "starsealededict",
+      "label": "秘星典谕",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sturdybone-r1",
+      "kind": "weapon",
+      "key": "sturdybone",
+      "label": "弥坚骨",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sturdybone-r5",
+      "kind": "weapon",
+      "key": "sturdybone",
+      "label": "弥坚骨",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-summitshaper-r1",
+      "kind": "weapon",
+      "key": "summitshaper",
+      "label": "斫峰之刃",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-summitshaper-r5",
+      "kind": "weapon",
+      "key": "summitshaper",
+      "label": "斫峰之刃",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sunnymorningsleepin-r1",
+      "kind": "weapon",
+      "key": "sunnymorningsleepin",
+      "label": "寝正月初晴",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-sunnymorningsleepin-r5",
+      "kind": "weapon",
+      "key": "sunnymorningsleepin",
+      "label": "寝正月初晴",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-surfsup-r1",
+      "kind": "weapon",
+      "key": "surfsup",
+      "label": "冲浪时光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-surfsup-r5",
+      "kind": "weapon",
+      "key": "surfsup",
+      "label": "冲浪时光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-swordofdescension-r1",
+      "kind": "weapon",
+      "key": "swordofdescension",
+      "label": "降临之剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-swordofdescension-r5",
+      "kind": "weapon",
+      "key": "swordofdescension",
+      "label": "降临之剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-swordofnarzissenkreuz-r1",
+      "kind": "weapon",
+      "key": "swordofnarzissenkreuz",
+      "label": "水仙十字之剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-swordofnarzissenkreuz-r5",
+      "kind": "weapon",
+      "key": "swordofnarzissenkreuz",
+      "label": "水仙十字之剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-symphonistofscents-r1",
+      "kind": "weapon",
+      "key": "symphonistofscents",
+      "label": "香韵奏者",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-symphonistofscents-r5",
+      "kind": "weapon",
+      "key": "symphonistofscents",
+      "label": "香韵奏者",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-talkingstick-r1",
+      "kind": "weapon",
+      "key": "talkingstick",
+      "label": "聊聊棒",
+      "refine": 1,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "w-talkingstick-r5",
+      "kind": "weapon",
+      "key": "talkingstick",
+      "label": "聊聊棒",
+      "refine": 5,
+      "expectedRejectionVerified": true,
+      "validCandidates": 0
+    },
+    {
+      "id": "w-tamayurateinoohanashi-r1",
+      "kind": "weapon",
+      "key": "tamayurateinoohanashi",
+      "label": "且住亭御咄",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tamayurateinoohanashi-r5",
+      "kind": "weapon",
+      "key": "tamayurateinoohanashi",
+      "label": "且住亭御咄",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thealleyflash-r1",
+      "kind": "weapon",
+      "key": "thealleyflash",
+      "label": "暗巷闪光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thealleyflash-r5",
+      "kind": "weapon",
+      "key": "thealleyflash",
+      "label": "暗巷闪光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thebell-r1",
+      "kind": "weapon",
+      "key": "thebell",
+      "label": "钟剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thebell-r5",
+      "kind": "weapon",
+      "key": "thebell",
+      "label": "钟剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theblacksword-r1",
+      "kind": "weapon",
+      "key": "theblacksword",
+      "label": "黑剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theblacksword-r5",
+      "kind": "weapon",
+      "key": "theblacksword",
+      "label": "黑剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thecatch-r1",
+      "kind": "weapon",
+      "key": "thecatch",
+      "label": "「渔获」",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thecatch-r5",
+      "kind": "weapon",
+      "key": "thecatch",
+      "label": "「渔获」",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thedaybreakchronicles-r1",
+      "kind": "weapon",
+      "key": "thedaybreakchronicles",
+      "label": "黎明破晓之史",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thedaybreakchronicles-r5",
+      "kind": "weapon",
+      "key": "thedaybreakchronicles",
+      "label": "黎明破晓之史",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thedockhandsassistant-r1",
+      "kind": "weapon",
+      "key": "thedockhandsassistant",
+      "label": "船坞长剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thedockhandsassistant-r5",
+      "kind": "weapon",
+      "key": "thedockhandsassistant",
+      "label": "船坞长剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thefirstgreatmagic-r1",
+      "kind": "weapon",
+      "key": "thefirstgreatmagic",
+      "label": "最初的大魔术",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thefirstgreatmagic-r5",
+      "kind": "weapon",
+      "key": "thefirstgreatmagic",
+      "label": "最初的大魔术",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theflute-r1",
+      "kind": "weapon",
+      "key": "theflute",
+      "label": "笛剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theflute-r5",
+      "kind": "weapon",
+      "key": "theflute",
+      "label": "笛剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thestringless-r1",
+      "kind": "weapon",
+      "key": "thestringless",
+      "label": "绝弦",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thestringless-r5",
+      "kind": "weapon",
+      "key": "thestringless",
+      "label": "绝弦",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theunforged-r1",
+      "kind": "weapon",
+      "key": "theunforged",
+      "label": "无工之剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theunforged-r5",
+      "kind": "weapon",
+      "key": "theunforged",
+      "label": "无工之剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theviridescenthunt-r1",
+      "kind": "weapon",
+      "key": "theviridescenthunt",
+      "label": "苍翠猎弓",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-theviridescenthunt-r5",
+      "kind": "weapon",
+      "key": "theviridescenthunt",
+      "label": "苍翠猎弓",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thewidsith-r1",
+      "kind": "weapon",
+      "key": "thewidsith",
+      "label": "流浪乐章",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thewidsith-r5",
+      "kind": "weapon",
+      "key": "thewidsith",
+      "label": "流浪乐章",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thrillingtalesofdragonslayers-r1",
+      "kind": "weapon",
+      "key": "thrillingtalesofdragonslayers",
+      "label": "讨龙英杰谭",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thrillingtalesofdragonslayers-r5",
+      "kind": "weapon",
+      "key": "thrillingtalesofdragonslayers",
+      "label": "讨龙英杰谭",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thunderingpulse-r1",
+      "kind": "weapon",
+      "key": "thunderingpulse",
+      "label": "飞雷之弦振",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-thunderingpulse-r5",
+      "kind": "weapon",
+      "key": "thunderingpulse",
+      "label": "飞雷之弦振",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tidalshadow-r1",
+      "kind": "weapon",
+      "key": "tidalshadow",
+      "label": "浪影阔剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tidalshadow-r5",
+      "kind": "weapon",
+      "key": "tidalshadow",
+      "label": "浪影阔剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tomeoftheeternalflow-r1",
+      "kind": "weapon",
+      "key": "tomeoftheeternalflow",
+      "label": "万世流涌大典",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tomeoftheeternalflow-r5",
+      "kind": "weapon",
+      "key": "tomeoftheeternalflow",
+      "label": "万世流涌大典",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-toukaboushigure-r1",
+      "kind": "weapon",
+      "key": "toukaboushigure",
+      "label": "东花坊时雨",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-toukaboushigure-r5",
+      "kind": "weapon",
+      "key": "toukaboushigure",
+      "label": "东花坊时雨",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-travelershandysword-r1",
+      "kind": "weapon",
+      "key": "travelershandysword",
+      "label": "旅行剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-travelershandysword-r5",
+      "kind": "weapon",
+      "key": "travelershandysword",
+      "label": "旅行剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tulaytullahsremembrance-r1",
+      "kind": "weapon",
+      "key": "tulaytullahsremembrance",
+      "label": "图莱杜拉的回忆",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-tulaytullahsremembrance-r5",
+      "kind": "weapon",
+      "key": "tulaytullahsremembrance",
+      "label": "图莱杜拉的回忆",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-twinnephrite-r1",
+      "kind": "weapon",
+      "key": "twinnephrite",
+      "label": "甲级宝珏",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-twinnephrite-r5",
+      "kind": "weapon",
+      "key": "twinnephrite",
+      "label": "甲级宝珏",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ultimateoverlordsmegamagicsword-r1",
+      "kind": "weapon",
+      "key": "ultimateoverlordsmegamagicsword",
+      "label": "「究极霸王超级魔剑」",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-ultimateoverlordsmegamagicsword-r5",
+      "kind": "weapon",
+      "key": "ultimateoverlordsmegamagicsword",
+      "label": "「究极霸王超级魔剑」",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-urakumisugiri-r1",
+      "kind": "weapon",
+      "key": "urakumisugiri",
+      "label": "有乐御簾切",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-urakumisugiri-r5",
+      "kind": "weapon",
+      "key": "urakumisugiri",
+      "label": "有乐御簾切",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-verdict-r1",
+      "kind": "weapon",
+      "key": "verdict",
+      "label": "裁断",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-verdict-r5",
+      "kind": "weapon",
+      "key": "verdict",
+      "label": "裁断",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-vividnotions-r1",
+      "kind": "weapon",
+      "key": "vividnotions",
+      "label": "溢彩心念",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-vividnotions-r5",
+      "kind": "weapon",
+      "key": "vividnotions",
+      "label": "溢彩心念",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-vortexvanquisher-r1",
+      "kind": "weapon",
+      "key": "vortexvanquisher",
+      "label": "贯虹之槊",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-vortexvanquisher-r5",
+      "kind": "weapon",
+      "key": "vortexvanquisher",
+      "label": "贯虹之槊",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wanderingevenstar-r1",
+      "kind": "weapon",
+      "key": "wanderingevenstar",
+      "label": "流浪的晚星",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wanderingevenstar-r5",
+      "kind": "weapon",
+      "key": "wanderingevenstar",
+      "label": "流浪的晚星",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wastergreatsword-r1",
+      "kind": "weapon",
+      "key": "wastergreatsword",
+      "label": "训练大剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wastergreatsword-r5",
+      "kind": "weapon",
+      "key": "wastergreatsword",
+      "label": "训练大剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wavebreakersfin-r1",
+      "kind": "weapon",
+      "key": "wavebreakersfin",
+      "label": "断浪长鳍",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wavebreakersfin-r5",
+      "kind": "weapon",
+      "key": "wavebreakersfin",
+      "label": "断浪长鳍",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-waveridingwhirl-r1",
+      "kind": "weapon",
+      "key": "waveridingwhirl",
+      "label": "乘浪的回旋",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-waveridingwhirl-r5",
+      "kind": "weapon",
+      "key": "waveridingwhirl",
+      "label": "乘浪的回旋",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whiteblind-r1",
+      "kind": "weapon",
+      "key": "whiteblind",
+      "label": "白影剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whiteblind-r5",
+      "kind": "weapon",
+      "key": "whiteblind",
+      "label": "白影剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whiteirongreatsword-r1",
+      "kind": "weapon",
+      "key": "whiteirongreatsword",
+      "label": "白铁大剑",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whiteirongreatsword-r5",
+      "kind": "weapon",
+      "key": "whiteirongreatsword",
+      "label": "白铁大剑",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whitelakefrostfeather-r1",
+      "kind": "weapon",
+      "key": "whitelakefrostfeather",
+      "label": "白湖冬羽",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whitelakefrostfeather-r5",
+      "kind": "weapon",
+      "key": "whitelakefrostfeather",
+      "label": "白湖冬羽",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whitetassel-r1",
+      "kind": "weapon",
+      "key": "whitetassel",
+      "label": "白缨枪",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-whitetassel-r5",
+      "kind": "weapon",
+      "key": "whitetassel",
+      "label": "白缨枪",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-windblumeode-r1",
+      "kind": "weapon",
+      "key": "windblumeode",
+      "label": "风花之颂",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-windblumeode-r5",
+      "kind": "weapon",
+      "key": "windblumeode",
+      "label": "风花之颂",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wineandsong-r1",
+      "kind": "weapon",
+      "key": "wineandsong",
+      "label": "暗巷的酒与诗",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wineandsong-r5",
+      "kind": "weapon",
+      "key": "wineandsong",
+      "label": "暗巷的酒与诗",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wintersheavyheart-r1",
+      "kind": "weapon",
+      "key": "wintersheavyheart",
+      "label": "凝雪沉心",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wintersheavyheart-r5",
+      "kind": "weapon",
+      "key": "wintersheavyheart",
+      "label": "凝雪沉心",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wolffang-r1",
+      "kind": "weapon",
+      "key": "wolffang",
+      "label": "狼牙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wolffang-r5",
+      "kind": "weapon",
+      "key": "wolffang",
+      "label": "狼牙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wolfsgravestone-r1",
+      "kind": "weapon",
+      "key": "wolfsgravestone",
+      "label": "狼的末路",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-wolfsgravestone-r5",
+      "kind": "weapon",
+      "key": "wolfsgravestone",
+      "label": "狼的末路",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-xiphosmoonlight-r1",
+      "kind": "weapon",
+      "key": "xiphosmoonlight",
+      "label": "西福斯的月光",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-xiphosmoonlight-r5",
+      "kind": "weapon",
+      "key": "xiphosmoonlight",
+      "label": "西福斯的月光",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-yanlieshiya-r1",
+      "kind": "weapon",
+      "key": "yanlieshiya",
+      "label": "炎烈狮牙",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-yanlieshiya-r5",
+      "kind": "weapon",
+      "key": "yanlieshiya",
+      "label": "炎烈狮牙",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-yinzhou-r1",
+      "kind": "weapon",
+      "key": "yinzhou",
+      "label": "银昼",
+      "refine": 1,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    },
+    {
+      "id": "w-yinzhou-r5",
+      "kind": "weapon",
+      "key": "yinzhou",
+      "label": "银昼",
+      "refine": 5,
+      "expectedRejectionVerified": false,
+      "validCandidates": 2
+    }
+  ],
+  "limitations": [
+    "目录覆盖仅限当前插件映射，非宣称当前游戏全部资产已完整实装。",
+    "sourceFacts是可复现静态证据，不是Go语义分析或逐实体人工机制审查证明。",
+    "engine-event-only项目已使用真实被动；没有额外排轴规则不等于没有机制，也不等于已穷举最优。",
+    "日志只显示单次样本证据，不编造覆盖率、触发概率或增益伤害。",
+    "未验证所有敌人类型、受击/掉血、所有精炼与命座、拾取路径和所有装备角色交叉组合。"
+  ]
+}

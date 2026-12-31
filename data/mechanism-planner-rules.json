@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "policy": "这些规则仅生成动作候选和出场约束；绝不写入属性、伪造触发或预置层数。所有候选与未调整轴一起由同一面板、同一引擎实跑。",
+  "rules": [
+    { "id": "ttds-next-recipient", "kind": "weapon", "ids": ["thrillingtalesofdragonslayers"], "operation": "next-recipient", "trigger": "持有者切走且冷却允许，下一位实际上场角色获得增益", "conflict": "同名效果由引擎判断，不将两本讨龙的攻击增益直接相加" },
+    { "id": "favonius-real-crit", "kind": "weapon", "ids": ["favoniussword", "favoniusgreatsword", "favoniuslance", "favoniuswarbow", "favoniuscodex"], "operation": "normal-probe", "trigger": "前台持有者真实暴击命中、概率和冷却均满足时产球；只增加一次普攻尝试，不保证触发" },
+    { "id": "sacrificial-real-reset", "kind": "weapon", "ids": ["sacrificialsword", "sacrificialgreatsword", "sacrificialbow", "sacrificialfragments"], "operation": "reset-probe", "trigger": "E命中后只有引擎实际重置才允许第二次E，不刷新冷却或保证重置" },
+    { "id": "delayed-energy-eq-qe", "kind": "weapon", "ids": ["kitaincrossspear", "katsuragikirinagamasa"], "operation": "qe-probe", "trigger": "比较EQ/QE；扣能、命中延迟、回能由实际引擎事件结算" },
+    { "id": "millennial-reaction-window", "kind": "weapon", "ids": ["freedomsworn", "elegyfortheend"], "operation": "team-window", "trigger": "反应或E/Q命中达到对应印记条件后才触发；可后台叠层不等于预置满层，同类千年大乐章共享组交给引擎" },
+    { "id": "mistsplitter-normal-before-q", "kind": "weapon", "ids": ["mistsplitterreforged"], "operation": "normal-before-burst", "trigger": "仅尝试Q前增加一次A；是否元素普攻及各层条件由引擎判断，不把物理A冒充有效层" },
+    { "id": "vv-on-field-reaction", "kind": "set", "ids": ["viridescentvenerer"], "pieces": 4, "operation": "reaction-setup", "trigger": "实际风套持有者在前台扩散对应元素；不将后台扩散或无风套的角色视为已减抗" },
+    { "id": "petra-holder-pickup", "kind": "set", "ids": ["archaicpetra"], "pieces": 4, "operation": "petra-pickup", "trigger": "先挂可结晶元素，实际产生晶片后由磐岩持有者本人上场拾取；无晶片不凭空生成" },
+    { "id": "noblesse-burst-window", "kind": "set", "ids": ["noblesseoblige"], "pieces": 4, "operation": "burst-window", "trigger": "持有者实际释放Q后生效；仅生成Q就绪时的对照候选，不加能量，不把两个宗室增益相加" },
+    { "id": "instructor-on-field-reaction", "kind": "set", "ids": ["instructor"], "pieces": 4, "operation": "reaction-setup", "trigger": "持有者本人在前台触发实际反应后才生效" },
+    { "id": "scroll-element-and-nightsoul", "kind": "set", "ids": ["scrolloftheheroofcindercity"], "pieces": 4, "operation": "reaction-setup", "trigger": "按实际反应元素给增益，额外部分要求夜魂加持；不对所有元素常驻40%" },
+    { "id": "tenacity-skill-hit-window", "kind": "set", "ids": ["tenacityofthemillelith"], "pieces": 4, "operation": "team-window", "trigger": "实际E伤害命中才刷新；仅施放无伤害动作或有盾不代表触发" },
+    { "id": "deepwood-skill-burst-hit", "kind": "set", "ids": ["deepwoodmemories"], "pieces": 4, "operation": "team-window", "trigger": "实际E/Q命中后降低草抗；能后台触发不等于开局常驻" },
+    { "id": "desert-charged-hit-primer", "kind": "set", "ids": ["desertpavilionchronicle"], "pieces": 4, "operation": "charged-primer", "trigger": "实际重击命中后激活窗口；尝试先重击，不直接赋予增伤或攻速" }
+  ]
+}
