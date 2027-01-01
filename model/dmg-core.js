@@ -405,8 +405,14 @@ export function hitOptions (hit, ctx = {}) {
     astralDirect: !!(hit.astralDirect ?? ctx.astralDirect),
     astralBonus: (ctx.astralBonus ?? ctx.stellarBonus ?? 0) + (hit.astralBonus ?? hit.stellarBonus ?? 0),
   }
-  // 单招暴伤按比例传入；只复制这一击的面板，避免影响同一角色的其他招式。
-  if (hit.cdmgBonus) opts.attr = { ...opts.attr, cdmg: attrNum(opts.attr, 'cdmg') + 100 * hit.cdmgBonus }
+  // 单招双暴按比例传入；只复制这一击的面板，避免影响同一角色的其他招式。
+  if (hit.cpctBonus || hit.cdmgBonus) {
+    opts.attr = {
+      ...opts.attr,
+      cpct: attrNum(opts.attr, 'cpct') + 100 * (hit.cpctBonus || 0),
+      cdmg: attrNum(opts.attr, 'cdmg') + 100 * (hit.cdmgBonus || 0),
+    }
+  }
   for (const key of ADDITIVE_FIELDS) opts[key] = (ctx[key] || 0) + (hit[key] || 0)
   return opts
 }

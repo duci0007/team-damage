@@ -22,7 +22,7 @@ import { particleBase, checkRecharge } from './energy-calc.js'
 import { resolveMoveData } from './rotation.js'
 import { ELEM_ZH } from './element.js'
 import { getChar } from './calc72.js'
-import { listSkills, collectBuffs, applyAll } from './dmg-independent.js'
+import { listSkills, collectBuffs, applyAll, scopedBonus } from './dmg-independent.js'
 import { toGcsimChar } from './config.js'
 import { effectiveTalentLevel } from './talent-levels.js'
 
@@ -292,7 +292,11 @@ export async function membersFromPanels (panels = [], opts = {}) {
     const skills = await listSkills(p.name, { a: level('a'), e: level('e'), q: level('q') }, cons)
     const segments = {}
     const extraHits = {}
-    const cond = { skillActive: p.name === '胡桃', pyroRelated: ['pyro', 'hydro', 'cryo'].includes(p.av?.elem) }
+    const cond = {
+      skillActive: p.name === '胡桃',
+      pyroRelated: ['pyro', 'hydro', 'cryo'].includes(p.av?.elem),
+      ...(opts.cond || {}),
+    }
     const { buffs, warnings } = await collectBuffs(p, { teamElems, talentLv: opts.talentLv, cond })
     const convert = buffs.find(b => b.key === 'atkFromHp' && b.source === 'passive')
     const { attr, extra, warnings: applyWarnings } = applyAll(p, buffs.filter(b => b !== convert), { cond, trustPanel: !!p.av })
@@ -305,9 +309,14 @@ export async function membersFromPanels (panels = [], opts = {}) {
       const override = opts.multMap?.[p.name]?.[act]
       const parts = override == null ? segmentsFor(skills, act) : [typeof override === 'number' ? { mult: override } : override]
       segments[act] = parts
+      const scope = { 普攻: 'normal', 重击: 'charged', 下落: 'plunge', E: 'skill', Q: 'burst' }[act]
       extraHits[act] = {
         ...parts[0],
-        dmgBonus: (act === 'Q' ? extra.burstBonus : 0) + (act === 'Q' || act === 'E' ? extra.skillBurstBonus : 0),
+        dmgBonus: (act === 'Q' ? extra.burstBonus : 0) +
+          (act === 'Q' || act === 'E' ? extra.skillBurstBonus : 0) +
+          scopedBonus(extra, scope, 'dmg'),
+        cpctBonus: scopedBonus(extra, scope, 'cpct'),
+        cdmgBonus: scopedBonus(extra, scope, 'cdmg'),
         ignoreDef: extra.ignoreDef + (act === 'Q' ? extra.burstIgnoreDef : 0),
         ampBonus: extra.ampBonus, defReduction: extra.defReduction, resReduction: extra.resReduction,
       }

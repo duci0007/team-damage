@@ -1,0 +1,149 @@
+import fs from 'node:fs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applyBuffs, parseResonance, parseSetBonus, parseWeaponSkill } from '../model/buff-parse.js'
+import { applyAll, calcCharDamage } from '../model/dmg-independent.js'
+
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b)
+const baseAttr = { atk: 1000, hp: 20000, def: 800, mastery: 100, cpct: 50, cdmg: 100, dmg: 20, recharge: 100 }
+const white = { atk: 700, hp: 15000, def: 700 }
+const panel = (elem = 'pyro', attr = baseAttr) => ({
+  name: '测试', av: { level: 90, promote: 6, cons: 0, elem },
+  attr, white, weapon: { type: 'sword' },
+})
+
+function weaponText (name) {
+  const data = JSON.parse(fs.readFileSync(new URL('../data/calc73/weapons.json', import.meta.url), 'utf8'))
+  for (const type of Object.values(data.types)) {
+    if (type.weapons?.[name]) return type.weapons[name].skill || ''
+  }
+  throw new Error('missing weapon ' + name)
+}
+
+function ayakaAvatar (weapon) {
+  return {
+    level: 90, promote: 6, cons: 0, elem: 'cryo',
+    attr: {
+      atk: 2000, hp: 15000, def: 800, mastery: 0, cpct: 50, cdmg: 100, dmg: 20, recharge: 100,
+      atkBase: 1000, hpBase: 12000, defBase: 700,
+    },
+    weapon: { name: weapon, type: 'sword', affix: 1, level: 90 },
+  }
+}
+
+test('元素精通按点数解析，括号档位不丢效果', () => {
+  const plain = parseWeaponSkill('元素精通提升60/75/90/105/120点', 5)
+  assert.equal(plain.buffs[0].key, 'mastery')
+  assert.equal(plain.buffs[0].value, 120)
+  near(applyBuffs({ mastery: 100 }, {}, plain.buffs).attr.mastery, 220)
+
+  const bracketed = parseWeaponSkill('元素精通提升（60/75/90/105/120）点', 3)
+  assert.equal(bracketed.buffs[0].value, 90)
+  near(applyBuffs({ mastery: 100 }, {}, bracketed.buffs).attr.mastery, 190)
+})
+
+test('招式限定增伤与暴击只进入对应招式，不写入全局面板', async () => {
+  const black = await calcCharDamage('t', '神里绫华', { avatarOverride: ayakaAvatar('黑剑') })
+  near(black.attr.dmg, 20)
+  near(black.skills.find(s => s.block === '普通攻击' && /重击/.test(s.label)).zones.dmg, 1.4)
+  near(black.skills.find(s => s.block === '普通攻击' && !/重击/.test(s.label)).zones.dmg, 1.4)
+  near(black.skills.find(s => s.block === '元素战技').zones.dmg, 1.2)
+  near(black.skills.find(s => s.block === '元素爆发').zones.dmg, 1.2)
+
+  const wolf = await calcCharDamage('t', '神里绫华', { avatarOverride: ayakaAvatar('狼牙') })
+  near(wolf.skills.find(s => s.block === '普通攻击').zones.dmg, 1.2)
+  near(wolf.skills.find(s => s.block === '元素战技').zones.dmg, 1.36)
+  near(wolf.skills.find(s => s.block === '元素爆发').zones.dmg, 1.36)
+
+  const shielded = await calcCharDamage('t', '神里绫华', { avatarOverride: ayakaAvatar('厄水之祸'), shielded: true })
+  near(shielded.skills.find(s => s.block === '普通攻击' && /重击/.test(s.label)).zones.crit, 1.58)
+  near(shielded.skills.find(s => s.block === '元素战技').zones.crit, 1.5)
+  const unshielded = await calcCharDamage('t', '神里绫华', { avatarOverride: ayakaAvatar('厄水之祸'), shielded: false })
+  near(unshielded.skills.find(s => s.block === '普通攻击' && /重击/.test(s.label)).zones.crit, 1.5)
+  near(unshielded.skills.find(s => s.block === '普通攻击' && /重击/.test(s.label)).zones.dmg, 1.2)
+})
+
+test('有乐御簾切：限定增伤不被面板去重跳过，常驻防御仍按面板去重', async () => {
+  const r = await calcCharDamage('t', '神里绫华', { avatarOverride: ayakaAvatar('有乐御簾切') })
+  near(r.skills.find(s => s.block === '普通攻击' && /一段/.test(s.label)).zones.dmg, 1.36)
+  near(r.skills.find(s => s.block === '元素战技').zones.dmg, 1.44)
+  near(r.attr.def, 800)
+  near(r.attr.dmg, 20)
+})
+
+test('元素限定2件套只对匹配元素生效并给出告警', () => {
+  const pyroSet = parseSetBonus('炽烈的炎之魔女', 2)
+  const anemoSet = parseSetBonus('翠绿之影', 2)
+  assert.equal(pyroSet.buffs[0].element, 'pyro')
+  assert.equal(anemoSet.buffs[0].element, 'anemo')
+  near(applyAll(panel('pyro'), pyroSet.buffs, { trustPanel: false }).attr.dmg, 35)
+  const mismatch = applyAll(panel('hydro'), pyroSet.buffs, { trustPanel: false })
+  near(mismatch.attr.dmg, 20)
+  assert.ok(mismatch.warnings.some(w => /元素不匹配/.test(w)))
+})
+
+test('遥天4件套与肇史4件套不再伪造未建模效果', () => {
+  const yaotian = parseSetBonus('遥天奉翠华引', 4)
+  assert.deepEqual(yaotian.buffs.map(b => b.key), ['recharge'])
+  near(yaotian.buffs[0].value, 0.2)
+  assert.ok(yaotian.unparsed.some(w => /4件套/.test(w)))
+  assert.equal(parseSetBonus('遥天奉翠华引', 2).unparsed.length, 0)
+
+  const zhaoshi = parseSetBonus('肇史之遗', 4)
+  assert.deepEqual(zhaoshi.buffs.map(b => b.key), ['atkPct'])
+  assert.ok(zhaoshi.unparsed.some(w => /4件套/.test(w)))
+  assert.equal(zhaoshi.buffs.some(b => b.key === 'cpct'), false)
+})
+
+test('双草共鸣：基础50精通保留，反应后的30精通需条件', () => {
+  const { buffs } = parseResonance(['草', '草', '水', '水'])
+  assert.equal(buffs.find(b => b.value === 50).cond, undefined)
+  assert.equal(buffs.find(b => b.value === 30).cond, 'dendroReaction')
+
+  const off = applyBuffs({ mastery: 100 }, {}, buffs)
+  near(off.attr.mastery, 150)
+  assert.ok(off.skipped.some(s => s.cond === 'dendroReaction'))
+  const on = applyBuffs({ mastery: 100 }, { cond: { dendroReaction: true } }, buffs)
+  near(on.attr.mastery, 180)
+})
+
+test('双岩共鸣：护盾庇护下15%增伤需条件', () => {
+  const { buffs } = parseResonance(['岩', '岩', '火', '水'])
+  const dmg = buffs.find(b => b.key === 'dmg')
+  assert.equal(dmg.value, 0.15)
+  assert.equal(dmg.cond, 'shielded')
+  near(applyBuffs({ dmg: 20 }, { cond: { shielded: true } }, [dmg]).attr.dmg, 35)
+  near(applyBuffs({ dmg: 20 }, {}, [dmg]).attr.dmg, 20)
+})
+
+test('动态缩放、封顶和反应限定增伤不再冒充常驻全伤', () => {
+  for (const name of ['恶王丸', '曚云之月', '断浪长鳍', '木棉之环', '冲浪时光', '悬黎千钧']) {
+    const r = parseWeaponSkill(weaponText(name), 1)
+    assert.equal(r.buffs.some(b => b.key === 'dmg'), false, name)
+    assert.ok(r.unparsed.length > 0, name)
+  }
+  const tulaytullah = parseWeaponSkill(weaponText('图莱杜拉的回忆'), 1)
+  assert.ok(tulaytullah.buffs.every(b => b.cond), '图莱杜拉的不稳定增伤都必须有条件')
+
+  for (const name of ['纺夜天镜', '乌髓孑灯', '银昼']) {
+    const r = parseWeaponSkill(weaponText(name), 1)
+    assert.equal(r.buffs.some(b => /反应/.test(b.note) && ['dmg', 'cpct', 'cdmg'].includes(b.key)), false, name)
+    assert.ok(r.unparsed.some(w => /反应/.test(w)), name)
+  }
+})
+
+test('条件、叠层与复合属性：白影剑同时攻击和防御，厄水需护盾，狼牙需命中', () => {
+  const white2 = parseWeaponSkill(weaponText('白影剑'), 5)
+  const keys = white2.buffs.map(b => b.key).sort()
+  assert.deepEqual(keys, ['atkPct', 'defPct'])
+  assert.ok(white2.buffs.every(b => b.cond === 'weaponTrigger' && b.maxStacks === 4 && b.value === 0.12))
+
+  const eshu = parseWeaponSkill(weaponText('厄水之祸'), 1)
+  assert.ok(eshu.buffs.length === 2 && eshu.buffs.every(b => b.cond === 'shielded'))
+  assert.ok(eshu.buffs.every(b => b.scope.includes('normal') && b.scope.includes('charged')))
+
+  const wolf = parseWeaponSkill(weaponText('狼牙'), 1)
+  const skillCrit = wolf.buffs.find(b => b.key === 'cpct' && b.scope.includes('skill'))
+  assert.equal(skillCrit.cond, 'skillHit')
+  assert.equal(skillCrit.maxStacks, 4)
+})

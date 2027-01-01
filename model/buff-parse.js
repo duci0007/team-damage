@@ -19,11 +19,27 @@
 
 import { attrValue, numericAttrs } from './attr-values.js'
 
-/** 精炼/档位数组解析："20%/25%/30%/35%/40%" → [0.2,0.25,0.3,0.35,0.4] */
+/** 统一文本：全角百分号/括号、零宽字符会干扰档位与关键词匹配 */
+function normalizeText (str) {
+  return String(str)
+    .replace(/％/g, '%')
+    .replace(/（/g, '(')
+    .replace(/）/g, ')')
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
+}
+
+/**
+ * 精炼/档位数组解析。
+ *   "20%/25%/30%/35%/40%" → [0.2,0.25,0.3,0.35,0.4]
+ *   "60/75/90/105/120点"  → [60,75,90,105,120]（元素精通按点数计，不能再除以100）
+ */
 function parseSteps (str) {
-  const parts = String(str).split('/').map(s => s.replace(/[％%]/g, '').trim())
+  const s = normalizeText(str).replace(/[()]/g, '')
+  const isPercent = /%/.test(s)
+  const parts = s.split('/').map(p => p.replace(/%/g, '').trim())
   const nums = parts.map(p => parseFloat(p)).filter(Number.isFinite)
-  return nums.length ? nums.map(n => n / 100) : null
+  if (!nums.length) return null
+  return isPercent ? nums.map(n => n / 100) : nums
 }
 
 /** 取某一精炼档的值（affix 1~5） */
@@ -39,27 +55,72 @@ const STAT_KEYS = [
   { re: /暴击率|暴击/, key: 'cpct' },
   { re: /元素充能效率|充能效率|充能/, key: 'recharge' },
   { re: /元素精通|精通/, key: 'mastery' },
-  { re: /元素伤害加成|伤害加成|造成的伤害|伤害提高|伤害提升/, key: 'dmg' },
+  { re: /元素伤害|伤害加成|造成的伤害|伤害提高|伤害提升|伤害增加/, key: 'dmg' },
   { re: /生命值上限|生命值/, key: 'hpPct' },
   { re: /防御力/, key: 'defPct' },
   { re: /攻击力/, key: 'atkPct' },
 ]
 
+/** 限定某类招式的增伤/暴击必须按招式生效，不能写入全局 attr */
+function parseScope (label, key) {
+  if (!['dmg', 'cpct', 'cdmg'].includes(key)) return null
+  // 同一句里用顿号并列了多项不同属性时，只取最近一个数值之后的招式限定词，
+  // 避免把前一项「元素战技伤害」错误套到后面的「暴击率」上。
+  const trailing = [...label.matchAll(/\d+(?:\.\d+)?%?/g)].at(-1)
+  const text = trailing ? label.slice(trailing.index + trailing[0].length) : label
+  const scope = []
+  if (/普通攻击|普攻/.test(text)) scope.push('normal')
+  if (/重击|蓄力/.test(text)) scope.push('charged')
+  if (/下落/.test(text)) scope.push('plunge')
+  if (/元素战技|战技/.test(text)) scope.push('skill')
+  if (/元素爆发|爆发/.test(text)) scope.push('burst')
+  return scope.length ? scope : null
+}
+
 /** 找出文本里第一个「XX提高/提升/增加 a/b/c」模式，返回 {key, steps, cond} */
 function findStatPattern (text) {
-  // 统一全角百分号
-  const t = String(text).replace(/％/g, '%')
-  // 形如 "攻击力提高20%/25%/30%/35%/40%" 或 "暴击率提升8%"
-  const re = /([^，。；、]{0,12}?)(提高|提升|增加|获得|上升)(\d+(?:\.\d+)?%?(?:\s*\/\s*\d+(?:\.\d+)?%?)*)/g
+  const t = normalizeText(text)
+  // 形如 "攻击力提高20%/25%/30%/35%/40%"、"元素精通提升(60/75/90/105/120)点"
+  const num = '\\d+(?:\\.\\d+)?'
+  const value = `(?:[（(]\\s*)?${num}%?(?:\\s*\\/\\s*${num}%?)*(?:\\s*[）)])?`
+  const re = new RegExp(`([^，。；]{0,30}?)(提高|提升|增加|获得|上升)(\\s*${value})`, 'g')
   const out = []
   let m
   while ((m = re.exec(t))) {
     const [, label, verb, valStr] = m
-    const key = STAT_KEYS.find(s => s.re.test(label))?.key
-    if (!key) continue
+    // 同一段里只允许取最近一个数值之后的属性名：
+    //   「攻击力提升20%、暴击率提升10%」的暴击率不能带上前面的攻击力；
+    //   「攻击力和防御力提高4%」则两项都要保留。
+    const lastNum = [...label.matchAll(/\d+(?:\.\d+)?%?/g)].at(-1)
+    const effective = lastNum ? label.slice(lastNum.index + lastNum[0].length) : label
+    const keys = []
+    for (const s of STAT_KEYS) {
+      const hits = [...effective.matchAll(new RegExp(s.re.source, 'g'))]
+      const last = hits.at(-1)
+      if (last) keys.push({ key: s.key, index: last.index })
+    }
+    if (!keys.length) continue
     const steps = parseSteps(valStr)
     if (!steps) continue
-    out.push({ key, label: label.trim(), verb, steps, raw: m[0] })
+    const seen = new Set()
+    for (const { key } of keys.sort((a, b) => a.index - b.index)) {
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (/反应/.test(label) && ['dmg', 'cpct', 'cdmg'].includes(key)) {
+        out.push({ key, label: label.trim(), verb, steps, raw: m[0], reactionOnly: true })
+        continue
+      }
+      const hasPercent = /%/.test(valStr)
+      const flatKey = !hasPercent && key === 'atkPct' && /攻击力/.test(label)
+        ? 'atkFlat'
+        : !hasPercent && key === 'hpPct' && /生命值/.test(label)
+          ? 'hpFlat'
+          : !hasPercent && key === 'defPct' && /防御力/.test(label) ? 'defFlat' : key
+      out.push({
+        key: flatKey, label: label.trim(), verb, steps, raw: m[0],
+        scope: parseScope(label, flatKey),
+      })
+    }
   }
   return out
 }
@@ -69,7 +130,7 @@ function findStatPattern (text) {
  * 例："基于装备该武器的角色生命值上限的1.2%/1.5%/1.8%/2.1%/2.4%，获得攻击力加成"
  */
 function findConversion (text) {
-  const t = String(text).replace(/％/g, '%')
+  const t = normalizeText(text)
   const re = /基于[^，。]{0,20}?(生命值上限|生命值|防御力|攻击力|元素精通)的(\d+(?:\.\d+)?%?(?:\s*\/\s*\d+(?:\.\d+)?%?)*)[，,]\s*获得(.{0,8}?)加成/g
   const out = []
   let m
@@ -85,6 +146,45 @@ function findConversion (text) {
   return out
 }
 
+/** 句子里出现条件词就标记，由调用方决定是否启用 */
+function clauseCondition (clause) {
+  if (/生命值低于\s*\d+%/.test(clause)) return 'lowHpEnemy'
+  if (/不处于护盾庇护下/.test(clause)) return 'noShield'
+  if (/护盾庇护下|处于护盾庇护/.test(clause)) return 'shielded'
+  if (/处于队伍后台|队伍后台/.test(clause)) return 'offField'
+  if (/受到伤害后/.test(clause)) return 'afterHit'
+  if (/施放元素战技或元素爆发|施放元素战技|施放元素爆发/.test(clause)) return 'afterSkill'
+  if (/元素战技命中敌人时/.test(clause)) return 'skillHit'
+  if (/元素爆发命中敌人时/.test(clause)) return 'burstHit'
+  if (/当前生命值提升或降低时/.test(clause)) return 'hpChange'
+  if (/进行下落攻击时|下落攻击命中敌人/.test(clause)) return 'plungeAction'
+  if (/若相同|若不同|队伍中每个其他角色|以外的附近角色/.test(clause)) return 'partyComp'
+  if (/宣叙调|咏叹调|间奏曲/.test(clause)) return 'randomTheme'
+  if (/月兆|辉映/.test(clause)) return 'specialTeam'
+  if (/命中|触发|拾取|拥有\s*\d+\s*枚|持续期间内|处于[^，。；]{0,16}状态|造成.{0,8}元素伤害后|获得.{0,12}效果|时[，,内]|时$|后[，,]/.test(clause)) return 'weaponTrigger'
+  return null
+}
+
+/**
+ * 按时间/能量/生命/层数动态缩放或封顶的条款，不能把其中单个数字当作固定常驻增益。
+ * 例如「每1点元素能量上限使爆发伤害提高0.12%，至多提高80%」。
+ */
+function isDynamicClause (clause) {
+  if (/[)）]\s*\/\s*[（(]/.test(clause)) return true
+  return /每\s*\d+(?:\.\d+)?\s*(?:点|枚|位)/.test(clause) ||
+    /每\s*(?:有|存在)\s*[一\d]/.test(clause) ||
+    /每\s*层/.test(clause) ||
+    /每\s*\d+(?:\.\d+)?\s*秒[^。；\n]{0,60}?(?:提高|提升|增加)/.test(clause) ||
+    /每经过\s*\d+(?:\.\d+)?\s*秒/.test(clause) ||
+    /每存在\s*[一\d]/.test(clause) ||
+    /元素类型与装备者(?:相同|不同)/.test(clause) ||
+    /至多(?:使|让|通过)[^，。；]{0,24}?(?:提高|提升|增加)/.test(clause) ||
+    /通过这种方式[^，。；]{0,24}?(?:提高|提升|增加)/.test(clause) ||
+    /上述效果[^。；\n]{0,30}?(?:额外|进一步)(?:提高|提升|增加)/.test(clause) ||
+    /效果(?:中[^。；\n]{0,12})?额外(?:提高|提升|增加)/.test(clause) ||
+    /提升至\s*\d+(?:\.\d+)?%/.test(clause)
+}
+
 /**
  * 解析武器被动 → 增益对象
  * @param {string} skillText  weapons.json 的 skill 字段
@@ -98,11 +198,17 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
   const unparsed = []
   if (!skillText) return { buffs, unparsed }
 
-  const text = String(skillText)
+  const text = normalizeText(skillText)
   // 拆成分句（按 。 ； 分），逐句判断条件
   const clauses = text.split(/[。；]/).map(s => s.trim()).filter(Boolean)
+  const groups = []
 
-  for (const clause of clauses) {
+  for (let ci = 0; ci < clauses.length; ci++) {
+    const clause = clauses[ci]
+    if (isDynamicClause(clause)) {
+      if (/\d/.test(clause)) unparsed.push(clause.slice(0, 80))
+      continue
+    }
     const stats = findStatPattern(clause)
     const convs = findConversion(clause)
     if (!stats.length && !convs.length) {
@@ -110,25 +216,23 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
       continue
     }
 
-    // 条件判定：句子里出现条件词就标记，由调用方决定是否启用
-    let clauseCond = null
-    if (/生命值低于\s*\d+%/.test(clause)) clauseCond = 'lowHpEnemy'
-    else if (/不处于护盾庇护下/.test(clause)) clauseCond = 'noShield'
-    else if (/处于队伍后台|队伍后台/.test(clause)) clauseCond = 'offField'
-    else if (/受到伤害后/.test(clause)) clauseCond = 'afterHit'
-    else if (/施放元素战技|施放元素爆发/.test(clause)) clauseCond = 'afterSkill'
-
-    const stackM = clause.match(/最多叠加\s*(\d+)\s*层/)
-    for (const s of stats) {
+    const clauseCond = clauseCondition(clause)
+    const stackM = clause.match(/(?:最多|至多)叠加\s*(\d+)\s*[层次]/)
+    if (stats.some(s => s.reactionOnly)) unparsed.push(clause.slice(0, 80))
+    const before = buffs.length
+    for (const s of stats.filter(s => !s.reactionOnly)) {
       buffs.push({
         key: s.key,
         value: stepAt(s.steps, affix),
         source: 'weapon',
         cond: clauseCond,
-        ...(stackM && s.key === 'dmg' ? { maxStacks: Number(stackM[1]) } : {}),
+        ...(s.scope ? { scope: s.scope } : {}),
+        ...(stackM ? { maxStacks: Number(stackM[1]) } : {}),
         note: s.raw.slice(0, 40),
       })
     }
+    if (buffs.length > before) groups.push({ ci, from: before, to: buffs.length })
+    if (!stats.some(s => !s.reactionOnly) && !convs.length) continue
     for (const c of convs) {
       buffs.push({
         key: `atkFrom${c.from[0].toUpperCase()}${c.from.slice(1)}`,
@@ -138,6 +242,20 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
         cond: clauseCond,
         note: c.raw.slice(0, 50),
       })
+    }
+  }
+  // 「该效果至多叠加N层」「上述两种效果各自……至多叠加N次」通常写在下一句。
+  for (let ci = 0; ci < clauses.length; ci++) {
+    if (groups.some(g => g.ci === ci)) continue
+    const clause = clauses[ci]
+    if (!/^(?:该效果|此效果|上述)/.test(clause)) continue
+    const stack = clause.match(/(?:最多|至多)叠加\s*(\d+)\s*[层次]/)
+    if (!stack) continue
+    const count = /上述两种|上述两种效果/.test(clause) ? 2 : 1
+    for (const group of groups.filter(g => g.ci < ci).slice(-count)) {
+      for (const b of buffs.slice(group.from, group.to)) {
+        if (b.maxStacks == null) b.maxStacks = Number(stack[1])
+      }
     }
   }
 
@@ -183,6 +301,9 @@ export function applyBuffs (baseAttr = {}, ctx = {}, buffs = []) {
       case 'defPct':
         attr.def = (attr.def || 0) + whiteDef * v
         break
+      case 'atkFlat': attr.atk = (attr.atk || 0) + v; break
+      case 'hpFlat': attr.hp = (attr.hp || 0) + v; break
+      case 'defFlat': attr.def = (attr.def || 0) + v; break
       case 'cpct': attr.cpct = (attr.cpct || 0) + v * 100; break
       case 'cdmg': attr.cdmg = (attr.cdmg || 0) + v * 100; break
       case 'dmg': attr.dmg = (attr.dmg || 0) + v * 100; break
@@ -232,25 +353,24 @@ const KNOWN_SETS = {
     4: [{ key: 'burstFromRecharge', value: 0.25, note: '4件套按充能转爆发增伤（上限75%）' }],
   },
   炽烈的炎之魔女: {
-    2: [{ key: 'dmg', value: 0.15, note: '2件套火伤+15%' }],
+    2: [{ key: 'dmg', value: 0.15, element: 'pyro', note: '2件套火伤+15%' }],
     4: [{ key: 'ampBonus', value: 0.15, cond: 'pyroRelated', note: '4件套：蒸发、融化增伤' }],
   },
   翠绿之影: {
-    2: [{ key: 'dmg', value: 0.15, note: '2件套风伤+15%' }],
+    2: [{ key: 'dmg', value: 0.15, element: 'anemo', note: '2件套风伤+15%' }],
     4: [{ key: 'resReduction', value: 0.40, cond: 'swirl', note: '4件套扩散减抗40%' }],
   },
   绝缘: {
     2: [{ key: 'recharge', value: 0.20 }],
     4: [{ key: 'burstFromRecharge', value: 0.25 }],
   },
-  // 7.4 新套装（wiki meta-gs/artifact/calc.js 已收录）
+  // 7.4 新套装：本地单招路径只保留可确定的 2 件套效果；4 件套随层数/场上时间变化，
+  // 不能简写成常驻暴击，整队由 gcsim 结算。
   肇史之遗: {
     2: [{ key: 'atkPct', value: 0.18, note: '2件套攻击力+18%' }],
-    4: [{ key: 'cpct', value: 0.40, cond: 'stellar', note: '4件套：冰元素星烁反应伤害暴击率+40%' }],
   },
   遥天奉翠华引: {
     2: [{ key: 'recharge', value: 0.20, note: '2件套充能+20%' }],
-    4: [{ key: 'skillBurstBonus', value: 0.25, note: '4件套：元素战技与元素爆发伤害+25%' }],
   },
 }
 
@@ -265,6 +385,9 @@ export function parseSetBonus (setName, count = 4) {
   const buffs = []
   if (count >= 2 && known[2]) buffs.push(...known[2].map(b => ({ ...b, source: 'set', setName })))
   if (count >= 4 && known[4]) buffs.push(...known[4].map(b => ({ ...b, source: 'set', setName })))
+  if (count >= 4 && !known[4]) {
+    return { buffs, unparsed: [`套装「${setName}」4件套效果未在本地路径完整建模`] }
+  }
   return { buffs, unparsed: [] }
 }
 
@@ -313,14 +436,23 @@ export function parseResonance (elems = []) {
   }
   if ((count.岩 || 0) >= 2) {
     buffs.push({ key: 'shieldStr', value: 0.15, source: 'resonance', note: '双岩共鸣：护盾强效+15%' })
-    notes.push('双岩共鸣')
+    buffs.push({
+      key: 'dmg', value: 0.15, cond: 'shielded', source: 'resonance',
+      note: '双岩共鸣：护盾庇护下造成的伤害+15%',
+    })
+    notes.push('双岩共鸣（护盾庇护下伤害+15%；岩伤减岩抗由整队引擎结算）')
   }
   if ((count.风 || 0) >= 2) {
     notes.push('双风共鸣：体力消耗/移速（不影响伤害）')
   }
   if ((count.草 || 0) >= 2) {
-    buffs.push({ key: 'mastery', value: 50, source: 'resonance', note: '双草共鸣：精通+50' })
-    notes.push('双草共鸣')
+    // 基础 +50 精通常驻；触发燃烧/激化/绽放后附近角色再 +30（6秒）。
+    buffs.push({ key: 'mastery', value: 50, source: 'resonance', note: '双草共鸣：元素精通+50' })
+    buffs.push({
+      key: 'mastery', value: 30, cond: 'dendroReaction', source: 'resonance',
+      note: '双草共鸣：触发草元素反应后元素精通+30（6秒）',
+    })
+    notes.push('双草共鸣（基础+50；草反应后6秒内+30）')
   }
 
   // 元素种类 ≥4 种 → 「万金油」

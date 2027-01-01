@@ -231,7 +231,7 @@ export function applyAll (panel, buffs, ctx = {}) {
   const extra = {
     elevated: 0, stellarBonus: 0, fypct: 0, resReduction: 0, ignoreDef: 0, defReduction: 0,
     ampBonus: 0, reactionBonus: 0, burstBonus: 0, skillBurstBonus: 0, burstIgnoreDef: 0, rayCdmg: 0,
-    superconductBonus: 0, directConductBonus: 0,
+    superconductBonus: 0, directConductBonus: 0, scoped: [],
   }
   // trustPanel 默认 true：面板来自游戏，已含无条件加成
   const trustPanel = ctx.trustPanel !== false
@@ -241,11 +241,18 @@ export function applyAll (panel, buffs, ctx = {}) {
   const normal = []
   const skippedUncond = []
   for (const b of buffs) {
+    // 元素限定套装（如魔女2火伤、翠绿2风伤）只在角色元素匹配时生效。
+    if (b.element && panel.av?.elem && b.element !== panel.av.elem) {
+      warnings.push(`元素不匹配，已跳过 ${b.note || b.key}（需要 ${b.element}）`)
+      continue
+    }
     // 解析器给出的from/to转化交给通用属性路径；角色专用转化才走封顶等特殊规则。
     const genericConversion = b.from && b.to
-    const isSpecial = !genericConversion && (Object.hasOwn(extra, b.key) || ['masteryFromAtk', 'atkFromHp', 'dmgFromRecharge', 'burstFromRecharge', 'stellarFromAtk'].includes(b.key))
+    const isScoped = Array.isArray(b.scope) && b.scope.length > 0
+    const isSpecial = !genericConversion && (isScoped || Object.hasOwn(extra, b.key) || ['masteryFromAtk', 'atkFromHp', 'dmgFromRecharge', 'burstFromRecharge', 'stellarFromAtk'].includes(b.key))
     // 无条件 + 面板可信 → 该增益已在面板里，跳过
-    if (trustPanel && !b.cond && b.maxStacks == null && (b.source === 'weapon' || (b.source === 'set' && !isSpecial))) {
+    // 招式限定增伤/暴击不在面板的通用元素增伤/面板双暴里，不能按无条件常驻跳过。
+    if (trustPanel && !b.cond && b.maxStacks == null && !isScoped && (b.source === 'weapon' || (b.source === 'set' && !isSpecial))) {
       skippedUncond.push(b)
       continue
     }
@@ -266,15 +273,28 @@ export function applyAll (panel, buffs, ctx = {}) {
   }, normal)
   const a = r.attr
   for (const b of special) {
-    if (b.cond && !ctx.cond?.[b.cond]) continue
+    if (b.cond && !ctx.cond?.[b.cond]) {
+      r.skipped.push({ ...b, reason: `条件未满足(${b.cond})` })
+      continue
+    }
+    let value = b.value
+    if (b.maxStacks != null) {
+      value *= Math.max(0, Math.min(Math.trunc(attrValue(b.maxStacks)), Math.trunc(attrValue(ctx.cond?.stacks))))
+    }
+    if (!value) continue
+    if (Array.isArray(b.scope) && b.scope.length) {
+      extra.scoped.push({ ...b, value })
+      r.applied.push({ ...b, value })
+      continue
+    }
     const cap = b.cap ?? Infinity
-    if (b.key === 'atkFromHp') a.atk = (a.atk || 0) + Math.min((a.hp || 0) * b.value, cap)
-    else if (b.key === 'masteryFromAtk') a.mastery = (a.mastery || 0) + Math.min((a.atk || 0) * b.value, cap)
-    else if (b.key === 'stellarFromAtk') extra.fypct += Math.min((a.atk || 0) / 100 * b.value, cap)
-    else if (b.key === 'dmgFromRecharge') a.dmg = (a.dmg || 0) + Math.max((a.recharge || 100) - 100, 0) * b.value
-    else if (b.key === 'burstFromRecharge') extra.burstBonus += Math.min((a.recharge || 100) / 100 * b.value, 0.75)
-    else extra[b.key] += b.value
-    r.applied.push(b)
+    if (b.key === 'atkFromHp') a.atk = (a.atk || 0) + Math.min((a.hp || 0) * value, cap)
+    else if (b.key === 'masteryFromAtk') a.mastery = (a.mastery || 0) + Math.min((a.atk || 0) * value, cap)
+    else if (b.key === 'stellarFromAtk') extra.fypct += Math.min((a.atk || 0) / 100 * value, cap)
+    else if (b.key === 'dmgFromRecharge') a.dmg = (a.dmg || 0) + Math.max((a.recharge || 100) - 100, 0) * value
+    else if (b.key === 'burstFromRecharge') extra.burstBonus += Math.min((a.recharge || 100) / 100 * value, 0.75)
+    else extra[b.key] += value
+    r.applied.push({ ...b, value })
   }
 
   warnings.push(...(r.skipped || []).map(s => `增益跳过：${s.note || s.key}（${s.reason}）`))
@@ -290,6 +310,25 @@ export function isDamageSkill (name, cons = 6) {
   if (!/伤害|直伤/.test(name) && /能量|持续|上限|层数|次数|消耗|护盾/.test(name)) return false
   if (/提高|提升|加成|增伤|擢升|减.{0,1}抗|恢复生命|损失生命|回血|段数|触发门槛|无视防御|减伤比例/.test(name)) return false
   return !Array.from(name.matchAll(/([1-6])命/g)).some(([, required]) => Number(required) > cons)
+}
+
+/** 技能所属招类别，用于匹配「普通攻击/重击/战技/爆发」限定增益。 */
+export function skillScope (skill) {
+  if (skill?.slot === 'e') return 'skill'
+  if (skill?.slot === 'q') return 'burst'
+  if (skill?.slot === 'a') {
+    if (/重击|蓄力|瞄准射击/.test(skill.name || '')) return 'charged'
+    if (/下落|坠地/.test(skill.name || '')) return 'plunge'
+    return 'normal'
+  }
+  return null
+}
+
+export function scopedBonus (extra, scope, key) {
+  if (!scope) return 0
+  return (extra?.scoped || [])
+    .filter(b => b.key === key && b.scope?.includes(scope))
+    .reduce((sum, b) => sum + (b.value || 0), 0)
 }
 
 export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }, cons = 6) {
@@ -345,6 +384,8 @@ export async function calcCharDamage (uid, charName, opts = {}) {
     // （时序模拟里由 element.js 的附着引擎逐击判定）
     enemySuperconduct: opts.enemySuperconduct ?? false,
     noShield: opts.noShield ?? true,
+    shielded: opts.shielded ?? false,
+    dendroReaction: opts.dendroReaction ?? false,
     halfBlood: opts.halfBlood ?? false,
     skillActive: opts.skillActive ?? true,
     burstActive: opts.burstActive ?? true,
@@ -365,15 +406,20 @@ export async function calcCharDamage (uid, charName, opts = {}) {
   const elem = panel.av ? ELEM_ZH[panel.av.elem] : ''
 
   const hits = skills.map(s => {
+    const scope = skillScope(s)
+    const scopeDmg = scopedBonus(applied.extra, scope, 'dmg')
+    const scopeCpct = scopedBonus(applied.extra, scope, 'cpct')
+    const scopeCdmg = scopedBonus(applied.extra, scope, 'cdmg')
     return {
       label: s.name,
       mult: s.mult, terms: s.terms,
       elem,
       reaction: s.reaction,
       scaling: s.scaling,
-      dmgBonus: (s.slot === 'q' ? applied.extra.burstBonus : 0) + (s.slot === 'a' ? 0 : applied.extra.skillBurstBonus),
+      dmgBonus: (s.slot === 'q' ? applied.extra.burstBonus : 0) + (s.slot === 'a' ? 0 : applied.extra.skillBurstBonus) + scopeDmg,
       ignoreDef: s.slot === 'q' ? applied.extra.burstIgnoreDef : 0,
-      cdmgBonus: s.slot === 'a' && s.reaction === 'stellarConduct' && s.name.includes('冷凝射线') ? applied.extra.rayCdmg : 0,
+      cpctBonus: scopeCpct,
+      cdmgBonus: (s.slot === 'a' && s.reaction === 'stellarConduct' && s.name.includes('冷凝射线') ? applied.extra.rayCdmg : 0) + scopeCdmg,
       astralDirect: !!s.astralDirect,
       reactionBonus: s.reaction === 'superconduct' ? applied.extra.superconductBonus
         : s.astralDirect && s.reaction === 'stellarConduct' ? applied.extra.directConductBonus : 0,
@@ -493,6 +539,7 @@ function mergeSums (list) {
 
 export default {
   loadPanel, collectBuffs, applyAll, listSkills, isDamageSkill,
+  skillScope, scopedBonus,
   calcCharDamage, calcTeamDamage,
   defenseZone, resistanceZone,
 }
