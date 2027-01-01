@@ -4,7 +4,20 @@ import { enumerateOrders, effectiveDpsOf } from './rotations.js'
 import { canonicalCharacterName, characterMechanism, characterPreActions, characterSupport, characterCarries } from './character-mechanisms.js'
 import { buildMechanismContext, equipmentVariants, applyEquipmentVariant, mechanismSummary } from './mechanism-registry.js'
 import { buildReviewedPhases } from './reviewed-phases.js'
-export const TEAM_PRESETS = Object.freeze(JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8')).map(p => Object.freeze(p)))
+import { COMMON_TEAMS, commonRotationPlans } from './common-rotations.js'
+import { COMMUNITY_TEAMS, communityRotationPlans } from './community-rotations.js'
+const presetData = JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8'))
+for (const t of COMMON_TEAMS) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
+  presetData.push({ id: t.presetId, label: t.label, names: [...t.names], main: t.main,
+    order: t.names.filter(n => n !== t.main).concat(t.main), origin: 'source-informed-candidate',
+    sourceRefs: [{ platform: 'kqm', url: t.source }], communityStatus: 'established-team-family-candidate' })
+}
+for (const t of COMMUNITY_TEAMS) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
+  presetData.push({ id: t.presetId, label: t.label, names: [...t.names], main: t.main,
+    order: t.names.filter(n => n !== t.main).concat(t.main), origin: 'miyoushe-text-candidate',
+    sourceRefs: [{ platform: 'miyoushe', url: t.source, postId: t.postId }], communityStatus: 'readable-text-rotation-not-universal-optimum' })
+}
+export const TEAM_PRESETS = Object.freeze(presetData.map(p => Object.freeze(p)))
 
 /** 匹配只看规范角色集合；不按输入顺序、不把别名当成两个人。 */
 export function rankTeamPresets (names, presets = TEAM_PRESETS) {
@@ -164,6 +177,28 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
           seen.add(p.body); out.push(p); selected++
         }
       }
+    }
+  }
+  // 专项只精确整队匹配，额外候选不挤掉原有分段、角色或装备轴预算。
+  for (const p of presets === TEAM_PRESETS ? commonRotationPlans({ names, duration }) : []) if (!seen.has(p.body)) {
+    seen.add(p.body); out.push(p)
+  }
+  for (const p of presets === TEAM_PRESETS ? communityRotationPlans({ names, duration }) : []) if (!seen.has(p.body)) {
+    seen.add(p.body); out.push(p)
+  }
+  // 新增整队登记不应仅靠4/4优先级挤掉先前3/4或无预设的可执行基线。
+  // 基线仍只引用当前四人；归入已识别的整队候选比较，原参考匹配数另存，不冒充原来源。
+  const addedTeam = presets === TEAM_PRESETS && ranked.find(p => p.matchCount === 4 && p.origin === 'miyoushe-text-candidate')
+  if (addedTeam) {
+    const prior = buildHybridPlans({ names, members, duration, cons, frames, actionToGcsim, wrap,
+      presets: TEAM_PRESETS.filter(p => p.origin !== 'miyoushe-text-candidate') })
+    const priorTier = Math.max(0, ...prior.map(p => p.matchCount || 0))
+    for (const p of prior.filter(p => (p.matchCount || 0) === priorTier)) {
+      const preserved = { ...p, preservedBaseline: true, originalMatchCount: p.matchCount || 0, referencePresetId: p.presetId,
+        matchCount: 4, presetId: addedTeam.id, source: '整队原机制基线 · 原参考' + (p.matchCount || 0) + '/4' }
+      const index = out.findIndex(r => r.body === p.body)
+      if (index >= 0) out[index] = preserved
+      else { seen.add(p.body); out.push(preserved) }
     }
   }
   return out

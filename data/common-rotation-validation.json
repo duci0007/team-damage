@@ -1,0 +1,150 @@
+{
+  "date": "2027-01-01",
+  "status": "fixed-fixture-offline-comparison-not-universal-optimum",
+  "fixture": "tools/common-rotation-fixtures.mjs",
+  "fixtureSha256": "1fdce3a52b31670246819f5dd3bd5c1beea4982e5a92b18b0727c2ee038348c4",
+  "engineCommit": "c01c214493525cce1daebdf6baf077b6c8ae08c4",
+  "moduleSha256": "73975a380cc00ae5199e4a504a43d6f1fe4dbc9e94153a6d50cd18a95227c7b1",
+  "settings": {
+    "durationSeconds": 120,
+    "enemyLevel": 103,
+    "enemyResistance": 0.1,
+    "iterationsScreened": 20,
+    "iterationsConfirmed": 100,
+    "target": "single target at 0,2.4 radius 2",
+    "startEnergy": "engine default; unchanged between old and new",
+    "freeEnergy": false
+  },
+  "caveats": [
+    "Test loadouts are fixed fixtures, not account panels or equipment recommendations",
+    "Each pool is screened at 20 then its highest candidate is confirmed at 100; means remain subject to random variation",
+    "Production keeps old candidates and re-evaluates all candidates using actual account settings",
+    "Early benchmark and benchmark-v2 counts were mislabeled; those comparative records are invalidated and excluded"
+  ],
+  "teams": [
+    {
+      "id": "rational",
+      "label": "雷国",
+      "constellations": {},
+      "oldSource": "社区分成员分段轴 4/4 · team-03",
+      "newSource": "常见队专项轴 雷国·2",
+      "oldDps": 25014.183041744735,
+      "newDps": 23561.522134899875,
+      "newMinusOldPercent": -5.807348992451988,
+      "screenedCandidates": 9,
+      "validCandidates": 9,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-below-old; old-retained-in-pool"
+    },
+    {
+      "id": "raiden-hyper",
+      "label": "雷九万班",
+      "constellations": {
+        "雷电将军": 2,
+        "九条裟罗": 6
+      },
+      "oldSource": "社区分成员分段轴 4/4 · team-04",
+      "newSource": "常见队专项轴 雷九万班·1",
+      "oldDps": 27417.222313466587,
+      "newDps": 43683.05988137484,
+      "newMinusOldPercent": 59.327080555198755,
+      "screenedCandidates": 7,
+      "validCandidates": 7,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-higher-in-this-fixture-only"
+    },
+    {
+      "id": "international",
+      "label": "万达国际",
+      "constellations": {},
+      "oldSource": "混合排轴 4/4 · team-18",
+      "newSource": "常见队专项轴 万达国际·2",
+      "oldDps": 20959.306743367062,
+      "newDps": 15927.299146701658,
+      "newMinusOldPercent": -24.00846391666972,
+      "screenedCandidates": 13,
+      "validCandidates": 13,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-below-old; old-retained-in-pool"
+    },
+    {
+      "id": "neuv-furina",
+      "label": "百万伏特",
+      "constellations": {},
+      "oldSource": "混合排轴 4/4 · common-neuv-furina",
+      "newSource": "常见队专项轴 百万伏特·1",
+      "oldDps": 29613.996863454886,
+      "newDps": 38849.99624582679,
+      "newMinusOldPercent": 31.187952862146684,
+      "screenedCandidates": 6,
+      "validCandidates": 6,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-higher-in-this-fixture-only"
+    },
+    {
+      "id": "ffxx",
+      "label": "赫鲁晓夫",
+      "constellations": {
+        "珐露珊": 6
+      },
+      "oldSource": "混合排轴 4/4 · team-11",
+      "newSource": "常见队专项轴 赫鲁晓夫·2",
+      "oldDps": 37351.52114625144,
+      "newDps": 40065.227686252496,
+      "newMinusOldPercent": 7.265317333062349,
+      "screenedCandidates": 9,
+      "validCandidates": 9,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-higher-in-this-fixture-only"
+    },
+    {
+      "id": "ayaka-freeze",
+      "label": "神鹤万心",
+      "constellations": {},
+      "oldSource": "社区分成员分段轴 4/4 · team-05",
+      "newSource": "常见队专项轴 神鹤万心·1",
+      "oldDps": 32670.55631235167,
+      "newDps": 32750.741716845198,
+      "newMinusOldPercent": 0.24543629966660152,
+      "screenedCandidates": 7,
+      "validCandidates": 7,
+      "simulationErrors": [],
+      "conclusion": "small-difference-not-claimed-as-improvement"
+    },
+    {
+      "id": "hutao-double-hydro",
+      "label": "胡行夜钟",
+      "constellations": {},
+      "oldSource": "混合排轴 4/4 · team-01",
+      "newSource": "常见队专项轴 胡行夜钟·2",
+      "oldDps": 21122.250775890643,
+      "newDps": 34195.766125192924,
+      "newMinusOldPercent": 61.89451819322518,
+      "screenedCandidates": 9,
+      "validCandidates": 9,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-higher-in-this-fixture-only"
+    },
+    {
+      "id": "alhaitham-quickbloom",
+      "label": "海草行久",
+      "constellations": {},
+      "oldSource": "混合排轴 4/4 · team-07",
+      "newSource": "常见队专项轴 海草行久·2",
+      "oldDps": 39571.420861023566,
+      "newDps": 46608.51498424469,
+      "newMinusOldPercent": 17.783273812521628,
+      "screenedCandidates": 6,
+      "validCandidates": 6,
+      "simulationErrors": [],
+      "conclusion": "new-candidate-higher-in-this-fixture-only"
+    }
+  ],
+  "tests": {
+    "tests": 268,
+    "pass": 268,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  }
+}
