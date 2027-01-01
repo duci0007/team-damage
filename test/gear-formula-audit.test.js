@@ -2,7 +2,11 @@ import fs from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applyBuffs, parseResonance, parseSetBonus, parseWeaponSkill } from '../model/buff-parse.js'
-import { applyAll, calcCharDamage } from '../model/dmg-independent.js'
+import { applyAll, calcCharDamage, loadPanel } from '../model/dmg-independent.js'
+import { TimelineSim } from '../model/timeline.js'
+import { FROZEN_KEY, resolveReaction } from '../model/element.js'
+import { calcHit } from '../model/dmg-core.js'
+import { membersFromPanels } from '../model/axis-timeline.js'
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b)
 const baseAttr = { atk: 1000, hp: 20000, def: 800, mastery: 100, cpct: 50, cdmg: 100, dmg: 20, recharge: 100 }
@@ -28,6 +32,17 @@ function ayakaAvatar (weapon) {
       atkBase: 1000, hpBase: 12000, defBase: 700,
     },
     weapon: { name: weapon, type: 'sword', affix: 1, level: 90 },
+  }
+}
+
+function bowAvatar (weapon) {
+  return {
+    level: 90, promote: 6, cons: 0, elem: 'hydro',
+    attr: {
+      atk: 1800, hp: 15000, def: 700, mastery: 100, cpct: 50, cdmg: 100, dmg: 20, recharge: 150,
+      atkBase: 900, hpBase: 12000, defBase: 600,
+    },
+    weapon: { name: weapon, type: 'bow', affix: 1, level: 90 },
   }
 }
 
@@ -148,7 +163,83 @@ test('条件、叠层与复合属性：白影剑同时攻击和防御，厄水�
   assert.equal(skillCrit.maxStacks, 4)
 })
 
-test('常用输出套装：限定增伤按招式、武器类型与条件生效', () => {
+test('暴击伤害文本不误加暴击率；队友专属攻击力不套给装备者', () => {
+  for (const name of ['苍耀', '黑蚀', '溢彩心念']) {
+    const parsed = parseWeaponSkill(weaponText(name), 1)
+    assert.ok(parsed.buffs.some(b => b.key === 'cdmg'), name)
+    assert.equal(parsed.buffs.some(b => b.key === 'cpct'), false, name)
+  }
+  const black = parseWeaponSkill(weaponText('黑蚀'), 1)
+  const atk = black.buffs.filter(b => b.key === 'atkPct')
+  assert.equal(atk.length, 1)
+  near(atk[0].value, 0.20)
+  assert.equal(atk[0].cond, 'burstHit')
+})
+
+test('反应转化叠层保留上限，按实际层数缩放', () => {
+  const red = parseWeaponSkill(weaponText('赤沙之杖'), 1)
+  const stacked = red.buffs.find(b => b.cond === 'skillHit')
+  assert.equal(stacked.maxStacks, 3)
+  const result = applyAll(panel('geo', baseAttr, 'polearm'), red.buffs, {
+    trustPanel: true, cond: { skillHit: true, stacks: 2 },
+  })
+  near(result.attr.atk, 1000 + 100 * 0.28 * 2)
+})
+
+test('若水按周围存在敌人生效，不被误判为后台条件', async () => {
+  const parsed = parseWeaponSkill(weaponText('若水'), 1)
+  const dmg = parsed.buffs.find(b => b.key === 'dmg')
+  assert.equal(dmg.cond, 'enemyNearby')
+  const on = applyAll(panel('hydro', baseAttr, 'bow'), parsed.buffs, { trustPanel: true, cond: { enemyNearby: true } })
+  near(on.attr.dmg, 40)
+  const off = applyAll(panel('hydro', baseAttr, 'bow'), parsed.buffs, { trustPanel: true, cond: { enemyNearby: false } })
+  near(off.attr.dmg, 20)
+
+  const local = await calcCharDamage('t', '夜兰', { avatarOverride: bowAvatar('若水') })
+  near(local.skills.find(s => s.slot === 'e').zones.dmg, 1.4)
+  const noNearby = await calcCharDamage('t', '夜兰', { avatarOverride: bowAvatar('若水'), enemyNearby: false })
+  near(noNearby.skills.find(s => s.slot === 'e').zones.dmg, 1.2)
+})
+
+test('对处于元素影响下敌人的增伤按命中前附着逐击生效', async () => {
+  const parsed = parseWeaponSkill(weaponText('匣里龙吟'), 1)
+  assert.equal(parsed.buffs[0].cond, 'enemyElementalAura')
+  assert.deepEqual(parsed.buffs[0].enemyElements, ['pyro', 'electro'])
+
+  const loaded = await loadPanel('t', '神里绫华', ayakaAvatar('匣里龙吟'))
+  const [member] = await membersFromPanels([loaded])
+  near(member.attr.dmg, 20)
+  assert.deepEqual(member.enemyAuraDmg, [{ elements: ['pyro', 'electro'], value: 0.2 }])
+
+  const run = aura => {
+    const sim = new TimelineSim({ duration: 1, enemyRes: 0, chars: [member] })
+    sim.useDamageCalc(calcHit).useReaction(resolveReaction)
+    if (aura) sim.auras.attach(aura, 10, 0)
+    sim.addAction({ owner: '神里绫华', at: 0, duration: 0.8, name: 'E', hits: [{ at: 0.1, label: 'E', mult: 1, elem: '冰', u: 0 }] })
+    return sim.run().hits[0].avg
+  }
+  const base = run(null)
+  near(run('electro') / base, 1.4 / 1.2)
+  near(run('hydro'), base)
+})
+
+test('条件词与套装修正句不被解析成无条件常驻增伤', () => {
+  const lie = parseWeaponSkill(weaponText('匣里灭辰'), 1)
+  assert.equal(lie.buffs[0].cond, 'enemyElementalAura')
+  assert.deepEqual(lie.buffs[0].enemyElements, ['hydro', 'pyro'])
+
+  const zai = parseWeaponSkill(weaponText('灾悔'), 1)
+  assert.equal(zai.buffs.some(b => b.key === 'dmg' && b.value === 0.75), false)
+  assert.ok(zai.unparsed.some(u => /魔导/.test(u)))
+
+  const chi = parseWeaponSkill(weaponText('赤月之形'), 1)
+  assert.equal(chi.buffs.find(b => b.value === 0.24).cond, 'highLifeBond')
+
+  const lance = parseWeaponSkill(weaponText('黑缨枪'), 1)
+  assert.equal(lance.buffs[0].cond, 'slimeEnemy')
+})
+
+test('常用输出套装：限定增伤按招式、武器类型与条件生效', async () => {
   const glad = parseSetBonus('角斗士的终幕礼', 4)
   const sword = applyAll(panel(), glad.buffs, { trustPanel: true })
   assert.equal(sword.extra.scoped.find(b => b.scope.includes('normal'))?.value, 0.35)
@@ -196,8 +287,69 @@ test('常用输出套装：限定增伤按招式、武器类型与条件生效',
     assert.equal(off.extra.scoped.some(b => b.value === expected), false)
   }
 
-  for (const name of ['冰风迷途的勇士', '如雷的盛怒', '深林的记忆']) {
+  const blizzard = parseSetBonus('冰风迷途的勇士', 4)
+  assert.equal(blizzard.unparsed.length, 0)
+  const cryoOn = applyAll(panel('cryo'), blizzard.buffs, { trustPanel: true, cond: { enemyCryoOrFrozen: true } })
+  near(cryoOn.attr.cpct, 50 + 20)
+  const frozenOn = applyAll(panel('cryo'), blizzard.buffs, {
+    trustPanel: true, cond: { enemyCryoOrFrozen: true, enemyFrozen: true },
+  })
+  near(frozenOn.attr.cpct, 50 + 40)
+
+  const frozenSkill = await calcCharDamage('t', '神里绫华', {
+    avatarOverride: {
+      ...ayakaAvatar('黑剑'),
+      artis: { sets: { '冰风迷途的勇士': 4 } },
+    },
+    enemyFrozen: true,
+  })
+  near(frozenSkill.attr.cpct, 50 + 40)
+
+  for (const name of ['如雷的盛怒', '深林的记忆']) {
     const set = parseSetBonus(name, 4)
     assert.ok(set.unparsed.some(w => /4件套/.test(w)), name)
   }
+})
+
+test('本地时序逐击应用冰套4件套：冰附着+20暴击，冻结再+20', () => {
+  const base = { atk: 1000, cpct: 50, cdmg: 100, dmg: 0 }
+  const sim = new TimelineSim({
+    duration: 2, enemyRes: 0,
+    chars: [{ name: '测试', attr: base, element: '冰', level: 90, cryoCrit: 0.2, frozenCrit: 0.2 }],
+  })
+  sim.useDamageCalc(calcHit).useReaction(resolveReaction)
+  sim.auras.attach(FROZEN_KEY, 10, 0)
+  sim.addAction({ owner: '测试', at: 0, duration: 1, name: 'E', hits: [{ at: 0.1, label: 'E', mult: 1, elem: '冰', u: 0 }] })
+  const out = sim.run()
+  assert.equal(out.hits[0].attr.cpct, 90)
+})
+
+test('冰套4件套面板转换：动态暴击只交给逐击判定，不重复写入全局面板', async () => {
+  const av = {
+    ...ayakaAvatar('黑剑'),
+    artis: { sets: { '冰风迷途的勇士': 4 } },
+  }
+  const loaded = await loadPanel('t', '神里绫华', av)
+  const [member] = await membersFromPanels([loaded], {
+    cond: { enemyCryoOrFrozen: true, enemyFrozen: true },
+  })
+  near(member.attr.cpct, 50)
+  near(member.cryoCrit, 0.2)
+  near(member.frozenCrit, 0.2)
+
+  const cryoOnly = new TimelineSim({
+    duration: 1, enemyRes: 0, chars: [member],
+  })
+  cryoOnly.useDamageCalc(calcHit).useReaction(resolveReaction)
+  cryoOnly.auras.attach('cryo', 10, 0)
+  cryoOnly.addAction({ owner: '神里绫华', at: 0, duration: 0.8, name: 'E', hits: [{ at: 0.1, label: 'E', mult: 1, elem: '冰', u: 0 }] })
+  assert.equal(cryoOnly.run().hits[0].attr.cpct, 70)
+
+  const frozen = new TimelineSim({
+    duration: 1, enemyRes: 0, chars: [member],
+  })
+  frozen.useDamageCalc(calcHit).useReaction(resolveReaction)
+  frozen.auras.attach(FROZEN_KEY, 10, 0)
+  frozen.addAction({ owner: '神里绫华', at: 0, duration: 0.8, name: 'E', hits: [{ at: 0.1, label: 'E', mult: 1, elem: '冰', u: 0 }] })
+  assert.equal(frozen.run().hits[0].attr.cpct, 90)
 })

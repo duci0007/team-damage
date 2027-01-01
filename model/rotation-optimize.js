@@ -423,10 +423,13 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, durati
   let seedBest = null
 
   // 评估种子，取最优当起点
-  for (const s of seeds) {
+  const seedRows = await Promise.all((seeds || []).map(async s => {
     const dur = typeof durationForSeed === 'function' ? durationForSeed(s) : seedDur
     const r = await evaluate(s, simIters, dur)
-    if (r.ok && (!seedBest || r.dps > seedBest.dps)) seedBest = { script: s, dps: r.dps, gen: 0, dur }
+    return r.ok ? { script: s, dps: r.dps, gen: 0, dur } : null
+  }))
+  for (const row of seedRows) {
+    if (row && (!seedBest || row.dps > seedBest.dps)) seedBest = row
   }
   best = seedBest
   if (!best) return { best: null, history }
@@ -469,9 +472,12 @@ export async function confirmWinner (best, seed, evaluate, iterations) {
     const result = await evaluate(candidate.script, iterations, candidate.dur)
     return result?.ok && Number.isFinite(result.dps) && result.dps > 0 ? { ...candidate, dps: result.dps } : null
   }
-  const baseline = await verify(seed)
   const same = best && seed && best.script === seed.script && best.dur === seed.dur
-  const challenger = same ? baseline : await verify(best)
+  const [baseline, challengerResult] = await Promise.all([
+    verify(seed),
+    same ? Promise.resolve(null) : verify(best),
+  ])
+  const challenger = same ? baseline : challengerResult
   const winner = baseline && (!challenger || baseline.dps >= challenger.dps) ? baseline : challenger
   return { winner, baseline, compared: !!(baseline && challenger) }
 }

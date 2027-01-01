@@ -160,7 +160,9 @@ export class TimelineSim {
       const rt = new CharRuntime(c)
       rt.white = c.white || {}
       rt.cryoCrit = c.cryoCrit || 0
+      rt.frozenCrit = c.frozenCrit || 0
       rt.conductCrit = c.conductCrit || 0
+      rt.enemyAuraDmg = c.enemyAuraDmg || []
       rt.superconductBonus = c.superconductBonus || 0
       rt.directConductBonus = c.directConductBonus || 0
       this.chars.set(c.name, rt)
@@ -273,6 +275,12 @@ export class TimelineSim {
     // 附着按时间自然衰减到当前时刻
     this.auras.tick(Math.max(0, nowSec - (this._lastAuraSec ?? 0)))
     this._lastAuraSec = nowSec
+    const hasEnemyAura = elem => elem === 'cryo'
+      ? (this.assumeCryo || this.auras.has('cryo') || this.auras.has(FROZEN_KEY))
+      : this.auras.has(elem)
+    for (const b of rt.enemyAuraDmg) {
+      if (b.elements?.some(hasEnemyAura)) attr.dmg = (attr.dmg || 0) + (b.value || 0) * 100
+    }
 
     // 只在命中时结算一次附着。预先声明的剧变事件自身不再施加元素。
     const key = ELEM_KEY[elem] || elem
@@ -293,6 +301,7 @@ export class TimelineSim {
     const enemyCryoOrFrozen = this.assumeCryo || this.auras.has('cryo') || this.auras.has(FROZEN_KEY)
     // 双冰看消耗前的附着；胡桃 E 的生命转攻击随附魔到期或换人失效。
     if (enemyCryoOrFrozen && rt.cryoCrit) attr.cpct = Math.min(100, (attr.cpct || 0) + rt.cryoCrit * 100)
+    if (this.auras.has(FROZEN_KEY) && rt.frozenCrit) attr.cpct = Math.min(100, (attr.cpct || 0) + rt.frozenCrit * 100)
     if (hit.atkFlat) attr.atk = (attr.atk || 0) + hit.atkFlat
     let reaction = hit.reaction || null
     let icdPass = true

@@ -293,13 +293,23 @@ export async function membersFromPanels (panels = [], opts = {}) {
     const segments = {}
     const extraHits = {}
     const cond = {
+      enemyNearby: true,
       skillActive: p.name === '胡桃',
       pyroRelated: ['pyro', 'hydro', 'cryo'].includes(p.av?.elem),
       ...(opts.cond || {}),
     }
     const { buffs, warnings } = await collectBuffs(p, { teamElems, talentLv: opts.talentLv, cond })
     const convert = buffs.find(b => b.key === 'atkFromHp' && b.source === 'passive')
-    const { attr, extra, warnings: applyWarnings } = applyAll(p, buffs.filter(b => b !== convert), { cond, trustPanel: !!p.av })
+    const dynamicCritConds = new Set(['enemyCryoOrFrozen', 'enemyFrozen', 'enemySuperconduct'])
+    const enemyAuraDmg = buffs
+      .filter(b => b.key === 'dmg' && b.cond === 'enemyElementalAura' && Array.isArray(b.enemyElements))
+      .map(b => ({ elements: [...b.enemyElements], value: b.value || 0 }))
+    const appliedBuffs = buffs.filter(b =>
+      b !== convert &&
+      !(b.key === 'cpct' && dynamicCritConds.has(b.cond)) &&
+      !(b.key === 'dmg' && b.cond === 'enemyElementalAura')
+    )
+    const { attr, extra, warnings: applyWarnings } = applyAll(p, appliedBuffs, { cond, trustPanel: !!p.av })
     const applied = opts.attrOverride?.[p.name] || attr
     const infusion = convert && {
       seconds: parseFloat(getChar(p.name)?.talents.元素战技.持续时间?.[level('e')]) || 9,
@@ -336,8 +346,13 @@ export async function membersFromPanels (panels = [], opts = {}) {
       level: p.av?.level || 90, promote: p.av?.promote, weaponType, white: p.white, cons, infusion, segments, physical,
       warnings: [...(p.warnings || []), ...warnings, ...applyWarnings].map(w => '[' + p.name + '] ' + w),
       physicalCorrection: ((p.av?.attr?.phy || 0) - (applied.dmg || 0)) / 100,
-      cryoCrit: buffs.find(b => b.source === 'resonance' && b.cond === 'enemyCryoOrFrozen')?.value || 0,
-      conductCrit: buffs.find(b => b.key === 'cpct' && b.cond === 'enemySuperconduct')?.value || 0,
+      cryoCrit: buffs.filter(b => b.key === 'cpct' && b.cond === 'enemyCryoOrFrozen')
+        .reduce((sum, b) => sum + (b.value || 0), 0),
+      frozenCrit: buffs.filter(b => b.key === 'cpct' && b.cond === 'enemyFrozen')
+        .reduce((sum, b) => sum + (b.value || 0), 0),
+      conductCrit: buffs.filter(b => b.key === 'cpct' && b.cond === 'enemySuperconduct')
+        .reduce((sum, b) => sum + (b.value || 0), 0),
+      enemyAuraDmg,
       superconductBonus: extra.superconductBonus, directConductBonus: extra.directConductBonus,
       multOf: act => extraHits[act] ?? 0,
     })

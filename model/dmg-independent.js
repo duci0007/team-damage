@@ -395,10 +395,14 @@ export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }, con
  */
 export async function calcCharDamage (uid, charName, opts = {}) {
   const panel = await loadPanel(uid, charName, opts.avatarOverride)
+  const enemyFrozen = opts.enemyFrozen ?? false
   const cond = {
     lowHpEnemy: opts.lowHpEnemy ?? false,
+    enemyNearby: opts.enemyNearby ?? true,
     // 双冰共鸣只在「敌人处于冰元素附着或冻结」时生效，默认 false（不假设）
-    enemyCryoOrFrozen: opts.enemyCryoOrFrozen ?? false,
+    enemyCryoOrFrozen: opts.enemyCryoOrFrozen ?? enemyFrozen,
+    enemyFrozen,
+    enemyElementalAura: opts.enemyElementalAura ?? false,
     enemyPyro: opts.enemyPyro ?? false,
     // 星超导/超导类条件同理：默认 false，由调用方按实际战斗状态给
     // （时序模拟里由 element.js 的附着引擎逐击判定）

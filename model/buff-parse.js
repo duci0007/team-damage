@@ -52,7 +52,7 @@ function stepAt (steps, affix = 1) {
 /** 关键词 → 增益字段 */
 const STAT_KEYS = [
   { re: /暴击伤害|暴伤/, key: 'cdmg' },
-  { re: /暴击率|暴击/, key: 'cpct' },
+  { re: /暴击率|暴击(?!伤害|伤)/, key: 'cpct' },
   { re: /元素充能效率|充能效率|充能/, key: 'recharge' },
   { re: /元素精通|精通/, key: 'mastery' },
   { re: /元素伤害|伤害加成|造成的伤害|伤害提高|伤害提升|伤害增加/, key: 'dmg' },
@@ -149,8 +149,12 @@ function findConversion (text) {
 /** 句子里出现条件词就标记，由调用方决定是否启用 */
 function clauseCondition (clause) {
   if (/生命值低于\s*\d+%/.test(clause)) return 'lowHpEnemy'
+  if (/史莱姆/.test(clause)) return 'slimeEnemy'
+  if (/生命之契[^。；]{0,20}(?:大于等于|不低于|至少|大于)/.test(clause)) return 'highLifeBond'
   if (/不处于护盾庇护下/.test(clause)) return 'noShield'
   if (/护盾庇护下|处于护盾庇护/.test(clause)) return 'shielded'
+  if (/不论[^。；]{0,20}(?:场上|前台)[^。；]{0,20}(?:队伍后台|后台)/.test(clause)) return 'enemyNearby'
+  if (/(?:周围|附近)存在敌人/.test(clause)) return 'enemyNearby'
   if (/处于队伍后台|队伍后台/.test(clause)) return 'offField'
   if (/受到伤害后/.test(clause)) return 'afterHit'
   if (/施放元素战技或元素爆发|施放元素战技|施放元素爆发/.test(clause)) return 'afterSkill'
@@ -165,12 +169,31 @@ function clauseCondition (clause) {
   return null
 }
 
+/** 「对处于火/雷元素影响下的敌人」按当前命中前的敌方附着逐击判断。 */
+function enemyAuraCondition (clause) {
+  const m = /对于?处于([^，。；]{0,24}?)影响下的敌人/.exec(clause)
+  if (!m) return null
+  const elements = [[/火/, 'pyro'], [/水/, 'hydro'], [/雷/, 'electro'], [/冰/, 'cryo'], [/草/, 'dendro']]
+    .map(([re, elem]) => ({ elem, index: m[1].search(re) }))
+    .filter(x => x.index >= 0)
+    .sort((a, b) => a.index - b.index)
+    .map(x => x.elem)
+  return elements.length ? { cond: 'enemyElementalAura', enemyElements: elements } : null
+}
+
+/** 仅作用于队友的增益不能套到装备者身上。 */
+function isOtherAllyEffect (label) {
+  return /除装备者以外|除装备者外|队伍中附近的其他角色|队伍中附近的当前场上角色|队伍中其他角色|队伍中所有其他角色/.test(label)
+}
+
 /**
  * 按时间/能量/生命/层数动态缩放或封顶的条款，不能把其中单个数字当作固定常驻增益。
  * 例如「每1点元素能量上限使爆发伤害提高0.12%，至多提高80%」。
  */
 function isDynamicClause (clause) {
   if (/[)）]\s*\/\s*[（(]/.test(clause)) return true
+  if (/魔导[·・]秘仪/.test(clause)) return true
+  if (/上述[^。；\n]{0,24}(?:伤害提升)?效果[^。；\n]{0,16}?(?:提高|提升|增加)\s*\d/.test(clause)) return true
   return /每\s*\d+(?:\.\d+)?\s*(?:点|枚|位)/.test(clause) ||
     /每\s*(?:有|存在)\s*[一\d]/.test(clause) ||
     /每\s*层/.test(clause) ||
@@ -216,23 +239,23 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
       continue
     }
 
-    const clauseCond = clauseCondition(clause)
+    const auraCond = enemyAuraCondition(clause)
+    const clauseCond = auraCond?.cond || clauseCondition(clause)
     const stackM = clause.match(/(?:最多|至多)叠加\s*(\d+)\s*[层次]/)
     if (stats.some(s => s.reactionOnly)) unparsed.push(clause.slice(0, 80))
     const before = buffs.length
-    for (const s of stats.filter(s => !s.reactionOnly)) {
+    for (const s of stats.filter(s => !s.reactionOnly && !isOtherAllyEffect(s.label))) {
       buffs.push({
         key: s.key,
         value: stepAt(s.steps, affix),
         source: 'weapon',
         cond: clauseCond,
+        ...(auraCond ? { enemyElements: auraCond.enemyElements } : {}),
         ...(s.scope ? { scope: s.scope } : {}),
         ...(stackM ? { maxStacks: Number(stackM[1]) } : {}),
         note: s.raw.slice(0, 40),
       })
     }
-    if (buffs.length > before) groups.push({ ci, from: before, to: buffs.length })
-    if (!stats.some(s => !s.reactionOnly) && !convs.length) continue
     for (const c of convs) {
       buffs.push({
         key: `atkFrom${c.from[0].toUpperCase()}${c.from.slice(1)}`,
@@ -240,9 +263,11 @@ export function parseWeaponSkill (skillText, affix = 1, cond = {}) {
         value: stepAt(c.steps, affix),
         source: 'weapon',
         cond: clauseCond,
+        ...(stackM ? { maxStacks: Number(stackM[1]) } : {}),
         note: c.raw.slice(0, 50),
       })
     }
+    if (buffs.length > before) groups.push({ ci, from: before, to: buffs.length })
   }
   // 「该效果至多叠加N层」「上述两种效果各自……至多叠加N次」通常写在下一句。
   for (let ci = 0; ci < clauses.length; ci++) {
@@ -317,15 +342,18 @@ export function applyBuffs (baseAttr = {}, ctx = {}, buffs = []) {
   // 转化类：用（可能已被前面加过的）attr 值算
   for (const c of convs) {
     if (c.cond && !cond[c.cond]) { skipped.push({ ...c, reason: `条件未满足(${c.cond})` }); continue }
+    let value = c.value
+    if (c.maxStacks != null) value *= Math.max(0, Math.min(Math.trunc(attrValue(c.maxStacks)), Math.trunc(attrValue(cond.stacks))))
+    if (!value) continue
     const srcVal = c.from === 'hp' ? (attr.hp || 0)
       : c.from === 'def' ? (attr.def || 0)
         : c.from === 'atk' ? (attr.atk || 0)
           : (attr.mastery || 0)
-    if (c.to === 'atk') attr.atk = (attr.atk || 0) + srcVal * c.value
-    else if (c.to === 'hp') attr.hp = (attr.hp || 0) + srcVal * c.value
-    else if (c.to === 'def') attr.def = (attr.def || 0) + srcVal * c.value
-    else if (c.to === 'mastery') attr.mastery = (attr.mastery || 0) + srcVal * c.value
-    applied.push(c)
+    if (c.to === 'atk') attr.atk = (attr.atk || 0) + srcVal * value
+    else if (c.to === 'hp') attr.hp = (attr.hp || 0) + srcVal * value
+    else if (c.to === 'def') attr.def = (attr.def || 0) + srcVal * value
+    else if (c.to === 'mastery') attr.mastery = (attr.mastery || 0) + srcVal * value
+    applied.push({ ...c, value })
   }
 
   return { attr, applied, skipped }
@@ -426,6 +454,10 @@ const KNOWN_SETS = {
   },
   冰风迷途的勇士: {
     2: [{ key: 'dmg', value: 0.15, element: 'cryo', note: '2件套冰元素伤害+15%' }],
+    4: [
+      { key: 'cpct', value: 0.20, cond: 'enemyCryoOrFrozen', note: '4件套：攻击冰附着/冻结敌人暴击率+20%' },
+      { key: 'cpct', value: 0.20, cond: 'enemyFrozen', note: '4件套：敌人冻结时暴击率额外+20%' },
+    ],
   },
   如雷的盛怒: {
     2: [{ key: 'dmg', value: 0.15, element: 'electro', note: '2件套雷元素伤害+15%' }],

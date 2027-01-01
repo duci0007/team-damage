@@ -8,7 +8,7 @@ import { createAxisEvaluator, loadLocalRotationCandidates, actionToGcsim, wrapEn
 import { searchMelt, meltPlan } from '../model/melt-search.js'
 import { searchAnastasya } from '../model/anastasya-search.js'
 import { refineTiming } from '../model/timing-search.js'
-import { searchMutations } from '../model/rotation-optimize.js'
+import { searchMutations, confirmWinner } from '../model/rotation-optimize.js'
 import { findExe, runExe } from '../model/gcsim-engine.js'
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -211,6 +211,53 @@ test('代内变异并发不改变随机种子、轴长继承和同分胜者', as
     return result
   }
   assert.deepEqual(await execute(false), await execute(true))
+})
+
+test('种子筛选与最终复验并发执行，同分仍保留原候选顺序', async () => {
+  let active = 0, maximum = 0
+  const seeds = ['seed-a', 'seed-b', 'seed-c']
+  const result = await searchMutations({
+    seeds, generations: 0, simIters: 5,
+    evaluate: async script => {
+      maximum = Math.max(maximum, ++active)
+      await pause(script === 'seed-a' ? 8 : 1)
+      active--
+      return { ok: true, dps: 100 }
+    },
+  })
+  assert.equal(result.best.script, 'seed-a')
+  assert.ok(maximum >= 2)
+
+  let confirmActive = 0, confirmMax = 0
+  const calls = []
+  const confirmed = await confirmWinner(
+    { script: 'challenger', dur: 60 },
+    { script: 'baseline', dur: 60 },
+    async (script, iterations, dur) => {
+      calls.push([script, iterations, dur])
+      confirmMax = Math.max(confirmMax, ++confirmActive)
+      await pause(script === 'baseline' ? 8 : 1)
+      confirmActive--
+      return { ok: true, dps: script === 'challenger' ? 120 : 100 }
+    },
+    100,
+  )
+  assert.equal(confirmed.winner.script, 'challenger')
+  assert.ok(confirmMax >= 2)
+  assert.equal(calls.length, 2)
+
+  calls.length = 0
+  const same = await confirmWinner(
+    { script: 'baseline', dur: 60 },
+    { script: 'baseline', dur: 60 },
+    async script => {
+      calls.push(script)
+      return { ok: true, dps: 100 }
+    },
+    100,
+  )
+  assert.equal(same.winner.script, 'baseline')
+  assert.equal(calls.length, 1)
 })
 
 test('原生并发队列在解析失败和超时后释放槽位，不阻塞后续有效模拟', { timeout: 30000 }, async t => {
