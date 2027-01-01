@@ -7,6 +7,7 @@ import { buildReviewedPhases } from './reviewed-phases.js'
 import { COMMON_TEAMS, commonRotationPlans } from './common-rotations.js'
 import { COMMUNITY_TEAMS, communityRotationPlans } from './community-rotations.js'
 import { MORE_COMMUNITY_TEAMS, moreCommunityRotationPlans } from './more-community-rotations.js'
+import { phaseVariantsForSeed } from './constellation-rotations.js'
 const presetData = JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8'))
 for (const t of COMMON_TEAMS) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
   presetData.push({ id: t.presetId, label: t.label, names: [...t.names], main: t.main,
@@ -29,8 +30,8 @@ export function rankTeamPresets (names, presets = TEAM_PRESETS) {
     const common = p.names.filter(n => ids.includes(toGcsimChar(n)))
     return { ...p, matchCount: common.length, matchedNames: common }
   }).filter(p => p.matchCount >= 3).sort((a, b) => b.matchCount - a.matchCount ||
-    Number(!!b.rotationPhases?.length) - Number(!!a.rotationPhases?.length) ||
-    Number(!!b.memberBlocks) - Number(!!a.memberBlocks) || a.id.localeCompare(b.id))
+    Number(!!b.memberBlocks) - Number(!!a.memberBlocks) ||
+    Number(!!b.rotationPhases?.length) - Number(!!a.rotationPhases?.length) || a.id.localeCompare(b.id))
 }
 
 function safeOrder (names, main, preference = [], fixedCore = [], extraEdges = [], lastSupport = null, preApplied = []) {
@@ -118,15 +119,20 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
         const preferred = seed.order?.length ? seed.order : canonicalOrders[0]
         const fixedCore = count === 3 ? (seed.order || []).filter(n => seed.matchedNames.includes(n)) : []
         if (seed.rotationPhases?.length) {
-          const preApplied = seed.rotationPhases.filter(p => p.stage === 'opener' && names.includes(p.owner)).map(p => characterMechanism(p.owner, names).element)
-          const phaseOrder = count === 4 ? seed.order : safeOrder(names, main, preferred, fixedCore, [], null, preApplied)
-          const phasePlan = phaseOrder && buildReviewedPhases({ seed, names, main, order: phaseOrder, actionToGcsim, duration, wrap })
-          if (phasePlan && !seen.has(phasePlan.body) && !reviewedPlans.some(p => p.body === phasePlan.body)) reviewedPlans.push({
-            ...phasePlan, duration, main, order: phaseOrder, matchCount: count, presetId: seed.id, reviewedTimeline: true,
-            equipmentVariant: null, mechanisms: mechanismSummary(context, null),
-            source: '社区分成员分段轴 ' + count + '/4 · ' + seed.id,
-            replacement: count === 3 ? { removed: seed.names.filter(n => !names.includes(n)), added: names.filter(n => !seed.names.includes(n)) } : null,
-          })
+          // 先保留原分段轴，再追加只在实际命座命中时生成的动作变体。
+          for (const phaseSeed of [seed, ...phaseVariantsForSeed(seed, cons)]) {
+            const preApplied = phaseSeed.rotationPhases.filter(p => p.stage === 'opener' && names.includes(p.owner)).map(p => characterMechanism(p.owner, names).element)
+            const phaseOrder = count === 4 ? seed.order : safeOrder(names, main, preferred, fixedCore, [], null, preApplied)
+            const phasePlan = phaseOrder && buildReviewedPhases({ seed: phaseSeed, names, main, order: phaseOrder, actionToGcsim, duration, wrap })
+            if (phasePlan && !seen.has(phasePlan.body) && !reviewedPlans.some(p => p.body === phasePlan.body)) reviewedPlans.push({
+              ...phasePlan, duration, main, order: phaseOrder, matchCount: count, presetId: seed.id, reviewedTimeline: true,
+              equipmentVariant: null, mechanisms: mechanismSummary(context, null),
+              constellationVariant: phaseSeed.constellationVariant || null,
+              constellationSupport: phaseSeed.constellationSupport || null,
+              source: (phaseSeed === seed ? '社区分成员分段轴 ' : '命座分段轴 ') + count + '/4 · ' + seed.id,
+              replacement: count === 3 ? { removed: seed.names.filter(n => !names.includes(n)), added: names.filter(n => !seed.names.includes(n)) } : null,
+            })
+          }
         }
         const coreMove = seed.memberBlocks?.[main]
         const moves = coreMove ? [coreMove] : characterCarries({ name: main, names, duration, cons, frames, actionToGcsim }).slice(0, 2)
@@ -159,7 +165,8 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
       }
     }
     // 分段轴另限2条，不挤掉原有6条角色基线和6条装备候选预算。
-    for (const p of reviewedPlans.slice(0, 2)) { seen.add(p.body); out.push(p) }
+    const reviewedLimit = Object.values(cons).some(v => Number(v) > 0) ? 3 : 2
+    for (const p of reviewedPlans.slice(0, reviewedLimit)) { seen.add(p.body); out.push(p) }
     // 先让每个主C/连段得到机会，再增加同一连段的辅助顺序，避免首个模板占满预算。
     const groups = new Map()
     for (const p of tierPlans) {
@@ -182,11 +189,11 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
     }
   }
   // 专项只精确整队匹配，额外候选不挤掉原有分段、角色或装备轴预算。
-  for (const p of presets === TEAM_PRESETS ? commonRotationPlans({ names, duration }) : []) if (!seen.has(p.body)) {
+  for (const p of presets === TEAM_PRESETS ? commonRotationPlans({ names, duration, cons }) : []) if (!seen.has(p.body)) {
     seen.add(p.body); out.push(p)
   }
   if (presets === TEAM_PRESETS) {
-    for (const p of [...communityRotationPlans({ names, duration }), ...moreCommunityRotationPlans({ names, duration })]) if (!seen.has(p.body)) {
+    for (const p of [...communityRotationPlans({ names, duration, cons }), ...moreCommunityRotationPlans({ names, duration, cons })]) if (!seen.has(p.body)) {
       seen.add(p.body); out.push(p)
     }
   }

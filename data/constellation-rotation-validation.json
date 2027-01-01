@@ -1,0 +1,617 @@
+{
+  "note": "固定公开测试面板、单目标、120秒、1次迭代；仅验证候选可执行与候选生成，不代表真实账号或配装推荐。",
+  "rows": [
+    {
+      "id": "team-02",
+      "names": [
+        "胡桃",
+        "夜兰",
+        "芙宁娜",
+        "闲云"
+      ],
+      "kind": "phase",
+      "dps": 24017.330455620868,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-06",
+      "names": [
+        "那维莱特",
+        "芙宁娜",
+        "希诺宁",
+        "枫原万叶"
+      ],
+      "kind": "phase",
+      "dps": 19621.647783899945,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-07",
+      "names": [
+        "艾尔海森",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "kind": "phase",
+      "dps": 18394.036435930473,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-08",
+      "names": [
+        "纳西妲",
+        "行秋",
+        "夜兰",
+        "久岐忍"
+      ],
+      "kind": "phase",
+      "dps": 17927.5502596156,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-10",
+      "names": [
+        "娜维娅",
+        "希诺宁",
+        "班尼特",
+        "香菱"
+      ],
+      "kind": "phase",
+      "dps": 19039.46402540897,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-12",
+      "names": [
+        "流浪者",
+        "珐露珊",
+        "班尼特",
+        "钟离"
+      ],
+      "kind": "phase",
+      "dps": 8297.053878796936,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-15",
+      "names": [
+        "荒泷一斗",
+        "五郎",
+        "千织",
+        "钟离"
+      ],
+      "kind": "phase",
+      "dps": 12068.21419137714,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-17",
+      "names": [
+        "优菈",
+        "雷电将军",
+        "米卡",
+        "芙宁娜"
+      ],
+      "kind": "phase",
+      "dps": 17540.11868967612,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-20",
+      "names": [
+        "玛拉妮",
+        "希诺宁",
+        "砂糖",
+        "玛薇卡"
+      ],
+      "kind": "phase",
+      "dps": 17409.800731410473,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-21",
+      "names": [
+        "基尼奇",
+        "艾梅莉埃",
+        "玛薇卡",
+        "班尼特"
+      ],
+      "kind": "phase",
+      "dps": 23158.363186857812,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-22",
+      "names": [
+        "恰斯卡",
+        "芙宁娜",
+        "欧洛伦",
+        "班尼特"
+      ],
+      "kind": "phase",
+      "dps": 23200.4639281381,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-23",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "伊安珊",
+        "玛薇卡"
+      ],
+      "kind": "phase",
+      "dps": 26094.379835697942,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-24",
+      "names": [
+        "玛薇卡",
+        "希诺宁",
+        "芙宁娜",
+        "班尼特"
+      ],
+      "kind": "phase",
+      "dps": 32797.725113102955,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-25",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "班尼特",
+        "伊安珊"
+      ],
+      "kind": "phase",
+      "dps": 24250.189643426584,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-26",
+      "names": [
+        "玛薇卡",
+        "卡齐娜",
+        "茜特菈莉",
+        "班尼特"
+      ],
+      "kind": "phase",
+      "dps": 21663.370763726423,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-37",
+      "names": [
+        "菲林斯",
+        "伊涅芙",
+        "哥伦比娅",
+        "砂糖"
+      ],
+      "kind": "phase",
+      "dps": 33700.15040282503,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-38",
+      "names": [
+        "奈芙尔",
+        "菈乌玛",
+        "哥伦比娅",
+        "妮露"
+      ],
+      "kind": "phase",
+      "dps": 22089.63791074781,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-42",
+      "names": [
+        "兹白",
+        "哥伦比娅",
+        "叶洛亚",
+        "莉奈娅"
+      ],
+      "kind": "phase",
+      "dps": 39869.24866197867,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-46",
+      "names": [
+        "阿蕾奇诺",
+        "希诺宁",
+        "班尼特",
+        "茜特菈莉"
+      ],
+      "kind": "phase",
+      "dps": 17521.2681280762,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-47",
+      "names": [
+        "丝柯克",
+        "爱可菲",
+        "芙宁娜",
+        "沃雅妮莎"
+      ],
+      "kind": "phase",
+      "dps": 31414.75836874902,
+      "duration": 120,
+      "iterations": 1,
+      "constellationVariant": null,
+      "constellationSupport": null,
+      "baselineHandlesCons": false
+    },
+    {
+      "id": "team-01",
+      "label": "胡桃C1",
+      "kind": "constellation",
+      "cons": {
+        "胡桃": 1
+      },
+      "control": {
+        "dps": 10816.106083999353,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 11280.887371786666,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-17",
+      "label": "优菈C2",
+      "kind": "constellation",
+      "cons": {
+        "优菈": 2
+      },
+      "control": {
+        "dps": 19410.36822850331,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 18564.263336501946,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-15",
+      "label": "一斗C1",
+      "kind": "constellation",
+      "cons": {
+        "荒泷一斗": 1
+      },
+      "control": {
+        "dps": 11942.560831196653,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 12096.939887016657,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-11",
+      "label": "魈C1",
+      "kind": "constellation",
+      "cons": {
+        "魈": 1
+      },
+      "control": {
+        "dps": 17727.94494802904,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 17173.487328423616,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": "c1-three-skill",
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      }
+    },
+    {
+      "id": "team-11",
+      "label": "魈C6",
+      "kind": "constellation",
+      "cons": {
+        "魈": 6
+      },
+      "control": {
+        "dps": 16730.812017149772,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 16179.118586349601,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": "c6-plunge-skill",
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      }
+    },
+    {
+      "id": "team-13",
+      "label": "阿蕾奇诺C6",
+      "kind": "constellation",
+      "cons": {
+        "阿蕾奇诺": 6
+      },
+      "control": {
+        "dps": 22164.811469794084,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 31380.64227977168,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": "c6-refresh-e",
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      }
+    },
+    {
+      "id": "team-22",
+      "label": "恰斯卡C6",
+      "kind": "constellation",
+      "cons": {
+        "恰斯卡": 6
+      },
+      "control": {
+        "dps": 43149.991339802604,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 41582.804997666484,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-23",
+      "label": "瓦雷莎C6",
+      "kind": "constellation",
+      "cons": {
+        "瓦雷莎": 6
+      },
+      "control": {
+        "dps": 54928.558420046815,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 56080.188855323126,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-42",
+      "label": "兹白C1",
+      "kind": "constellation",
+      "cons": {
+        "兹白": 1
+      },
+      "control": {
+        "dps": 39436.9897431641,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 39298.0951138157,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": true
+      }
+    },
+    {
+      "id": "team-37",
+      "label": "菲林斯C1",
+      "kind": "constellation",
+      "cons": {
+        "菲林斯": 1
+      },
+      "control": {
+        "dps": 32602.965505060332,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 28666.281564096702,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": "c1-third-special-q",
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      }
+    },
+    {
+      "id": "team-02",
+      "label": "芙宁娜C6辅助",
+      "kind": "constellation",
+      "cons": {
+        "芙宁娜": 6
+      },
+      "control": {
+        "dps": 35611.78495290984,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 34565.75977695821,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": [
+          "芙宁娜"
+        ],
+        "baselineHandlesCons": false
+      }
+    },
+    {
+      "id": "team-13",
+      "label": "夜兰C1辅助",
+      "kind": "constellation",
+      "cons": {
+        "夜兰": 1
+      },
+      "control": {
+        "dps": 14698.58306744751,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": null,
+        "baselineHandlesCons": false
+      },
+      "variant": {
+        "dps": 11391.141438182027,
+        "duration": 120,
+        "iterations": 1,
+        "constellationVariant": null,
+        "constellationSupport": [
+          "夜兰"
+        ],
+        "baselineHandlesCons": false
+      }
+    }
+  ]
+}

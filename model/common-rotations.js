@@ -74,12 +74,13 @@ function buildBody (id, duration, variant) {
       'if .faruzan.cons >= 2 && .faruzan.cons < 6 { ' + faruzanE + ' ' + burst('faruzan') + ' }',
       skill('furina'), burst('furina'), skill('xianyun', 'skill, high_plunge'), burst('xianyun'),
       'if .faruzan.cons < 2 { ' + faruzanE + ' ' + burst('faruzan') + ' }',
-      skill('xiao'), skill('xiao'), burst('xiao'),
+      skill('xiao'), skill('xiao'), 'if .xiao.cons >= 1 && .xiao.skill.ready { xiao skill; }', burst('xiao'),
       'let plunge_end = f() + ' + (variant === 0 ? 810 : 870) + ';',
-      'while f() < plunge_end && (.xiao.status.xiaoburst > 12 || .xiao.status.xianyun-airborne-buff > 60) { xiao jump, high_plunge; }',
+      'while f() < plunge_end && (.xiao.status.xiaoburst > 12 || .xiao.status.xianyun-airborne-buff > 60) { xiao jump, high_plunge; if .xiao.cons >= 6 && .xiao.status.xiao-c6 { xiao skill; xiao skill; xiao skill; } }',
     ], faruzanE + '\nxiao attack;')
     case 'ayaka-freeze': return cycle('ayaka', duration, 21, [
-      'ayaka dash;', kazuhaE, burst('kazuha'), skill('shenhe'), burst('shenhe'), skill('kokomi'),
+      'ayaka dash;', kazuhaE, burst('kazuha'), skill('shenhe'),
+      'if .shenhe.cons >= 1 && .shenhe.skill.ready { shenhe skill; }', burst('shenhe'), skill('kokomi'),
       // 心海直接接绫华，保留讨龙接力；E后冲刺普攻满足冰附魔和雾切叠层。
       ...(variant === 0 ? ['ayaka dash, attack;', burst('ayaka'), skill('ayaka')]
         : [skill('ayaka'), 'ayaka dash, attack;', burst('ayaka')]),
@@ -88,7 +89,8 @@ function buildBody (id, duration, variant) {
     ], skill('ayaka') + '\nayaka dash, attack:2, charge;')
     case 'hutao-double-hydro': return cycle('zhongli', duration, variant === 0 ? 21 : 22, [
       skill('zhongli', 'skill[hold=1]'), skill('xingqiu'), burst('xingqiu'), 'xingqiu attack;', skill('xingqiu'),
-      skill('yelan'), burst('yelan'), 'yelan attack;',
+      skill('yelan'), 'if .yelan.cons >= 1 && .yelan.skill.ready { yelan skill; }', burst('yelan'),
+      'if .yelan.cons >= 6 { yelan attack:4; }', 'yelan attack;',
       'if .hutao.skill.ready {', 'hutao skill;',
       // 不在E未就绪时排队九次物理重击；Q提前到附魔末尾，避免吃不到生命转攻。
       'if .hutao.cons >= 1 {', repeat('hutao attack:2, charge, dash;', variant === 0 ? 8 : 9),
@@ -109,7 +111,7 @@ function buildBody (id, duration, variant) {
 }
 
 /** 专项候选保留原固定队presetId；新增队也标记4/4，不能用缺成员的旧轴替代。 */
-export function commonRotationPlans ({ names = [], duration = 120 } = {}) {
+export function commonRotationPlans ({ names = [], duration = 120, cons = {} } = {}) {
   const ids = names.map(toGcsimChar)
   if (ids.length !== 4 || new Set(ids).size !== 4 || ids.some(id => !id) || !Number.isFinite(duration) || duration < 10 || duration > 300) return []
   const team = COMMON_TEAMS.find(t => t.names.every(n => ids.includes(toGcsimChar(n))))

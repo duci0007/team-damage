@@ -24,7 +24,8 @@ const q = id => 'if .' + id + '.burst.ready { ' + id + ' burst; }'
 const kazuha = e('kazuha', 'skill[hold=1], high_plunge')
 const nahida = [e('nahida'), q('nahida')]
 const xingqiu = [e('xingqiu'), q('xingqiu'), 'xingqiu attack;', e('xingqiu')]
-const yelan = [e('yelan'), q('yelan'), 'yelan attack;']
+const yelan = [e('yelan'), 'if .yelan.cons >= 1 && .yelan.skill.ready { yelan skill; }', q('yelan'),
+  'if .yelan.cons >= 6 { yelan attack:4; }', 'yelan attack;']
 const oz = 'if !.fischl.status.oz-active { if .fischl.skill.ready { fischl skill; } else { ' + q('fischl') + ' } }'
 function loop (t, duration, seconds, lines, tail) {
   const end = Math.round(duration * 60)
@@ -37,7 +38,9 @@ function yoimiya (t, duration, variant) {
   if (t.names.includes('钟离')) lines.push(shield)
   if (t.id === 'yoimiya-yunjin') lines.push(...yelan, e('yunjin', 'skill[hold=2]'), q('yunjin'))
   if (t.id === 'yoimiya-bennett') lines.push(...yelan, e('bennett'), q('bennett'), 'bennett attack;')
-  if (t.id === 'yoimiya-double-hydro') lines.push(...xingqiu, q('yelan'), 'yelan attack;', e('yelan'))
+  if (t.id === 'yoimiya-double-hydro') lines.push(...xingqiu, q('yelan'),
+    'if .yelan.cons >= 1 && .yelan.skill.ready { yelan skill; }',
+    'if .yelan.cons >= 6 { yelan attack:4; }', 'yelan attack;', e('yelan'))
   if (t.id === 'yoimiya-fireworks') lines.push(...xingqiu, e('beidou'), q('beidou'), oz)
   if (t.id === 'yoimiya-monopyro') lines.push(e('bennett'), kazuha, q('kazuha'), q('bennett'))
   // 比较不放Q和E前Q，追忆扣能量/飞雷层数由实际装备决定，不硬编码装备假设。
@@ -95,7 +98,7 @@ function body (t, duration, variant) {
     e('aetherdendro'), e('collei'), q('barbara'), 'barbara attack:3, dash;',
   ], e('aetherdendro') + '\n' + e('collei') + '\nbarbara attack:3, dash;')
 }
-export function communityRotationPlans ({ names = [], duration = 120 } = {}) {
+export function communityRotationPlans ({ names = [], duration = 120, cons = {} } = {}) {
   if (names.length !== 4 || new Set(names).size !== 4 || names.some(n => !toGcsimChar(n)) ||
     !Number.isFinite(duration) || duration < 10 || duration > 300) return []
   const t = COMMUNITY_TEAMS.find(t => t.names.every(n => names.includes(n)))

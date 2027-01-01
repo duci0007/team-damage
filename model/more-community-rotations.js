@@ -64,7 +64,8 @@ const bennettOpen = ['bennett attack, skill;', q('bennett')]
 const furinaOpen = [e('furina'), q('furina')]
 const nahidaOpen = [e('nahida'), q('nahida')]
 const xingqiuOpen = [e('xingqiu'), q('xingqiu'), 'xingqiu attack;', e('xingqiu')]
-const yelanOpen = [e('yelan'), q('yelan'), 'yelan attack;']
+const yelanOpen = [e('yelan'), 'if .yelan.cons >= 1 && .yelan.skill.ready { yelan skill; }', q('yelan'),
+  'if .yelan.cons >= 6 { yelan attack:4; }', 'yelan attack;']
 
 function loop (t, duration, seconds, lines, tail = 'wait(1);') {
   const end = Math.round(duration * 60)
@@ -140,6 +141,7 @@ function varesa (t, duration, variant) {
     lines.push('if .chevreuse.skill.ready { chevreuse skill[hold=1]; }',
       e('iansan', 'skill, attack'), q('iansan'))
   }
+  lines.push('if .varesa.cons >= 6 && .varesa.burst.ready { varesa burst; }')
   lines.push('let varesa_end = f() + ' + (variant ? 660 : 780) + ';',
     'while f() < varesa_end && f() < rotation_end && f() < ' + Math.round(duration * 60) + ' {',
     '  if .varesa.skill.ready { varesa skill, attack, high_plunge[collision=1]; }',
@@ -245,6 +247,13 @@ function arlecchinoVape (t, duration, variant) {
     lines.push(...kazuha, q('kazuha'), ...bennettOpen)
   }
   lines.push('arlecchino charge;')
+  if (variant === 2) {
+    lines.push('if .arlecchino.burst.ready { arlecchino burst; }',
+      'if .arlecchino.skill.ready { arlecchino skill; }',
+      'arlecchino charge;')
+    for (let i = 0; i < 4; i++) lines.push('arlecchino attack:5, dash;')
+    return loop(t, duration, 21, lines)
+  }
   const combos = variant ? 4 : 3
   for (let i = 0; i < combos; i++) lines.push('arlecchino attack:5, charge;')
   lines.push(q('arlecchino'))
@@ -257,7 +266,12 @@ function arlecchinoOverload (t, duration, variant) {
   if (variant) lines.push(q('chevreuse'), 'if .chevreuse.skill.ready { chevreuse skill[hold=1]; }')
   else lines.push('if .chevreuse.skill.ready { chevreuse skill[hold=1]; }', q('chevreuse'))
   lines.push('wait(18);', 'arlecchino charge;')
-  if (variant) {
+  if (variant === 2) {
+    lines.push('if .arlecchino.burst.ready { arlecchino burst; }',
+      'if .arlecchino.skill.ready { arlecchino skill; }',
+      'arlecchino charge;')
+    for (let i = 0; i < 4; i++) lines.push('arlecchino attack:5, dash;')
+  } else if (variant) {
     for (let i = 0; i < 4; i++) lines.push('if f() < rotation_end { arlecchino attack:5, dash; }')
   } else {
     for (let i = 0; i < 6; i++) lines.push('if f() < rotation_end { arlecchino attack:3, dash; }')
@@ -295,12 +309,14 @@ function body (t, duration, variant) {
   return ''
 }
 
-export function moreCommunityRotationPlans ({ names = [], duration = 120 } = {}) {
+export function moreCommunityRotationPlans ({ names = [], duration = 120, cons = {} } = {}) {
   if (names.length !== 4 || new Set(names).size !== 4 || names.some(n => !toGcsimChar(n)) ||
     !Number.isFinite(duration) || duration < 10 || duration > 300) return []
   const t = MORE_COMMUNITY_TEAMS.find(t => t.names.every(n => names.includes(n)))
   if (!t) return []
-  return [0, 1].map(variant => ({ body: body(t, duration, variant), main: t.main, duration,
+  const variants = [0, 1]
+  if (Number(cons['阿蕾奇诺'] || 0) >= 6 && (t.main === '阿蕾奇诺')) variants.push(2)
+  return variants.map(variant => ({ body: body(t, duration, variant), main: t.main, duration,
     order: t.names.filter(n => n !== t.main).concat(t.main), source: '米游社补充整队候选 · ' + t.label + ' · ' + variant,
     text: t.text + '；按实际能量和冷却执行，变体' + (variant + 1), matchCount: 4, presetId: t.presetId,
     moreCommunityTeam: t.id, variant, sourceRefs: t.sourceRefs.map(r => ({ ...r })),

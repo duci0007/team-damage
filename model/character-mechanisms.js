@@ -70,6 +70,31 @@ export function characterPreActions (name, names, main, actionToGcsim) {
   return gatedTokens(key, split(p.preOpen), actionToGcsim)
 }
 
+// 只有 style=1 的对照候选才加入可选命座动作；style=0 保留无命座追加的基线。
+function extendConstellationSupport (key, block, style) {
+  if (!style || !block?.lines?.length) return block
+  const lines = [...block.lines]
+  if (key === '夜兰') {
+    const skillIndex = lines.map((line, i) => /\byelan\s+skill\b/.test(line) ? i : -1).filter(i => i >= 0)
+    if (skillIndex.length === 1) lines.splice(skillIndex[0] + 1, 0, 'if .yelan.cons >= 1 && .yelan.skill.ready { yelan skill; }')
+    const burstIndex = lines.findIndex(line => /\byelan\s+burst\b/.test(line))
+    if (burstIndex >= 0 && !lines.some(line => /\byelan\s+attack\b/.test(line))) {
+      lines.splice(burstIndex + 1, 0, 'if .yelan.cons >= 6 { yelan attack:4; }')
+    }
+  }
+  if (key === '芙宁娜') {
+    const burstIndex = lines.findIndex(line => /\bfurina\s+burst\b/.test(line))
+    if (burstIndex >= 0 && !lines.some(line => /\bfurina\s+attack\b/.test(line))) {
+      lines.splice(burstIndex + 1, 0, 'if .furina.cons >= 6 { furina attack:6; }')
+    }
+  }
+  if (key === '申鹤') {
+    const skillIndex = lines.map((line, i) => /\bshenhe\s+skill\b/.test(line) ? i : -1).filter(i => i >= 0)
+    if (skillIndex.length === 1) lines.splice(skillIndex[0] + 1, 0, 'if .shenhe.cons >= 1 && .shenhe.skill.ready { shenhe skill; }')
+  }
+  return lines.length === block.lines.length ? block : { ...block, lines }
+}
+
 export function characterSupport (name, names, actionToGcsim, style = 0) {
   const key = canonicalCharacterName(name)
   if (!key) return { lines: [], text: '' }
@@ -78,13 +103,13 @@ export function characterSupport (name, names, actionToGcsim, style = 0) {
     'if .kazuha.skill.ready { kazuha skill, high_plunge; }',
     ...(style ? ['if .kazuha.burst.ready { kazuha burst; }'] : []),
   ] }
-  if (offFieldBurstOnly.has(key)) return { lines: gatedTokens(key, ['Q'], actionToGcsim), text: key + '仅Q（不占用站场强化）' }
+  if (offFieldBurstOnly.has(key)) return extendConstellationSupport(key, { lines: gatedTokens(key, ['Q'], actionToGcsim), text: key + '仅Q（不占用站场强化）' }, style)
   if (CHAR_MODES[key]?.support || traveller[key]) {
     const tokens = split(p.open)
     if (p.burst === 'start' && !tokens.includes('Q')) tokens.push('Q')
-    return { lines: gatedTokens(key, tokens, actionToGcsim), text: key + '：' + tokens.join('→') }
+    return extendConstellationSupport(key, { lines: gatedTokens(key, tokens, actionToGcsim), text: key + '：' + tokens.join('→') }, style)
   }
-  return regionalSupport(key, names.map(n => canonicalCharacterName(n) || n), actionToGcsim, style)
+  return extendConstellationSupport(key, regionalSupport(key, names.map(n => canonicalCharacterName(n) || n), actionToGcsim, style), style)
 }
 
 export function characterCarries ({ name, names, duration, cons = {}, frames, actionToGcsim }) {
