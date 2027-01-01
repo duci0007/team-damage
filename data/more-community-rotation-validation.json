@@ -1,0 +1,1258 @@
+{
+  "date": "2027-01-01",
+  "status": "fixed-fixture-offline-comparison-not-universal-optimum",
+  "fixture": "tools/more-community-rotation-fixtures.mjs",
+  "fixtureSha256": "8c471cb470a24628982ce1e293be5be8e118ce019e7bfcbc9c0bfb4ac365c09f",
+  "moduleSha256": "4b87da17e929ffe0967f90d65757af4428f6e2bd6d3c90ba468f82b749106e0f",
+  "engineCommit": "c01c214493525cce1daebdf6baf077b6c8ae08c4",
+  "settings": {
+    "backend": "exe",
+    "durationSeconds": 120,
+    "enemyLevel": 103,
+    "enemyResistance": 0.1,
+    "iterationsScreened": 20,
+    "iterationsConfirmed": 100,
+    "target": "single target at 0,2.4 radius 2",
+    "startEnergy": "engine default; unchanged between old and new",
+    "freeEnergy": false
+  },
+  "sources": [
+    {
+      "postId": "75343150",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/75343150",
+      "title": "【观测枢】月之七创作体验服流浪者尼可珐露珊杜林队伍攻略",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 4282,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "75777287",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/75777287",
+      "title": "【玛薇卡】｜融化配队与手法-万字进阶教程",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 10433,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "75825599",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/75825599",
+      "title": "原神：超级适合尼可的6个配队，你抽到了吗？",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1586,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "78788958",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/78788958",
+      "title": "【V7.1攻略】「瓦雷莎」的多个「四星超载」队",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1817,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "79762419",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/79762419",
+      "title": "【V7.2攻略】「瓦雷莎」的操作手法",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 554,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "78276980",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/78276980",
+      "title": "原神瓦雷莎体系研究：雷系下落主C的养成与配队全解析",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 2462,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "59528994",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/59528994",
+      "title": "【月光】恰斯卡 全面解析 | 武器/配队/手法/命座等",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1323,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "57106271",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/57106271",
+      "title": "【月光】玛拉妮 全面解析 | 武器/配队/手法/命座等",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1466,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "58505550",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/58505550",
+      "title": "【V5.1攻略·角色攻略】甘雨／莱欧融化队中希诺宁双结晶手法",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 827,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "76199849",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/76199849",
+      "title": "原神（冰系主C&冰后台）角色攻略：甘雨篇",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 2336,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "39448470",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/39448470",
+      "title": "曾经的王者配队——莫甘娜温操作手法讲解",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 577,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "79705115",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/79705115",
+      "title": "【V7.2攻略】「基尼奇」的全面解析攻略",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1937,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "29896869",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/29896869",
+      "title": "【V3.1攻略】#角色攻略#赛诺手法、配装对比、配队攻略",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 4933,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "77313883",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/77313883",
+      "title": "【角色攻略】0命行秋全玩法养成指南",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 2681,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "76808300",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/76808300",
+      "title": "关于低金仆人魔导超载队的另一种可能性探究",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 1585,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "69719753",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/69719753",
+      "title": "阿蕾奇诺超详细培养攻略",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 5483,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "52162192",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/52162192",
+      "title": "仆夜万班，仆人二命稳定蒸发手法的研究",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 323,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "69262619",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/69262619",
+      "title": "原神提纳里超详细培养攻略",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 4512,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    },
+    {
+      "postId": "76738712",
+      "platform": "miyoushe",
+      "url": "https://www.miyoushe.com/ys/article/76738712",
+      "title": "【月之八】八重神子攻略·养成/配队/机制",
+      "retrieval": "official-searchPosts-structured_content",
+      "status": 200,
+      "retcode": 0,
+      "readableTextChars": 3535,
+      "detailEndpoint": "not fetched in this round",
+      "dateRead": "2027-01-01"
+    }
+  ],
+  "exclusions": [
+    "title-only or image-only rotations",
+    "posts without readable four-character team names and action order",
+    "source explanations not copied when contradicted by current 7.3 engine mechanics"
+  ],
+  "totals": {
+    "teams": 15,
+    "sources": 19,
+    "simulationCalls": 229,
+    "simulationErrors": 0
+  },
+  "caveats": [
+    "Fixture loadouts are fixed comparison panels, not account panels or equipment recommendations",
+    "Some established teams already existed in team-rotation-presets; this task added specialty candidates without replacing their previous presets",
+    "The optimization pool compares source candidates with existing hybrid/mechanism candidates at 20 and confirms top candidates at 100 iterations",
+    "A higher fixed-fixture DPS is not a universal optimum or an account guarantee"
+  ],
+  "teams": [
+    {
+      "id": "wanderer-nicole-durin",
+      "label": "散珐杜尼",
+      "names": [
+        "流浪者",
+        "珐露珊",
+        "杜林",
+        "尼可"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75343150",
+          "postId": "75343150"
+        }
+      ],
+      "candidateCount": 14,
+      "screenedCandidates": 14,
+      "validScreenedCandidates": 14,
+      "simulationCalls": 17,
+      "simulationErrors": [],
+      "oldPoolBestDps": 11042.866484591566,
+      "moreCommunityBestDps": 41679.205748821834,
+      "selected": {
+        "dps": 41679.205748821834,
+        "iterations": 100,
+        "source": "米游社补充整队候选 · 散珐杜尼 · 0",
+        "text": "尼可E → 杜林Q/E → 珐露珊E蓄力Q → 流浪者重击E → 普通攻击或AA重击连段 → 状态末Q；按实际能量和冷却执行，变体1",
+        "presetId": "community-more-wanderer-nicole-durin",
+        "matchCount": 4,
+        "moreCommunityTeam": "wanderer-nicole-durin",
+        "variant": 0,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 277.43103936806665,
+      "conclusion": "more-community-candidate-highest-in-this-fixed-fixture",
+      "topScreened": [
+        {
+          "dps20": 41456.35868111031,
+          "source": "米游社补充整队候选 · 散珐杜尼 · 0",
+          "matchCount": 4,
+          "moreCommunityTeam": "wanderer-nicole-durin",
+          "variant": 0,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 39011.70981365865,
+          "source": "米游社补充整队候选 · 散珐杜尼 · 1",
+          "matchCount": 4,
+          "moreCommunityTeam": "wanderer-nicole-durin",
+          "variant": 1,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 11099.743446738841,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "mavuika-xilonen-citlali-bennett",
+      "label": "玛茜希班",
+      "names": [
+        "玛薇卡",
+        "茜特菈莉",
+        "希诺宁",
+        "班尼特"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75777287",
+          "postId": "75777287"
+        }
+      ],
+      "candidateCount": 16,
+      "screenedCandidates": 5,
+      "validScreenedCandidates": 5,
+      "simulationCalls": 7,
+      "simulationErrors": [],
+      "oldPoolBestDps": 66343.35981787909,
+      "moreCommunityBestDps": 70299.2481948685,
+      "selected": {
+        "dps": 70299.2481948685,
+        "iterations": 100,
+        "source": "米游社补充整队候选 · 玛茜希班 · 1",
+        "text": "玛薇卡E → 班尼特EQA → 希诺宁EAA → 茜特菈莉EQA → 玛薇卡长E冲刺Q接驰轮车重击落剑；按实际能量和冷却执行，变体2",
+        "presetId": "team-19",
+        "matchCount": 4,
+        "moreCommunityTeam": "mavuika-xilonen-citlali-bennett",
+        "variant": 1,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 5.962749531903163,
+      "conclusion": "more-community-candidate-highest-in-this-fixed-fixture",
+      "topScreened": [
+        {
+          "dps20": 70222.08495985593,
+          "source": "米游社补充整队候选 · 玛茜希班 · 1",
+          "matchCount": 4,
+          "moreCommunityTeam": "mavuika-xilonen-citlali-bennett",
+          "variant": 1,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 65457.94079546266,
+          "source": "混合排轴 4/4 · team-19",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 63794.88793794753,
+          "source": "混合排轴 4/4 · team-19",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "mavuika-xilonen-citlali-nicole",
+      "label": "玛茜希尼",
+      "names": [
+        "玛薇卡",
+        "茜特菈莉",
+        "希诺宁",
+        "尼可"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75777287",
+          "postId": "75777287"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75825599",
+          "postId": "75825599"
+        }
+      ],
+      "candidateCount": 19,
+      "screenedCandidates": 18,
+      "validScreenedCandidates": 18,
+      "simulationCalls": 21,
+      "simulationErrors": [],
+      "oldPoolBestDps": 91695.26751531908,
+      "moreCommunityBestDps": 87592.98003663623,
+      "selected": {
+        "dps": 91695.26751531908,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · community-more-mavuika-xilonen-citlali-nicole",
+        "text": "参考玛薇卡/茜特菈莉/希诺宁/尼可，匹配4/4；希诺宁：E 后两段普攻，至少两枚转化采样时激活减抗，Q 就绪释放 → 茜特菈莉EQ → 尼可E → 玛薇卡：Q 就绪时长 E 冲刺接 Q，驰轮车重击落剑五轮；否则点按 E 维持焚曜之环",
+        "presetId": "community-more-mavuika-xilonen-citlali-nicole",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 91501.36046207954,
+          "source": "混合排轴 4/4 · community-more-mavuika-xilonen-citlali-nicole",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 91075.72175114905,
+          "source": "混合排轴 4/4 · community-more-mavuika-xilonen-citlali-nicole",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 90797.95658575144,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "varesa-chevreuse-bennett-iansan",
+      "label": "瓦伊夏班",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "班尼特",
+        "伊安珊"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/78788958",
+          "postId": "78788958"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/79762419",
+          "postId": "79762419"
+        }
+      ],
+      "candidateCount": 24,
+      "screenedCandidates": 14,
+      "validScreenedCandidates": 14,
+      "simulationCalls": 17,
+      "simulationErrors": [],
+      "oldPoolBestDps": 37549.422502564616,
+      "moreCommunityBestDps": 37316.257379907234,
+      "selected": {
+        "dps": 37808.57377742205,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · team-25",
+        "text": "参考瓦雷莎/夏沃蕾/班尼特/伊安珊，匹配4/4；夏沃蕾EQ（可补E） → 伊安珊：E 后点按普攻触发雷霆飞缒，Q 就绪增攻 → 班尼特EQ → 瓦雷莎EA下落/重击下落×6，强化Q就绪释放",
+        "presetId": "team-25",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0.690160480736372,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 37831.7393003826,
+          "source": "混合排轴 4/4 · team-25",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 37490.215356716144,
+          "source": "混合排轴 4/4 · team-25",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 36920.164380572125,
+          "source": "混合排轴 4/4 · team-25",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "varesa-chevreuse-mavuika-iansan",
+      "label": "瓦玛夏伊",
+      "names": [
+        "瓦雷莎",
+        "夏沃蕾",
+        "玛薇卡",
+        "伊安珊"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/78276980",
+          "postId": "78276980"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/79762419",
+          "postId": "79762419"
+        }
+      ],
+      "candidateCount": 24,
+      "screenedCandidates": 12,
+      "validScreenedCandidates": 12,
+      "simulationCalls": 14,
+      "simulationErrors": [],
+      "oldPoolBestDps": 52681.2205727028,
+      "moreCommunityBestDps": 53229.92586219398,
+      "selected": {
+        "dps": 53229.92586219398,
+        "iterations": 100,
+        "source": "米游社补充整队候选 · 瓦玛夏伊 · 1",
+        "text": "玛薇卡E/后台火 → 夏沃蕾长E → 伊安珊EAQ → 瓦雷莎EAA下落接特殊Q循环；按实际能量和冷却执行，变体2",
+        "presetId": "team-23",
+        "matchCount": 4,
+        "moreCommunityTeam": "varesa-chevreuse-mavuika-iansan",
+        "variant": 1,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 1.0415576623437217,
+      "conclusion": "more-community-candidate-highest-in-this-fixed-fixture",
+      "topScreened": [
+        {
+          "dps20": 53098.7161202391,
+          "source": "米游社补充整队候选 · 瓦玛夏伊 · 1",
+          "matchCount": 4,
+          "moreCommunityTeam": "varesa-chevreuse-mavuika-iansan",
+          "variant": 1,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 52970.510836277914,
+          "source": "混合排轴 4/4 · team-23",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 52196.997089823286,
+          "source": "混合排轴 4/4 · team-23",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "chasca-furina-bennett-xiangling",
+      "label": "恰芙班香",
+      "names": [
+        "恰斯卡",
+        "芙宁娜",
+        "班尼特",
+        "香菱"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/59528994",
+          "postId": "59528994"
+        }
+      ],
+      "candidateCount": 10,
+      "screenedCandidates": 10,
+      "validScreenedCandidates": 10,
+      "simulationCalls": 13,
+      "simulationErrors": [],
+      "oldPoolBestDps": 54249.37600353113,
+      "moreCommunityBestDps": 38490.47672887779,
+      "selected": {
+        "dps": 54249.37600353113,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · community-more-chasca-furina-bennett-xiangling",
+        "text": "参考恰斯卡/芙宁娜/班尼特/香菱，匹配4/4；班尼特EQ → 芙宁娜EQ → 香菱EQ → 恰斯卡E→满装六发×4→Q",
+        "presetId": "community-more-chasca-furina-bennett-xiangling",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 53888.57843987311,
+          "source": "混合排轴 4/4 · community-more-chasca-furina-bennett-xiangling",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 51400.430709123175,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 51282.760746802305,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "chasca-furina-bennett-shenhe",
+      "label": "恰芙班鹤",
+      "names": [
+        "恰斯卡",
+        "芙宁娜",
+        "班尼特",
+        "申鹤"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/59528994",
+          "postId": "59528994"
+        }
+      ],
+      "candidateCount": 18,
+      "screenedCandidates": 18,
+      "validScreenedCandidates": 18,
+      "simulationCalls": 21,
+      "simulationErrors": [],
+      "oldPoolBestDps": 50924.79611961684,
+      "moreCommunityBestDps": 37486.891231574155,
+      "selected": {
+        "dps": 50948.49047197755,
+        "iterations": 100,
+        "source": "整队原机制基线 · 原参考3/4",
+        "text": "参考恰斯卡/芙宁娜/欧洛伦/班尼特，匹配3/4；申鹤EQ → 芙宁娜EQ → 班尼特EQ → 恰斯卡E→满装六发×5→Q",
+        "presetId": "community-more-chasca-furina-bennett-shenhe",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": true
+      },
+      "selectedMinusOldPoolPercent": 0.046528124148118376,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 51025.754326995004,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 50807.225392335335,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 50601.45892313607,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "mualani-xiangling-kazuha-zhongli",
+      "label": "玛香万钟",
+      "names": [
+        "玛拉妮",
+        "香菱",
+        "枫原万叶",
+        "钟离"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/57106271",
+          "postId": "57106271"
+        }
+      ],
+      "candidateCount": 14,
+      "screenedCandidates": 14,
+      "validScreenedCandidates": 14,
+      "simulationCalls": 17,
+      "simulationErrors": [],
+      "oldPoolBestDps": 41084.12671119459,
+      "moreCommunityBestDps": 44410.1696065362,
+      "selected": {
+        "dps": 44410.1696065362,
+        "iterations": 100,
+        "source": "米游社补充整队候选 · 玛香万钟 · 1",
+        "text": "钟离长E → 玛拉妮A挂水 → 香菱E → 万叶EQ扩水染火 → 玛拉妮E三层撕咬Q；按实际能量和冷却执行，变体2",
+        "presetId": "community-more-mualani-xiangling-kazuha-zhongli",
+        "matchCount": 4,
+        "moreCommunityTeam": "mualani-xiangling-kazuha-zhongli",
+        "variant": 1,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 8.095688436369576,
+      "conclusion": "more-community-candidate-highest-in-this-fixed-fixture",
+      "topScreened": [
+        {
+          "dps20": 44688.617297767334,
+          "source": "米游社补充整队候选 · 玛香万钟 · 1",
+          "matchCount": 4,
+          "moreCommunityTeam": "mualani-xiangling-kazuha-zhongli",
+          "variant": 1,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 41441.38635837512,
+          "source": "米游社补充整队候选 · 玛香万钟 · 0",
+          "matchCount": 4,
+          "moreCommunityTeam": "mualani-xiangling-kazuha-zhongli",
+          "variant": 0,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 40704.62649943632,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "ganyu-xilonen-xiangling-bennett",
+      "label": "甘希香班",
+      "names": [
+        "甘雨",
+        "希诺宁",
+        "香菱",
+        "班尼特"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/58505550",
+          "postId": "58505550"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/76199849",
+          "postId": "76199849"
+        }
+      ],
+      "candidateCount": 22,
+      "screenedCandidates": 13,
+      "validScreenedCandidates": 13,
+      "simulationCalls": 16,
+      "simulationErrors": [],
+      "oldPoolBestDps": 20607.373567369854,
+      "moreCommunityBestDps": 15136.678386530744,
+      "selected": {
+        "dps": 20607.373567369854,
+        "iterations": 100,
+        "source": "整队原机制基线 · 原参考3/4",
+        "text": "班尼特·support → 希诺宁·inserted-support → 香菱·support → 甘雨·carry",
+        "presetId": "community-more-ganyu-xilonen-xiangling-bennett",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": true
+      },
+      "selectedMinusOldPoolPercent": 0,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 20634.20804782659,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 20162.271284339575,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 20097.630553383056,
+          "source": "混合排轴 4/4 · community-more-ganyu-xilonen-xiangling-bennett",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "ganyu-mona-venti-diona",
+      "label": "莫甘娜温",
+      "names": [
+        "甘雨",
+        "莫娜",
+        "温迪",
+        "迪奥娜"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/39448470",
+          "postId": "39448470"
+        }
+      ],
+      "candidateCount": 14,
+      "screenedCandidates": 7,
+      "validScreenedCandidates": 7,
+      "simulationCalls": 10,
+      "simulationErrors": [],
+      "oldPoolBestDps": 14461.39272571747,
+      "moreCommunityBestDps": 12699.42979622193,
+      "selected": {
+        "dps": 14461.39272571747,
+        "iterations": 100,
+        "source": "社区分成员分段轴 4/4 · classic-079",
+        "text": "迪奥娜·support → 甘雨·opener → 温迪·support → 莫娜·support → 甘雨·carry",
+        "presetId": "classic-079",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 14537.155240805892,
+          "source": "社区分成员分段轴 4/4 · classic-079",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 13112.392461158128,
+          "source": "混合排轴 4/4 · classic-079",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 12644.076284418958,
+          "source": "米游社补充整队候选 · 莫甘娜温 · 0",
+          "matchCount": 4,
+          "moreCommunityTeam": "ganyu-mona-venti-diona",
+          "variant": 0,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "kinich-emilie-nicole-durin",
+      "label": "基艾尼杜",
+      "names": [
+        "基尼奇",
+        "艾梅莉埃",
+        "尼可",
+        "杜林"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75825599",
+          "postId": "75825599"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/79705115",
+          "postId": "79705115"
+        }
+      ],
+      "candidateCount": 22,
+      "screenedCandidates": 18,
+      "validScreenedCandidates": 18,
+      "simulationCalls": 21,
+      "simulationErrors": [],
+      "oldPoolBestDps": 88349.80301687513,
+      "moreCommunityBestDps": 61336.07900334889,
+      "selected": {
+        "dps": 88465.61111406474,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · community-more-kinich-emilie-nicole-durin",
+        "text": "参考基尼奇/艾梅莉埃/尼可/杜林，匹配4/4；艾梅莉埃EQ → 尼可E → 杜林EQ → 基尼奇：E 钩索后环绕射击，满 20 夜魂发射贯鳞炮，结束后 Q 就绪释放",
+        "presetId": "community-more-kinich-emilie-nicole-durin",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0.13107906665903113,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 88791.00824031566,
+          "source": "混合排轴 4/4 · community-more-kinich-emilie-nicole-durin",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 87756.14038586023,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 87475.25029360331,
+          "source": "混合排轴 4/4 · community-more-kinich-emilie-nicole-durin",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "cyno-nahida-xingqiu-kuki",
+      "label": "赛纳行久",
+      "names": [
+        "赛诺",
+        "纳西妲",
+        "行秋",
+        "久岐忍"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/29896869",
+          "postId": "29896869"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/77313883",
+          "postId": "77313883"
+        }
+      ],
+      "candidateCount": 8,
+      "screenedCandidates": 6,
+      "validScreenedCandidates": 6,
+      "simulationCalls": 9,
+      "simulationErrors": [],
+      "oldPoolBestDps": 34681.09290357499,
+      "moreCommunityBestDps": 29301.911530355923,
+      "selected": {
+        "dps": 34681.09290357499,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · classic-028",
+        "text": "参考赛诺/纳西妲/行秋/久岐忍，匹配4/4；久岐忍EQ → 纳西妲EQ → 行秋EQE → 赛诺：E,Q；循环普攻；资源由引擎判定",
+        "presetId": "classic-028",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 35012.43289781802,
+          "source": "混合排轴 4/4 · classic-028",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 32544.85967703214,
+          "source": "混合排轴 4/4 · classic-028",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 30752.78763724279,
+          "source": "混合排轴 4/4 · classic-028",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "arlecchino-fischl-chevreuse-nicole",
+      "label": "仆皇夏尼",
+      "names": [
+        "阿蕾奇诺",
+        "菲谢尔",
+        "夏沃蕾",
+        "尼可"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/76808300",
+          "postId": "76808300"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/75825599",
+          "postId": "75825599"
+        }
+      ],
+      "candidateCount": 18,
+      "screenedCandidates": 14,
+      "validScreenedCandidates": 14,
+      "simulationCalls": 17,
+      "simulationErrors": [],
+      "oldPoolBestDps": 39499.17357932665,
+      "moreCommunityBestDps": 36511.52577226864,
+      "selected": {
+        "dps": 39675.64567079727,
+        "iterations": 100,
+        "source": "整队原机制基线 · 原参考0/4",
+        "text": "未使用固定队伍；夏沃蕾EQ（可补E） → 尼可只E → 菲谢尔EQ → 阿蕾奇诺先手E→队友→重击回契→6A闪×4",
+        "presetId": "community-more-arlecchino-fischl-chevreuse-nicole",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": true
+      },
+      "selectedMinusOldPoolPercent": 0.4467741359606133,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 40697.805943674786,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 39830.51945050123,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 39145.33157383301,
+          "source": "整队原机制基线 · 原参考0/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        }
+      ]
+    },
+    {
+      "id": "arlecchino-yelan-kazuha-bennett",
+      "label": "仆夜万班",
+      "names": [
+        "阿蕾奇诺",
+        "夜兰",
+        "枫原万叶",
+        "班尼特"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/69719753",
+          "postId": "69719753"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/52162192",
+          "postId": "52162192"
+        }
+      ],
+      "candidateCount": 15,
+      "screenedCandidates": 15,
+      "validScreenedCandidates": 15,
+      "simulationCalls": 17,
+      "simulationErrors": [],
+      "oldPoolBestDps": 37049.47586528453,
+      "moreCommunityBestDps": 40180.12969496727,
+      "selected": {
+        "dps": 40180.12969496727,
+        "iterations": 100,
+        "source": "米游社补充整队候选 · 仆夜万班 · 1",
+        "text": "阿蕾奇诺E → 夜兰EQ → 万叶Q染水 → 班尼特EQ清水挂火 → 万叶短E扩火 → 阿蕾奇诺重击收契接5A1Z；按实际能量和冷却执行，变体2",
+        "presetId": "community-more-arlecchino-yelan-kazuha-bennett",
+        "matchCount": 4,
+        "moreCommunityTeam": "arlecchino-yelan-kazuha-bennett",
+        "variant": 1,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 8.449927445845933,
+      "conclusion": "more-community-candidate-highest-in-this-fixed-fixture",
+      "topScreened": [
+        {
+          "dps20": 40435.66335692859,
+          "source": "米游社补充整队候选 · 仆夜万班 · 1",
+          "matchCount": 4,
+          "moreCommunityTeam": "arlecchino-yelan-kazuha-bennett",
+          "variant": 1,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 36767.38086919152,
+          "source": "整队原机制基线 · 原参考3/4",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": true
+        },
+        {
+          "dps20": 36002.82952181958,
+          "source": "米游社补充整队候选 · 仆夜万班 · 0",
+          "matchCount": 4,
+          "moreCommunityTeam": "arlecchino-yelan-kazuha-bennett",
+          "variant": 0,
+          "preservedBaseline": false
+        }
+      ]
+    },
+    {
+      "id": "tighnari-yaemiko-nahida-zhongli",
+      "label": "提八纳钟",
+      "names": [
+        "提纳里",
+        "八重神子",
+        "纳西妲",
+        "钟离"
+      ],
+      "sourceRefs": [
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/69262619",
+          "postId": "69262619"
+        },
+        {
+          "platform": "miyoushe",
+          "url": "https://www.miyoushe.com/ys/article/76738712",
+          "postId": "76738712"
+        }
+      ],
+      "candidateCount": 12,
+      "screenedCandidates": 9,
+      "validScreenedCandidates": 9,
+      "simulationCalls": 12,
+      "simulationErrors": [],
+      "oldPoolBestDps": 35004.73462827855,
+      "moreCommunityBestDps": 31771.834773620656,
+      "selected": {
+        "dps": 35126.20304418734,
+        "iterations": 100,
+        "source": "混合排轴 4/4 · team-16",
+        "text": "参考提纳里/八重神子/纳西妲/钟离，匹配4/4；钟离E → 纳西妲EQ → 八重神子EEEQ → 提纳里：E,Q；循环瞄准；资源由引擎判定",
+        "presetId": "team-16",
+        "matchCount": 4,
+        "moreCommunityTeam": null,
+        "variant": null,
+        "preservedBaseline": false
+      },
+      "selectedMinusOldPoolPercent": 0.34700567565698315,
+      "conclusion": "existing-or-hybrid-candidate-highest-in-this-fixed-fixture; more candidate retained",
+      "topScreened": [
+        {
+          "dps20": 35052.495417889346,
+          "source": "混合排轴 4/4 · team-16",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 35049.323321479606,
+          "source": "混合排轴 4/4 · team-16",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        },
+        {
+          "dps20": 35002.73781243505,
+          "source": "混合排轴 4/4 · team-16",
+          "matchCount": 4,
+          "moreCommunityTeam": null,
+          "variant": null,
+          "preservedBaseline": false
+        }
+      ]
+    }
+  ]
+}

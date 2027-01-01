@@ -6,16 +6,18 @@ import { buildMechanismContext, equipmentVariants, applyEquipmentVariant, mechan
 import { buildReviewedPhases } from './reviewed-phases.js'
 import { COMMON_TEAMS, commonRotationPlans } from './common-rotations.js'
 import { COMMUNITY_TEAMS, communityRotationPlans } from './community-rotations.js'
+import { MORE_COMMUNITY_TEAMS, moreCommunityRotationPlans } from './more-community-rotations.js'
 const presetData = JSON.parse(fs.readFileSync(new URL('../data/team-rotation-presets.json', import.meta.url), 'utf8'))
 for (const t of COMMON_TEAMS) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
   presetData.push({ id: t.presetId, label: t.label, names: [...t.names], main: t.main,
     order: t.names.filter(n => n !== t.main).concat(t.main), origin: 'source-informed-candidate',
     sourceRefs: [{ platform: 'kqm', url: t.source }], communityStatus: 'established-team-family-candidate' })
 }
-for (const t of COMMUNITY_TEAMS) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
+for (const t of [...COMMUNITY_TEAMS, ...MORE_COMMUNITY_TEAMS]) if (!presetData.some(p => p.names.length === 4 && p.names.every(n => t.names.includes(n)))) {
   presetData.push({ id: t.presetId, label: t.label, names: [...t.names], main: t.main,
     order: t.names.filter(n => n !== t.main).concat(t.main), origin: 'miyoushe-text-candidate',
-    sourceRefs: [{ platform: 'miyoushe', url: t.source, postId: t.postId }], communityStatus: 'readable-text-rotation-not-universal-optimum' })
+    sourceRefs: t.sourceRefs ? t.sourceRefs.map(r => ({ ...r })) : [{ platform: 'miyoushe', url: t.source, postId: t.postId }],
+    communityStatus: 'readable-text-rotation-not-universal-optimum' })
 }
 export const TEAM_PRESETS = Object.freeze(presetData.map(p => Object.freeze(p)))
 
@@ -183,8 +185,10 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
   for (const p of presets === TEAM_PRESETS ? commonRotationPlans({ names, duration }) : []) if (!seen.has(p.body)) {
     seen.add(p.body); out.push(p)
   }
-  for (const p of presets === TEAM_PRESETS ? communityRotationPlans({ names, duration }) : []) if (!seen.has(p.body)) {
-    seen.add(p.body); out.push(p)
+  if (presets === TEAM_PRESETS) {
+    for (const p of [...communityRotationPlans({ names, duration }), ...moreCommunityRotationPlans({ names, duration })]) if (!seen.has(p.body)) {
+      seen.add(p.body); out.push(p)
+    }
   }
   // 新增整队登记不应仅靠4/4优先级挤掉先前3/4或无预设的可执行基线。
   // 基线仍只引用当前四人；归入已识别的整队候选比较，原参考匹配数另存，不冒充原来源。
