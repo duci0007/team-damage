@@ -16,7 +16,10 @@
   ],
   "private": true,
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:fast": "node --test test/axis-cache.test.js test/axis-quality.test.js test/hybrid-rotations.test.js test/rotation-templates.test.js test/rotation-display.test.js test/optimization-concurrency.test.js test/mechanism-registry.test.js test/calc73-parity.test.js test/formula-boundaries.test.js test/command-options.test.js test/version-coverage.test.js",
+    "audit:coverage": "node tools/audit-version-coverage.mjs",
+    "audit:coverage:strict": "node tools/audit-version-coverage.mjs --strict"
   },
   "comments": {
     "面板": "miao-plugin 提供 UID、角色、装备和面板数据，不执行伤害计算。渲染与 lodash 等沿用云崽依赖。",

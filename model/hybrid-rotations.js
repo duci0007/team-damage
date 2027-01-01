@@ -209,13 +209,16 @@ export function buildHybridPlans ({ names = [], members = [], duration = 120, co
 }
 
 /** 匹配数量是第一优先级，同档再按实跑DPS选择；高档全失败才降档。 */
-export async function searchHybrid ({ plans = [], candidates = [], duration, evaluate, iterations = 100, warnings = [] }) {
+export async function searchHybrid ({ plans = [], candidates = [], duration, evaluate, iterations = 100, warnings = [], adaptiveGap = 0.05 }) {
+  const bodyKey = body => String(body || '').replace(/\r\n?/g, '\n').split('\n')
+    .map(line => line.trim()).filter(Boolean).join('\n')
   const merged = new Map()
   for (const p of [...candidates, ...plans]) {
     if (!p?.body) continue
     if (p.matchCount > 0 && p.matchCount < 3) continue
-    const old = merged.get(p.body)
-    if (!old || (p.matchCount || 0) > (old.matchCount || 0)) merged.set(p.body, p)
+    const key = bodyKey(p.body)
+    const old = merged.get(key)
+    if (!old || (p.matchCount || 0) > (old.matchCount || 0)) merged.set(key, p)
   }
   const count = Math.max(100, Math.min(1000, Math.trunc(Number(iterations) || 100)))
   for (const tier of [4, 3, 0]) {
@@ -229,13 +232,47 @@ export async function searchHybrid ({ plans = [], candidates = [], duration, eva
       }))
       trials.push(...scored.filter(Boolean))
     }
-    for (const p of trials.sort((a, b) => b.dps - a.dps).slice(0, 2)) {
+    const ranked = trials.slice().sort((a, b) => b.dps - a.dps)
+    if (!ranked.length) {
+      warnings.push('混合排轴匹配 ' + tier + '/4：有效 0/' + pool.length + '，本档无可用初筛，继续降档')
+      continue
+    }
+    const gap = (a, b) => a > 0 ? Math.max(0, (a - b) / a) : 0
+    const confirm = [ranked[0]]
+    if (ranked[1] && (pool.length <= 2 || gap(ranked[0].dps, ranked[1].dps) <= adaptiveGap)) confirm.push(ranked[1])
+    const tried = new Set()
+    let confirmationAttempts = 0
+    for (const p of confirm) {
+      tried.add(p)
+      confirmationAttempts++
       const r = await evaluate(p.body, duration, count, false, p.fieldIndex)
       if (r && Number.isFinite(r.dps) && r.dps > 0) p.confirmed = { ...p, ...r, matchCount: tier }
     }
-    const best = trials.filter(p => p.confirmed).map(p => p.confirmed).sort((a, b) => b.dps - a.dps)[0]
-    warnings.push('混合排轴匹配 ' + tier + '/4：有效' + trials.length + '/' + pool.length + '，前二复验' + count + '次' + (best ? '，采用' + best.source : '；本档无可用复验，继续降档'))
-    if (best) return best
+    if (!confirm.some(p => p.confirmed)) {
+      for (const p of ranked) {
+        if (tried.has(p)) continue
+        tried.add(p)
+        confirmationAttempts++
+        const r = await evaluate(p.body, duration, count, false, p.fieldIndex)
+        if (r && Number.isFinite(r.dps) && r.dps > 0) {
+          p.confirmed = { ...p, ...r, matchCount: tier }
+          break
+        }
+      }
+    }
+    const winner = ranked.filter(p => p.confirmed).map(p => p.confirmed).sort((a, b) => b.dps - a.dps)[0]
+    if (winner) {
+      winner.searchDecision = {
+        tier, screened: pool.length, valid: trials.length,
+        confirmations: confirmationAttempts, iterations: count,
+        topGapPct: ranked[1] ? gap(ranked[0].dps, ranked[1].dps) * 100 : 0,
+        adaptive: pool.length > 2,
+      }
+    }
+    warnings.push('混合排轴匹配 ' + tier + '/4：有效 ' + trials.length + '/' + pool.length + '，复验 ' +
+      confirmationAttempts + ' 条 ' + count + ' 次' + (pool.length > 2 ? '（自适应）' : '') +
+      (winner ? '，采用 ' + winner.source : '；本档无可用复验，继续降档'))
+    if (winner) return winner
   }
   return null
 }

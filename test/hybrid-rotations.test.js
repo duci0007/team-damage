@@ -107,6 +107,67 @@ test('匹配数优先，不让低匹配高分覆盖固定队；同档复验后�
   assert.ok(!calls.some(c => c[0] === 'three'))
 })
 
+test('穷举候选先做空白规范化去重，同体保留更高匹配档并只实跑一次', async () => {
+  const calls = []
+  const result = await searchHybrid({ duration: 120,
+    plans: [{ body: 'active hu tao;\nwhile f() < 7200 {\n  wait(1);\n}\n', matchCount: 4, source: '高匹配' }],
+    candidates: [{ body: 'active hu tao;\nwhile f() < 7200 {\n wait(1);\n}', matchCount: 0, source: '低匹配' }],
+    evaluate: async body => { calls.push(body); return { dps: 80 } },
+  })
+  assert.equal(result.source, '高匹配')
+  assert.equal(calls.filter(body => body.includes('wait(1)')).length, 2)
+  assert.equal(calls.filter(body => body.includes('active hu tao')).length, 2)
+})
+
+test('同档候选较多时按分差自适应复验，首选复验失败会回退确认后续候选', async () => {
+  const calls = []
+  const far = await searchHybrid({ duration: 120, iterations: 200,
+    plans: [
+      { body: 'far-a', matchCount: 4, source: 'a' },
+      { body: 'far-b', matchCount: 4, source: 'b' },
+      { body: 'far-c', matchCount: 4, source: 'c' },
+    ],
+    evaluate: async (body, _, count) => {
+      calls.push([body, count])
+      return { dps: body === 'far-a' ? 100 : body === 'far-b' ? 70 : 50 }
+    },
+  })
+  assert.equal(far.body, 'far-a')
+  assert.equal(far.searchDecision.confirmations, 1)
+  assert.equal(calls.filter(c => c[0] === 'far-a' && c[1] === 200).length, 1)
+  assert.equal(calls.filter(c => c[0] === 'far-b' && c[1] === 200).length, 0)
+  calls.length = 0
+  const close = await searchHybrid({ duration: 120, iterations: 200,
+    plans: [
+      { body: 'close-a', matchCount: 4, source: 'a' },
+      { body: 'close-b', matchCount: 4, source: 'b' },
+      { body: 'close-c', matchCount: 4, source: 'c' },
+    ],
+    evaluate: async (body, _, count) => {
+      calls.push([body, count])
+      return { dps: body === 'close-a' ? 100 : body === 'close-b' ? (count === 20 ? 98 : 120) : 50 }
+    },
+  })
+  assert.equal(close.body, 'close-b')
+  assert.equal(close.searchDecision.confirmations, 2)
+  assert.equal(calls.filter(c => c[1] === 200).length, 2)
+  calls.length = 0
+  const fallback = await searchHybrid({ duration: 120, iterations: 200,
+    plans: [
+      { body: 'fallback-a', matchCount: 4, source: 'a' },
+      { body: 'fallback-b', matchCount: 4, source: 'b' },
+      { body: 'fallback-c', matchCount: 4, source: 'c' },
+    ],
+    evaluate: async (body, _, count) => {
+      calls.push([body, count])
+      if (count === 200 && (body === 'fallback-a' || body === 'fallback-b')) return null
+      return { dps: body === 'fallback-a' ? 100 : body === 'fallback-b' ? 60 : 40 }
+    },
+  })
+  assert.equal(fallback.body, 'fallback-c')
+  assert.equal(fallback.searchDecision.confirmations, 3)
+})
+
 test('高匹配初筛或复验全失败才降档，失败结果和旧分数不冒充复验', async () => {
   const warnings = []
   const r = await searchHybrid({ duration: 120, warnings,

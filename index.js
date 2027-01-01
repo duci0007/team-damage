@@ -337,7 +337,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
   if (missing.length || unknown.length || !loaded?.length) {
     throw new Error('队伍面板不完整：' + [...missing, ...unknown].join('、'))
   }
-  const { runGcsimAxis } = await import('./model/axis-gcsim.js')
+  const { runGcsimAxis, formatSimulationQuality } = await import('./model/axis-gcsim.js')
   const ctx = await buildCtx(uid, loaded)
   const g = await runGcsimAxis({
     ...axisEnvironment(), calcable: ctx.members, rotation, enemyLv,
@@ -387,6 +387,7 @@ async function runAxisAuto ({ uid, specs, enemyLv = CONFIG.defaultEnemyLv, rotat
     dpsCrit: g.fullCrit?.dps ?? null,
     notes: [
       g.iterations > 1 ? `已跑 ${g.iterations} 次迭代取分布` : '单次模拟',
+      formatSimulationQuality(g.quality),
       opts.startEnergy != null ? `开局能量 ${opts.startEnergy}` : '开局能量：gcsim 默认（满）',
       opts.ignoreBurstEnergy ? '已忽略爆发能量限制' : '',
       opts.dualCaliber ? '同时输出期望与全暴击两口径' : '',
@@ -617,7 +618,7 @@ function buildAxisView (result) {
       ...(result.missing?.length ? ['缺少面板：' + result.missing.join('、')] : []),
       ...(result.unknown?.length ? ['未识别：' + result.unknown.join('、')] : []),
       ...(result.notes || []).filter(n => /未识别角色|无「|已忽略|未匹配到伤害项/.test(n)),
-      ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径|默认手法未收录/.test(n)),
+      ...(result.warnings || []).filter(n => /检索不可用|未实装武器|未计入|近似路径|默认手法未收录|^装备条件：/.test(n)),
     ],
     notes: [
       '引擎：gcsim 逐帧模拟',

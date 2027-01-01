@@ -535,12 +535,104 @@ function simulationIssue (result, iterations, duration, memberCount) {
   return ''
 }
 
+/** 单次最终模拟的可机读质量摘要；界面只取其中稳定字段。 */
+export function buildSimulationQuality ({
+  backend, engineVersion, iterations, failedIterations = 0,
+  searchStats, rotationMatch, searchDecision, warnings = [],
+}) {
+  const notes = Array.isArray(warnings) ? warnings : []
+  return {
+    backend: backend || null,
+    engineVersion: engineVersion || null,
+    iterations: Number(iterations) || 0,
+    failedIterations: Math.max(0, Number(failedIterations) || 0),
+    complete: Number(iterations) > 0 && !(Number(failedIterations) > 0),
+    searchStats: {
+      runs: Number(searchStats?.runs) || 0,
+      reused: Number(searchStats?.reused) || 0,
+    },
+    searchDecision: searchDecision ? { ...searchDecision } : null,
+    candidate: rotationMatch ? {
+      kind: rotationMatch.kind || null,
+      matchCount: Number(rotationMatch.count) || 0,
+      presetId: rotationMatch.presetId || null,
+      source: rotationMatch.source || null,
+      adaptive: !!searchDecision?.adaptive,
+    } : null,
+    warningCount: notes.length,
+    equipmentWarningCount: notes.filter(n => String(n).startsWith('装备条件：')).length,
+    mechanismNoteCount: notes.filter(n => String(n).startsWith('手法适用说明：')).length,
+  }
+}
+
+export function formatSimulationQuality (quality) {
+  if (!quality) return ''
+  const parts = []
+  if (quality.backend) parts.push(quality.backend)
+  if (quality.engineVersion) parts.push(quality.engineVersion)
+  if (quality.iterations) parts.push(quality.iterations + ' 次迭代')
+  if (quality.failedIterations) parts.push('失败 ' + quality.failedIterations + ' 次')
+  const d = quality.searchDecision
+  if (d) {
+    parts.push(`匹配 ${d.tier}/4`)
+    parts.push(`${d.adaptive ? '自适应' : ''}复验 ${d.confirmations} 条`)
+    if (d.adaptive && Number.isFinite(d.topGapPct)) parts.push(`首二差 ${d.topGapPct.toFixed(1)}%`)
+  }
+  const st = quality.searchStats
+  if (st && (st.runs || st.reused)) parts.push(`候选实跑 ${st.runs} / 缓存 ${st.reused}`)
+  if (quality.warningCount) parts.push(`提示 ${quality.warningCount} 条`)
+  return parts.length ? '质量：' + parts.join(' · ') : ''
+}
+
+/** 跨请求候选缓存上限：只留分数与取样摘要，不保留原始日志。 */
+export const AXIS_SHARED_CACHE_LIMIT = 160
+const sharedScores = new Map()
+const sharedPending = new Map()
+const engineIds = new WeakMap()
+let nextEngineId = 0
+
+function sharedCacheGet (key) {
+  const value = sharedScores.get(key)
+  if (!value) return null
+  // Map 插入顺序即 LRU：命中后移到末尾。
+  sharedScores.delete(key)
+  sharedScores.set(key, value)
+  return value
+}
+
+function sharedCacheSet (key, value) {
+  sharedScores.delete(key)
+  sharedScores.set(key, value)
+  while (sharedScores.size > AXIS_SHARED_CACHE_LIMIT) {
+    sharedScores.delete(sharedScores.keys().next().value)
+  }
+}
+
+/** 真实引擎按安装文件指纹隔离；测试/注入引擎按函数身份隔离。 */
+function engineCacheToken (engine, backend) {
+  if (engine !== runEngine) {
+    if ((typeof engine === 'function' || (typeof engine === 'object' && engine))) {
+      let id = engineIds.get(engine)
+      if (!id) {
+        id = ++nextEngineId
+        engineIds.set(engine, id)
+      }
+      return ['custom', id]
+    }
+    return ['primitive', typeof engine, String(engine)]
+  }
+  try {
+    const st = engineStatus({ prefer: backend })
+    return ['builtin', st.prefer, st.active, st.platform, st.version || '',
+      st.exe ? [st.exe.path, st.exe.size, st.exe.mtimeMs] : null,
+      st.wasm ? [st.wasm.path, st.wasm.size, st.wasm.mtimeMs] : null]
+  } catch (err) {
+    return ['builtin-status-error', String(err?.message || err).slice(0, 120)]
+  }
+}
+
 export function createAxisEvaluator (settings, engine = runEngine) {
   const { startEnergy } = settings
-  // 每次排轴独享面板和环境，只缓存分数和取样摘要，不保留原始日志。
-  const cache = new Map()
-  // 同 key 并发去重：在跑的任务被其它调用等待，结果写入后一并复用。
-  const pending = new Map()
   const stats = { runs: 0, reused: 0 }
   // 只保留首条真实错误，不为失败候选缓存结果，也不把整段脚本交给图片模板。
   let firstError = ''
@@ -550,38 +642,51 @@ export function createAxisEvaluator (settings, engine = runEngine) {
   }
   const evaluate = async (candidateBody, candidateDuration, count, sample = false, fieldIndex = -1) => {
     const candidateUseDur = Number(candidateDuration) > 0 ? Number(candidateDuration) : null
-    const key = JSON.stringify([candidateBody, candidateUseDur, count, sample])
-    let score = cache.get(key)
+    const script = applyStartEnergy(axisScript(settings, candidateBody, count, candidateUseDur), startEnergy)
+    // 直接以实际送入引擎的完整脚本为键：面板、装备、开局能量、敌人、轴长与环境均在其中，
+    // 再显式带上次数、采样、成员校验和引擎安装指纹，避免跨请求误复用。
+    const key = JSON.stringify([
+      engineCacheToken(engine, settings.backend),
+      candidateBody, candidateUseDur, count, sample, settings.memberCount || 0, settings.backend || '',
+      script,
+    ])
+    let score = sharedCacheGet(key)
     if (score) stats.reused++
     else {
-      let job = pending.get(key)
+      let job = sharedPending.get(key)
       if (job) stats.reused++
       else {
+        stats.runs++
         job = (async () => {
-          stats.runs++
-          const script = axisScript(settings, candidateBody, count, candidateUseDur)
           let result
           try {
-            result = await engine(applyStartEnergy(script, startEnergy), {
+            result = await engine(script, {
               iterations: count, sample,
               prefer: settings.backend,
             })
-          } catch (err) { return fail(err.message || err) }
-          const issue = simulationIssue(result, count, candidateUseDur, settings.memberCount)
-          if (issue) return fail(issue)
-          const dps = result.stats.dps.mean
-          const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
-          const value = { active, dps, dpsSD: result.stats.dps.sd, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
-          if (candidateBody.includes('.anastasya.edict')) {
-            value.doomThird = result.stats.source_damage_instances?.some(row =>
-              Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
+          } catch (err) { return { issue: err.message || err } }
+          try {
+            const issue = simulationIssue(result, count, candidateUseDur, settings.memberCount)
+            if (issue) return { issue }
+            const dps = result.stats.dps.mean
+            const active = new Set(Object.entries(result.stats?.source_dps || {}).filter(([, row]) => fieldActive(row?.sources)).map(([i]) => Number(i)))
+            const value = { active, dps, dpsSD: result.stats.dps.sd, sample: result.sampleLogs ? meltSample(result.sampleLogs, candidateUseDur) : null }
+            if (candidateBody.includes('.anastasya.edict')) {
+              value.doomThird = result.stats.source_damage_instances?.some(row =>
+                Object.entries(row?.sources || {}).some(([name, v]) => name.startsWith('Palestar Edict: Doom 3') && !name.includes('(C6)') && v?.mean > 0))
+            }
+            sharedCacheSet(key, value)
+            return { value }
+          } catch (err) {
+            return { issue: err.message || err }
           }
-          cache.set(key, value)
-          return value
         })()
-        pending.set(key, job)
+        sharedPending.set(key, job)
+        job.finally(() => { if (sharedPending.get(key) === job) sharedPending.delete(key) })
       }
-      try { score = await job } finally { if (pending.get(key) === job) pending.delete(key) }
+      const outcome = await job
+      if (outcome.issue) return fail(outcome.issue)
+      score = outcome.value
     }
     // 共享的是内部统计；各调用仍须单独检查站场约束并生成公开返回结构。
     if (!score) return null
@@ -867,6 +972,7 @@ export async function runGcsimAxis ({
   let rotationText = ''
   let rotationProvenance = null
   let rotationMatch = null
+  let searchDecision = null
   let autoDur = null
   let skipWrap = false     // 候选实跑结果直接使用，不再包循环
   if (rotation?.rawScript) {
@@ -916,6 +1022,7 @@ export async function runGcsimAxis ({
       const plans = buildHybridPlans({ names, members: calcable, duration: seconds, cons: consMap, frames, actionToGcsim, wrap: wrapEnergyAwareLoop })
       const fallback = await searchHybrid({ plans, duration: seconds, evaluate, iterations, warnings })
       if (fallback) {
+        searchDecision = fallback.searchDecision || null
         auto = { scriptBody: fallback.body, totalSec: seconds, rotationText: fallback.text, mainDps: fallback.main }
         warnings.push('旧通用轴无可用结果，已由固定队匹配/角色机制排轴继续计算')
       }
@@ -1096,9 +1203,11 @@ export async function runGcsimAxis ({
       const hybrid = await searchHybrid({ plans, candidates: inherited, duration: autoDuration, evaluate: evaluateCandidate, iterations, warnings })
       if (hybrid) {
         best = hybrid
+        searchDecision = hybrid.searchDecision || null
         rotationMatch = { count: hybrid.matchCount || 0, presetId: hybrid.presetId || null,
           kind: hybrid.matchCount === 4 ? 'fixed' : hybrid.matchCount >= 3 ? 'partial' : 'mechanisms', source: hybrid.source,
           ...(hybrid.replacement ? { replacement: hybrid.replacement } : {}),
+          ...(searchDecision ? { searchDecision: { ...searchDecision } } : {}),
           mechanisms: hybrid.mechanisms || mechanismSummary(buildMechanismContext(names, calcable)) }
       }
     }
@@ -1276,6 +1385,14 @@ export async function runGcsimAxis ({
     }
   }
 
+  let engineVersion = null
+  try { engineVersion = engineStatus({ prefer: simResult.backend || backend }).version || null } catch {}
+  const quality = buildSimulationQuality({
+    backend: simResult.backend, engineVersion,
+    iterations: st.iterations ?? iterations, failedIterations: simFailed,
+    searchStats: evaluate.stats, rotationMatch, searchDecision, warnings,
+  })
+
   const out = {
     ok: true,
     mechanismAudit: auditMechanismEvents(primary.sampleLogs, buildMechanismContext(names, calcable)),
@@ -1297,6 +1414,7 @@ export async function runGcsimAxis ({
     rotationText,
     rotationProvenance,
     ...(rotationMatch ? { rotationMatch } : {}),
+    quality,
     script,
     iterations: st.iterations,
     elapsedMs,

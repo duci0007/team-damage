@@ -1,0 +1,25 @@
+{
+  "description": "版本覆盖审计的已知例外；新增条目必须先确认属于未实装/测试数据或暂未映射形态，再显式登记。",
+  "calc73OnlyCharacters": [
+    "水主",
+    "雷主",
+    "萍末",
+    "青枰"
+  ],
+  "calc73OnlyWeapons": [
+    "武器-长柄",
+    "7.4测试长柄武器1"
+  ],
+  "wasmUnsupportedCharacters": [
+    "aetherdendro",
+    "aethergeo",
+    "aethercryo",
+    "aetheranemo",
+    "aetherpyro"
+  ],
+  "knowledgeDocOnly": [
+    "奇偶·女性",
+    "奇偶·男性",
+    "荧"
+  ]
+}
