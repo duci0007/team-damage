@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { REGIONAL_CASES } from '../test/fixtures/regional-cases.js'
 import { regionalPlans } from '../model/regional-search.js'
 import { CHAR_TEMPLATES, buildTemplateCandidates } from '../model/rotation-templates.js'

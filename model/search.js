@@ -7,8 +7,6 @@
  * 多 key 轮询：Tavily 免费额度按 key 算，用满就换下一个。
  * 拿到 429 / 432（配额用尽）就标记该 key 冷却，自动换 key 重试。
  */
-import fs from 'node:fs'
-import path from 'node:path'
 
 const API_URL = 'https://api.tavily.com/search'
 const USAGE_URL = 'https://api.tavily.com/usage'

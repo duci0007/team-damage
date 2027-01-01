@@ -115,16 +115,6 @@ export function lunarBuffAudit (logs, names) {
   return results
 }
 
-/** 读目标身上的元素附着（日志里是 "aura": [...] 或 "target-aura" 之类，缺则忽略） */
-function readAura (inner) {
-  for (const [k, v] of Object.entries(inner || {})) {
-    if (!/aura/i.test(k)) continue
-    if (Array.isArray(v) && v.length) return v.map(String)
-    if (typeof v === 'string' && v) return [v]
-  }
-  return null
-}
-
 /**
  * 从 calc 事件里提取这一击的乘区，转成卡片能直接显示的形状。
  *

@@ -24,7 +24,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { toGcsimChar } from './config.js'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 const REF_FILE = path.join(_dirname, '../data/ref-rotations.json')

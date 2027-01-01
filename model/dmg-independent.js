@@ -300,7 +300,7 @@ export async function listSkills (charName, talentLv = { a: 9, e: 9, q: 9 }, con
     for (const n of names) {
       if (!isDamageSkill(n, cons)) continue
       // 用 talentDamage：7.2 里很多倍率是带单位的字符串（"172.8%元素精通"、"137.5%攻击力+275%元素精通"），
-      // talentValue 对字符串返回 null，会漏掉月/星体系与生命/防御系技能
+      // 统一走能解析字符串倍率的接口，避免漏掉月/星体系与生命/防御系技能
       const d = C.talentDamage(charName, block, n, talentLv[key] || 9)
       if (!d || typeof d.mult !== 'number' || d.mult <= 0) continue
       // 星超导/星扩散/月反应类 → 星月直伤（角色技能自带的直伤，走 astralDirectHit）

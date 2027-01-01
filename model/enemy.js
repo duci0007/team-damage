@@ -127,13 +127,3 @@ export function targetLine (enemy, opts = {}) {
     : (opts.hp ?? (opts.realHp ? e.hp : ENDLESS_HP))
   return target + ' hp=' + hp + ';'
 }
-
-/** 该敌人的真实一击必杀线（用于报告） */
-export function ttkNote (enemy) {
-  const e = typeof enemy === 'string' ? findEnemy(enemy) : enemy
-  if (!e) return ''
-  const pct = ((e.physicalResist ?? 0) * 100).toFixed(0)
-  return `Lv${e.level} ${e.name}：HP ${(e.hp ?? 0).toLocaleString('en-US')}，元素抗性 ${((e.elementResist ?? 0) * 100).toFixed(0)}%，物理抗性 ${pct}%`
-}
-
-export default { ENEMIES, DEFAULT_ENEMY, ENDLESS_HP, findEnemy, targetLine, ttkNote }

@@ -36,9 +36,6 @@ export function configureRate (cfg = {}) {
   RATE_CFG = { ...RATE_CFG, ...cfg }
   return RATE_CFG
 }
-export function rateConfig () {
-  return RATE_CFG
-}
 
 /** Key：环境变量可临时覆盖，否则用配置值 */
 function llmKey () {
@@ -275,15 +272,6 @@ export function getKnowledge (charName) {
   if (base) parts.push(base)
   if (charText) parts.push(charText)
   return parts.join('\n\n---\n\n') || '（知识库为空）'
-}
-
-/** 列出已收录角色知识的角色名（供帮助/调试） */
-export function listKnowledgeChars () {
-  try {
-    return fs.readdirSync(path.join(KNOWLEDGE_DIR, 'characters'))
-      .filter(f => f.endsWith('.md'))
-      .map(f => f.replace(/\.md$/, ''))
-  } catch { return [] }
 }
 
 /* ============================== 通用接口调用 ============================== */

@@ -13,9 +13,9 @@ import { particleBase } from './energy-calc.js'
 import { enablesConduct } from './stellar-conduct.js'
 import { loadMoveData, loadGaugeData, lookupIcd, parseIcdRule, AuraState, IcdCounter, resolveReaction, ELEM_ZH, ZH_ELEM } from './element.js'
 
-/** 转出常用的附着数据接口，方便主插件只 import 一个模块 */
-export { loadMoveData, lookupMove, attachDurability, ELEM_ZH, ZH_ELEM, REACTION_ZH } from './element.js'
-export { resolveMoveData, matchAttack, MOVE_KEYWORDS }
+/** 转出主插件与本地时序共用的接口 */
+export { loadMoveData } from './element.js'
+export { resolveMoveData }
 
 /** 中文元素名 → 英文 key（角色 elem 字段可能是中文） */
 function toEn (e) {

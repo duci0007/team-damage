@@ -43,11 +43,6 @@ function loadJson (name) {
   }
 }
 
-/** 是否已内置攻略库（data/guide/*.json 存在） */
-export function hasGuide () {
-  return fs.existsSync(path.join(GUIDE_DIR, 'characters.json'))
-}
-
 /** 攻略库版本信息（帮助/卡片脚注用） */
 export function guideMeta () {
   const c = loadJson('characters.json')
@@ -70,12 +65,6 @@ export function getCharGuide (charName) {
   const data = loadJson('characters.json')
   if (!data?.characters) return null
   return data.characters[charName] || null
-}
-
-/** 列出攻略库收录的角色名 */
-export function listGuideChars () {
-  const data = loadJson('characters.json')
-  return data?.characters ? Object.keys(data.characters) : []
 }
 
 /* ============================== 武器攻略 ============================== */
@@ -107,17 +96,6 @@ export function getWeaponTiers (weaponType) {
   const key = weaponKeyOf(weaponType)
   if (!data?.types || !key) return []
   return data.types[key]?.tiers || []
-}
-
-/** 单把武器详情 */
-export function getWeapon (name) {
-  const data = loadJson('weapons.json')
-  if (!data?.types) return null
-  for (const t of Object.values(data.types)) {
-    const w = t.weapons?.[name]
-    if (w) return { ...w, typeKey: t.label || '' }
-  }
-  return null
 }
 
 const TIER_RANK = { 夯: 5, 人上人: 4, 一般: 3, 拉: 2, 拉完了: 1 }

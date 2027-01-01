@@ -55,28 +55,12 @@ export function hasCalc72 () {
   return fs.existsSync(path.join(DATA_DIR, 'characters.json'))
 }
 
-/** 数据集信息（版本/收录量），卡片脚注与帮助用 */
-export function calc72Meta () {
-  const c = loadJson('characters.json')
-  const w = loadJson('weapons.json')
-  return {
-    version: c?.version || '',
-    charCount: c?.count || 0,
-    weaponCount: w ? Object.values(w.types || {}).reduce((s, t) => s + (t.count || 0), 0) : 0,
-  }
-}
-
 /* ============================== 角色 ============================== */
 
 /** 角色原始条目（含 base / talents / constellations） */
 export function getChar (charName) {
   const d = loadJson('characters.json')
   return d?.characters?.[charName] || null
-}
-
-export function listChars () {
-  const d = loadJson('characters.json')
-  return d?.characters ? Object.keys(d.characters) : []
 }
 
 /**
@@ -103,22 +87,6 @@ export function baseStats (charName, lv = 90, breakthrough = false) {
     cdmg: pct(pick('暴击伤害')),
     cpct: pct(pick('暴击率')),
   }
-}
-
-/**
- * 取技能倍率。
- * @param {string} charName
- * @param {'普通攻击'|'元素战技'|'元素爆发'} block
- * @param {string} skill  技能条目名，如 '一段伤害'
- * @param {number} lv     1~15
- * @returns {number|null} 倍率（0.932 = 93.2%）
- */
-export function talentValue (charName, block, skill, lv) {
-  const c = getChar(charName)
-  const t = c?.talents?.[block]?.[skill]
-  if (!t) return null
-  const v = t[String(lv)]
-  return typeof v === 'number' ? v : null
 }
 
 /**
@@ -181,11 +149,6 @@ export function talentNames (charName, block) {
   return Object.keys(c?.talents?.[block] || {})
 }
 
-/** 命座列表（6 条） */
-export function constellations (charName) {
-  return getChar(charName)?.constellations || []
-}
-
 /* ============================== 武器 ============================== */
 
 const TYPE_KEY = {
@@ -223,44 +186,6 @@ export function weaponStats (name, weaponType, lv = 90) {
     sub,
     skill: w.skill || '',
   }
-}
-
-/** 某类型全部武器名 */
-export function listWeapons (weaponType) {
-  const d = loadJson('weapons.json')
-  const key = weaponTypeKey(weaponType)
-  if (!d?.types || !key) return []
-  return Object.keys(d.types[key]?.weapons || {})
-}
-
-/* ============================== 公式表 ============================== */
-
-/** 原始公式表（区域名 → 二维数组） */
-export function formulas () {
-  return loadJson('formulas.json')?.sheets || {}
-}
-
-/**
- * 取某区域某标签对应的值。
- * 表格结构是「标签行 + 紧随其后的数值行」：
- *   ['等级系数', '结晶等级系数', ...]
- *   [1446.85, 1851.06, ...]
- * 所以找到标签行后，取它的下一行同列。
- */
-export function formulaValue (sheet, label) {
-  const rows = formulas()[sheet]
-  if (!rows) return null
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i]
-    if (!Array.isArray(row)) continue
-    const col = row.indexOf(label)
-    if (col < 0) continue
-    const next = rows[i + 1]
-    if (!Array.isArray(next)) continue
-    const v = next[col]
-    return v === '' || v === undefined ? null : v
-  }
-  return null
 }
 
 /* ============================== 与 miao 交叉校验 ============================== */
