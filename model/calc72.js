@@ -45,7 +45,7 @@ function loadJson (name) {
     cache.set(file, { mtime, data })
     return data
   } catch (err) {
-    log()?.warn?.(`[calc72] 读取失败 ${name}: ${err.message}`)
+    log()?.warn?.(`[数值数据] 读取失败 ${name}：${err.message}`)
     return null
   }
 }

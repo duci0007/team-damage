@@ -210,6 +210,19 @@ export async function collectBuffs (panel, ctx = {}) {
 
 /* ============================== 应用增益 ============================== */
 
+const WEAPON_TYPE_KEYS = {
+  单手剑: 'sword', sword: 'sword',
+  双手剑: 'claymore', 大剑: 'claymore', claymore: 'claymore',
+  长柄武器: 'polearm', 长柄: 'polearm', polearm: 'polearm',
+  弓: 'bow', bow: 'bow',
+  法器: 'catalyst', catalyst: 'catalyst',
+}
+
+function panelWeaponType (panel) {
+  const raw = panel?.weapon?.type || panel?.av?.weapon?.type || panel?.av?.char?.weaponType || panel?.av?.char?.weaponTypeName
+  return WEAPON_TYPE_KEYS[raw] || null
+}
+
 /**
  * 把增益应用到面板属性上。
  *
@@ -245,6 +258,13 @@ export function applyAll (panel, buffs, ctx = {}) {
     if (b.element && panel.av?.elem && b.element !== panel.av.elem) {
       warnings.push(`元素不匹配，已跳过 ${b.note || b.key}（需要 ${b.element}）`)
       continue
+    }
+    if (Array.isArray(b.weaponTypes) && b.weaponTypes.length) {
+      const wt = panelWeaponType(panel)
+      if (!wt || !b.weaponTypes.includes(wt)) {
+        warnings.push(`武器类型不匹配，已跳过 ${b.note || b.key}（需要 ${b.weaponTypes.join('/')}）`)
+        continue
+      }
     }
     // 解析器给出的from/to转化交给通用属性路径；角色专用转化才走封顶等特殊规则。
     const genericConversion = b.from && b.to

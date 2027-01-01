@@ -56,7 +56,7 @@ try {
       write(file, { ...c, names, checks })
     }
     done++
-    if (done % 40 === 0) console.log('completed', done)
+    if (done % 40 === 0) console.log('已完成', done)
   }
   const rows = fs.readdirSync(out).filter(f => f.endsWith('.json') && f !== 'summary.json').map(f => JSON.parse(fs.readFileSync(path.join(out, f))))
   const checks = rows.flatMap(r => r.checks || [])

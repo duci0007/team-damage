@@ -38,7 +38,7 @@ function loadJson (name) {
     cache.set(file, { mtime, data })
     return data
   } catch (err) {
-    log()?.warn?.(`[AI面板评价] 攻略库读取失败 ${name}: ${err.message}`)
+    log()?.warn?.(`[角色评价] 攻略库读取失败 ${name}：${err.message}`)
     return null
   }
 }

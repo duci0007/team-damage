@@ -197,12 +197,15 @@ export async function buildCharSections (calcable) {
   const lines = []
   const unsupported = []
   const issues = []
+  const issuesByName = {}
   const charMap = {}
   for (const m of calcable) {
     const gName = toGcsimChar(m.name)
     if (!gName || !await canRun(gName, { prefer: active })) {
       unsupported.push(m.name)
-      issues.push(m.name + (gName ? '：当前版本未支持' : '：缺少角色映射'))
+      const reason = m.name + (gName ? '：当前版本未支持' : '：缺少角色映射')
+      issues.push(reason)
+      issuesByName[m.name] = reason
       continue
     }
     let sec
@@ -212,17 +215,20 @@ export async function buildCharSections (calcable) {
       if (!(err instanceof EquipmentError)) throw err
       unsupported.push(m.name)
       issues.push(err.message)
+      issuesByName[m.name] = err.message
       continue
     }
     if (!sec.length) {
       unsupported.push(m.name)
-      issues.push(m.name + '：面板转换失败')
+      const reason = m.name + '：面板转换失败'
+      issues.push(reason)
+      issuesByName[m.name] = reason
       continue
     }
     lines.push(...sec, '')
     charMap[m.name] = gName
   }
-  return { lines, backend: active, unsupported, issues, charMap }
+  return { lines, backend: active, unsupported, issues, issuesByName, charMap }
 }
 
 /** 按顶层逗号拆动作；括号参数里的逗号（如 charge[hold=6, final=1]）不拆。 */

@@ -91,5 +91,5 @@ fs.writeFileSync(out + '.tmp', JSON.stringify({
 }, null, 2) + '\n')
 fs.renameSync(out + '.tmp', out)
 const errors = rows.filter(r => r.error || r.control?.error || r.variant?.error)
-console.log('rows', rows.length, 'errors', errors.length, 'out', out)
+console.log('条目', rows.length, '错误', errors.length, '输出', out)
 if (errors.length) process.exitCode = 1

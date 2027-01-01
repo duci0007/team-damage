@@ -27,6 +27,23 @@ import { fileURLToPath } from 'node:url'
 
 const _dirname = path.dirname(fileURLToPath(import.meta.url))
 const REF_FILE = path.join(_dirname, '../data/ref-rotations.json')
+let refCache = null
+let refStamp = ''
+function loadRefRotations () {
+  try {
+    const stat = fs.statSync(REF_FILE)
+    const stamp = [stat.size, stat.mtimeMs, stat.ctimeMs].join(':')
+    if (refCache && refStamp === stamp) return refCache
+    const data = JSON.parse(fs.readFileSync(REF_FILE, 'utf8'))
+    refCache = data
+    refStamp = stamp
+    return data
+  } catch {
+    refCache = null
+    refStamp = ''
+    return null
+  }
+}
 
 /* ============================== 候选收集 ============================== */
 
@@ -59,8 +76,8 @@ export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed =
   }
   if (!useKqm) {
     // 本地参考库（ref-rotations.json）没有联网需求，人工维护的实测轴仍可用
-    try {
-      const data = JSON.parse(fs.readFileSync(REF_FILE, 'utf8'))
+    const data = loadRefRotations()
+    if (data) {
       for (const r of data.rotations || []) {
         if (r.kind !== 'gcsim' || !r.script) continue
         const chars = new Set(
@@ -71,7 +88,7 @@ export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed =
           push(`本地参考库（${overlap}/${gcsimIds.length} 人重合）`, r.id, String(r.desc || '').slice(0, 60), r.script, r.lastTotal || null, r.lastDuration || null)
         }
       }
-    } catch (_) { /* 本地库缺失不阻塞 */ }
+    }
     return candidates
   }
 
@@ -82,22 +99,22 @@ export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed =
     for (const h of exact.slice(0, 3)) {
       push('社区手法库（整队精确）', h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
     }
-    log(`KQM 精确匹配：${exact.length} 条`)
+    log(`社区手法库精确匹配：${exact.length} 条`)
     // ② 相似队伍（只在精确匹配不足时拉，省一次请求）
     if (exact.length < 2) {
       const sim = await searchKqmSimilar(gcsimIds, { limit: 50 })
       for (const h of sim.slice(0, 3)) {
         push(`社区手法库（相似 ${h.matched}/${gcsimIds.length} 人）`, h.id, String(h.description || '').slice(0, 60), extractRotationBody(h.config), h.total, h.duration)
       }
-      log(`KQM 相似匹配：${sim.length} 条`)
+      log(`社区手法库相似匹配：${sim.length} 条`)
     }
   } catch (err) {
-    log(`KQM 实时库不可用（${err.message}），用本地库`)
+    log(`社区手法库不可用（${err.message}），改用本地参考库`)
   }
 
   // ③ 本地参考库：按 gcsim ID 反查（ref-rotations.json 里存的是 gcsim 脚本，直接比角色行）
-  try {
-    const data = JSON.parse(fs.readFileSync(REF_FILE, 'utf8'))
+  const data = loadRefRotations()
+  if (data) {
     for (const r of data.rotations || []) {
       if (r.kind !== 'gcsim' || !r.script) continue
       const chars = new Set(
@@ -108,7 +125,7 @@ export async function collectCandidates ({ gcsimIds, useKqm = false, localSeed =
         push(`本地参考库（${overlap}/${gcsimIds.length} 人重合）`, r.id, String(r.desc || '').slice(0, 60), r.script, r.lastTotal || null)
       }
     }
-  } catch (_) { /* 本地库缺失不阻塞 */ }
+  }
 
   return candidates
 }
@@ -432,7 +449,7 @@ export async function searchMutations ({ seeds, evaluate, seedDur = null, durati
       if (row && (!genBest || row.dps > genBest.dps)) genBest = row
     }
     if (genBest && genBest.dps > current.dps * 1.001) {
-      log(`第 ${gen} 代：${tries} 个变异，最优 DPS ${Math.round(genBest.dps).toLocaleString()}（+${((genBest.dps / current.dps - 1) * 100).toFixed(1)}%）`)
+      log(`第 ${gen} 代：${tries} 个变异，最优秒均伤害 ${Math.round(genBest.dps).toLocaleString()}（+${((genBest.dps / current.dps - 1) * 100).toFixed(1)}%）`)
       current = { ...genBest, gen }
       best = current
       stall = 0

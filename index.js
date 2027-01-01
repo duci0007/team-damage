@@ -858,7 +858,7 @@ async function renderCard (e, tplRel, data) {
       if (seg) return seg
     }
   } catch (err) {
-    logger.error(`[队伍伤害] runtime.render 失败，尝试 puppeteer 回退：${err.message}`)
+    logger.error(`[队伍伤害] 运行时渲染失败，尝试无头浏览器回退：${err.message}`)
   }
   try {
     const template = (await import('art-template')).default
@@ -899,7 +899,7 @@ async function renderCard (e, tplRel, data) {
       try { fsMod.rmSync(outDir, { recursive: true, force: true }) } catch (err) { logger.debug?.(`[队伍伤害] 清理临时渲染目录失败: ${err.message}`) }
     }
   } catch (err) {
-    logger.error(`[队伍伤害] puppeteer 回退渲染失败：${err.message}`)
+    logger.error(`[队伍伤害] 无头浏览器回退渲染失败：${err.message}`)
     return null
   }
 }
@@ -1609,7 +1609,7 @@ export class teamDamageLocal extends plugin {
         const seedMeta = []
         for (const c of cands.slice(0, 5)) {
           const r = await evaluate(c.script, 30)
-          optLog.push(`${c.source} ${c.id ? c.id.slice(0, 14) : ''} → ${r.ok ? `DPS ${Math.round(r.dps).toLocaleString()}` : `失败：${String(r.reason || '').slice(0, 50)}`}`)
+          optLog.push(`${c.source} ${c.id ? c.id.slice(0, 14) : ''} → ${r.ok ? `秒均伤害 ${Math.round(r.dps).toLocaleString()}` : `失败：${String(r.reason || '').slice(0, 50)}`}`)
           if (r.ok) { seeds.push(c.script); seedMeta.push({ source: c.source, id: c.id, script: c.script, dps: r.dps, dur: opt.duration ?? c.kqmDuration ?? null }) }
         }
         if (!seeds.length) throw new Error('候选手法全部失败：' + (lastFailure || optLog.slice(-3).join('；')))
@@ -1691,7 +1691,7 @@ export class teamDamageLocal extends plugin {
       if (opt.useKqm) {
         try {
           const ropt = await import('./model/rotation-optimize.js')
-          const cands = await ropt.collectCandidates({ gcsimIds: ids, useKqm: true, log: m => logger.debug?.(`[队伍整轴] KQM: ${m}`) })
+          const cands = await ropt.collectCandidates({ gcsimIds: ids, useKqm: true, log: m => logger.debug?.(`[队伍整轴] 社区手法库：${m}`) })
           const exactOnly = cands.filter(c => /整队精确/.test(c.source))
           await this.notice(`正在检索社区手法库（${names.join(' / ')}）…`)
           for (const c of exactOnly) {
@@ -1777,7 +1777,7 @@ export class teamDamageLocal extends plugin {
           llmCfg: { url: aiCfg.llmUrl, key: aiCfg.llmKey, model: aiCfg.llmModel, timeout: aiCfg.llmTimeout || 60000 },
           extraHint: aiCfg.hint || '',
           repairs: aiCfg.repairs ?? 2,
-          log: m => { progress.push(m); logger.debug?.(`[队伍整轴] AI: ${m}`) },
+          log: m => { progress.push(m); logger.debug?.(`[队伍整轴] 智能生成：${m}`) },
           mainDps: ids[names.indexOf(mainZh)],
           holdSec,
           unitSec,

@@ -346,7 +346,7 @@ export async function getWasm () {
     } catch (err) {
       _wasmErr = err
       _wasmErrAt = Date.now()
-      log()?.warn?.('[gcsim] WASM 加载失败：' + err.message)
+      log()?.warn?.('[模拟引擎] 网页汇编引擎加载失败：' + err.message)
       return null
     } finally { _creating = null }
   })()

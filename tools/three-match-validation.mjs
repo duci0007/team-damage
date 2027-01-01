@@ -42,7 +42,7 @@ try {
         iterations: r.stats.iterations, firstBurst, pyroA4Frames: pyroA4.map(x => x.frame), pyroVVFrames: shred.map(x => x.frame),
       })
       rows.push({ key, cons, vv, iterations: r.stats.iterations, firstBurst, pyroA4Triggers: pyroA4.length, pyroVVTriggers: shred.length })
-      console.log(key, 'A4', pyroA4.length, 'VV', shred.length, 'verified')
+      console.log(key, '火附着 A4', pyroA4.length, '翠绿减抗', shred.length, '已验证')
     }
   }
   write('summary.json', { date: '2026-12-31', names, baseTeam: ['玛薇卡', '希诺宁', '茜特菈莉', '班尼特'],

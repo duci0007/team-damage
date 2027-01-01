@@ -372,6 +372,67 @@ const KNOWN_SETS = {
   遥天奉翠华引: {
     2: [{ key: 'recharge', value: 0.20, note: '2件套充能+20%' }],
   },
+  // 常见输出套装：2件套元素/属性加成由面板或通用路径结算；
+  // 4件套的招式限定增伤按招式作用域结算，不写入全局元素伤。
+  角斗士的终幕礼: {
+    2: [{ key: 'atkPct', value: 0.18, note: '2件套攻击力+18%' }],
+    4: [{
+      key: 'dmg', value: 0.35, scope: ['normal'],
+      weaponTypes: ['sword', 'claymore', 'polearm'],
+      note: '4件套：单手剑/双手剑/长柄武器普通攻击伤害+35%',
+    }],
+  },
+  流浪大地的乐团: {
+    2: [{ key: 'mastery', value: 80, note: '2件套元素精通+80' }],
+    4: [{
+      key: 'dmg', value: 0.35, scope: ['charged'],
+      weaponTypes: ['bow', 'catalyst'],
+      note: '4件套：弓/法器重击伤害+35%',
+    }],
+  },
+  昔日宗室之仪: {
+    2: [{ key: 'dmg', value: 0.20, scope: ['burst'], note: '2件套元素爆发伤害+20%' }],
+  },
+  黄金剧团: {
+    2: [{ key: 'dmg', value: 0.20, scope: ['skill'], note: '2件套元素战技伤害+20%' }],
+    4: [
+      { key: 'dmg', value: 0.25, scope: ['skill'], note: '4件套元素战技伤害+25%' },
+      {
+        key: 'dmg', value: 0.25, scope: ['skill'], cond: 'offField',
+        note: '4件套：处于队伍后台时元素战技伤害额外+25%',
+      },
+    ],
+  },
+  逐影猎人: {
+    2: [{ key: 'dmg', value: 0.15, scope: ['normal', 'charged'], note: '2件套普通攻击与重击伤害+15%' }],
+    4: [{
+      key: 'cpct', value: 0.12, cond: 'hpChange', maxStacks: 3,
+      note: '4件套：生命值变化后暴击率+12%，最多3层',
+    }],
+  },
+  沉沦之心: {
+    2: [{ key: 'dmg', value: 0.15, element: 'hydro', note: '2件套水元素伤害+15%' }],
+    4: [{
+      key: 'dmg', value: 0.30, scope: ['normal', 'charged'], cond: 'afterSkill',
+      note: '4件套：施放战技后普通攻击与重击伤害+30%',
+    }],
+  },
+  逆飞的流星: {
+    2: [{ key: 'shieldStr', value: 0.35, note: '2件套护盾强效+35%' }],
+    4: [{
+      key: 'dmg', value: 0.40, scope: ['normal', 'charged'], cond: 'shielded',
+      note: '4件套：护盾庇护下普通攻击与重击伤害+40%',
+    }],
+  },
+  冰风迷途的勇士: {
+    2: [{ key: 'dmg', value: 0.15, element: 'cryo', note: '2件套冰元素伤害+15%' }],
+  },
+  如雷的盛怒: {
+    2: [{ key: 'dmg', value: 0.15, element: 'electro', note: '2件套雷元素伤害+15%' }],
+  },
+  深林的记忆: {
+    2: [{ key: 'dmg', value: 0.15, element: 'dendro', note: '2件套草元素伤害+15%' }],
+  },
 }
 
 /**

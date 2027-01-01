@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { candidates, recommend, northern, reference } from '../model/recommend.js'
+import { available, candidates, recommend, northern, reference } from '../model/recommend.js'
 
 const roster = northern.map((name, i) => ({ name, elem: ['cryo', 'electro', 'anemo'][i % 3], level: 90 }))
 
@@ -66,4 +66,28 @@ test('推荐初筛和复验共用默认 103 级或指定等级', async () => {
     })
     assert.deepEqual(levels, [expected, expected])
   }
+})
+
+test('推荐可用角色批量校验并保留逐人拒绝原因', async () => {
+  const base = {
+    level: 90, promote: 6, cons: 0, hasData: true,
+    talent: { a: { original: 9 }, e: { original: 9 }, q: { original: 9 } },
+    artis: { sets: {} }, attr: { atk: 1000, hp: 20000, cpct: 50, cdmg: 100, recharge: 100 },
+  }
+  const profiles = new Map([
+    [1, { ...base, weapon: { name: '护摩之杖', type: 'polearm', level: 90, affix: 1 } }],
+    [2, { ...base, weapon: {} }],
+    [3, { ...base, weapon: { name: '护摩之杖', type: 'polearm', level: 90, affix: 1 } }],
+  ])
+  const char = (id, name, elem) => ({ id, name, elem, detail: { weapon: 'polearm', growAttr: {} }, weaponType: 'polearm' })
+  const chars = new Map([[1, char(1, '胡桃', 'pyro')], [2, char(2, '钟离', 'geo')], [3, char(3, '胡桃', 'pyro')]])
+  const player = {
+    uid: '1', getAvatarIds: () => [1, 2, 3],
+    getProfile: id => profiles.get(id),
+  }
+  const rejected = new Map()
+  const roster = await available(player, { get: id => chars.get(id) }, rejected)
+  assert.deepEqual(roster.map(m => m.name), ['胡桃'])
+  assert.ok(rejected.has('钟离'))
+  assert.match(rejected.get('钟离'), /武器/)
 })

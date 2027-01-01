@@ -418,6 +418,24 @@ function findCacheEntry (entries, uid, gName) {
   return best
 }
 
+/** 只读校准缓存按文件元数据复用，避免推荐/复验反复同步读盘与 JSON.parse。 */
+const cacheFileMemo = new Map()
+function readCalibrationFile (file) {
+  try {
+    const stat = fs.statSync(file)
+    if (!stat.isFile()) { cacheFileMemo.delete(file); return null }
+    const stamp = [stat.size, stat.mtimeMs, stat.ctimeMs].join(':')
+    const hit = cacheFileMemo.get(file)
+    if (hit?.stamp === stamp) return hit.data
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    cacheFileMemo.set(file, { stamp, data })
+    return data
+  } catch {
+    cacheFileMemo.delete(file)
+    return null
+  }
+}
+
 /**
  * 只读入口：仅在圣遗物词条不完整时复用已核对的面板反推值。
  *
@@ -439,7 +457,7 @@ export function loadCalibratedStats (members, { uid = null, cacheFile, backend }
     if (!incomplete.length) return map
     const file = cacheFile === undefined ? path.join(PLUGIN_ROOT, 'data', 'panel-calibration.json') : cacheFile
     if (!file) return map
-    const d = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const d = readCalibrationFile(file)
     // 版本不符说明口径已变，宁可不校准也不用错值
     if (d?.version !== CACHE_VERSION || !d.entries) return map
     for (const member of incomplete) {

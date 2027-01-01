@@ -7,9 +7,9 @@ import { applyAll, calcCharDamage } from '../model/dmg-independent.js'
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b)
 const baseAttr = { atk: 1000, hp: 20000, def: 800, mastery: 100, cpct: 50, cdmg: 100, dmg: 20, recharge: 100 }
 const white = { atk: 700, hp: 15000, def: 700 }
-const panel = (elem = 'pyro', attr = baseAttr) => ({
+const panel = (elem = 'pyro', attr = baseAttr, weaponType = 'sword') => ({
   name: '测试', av: { level: 90, promote: 6, cons: 0, elem },
-  attr, white, weapon: { type: 'sword' },
+  attr, white, weapon: { type: weaponType },
 })
 
 function weaponText (name) {
@@ -146,4 +146,58 @@ test('条件、叠层与复合属性：白影剑同时攻击和防御，厄水�
   const skillCrit = wolf.buffs.find(b => b.key === 'cpct' && b.scope.includes('skill'))
   assert.equal(skillCrit.cond, 'skillHit')
   assert.equal(skillCrit.maxStacks, 4)
+})
+
+test('常用输出套装：限定增伤按招式、武器类型与条件生效', () => {
+  const glad = parseSetBonus('角斗士的终幕礼', 4)
+  const sword = applyAll(panel(), glad.buffs, { trustPanel: true })
+  assert.equal(sword.extra.scoped.find(b => b.scope.includes('normal'))?.value, 0.35)
+  assert.equal(sword.attr.atk, baseAttr.atk, '2件套攻击力按面板去重')
+  const bow = applyAll(panel('pyro', baseAttr, 'bow'), glad.buffs, { trustPanel: true })
+  assert.equal(bow.extra.scoped.some(b => b.value === 0.35), false)
+  assert.ok(bow.warnings.some(w => /武器类型不匹配/.test(w)))
+
+  const wanderer = parseSetBonus('流浪大地的乐团', 4)
+  assert.equal(applyAll(panel('pyro', baseAttr, 'bow'), wanderer.buffs, { trustPanel: true })
+    .extra.scoped.find(b => b.scope.includes('charged'))?.value, 0.35)
+  const catalystOnSword = applyAll(panel(), wanderer.buffs, { trustPanel: true })
+  assert.equal(catalystOnSword.extra.scoped.some(b => b.value === 0.35), false)
+
+  const noblesse = parseSetBonus('昔日宗室之仪', 4)
+  assert.equal(applyAll(panel(), noblesse.buffs, { trustPanel: true })
+    .extra.scoped.find(b => b.scope.includes('burst'))?.value, 0.2)
+  assert.ok(noblesse.unparsed.some(w => /4件套/.test(w)))
+
+  const troupe = parseSetBonus('黄金剧团', 4)
+  const onField = applyAll(panel(), troupe.buffs, { trustPanel: true })
+  const fieldSkill = onField.extra.scoped.filter(b => b.key === 'dmg' && b.scope.includes('skill'))
+    .reduce((sum, b) => sum + b.value, 0)
+  near(fieldSkill, 0.45)
+  const offField = applyAll(panel(), troupe.buffs, { trustPanel: true, cond: { offField: true } })
+  const offSkill = offField.extra.scoped.filter(b => b.key === 'dmg' && b.scope.includes('skill'))
+    .reduce((sum, b) => sum + b.value, 0)
+  near(offSkill, 0.70)
+
+  const hunter = parseSetBonus('逐影猎人', 4)
+  const hunterOn = applyAll(panel(), hunter.buffs, { trustPanel: true, cond: { hpChange: true, stacks: 3 } })
+  near(hunterOn.attr.cpct, 50 + 36)
+  const hunterOff = applyAll(panel(), hunter.buffs, { trustPanel: true })
+  near(hunterOff.attr.cpct, 50)
+  assert.equal(hunterOff.extra.scoped.find(b => b.scope.includes('charged'))?.value, 0.15)
+
+  for (const [name, cond, expected] of [
+    ['沉沦之心', { afterSkill: true }, 0.30],
+    ['逆飞的流星', { shielded: true }, 0.40],
+  ]) {
+    const set = parseSetBonus(name, 4)
+    const on = applyAll(panel(), set.buffs, { trustPanel: true, cond })
+    near(on.extra.scoped.find(b => b.scope.includes('normal'))?.value, expected)
+    const off = applyAll(panel(), set.buffs, { trustPanel: true })
+    assert.equal(off.extra.scoped.some(b => b.value === expected), false)
+  }
+
+  for (const name of ['冰风迷途的勇士', '如雷的盛怒', '深林的记忆']) {
+    const set = parseSetBonus(name, 4)
+    assert.ok(set.unparsed.some(w => /4件套/.test(w)), name)
+  }
 })

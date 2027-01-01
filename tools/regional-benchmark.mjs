@@ -106,7 +106,7 @@ for (const c of all) {
       const control = compared.controls.filter(r => !r.error).sort((a, b) => b.dps - a.dps)[0]
       const chosen = compared.changed ? plans[compared.regional.k] : control.plan
       const sample = await simulate(c, chosen, mode, 1, true)
-      if (sample.error || sample.trace?.actors.length !== 4 || sample.trace.lastAction < 6500) throw new Error('Trace failed: ' + key + ' ' + JSON.stringify(sample))
+      if (sample.error || sample.trace?.actors.length !== 4 || sample.trace.lastAction < 6500) throw new Error('逐帧采样失败：' + key + ' ' + JSON.stringify(sample))
       const count = i => sample.trace.hits.filter(h => h[1] === i).length
       const stats = r => ({ dps: r.dps, sd: r.sd, iterations: r.iterations, duration: r.duration })
       write(key, { ...c, control: stats(control), regional: stats(compared.regional), changed: compared.changed,
@@ -114,7 +114,7 @@ for (const c of all) {
         source: chosen.source, text: chosen.text, body: chosen.body,
         trace: { lastAction: sample.trace.lastAction, actors: sample.trace.actors, hitCounts: c.names.map((_, i) => count(i)) },
       })
-      console.log(key, '4/4 actors', sample.trace.lastAction, compared.changed ? 'regional selected' : 'existing rotation retained')
+      console.log(key, '四名角色均出场', sample.trace.lastAction, compared.changed ? '已采用区域候选' : '保留原有手法')
     } else if (phase === 'compare') {
       const tested = JSON.parse(fs.readFileSync(path.join(out, 'verify-' + c.id + '-mixed.json')))
       const frames = JSON.parse(fs.readFileSync(new URL('../data/gcsim-frames.json', import.meta.url)))
@@ -148,7 +148,7 @@ for (const c of all) {
         regional: fresh, changed, gainPercent: changed ? (fresh.dps / control.dps - 1) * 100 : 0,
         note: '比较既有模板、本地120秒脚本、自动轴、月反应/星反应/荣耀候选；不是只与单个EQ模板对比。',
       })
-      console.log(key, unique.length, 'baselines', Math.round(control.dps), '->', changed ? Math.round(fresh.dps) : 'retained', changed ? ((fresh.dps / control.dps - 1) * 100).toFixed(2) + '%' : '')
+      console.log(key, unique.length, '条基线', Math.round(control.dps), '→', changed ? Math.round(fresh.dps) : '保留', changed ? ((fresh.dps / control.dps - 1) * 100).toFixed(2) + '%' : '')
     } else {
       const old = baseline[c.main]
       const currentTpl = CHAR_TEMPLATES[c.main]
@@ -173,9 +173,9 @@ for (const c of all) {
       const trace = await simulate(c, chosen, mode, 1, true)
       const row = { ...c, mode, screened: screened.length, control, confirmed, changed, gainPercent: changed ? (best.dps / control.dps - 1) * 100 : 0, chosen, trace }
       write(key, row)
-      console.log(key, control.error || Math.round(control.dps), '->', changed ? Math.round(best.dps) : 'retained', 'gain', row.gainPercent.toFixed(2) + '%')
+      console.log(key, control.error || Math.round(control.dps), '→', changed ? Math.round(best.dps) : '保留', '提升', row.gainPercent.toFixed(2) + '%')
     }
   }
-  console.log('Completed teams', ++complete + '/' + all.length)
+  console.log('已完成队伍', ++complete + '/' + all.length)
 }
-console.log('DONE', phase, all.length, 'teams', REGIONAL_CASES.length, 'focal characters')
+console.log('完成', phase, all.length, '支队伍', REGIONAL_CASES.length, '名重点角色')

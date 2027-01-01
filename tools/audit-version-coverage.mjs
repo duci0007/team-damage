@@ -361,8 +361,8 @@ function printSummary (report) {
   console.log('- 严格模式：' + (s.strictOk ? '通过' : '失败') + '（结构错误 ' + s.errorCount + '，意外缺口 ' + s.unexpectedCount +
     '，过期允许项 ' + s.staleAllowlistCount + '）')
   if (!s.strictOk) {
-    for (const [key, list] of Object.entries(report.errors)) if (list.length) console.log('  ERR ' + key + ': ' + list.join(', '))
-    for (const [key, list] of Object.entries(report.unexpected)) if (list.length) console.log('  NEW ' + key + ': ' + list.join(', '))
+    for (const [key, list] of Object.entries(report.errors)) if (list.length) console.log('  错误 ' + key + '：' + list.join(', '))
+    for (const [key, list] of Object.entries(report.unexpected)) if (list.length) console.log('  新增缺口 ' + key + '：' + list.join(', '))
   }
 }
 

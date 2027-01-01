@@ -258,7 +258,7 @@ function readKnowledgeFile (filePath) {
     knowledgeCache.set(filePath, { mtime, text })
     return text
   } catch (err) {
-    log()?.warn?.(`[AI面板评价] 读取知识文件失败 ${filePath}: ${err.message}`)
+    log()?.warn?.(`[角色评价] 读取知识文件失败 ${filePath}：${err.message}`)
     return ''
   }
 }
@@ -361,7 +361,7 @@ async function tavilySearch (query, count = 6, includeAnswer = false) {
         signal: AbortSignal.timeout(30000),
       })
       if (!r.ok) {
-        log()?.warn?.(`[AI面板评价] Tavily key#${(cursor + i) % keys.length + 1} HTTP ${r.status}`)
+        log()?.warn?.(`[角色评价] 联网搜索密钥#${(cursor + i) % keys.length + 1} 返回状态 ${r.status}`)
         continue
       }
       const j = await r.json()
@@ -371,7 +371,7 @@ async function tavilySearch (query, count = 6, includeAnswer = false) {
       if (includeAnswer && j.answer) list.unshift({ title: '【搜索摘要】', url: 'tavily://answer', snippet: String(j.answer) })
       return list
     } catch (err) {
-      log()?.warn?.(`[AI面板评价] Tavily 搜索失败: ${err.message}`)
+      log()?.warn?.(`[角色评价] 联网搜索失败：${err.message}`)
     }
   }
   return []
@@ -408,7 +408,7 @@ async function searchWeaponCandidates (charName, weaponType, hasWeapons) {
     if (results.length >= 12) break
   }
   if (!results.length) {
-    log()?.warn?.('[AI面板评价] 联网搜索无结果，回退内置推荐表')
+    log()?.warn?.('[角色评价] 联网搜索无结果，回退内置推荐表')
     return null
   }
   // 2) 先从原始搜索结果文本里直接匹配真实武器名（不依赖模型，专武常在内）
@@ -460,13 +460,13 @@ async function searchWeaponCandidates (charName, weaponType, hasWeapons) {
         signal: AbortSignal.timeout((RATE_CFG.llmTimeoutSec || 240) * 1000),
       })
       if (!resp.ok) {
-        log()?.warn?.(`[AI面板评价] 提取武器名 HTTP ${resp.status}（第${attempt}次）`)
+        log()?.warn?.(`[角色评价] 提取武器名返回状态 ${resp.status}（第${attempt}次）`)
         continue
       }
       const j = await resp.json()
       text = String(j?.choices?.[0]?.message?.content || '')
     } catch (err) {
-      log()?.warn?.(`[AI面板评价] 引擎提取第${attempt}次失败: ${err.message}`)
+      log()?.warn?.(`[角色评价] 引擎提取第${attempt}次失败：${err.message}`)
     }
   }
   // 合并：模型结果 + 直接匹配结果（直接匹配的专武/漏项补进来）
@@ -545,7 +545,9 @@ function loadPartMap () {
 }
 
 /** 武器/套装简称表（miao 素材自带），用于卡片标签 */
+let aliasMapsCache = null
 async function loadAliasMaps () {
+  if (aliasMapsCache) return aliasMapsCache
   const maps = { weapon: {}, set: {}, setAbbr: {} }
   try {
     const w = await import(pathToFileURL(path.join(MIAO_RES, 'meta-gs/weapon/alias.js')).href)
@@ -560,6 +562,7 @@ async function loadAliasMaps () {
     }
     maps.setAbbr = { ...(s.setAbbr || {}) }
   } catch { /* 忽略 */ }
+  aliasMapsCache = maps
   return maps
 }
 
@@ -658,6 +661,16 @@ async function buildTempAvatar (baseAv, { weapon, artis, affix, cons } = {}) {
 
 // 面板评价只比较同一单人手法。不使用队伍搜索结论，也不把治疗/增益估成伤害。
 const RATE_ITERATIONS = 20
+let rateFramesCache = null
+function loadRateFrames () {
+  if (!rateFramesCache) {
+    try {
+      rateFramesCache = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data/gcsim-frames.json'), 'utf8'))
+    } catch { rateFramesCache = {} }
+  }
+  return rateFramesCache
+}
+
 async function ratingAxis (panel) {
   const enemyLv = RATE_CFG.enemyLv ?? DEFAULT_CONFIG.defaultEnemyLv
   const { buildAutoRotation, CHAR_ROTATIONS } = await import('./rotations.js')
@@ -673,7 +686,7 @@ async function ratingAxis (panel) {
   const { Character } = await loadModels()
   const char = Character.get(panel.name, 'gs')
   await ensureMiao()
-  const frames = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, 'data/gcsim-frames.json'), 'utf8'))
+  const frames = loadRateFrames()
   const auto = buildAutoRotation([panel.name], frames)
   const warnings = []
   const body = segsToGcsimScript(auto.segs, { warnings })
@@ -742,7 +755,7 @@ function loadSubAttrs () {
     })
     for (const k of Object.keys(subAttrs)) subAttrs[k].sort((a, b) => a.value - b.value)
   } catch (err) {
-    log()?.error?.(`[AI面板评价] 读取词条表失败: ${err.message}`)
+    log()?.error?.(`[角色评价] 读取词条表失败：${err.message}`)
   }
   return subAttrs
 }
@@ -908,7 +921,7 @@ export async function runSimulation (panel, baseAv) {
         source = `${g.source}·${g.note}`
       }
     } catch (err) {
-      log()?.debug?.(`[AI面板评价] 攻略库武器推荐失败: ${err.message}`)
+    log()?.debug?.(`[角色评价] 攻略库武器推荐失败：${err.message}`)
     }
   }
 
@@ -974,7 +987,7 @@ export async function evaluate (uid, charName) {
     const { charGuideText } = await import('./guide.js')
     guideText = charGuideText(panel.name)
   } catch (err) {
-    log()?.debug?.(`[AI面板评价] 攻略库读取失败: ${err.message}`)
+    log()?.debug?.(`[角色评价] 攻略库读取失败：${err.message}`)
   }
   // 只有明确不适用的情况标注未评估；实际模拟异常交由命令层统一记录日志。
   const { av } = await getAvatar(uid, panel.name)
@@ -999,7 +1012,7 @@ export async function evaluate (uid, charName) {
       }
     }
   } catch (err) {
-    log()?.debug?.(`[AI面板评价] 计算工具数据读取失败: ${err.message}`)
+    log()?.debug?.(`[角色评价] 计算工具数据读取失败：${err.message}`)
   }
   const simText = simulationText(sim)
   // 武器榜单（该类型五档梯度 + 白值/副属性/适用说明），只在模拟出了候选武器时给
@@ -1010,7 +1023,7 @@ export async function evaluate (uid, charName) {
       weaponGuide = weaponGuideText(sim.rows.map(r => r.name), panel.weaponType)
     }
   } catch (err) {
-    log()?.debug?.(`[AI面板评价] 武器榜单读取失败: ${err.message}`)
+    log()?.debug?.(`[角色评价] 武器榜单读取失败：${err.message}`)
   }
   // 辅助角色：明确告知 AI 不要用输出标准评价
   const roleNote = /辅助|盾奶/.test(panel.role || '')

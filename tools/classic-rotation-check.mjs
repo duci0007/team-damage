@@ -81,7 +81,7 @@ try {
       } catch (err) { rows.push({ tag: c.tag, cons, error: String(err.message || err).slice(0, 450) }) }
     }
     write(file, { id: seed.id, label: seed.label, rows })
-    if (++done % 12 === 0) console.log('completed', done, '/', seeds.length)
+    if (++done % 12 === 0) console.log('已完成', done, '/', seeds.length)
   }
   const results = fs.readdirSync(out).filter(f => f.endsWith('.json') && !f.endsWith('-sample.json') && f !== 'summary.json').map(f => JSON.parse(fs.readFileSync(path.join(out, f))))
   const rows = results.flatMap(r => r.rows)

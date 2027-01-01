@@ -76,7 +76,7 @@ try {
     }
     write(path.join(out, c.id + '-logs.json'), logs)
     write(path.join(out, c.id + '.json'), { ...c, plan: p, dps: r.stats.dps.mean, audit: auditMechanismEvents(logs, buildMechanismContext(c.names, members)) })
-    console.log(c.id, 'DPS', Math.round(r.stats.dps.mean), 'events', logs.length,
-      'messages', [...new Set(logs.filter(l => /ttds|archaic|noblesse|dm 4pc/.test(l.msg || '')).map(l => l.msg))])
+    console.log(c.id, '秒均伤害', Math.round(r.stats.dps.mean), '事件', logs.length,
+      '记录', [...new Set(logs.filter(l => /ttds|archaic|noblesse|dm 4pc/.test(l.msg || '')).map(l => l.msg))])
   }
 } finally { configureEngine({ backend: 'auto' }) }

@@ -49,9 +49,9 @@ for (const c of cases.filter(c => !only.length || only.includes(c.id))) {
   }
   const result = { ...c, rows }
   fs.writeFileSync(file + '.tmp', JSON.stringify(result, null, 2)); fs.renameSync(file + '.tmp', file)
-  console.log(c.id, rows.reduce((n, r) => n + (r.results?.length || 0), 0), 'checks',
-    rows.flatMap(r => r.results || []).filter(r => r.error).length, 'errors', rows.some(r => r.unsupported) ? 'UNSUPPORTED' : '')
+  console.log(c.id, rows.reduce((n, r) => n + (r.results?.length || 0), 0), '项检查',
+    rows.flatMap(r => r.results || []).filter(r => r.error).length, '项错误', rows.some(r => r.unsupported) ? '不支持' : '')
   completed++
 }
 configureEngine({ backend: 'auto' })
-console.log('Completed', completed, 'cases')
+console.log('已完成', completed, '个用例')

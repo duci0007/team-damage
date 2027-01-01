@@ -109,18 +109,40 @@ export function candidates (roster, name, budget = 24) {
 }
 
 export async function available (player, Character, rejected = new Map()) {
-  const roster = []
+  const candidates = []
+  const seenNames = new Set()
   let firstFailure
   for (const id of player.getAvatarIds()) {
     try {
       const char = Character.get(id, 'gs')
       const av = player.getProfile(id)
-      if (!char || !av?.hasData || roster.some(m => m.name === char.name)) continue
-      const m = { uid: player.uid, char, av, name: char.name, id: char.id, elem: char.elem, cons: +av.cons, level: +av.level, weapon: av.weapon, sets: av.artis?.sets || {} }
-      const { unsupported, issues } = await buildCharSections([m])
-      if (unsupported.length) rejected.set(m.name, issues.join('；'))
-      else roster.push(m)
+      if (!char || !av?.hasData || seenNames.has(char.name)) continue
+      seenNames.add(char.name)
+      candidates.push({
+        uid: player.uid, char, av, name: char.name, id: char.id, elem: char.elem,
+        cons: +av.cons, level: +av.level, weapon: av.weapon, sets: av.artis?.sets || {},
+      })
     } catch (err) { firstFailure ||= err } // 单个残缺面板不阻塞其余角色
+  }
+  if (!candidates.length) return []
+  const roster = []
+  try {
+    // 一次批量转换共用后端检查与校准缓存，避免每个角色重复读盘/探针。
+    const result = await buildCharSections(candidates)
+    const blocked = new Set(result.unsupported)
+    for (const m of candidates) {
+      if (!blocked.has(m.name)) { roster.push(m); continue }
+      rejected.set(m.name, result.issuesByName?.[m.name] || '当前引擎不支持或面板无法转换')
+    }
+  } catch {
+    // 极端情况下某个异常面板导致整批失败，退回逐人隔离，保留其余可用角色。
+    for (const m of candidates) {
+      try {
+        const result = await buildCharSections([m])
+        if (result.unsupported.length) rejected.set(m.name, result.issues?.[0] || '当前引擎不支持或面板无法转换')
+        else roster.push(m)
+      } catch (err) { firstFailure ||= err }
+    }
   }
   if (!roster.length && firstFailure) throw firstFailure
   return roster
