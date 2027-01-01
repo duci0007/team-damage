@@ -163,17 +163,30 @@ export async function recommend (roster, name, {
   const valid = (r, n) => r?.ok && !r.failedIterations && Number.isFinite(r.dps) && r.dps > 0 &&
     Math.abs(r.durationSec - settings.duration) <= 0.2 && (r.stats?.iterations ?? r.iterations ?? n) === n
   const keyOf = team => team.map(m => m.name).sort().join('/')
-  async function screen (team) {
-    if (requireWater && !team.some(isHydro)) return
-    const key = keyOf(team)
-    if (attempted.has(key) || attempted.size >= budget) return
-    attempted.add(key)
-    try {
-      const dps = await probe(team, settings)
-      if (Number.isFinite(dps) && dps > 0) trials.push({ team, dps })
-    } catch (err) { firstFailure ||= err }
+  const SCREEN_BATCH = 4
+  async function screenMany (teams = []) {
+    const queue = []
+    for (const team of teams) {
+      if (!team || (requireWater && !team.some(isHydro))) continue
+      const key = keyOf(team)
+      if (attempted.has(key) || attempted.size >= budget) continue
+      attempted.add(key)
+      queue.push(team)
+    }
+    for (let i = 0; i < queue.length; i += SCREEN_BATCH) {
+      const outcomes = await Promise.all(queue.slice(i, i + SCREEN_BATCH).map(async team => {
+        try {
+          const dps = await probe(team, settings)
+          return Number.isFinite(dps) && dps > 0 ? { row: { team, dps } } : {}
+        } catch (err) { return { err } }
+      }))
+      for (const outcome of outcomes) {
+        if (outcome.err) firstFailure ||= outcome.err
+        else if (outcome.row) trials.push(outcome.row)
+      }
+    }
   }
-  for (const team of candidates(roster, name, Math.min(regularBudget, budget))) await screen(team)
+  await screenMany(candidates(roster, name, Math.min(regularBudget, budget)))
   const finals = []
   const replay = new Map()
   const seen = new Set()
@@ -208,12 +221,12 @@ export async function recommend (roster, name, {
       for (const sub of pool) {
         if (attempted.size >= budget * 0.75) break
         if (best.includes(sub)) continue
-        for (const slot of best) {
-          if (slot.name !== name) await screen(partyOrder(best.map(m => m === slot ? sub : m)))
-        }
+        const swapped = best.filter(slot => slot.name !== name)
+          .map(slot => partyOrder(best.map(m => m === slot ? sub : m)))
+        await screenMany(swapped)
       }
     }
-    for (const team of more) await screen(team)
+    await screenMany(more)
     await confirm(6 + Number(!!baseline))
   }
   // 月反应队伍分数接近时固定各自胜出的轴再跑，不用低迭代的暴击波动决定名次。

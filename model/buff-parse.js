@@ -151,6 +151,8 @@ function clauseCondition (clause) {
   if (/生命值低于\s*\d+%/.test(clause)) return 'lowHpEnemy'
   if (/史莱姆/.test(clause)) return 'slimeEnemy'
   if (/生命之契[^。；]{0,20}(?:大于等于|不低于|至少|大于)/.test(clause)) return 'highLifeBond'
+  if (/击败敌人后/.test(clause)) return 'afterKill'
+  if (/若在发射后的[^。；]{0,12}内击中/.test(clause)) return 'fastHit'
   if (/不处于护盾庇护下/.test(clause)) return 'noShield'
   if (/护盾庇护下|处于护盾庇护/.test(clause)) return 'shielded'
   if (/不论[^。；]{0,20}(?:场上|前台)[^。；]{0,20}(?:队伍后台|后台)/.test(clause)) return 'enemyNearby'

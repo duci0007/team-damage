@@ -237,6 +237,11 @@ test('条件词与套装修正句不被解析成无条件常驻增伤', () => {
 
   const lance = parseWeaponSkill(weaponText('黑缨枪'), 1)
   assert.equal(lance.buffs[0].cond, 'slimeEnemy')
+
+  const slingshot = parseWeaponSkill(weaponText('弹弓'), 1)
+  assert.equal(slingshot.buffs[0].cond, 'fastHit')
+  const jade = parseWeaponSkill(weaponText('甲级宝珏'), 1)
+  assert.equal(jade.buffs[0].cond, 'afterKill')
 })
 
 test('常用输出套装：限定增伤按招式、武器类型与条件生效', async () => {

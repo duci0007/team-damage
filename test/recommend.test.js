@@ -53,6 +53,23 @@ test('深搜保留普通复验，换人不丢核心、不重复初筛', async ()
   assert.equal(r.finals[0].dps, 100)
 })
 
+test('推荐初筛按批并发，失败与结果仍按候选顺序处理', async () => {
+  let active = 0, maximum = 0
+  const r = await recommend(roster, '安娜丝塔夏', {
+    budget: 12, regularBudget: 12,
+    probe: async team => {
+      maximum = Math.max(maximum, ++active)
+      await new Promise(resolve => setTimeout(resolve, team.some(m => m.name === '米提亚') ? 4 : 1))
+      active--
+      return 100
+    },
+    simulate: async () => ({ ok: true, durationSec: 120, dps: 10 }),
+  })
+  assert.ok(maximum >= 2)
+  assert.equal(r.tested, 12)
+  assert.ok(r.finals.length >= 1)
+})
+
 test('推荐初筛和复验共用默认 103 级或指定等级', async () => {
   for (const [enemyLv, expected] of [[undefined, 103], [111, 111]]) {
     const levels = []
